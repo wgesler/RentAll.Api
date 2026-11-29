@@ -38,6 +38,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+// RentAll API host: services, middleware and endpoints are configured below.
 var builder = WebApplication.CreateBuilder(args);
 
 // Get some app settings and bind to IOptions<AppSettings>
