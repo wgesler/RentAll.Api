@@ -17,23 +17,16 @@ public class NumberService : INumberService
 {
     // Number API routes.
     private const string NumberApiBaseUrl = "https://easypay5.com/APIcardProcNumber/v1.0.0/";
-    private const string RestApiBaseUrl = "https://easypay5.com/APIcardProcREST/v1.0.0/";
     private const string AuthenticateUrl = NumberApiBaseUrl + "Authenticate";
     private const string PayFormInitUrl = NumberApiBaseUrl + "CardSale/InitForm";
-    private const string PfsFormInitUrl = RestApiBaseUrl + "CardSale/InitForm";
-    private const string TransactionDetailUrl = NumberApiBaseUrl + "Query/Transaction_FullDetail";
     private const string ConsentDetailUrl = NumberApiBaseUrl + "Query/ConsentAnnual_FullDetail";
     private const string ChargeStoredCardUrl = NumberApiBaseUrl + "ConsentAnnual/ChargeStoredCard";
-    private const string SubscriptionModifyUrl = RestApiBaseUrl + "ConsentSubscription/Modify";
-    private const string ConsentGeneralQueryUrl = RestApiBaseUrl + "Query/ConsentGeneral";
     private const string AchComboUrl = NumberApiBaseUrl + "ACH/Combo";
     private const string AchProcPaymentUrl = NumberApiBaseUrl + "ACH/ProcPayment";
 
     // Form types: PF is the standard PayForm; PFS is the custom PayForm that Number says creates a consent (saved card).
     private const string PayFormType = "PF";
     private const string PayFormEndPoint = "PayForm/PF.aspx";
-    private const string PfsFormType = "PFS";
-    private const string PfsFormEndPoint = "PayForm/PFS.aspx";
 
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
@@ -101,25 +94,6 @@ public class NumberService : INumberService
         return InitFormAsync(session, PayFormInitUrl, initRequest, cancellationToken);
     }
 
-    /// <summary>Custom PayForm (PFS) on the REST API, per Number's sample. Charges payForm.Amount and saves the card (consent).</summary>
-    public Task<string> CreatePfsFormUrlAsync(NumberSession session, NumberPayForm payForm, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(payForm);
-        var amounts = new InitAmounts { Amount = payForm.Amount, Surcharge = 0, TotalAmt = payForm.Amount };
-        var initRequest = BuildInitFormRequest(session, payForm, PfsFormType, PfsFormEndPoint, amounts, PfsWidOptions());
-        // Match Number's PFS sample: blank EINDEX (ours points at a PF form design) and a blank Country.
-        initRequest.InitParams.EINDEX = string.Empty;
-        initRequest.InitParams.Payer.BillingAddress.Country = string.Empty;
-        if (payForm.Subscription != null)
-            initRequest.InitParams.Subscription = new InitSubscription
-            {
-                Amount = payForm.Subscription.Amount,
-                Period = payForm.Subscription.Period,
-                FirstPayDate = payForm.Subscription.FirstPayDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-            };
-        return InitFormAsync(session, PfsFormInitUrl, initRequest, cancellationToken);
-    }
-
     private async Task<string> InitFormAsync(NumberSession session, string url, InitFormRequest initRequest, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -174,7 +148,9 @@ public class NumberService : INumberService
             InitParams = new InitParamsBody
             {
                 MerchID = session.MerchId,
-                PostURL = Blank(_settings.PostUrl),
+                // Silent Post: Number calls this in the background when the card is saved, even if the payer closes the
+                // page first. The reservation is in the path because the call carries only the consent ID.
+                PostURL = Blank(_settings.PostUrl) is { } postUrl ? $"{postUrl.TrimEnd('/')}/{payForm.ReferenceGuid}" : null,
                 // The caller sets the organization's pay-response page here; Number adds ?TXID=..&CID=.. to it.
                 RedirectURL = AbsoluteUrl(Blank(payForm.RedirectUrl) ?? Blank(_settings.RedirectUrl)),
                 REF_ID = payForm.ReferenceId,
@@ -202,75 +178,16 @@ public class NumberService : INumberService
         };
     }
 
-    public async Task<NumberTransaction?> GetTransactionAsync(NumberSession session, long transactionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        if (string.IsNullOrWhiteSpace(session.SessKey))
-            throw new InvalidOperationException("Number session key is missing.");
-
-        TransactionDetailResponse? body;
-        try
-        {
-            var client = _httpClientFactory.CreateClient(nameof(NumberService));
-            using var request = new HttpRequestMessage(HttpMethod.Post, TransactionDetailUrl);
-            request.Headers.TryAddWithoutValidation("SessKey", session.SessKey);
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            request.Content = JsonContent.Create(new { TxID = transactionId }, options: JsonOptions);
-            using var response = await client.SendAsync(request, cancellationToken);
-            response.EnsureSuccessStatusCode();
-            body = await response.Content.ReadFromJsonAsync<TransactionDetailResponse>(JsonOptions, cancellationToken);
-        }
-        catch (Exception ex) when (ex is not InvalidOperationException)
-        {
-            _logger.LogError(ex, "[EasyPay GetTransactionNoResponse] TxID={TxId}", transactionId);
-            throw new InvalidOperationException("Number could not be reached.", ex);
-        }
-
-        var result = body?.Transaction_FullDetailResult;
-        if (result != null && NumberSessionExpiredException.IsSessionError(result.ErrCode))
-        {
-            _logger.LogError("[EasyPay GetTransactionSessionRejected] TxID={TxId} ErrCode={ErrCode} ErrMsg={ErrMsg}", transactionId, result.ErrCode, result.ErrMsg);
-            throw new NumberSessionExpiredException(result.ErrCode, result.ErrMsg);
-        }
-        if (result == null || !result.FunctionOk || result.Transaction == null)
-        {
-            _logger.LogError("[EasyPay GetTransactionNotFound] TxID={TxId} ErrCode={ErrCode} ErrMsg={ErrMsg}", transactionId, result?.ErrCode, result?.ErrMsg);
-            return null;
-        }
-
-        var tx = result.Transaction;
-        return new NumberTransaction
-        {
-            Id = tx.ID,
-            CreatedOn = tx.CreatedOn?.ToString(),
-            Status = tx.TxSTATUS?.ToString(),
-            TxType = tx.TxType?.ToString(),
-            Amount = tx.AMOUNT,
-            ConsentId = tx.ConsentID,
-            RefId = tx.REF_ID,
-            RpGuid = tx.RPGUID,
-            TxnCode = tx.TXN_CODE,
-            Flags = JsonText(tx.Flags),
-            AvsResult = JsonText(tx.AVSr),
-            CvvResult = JsonText(tx.CVVr),
-            IsPartialApproval = JsonBool(tx.IsPartialApproval),
-            PartialAuthApproved = JsonDecimal(tx.PartialAuthApproved),
-            HAuthorizedAmount = JsonDecimal(tx.HAuthorizedAmount)
-        };
-    }
-
     public async Task<NumberConsent?> GetConsentAsync(NumberSession session, long consentId, CancellationToken cancellationToken = default)
     {
-
         var body = await PostAsync<ConsentDetailResponse>(session, ConsentDetailUrl, new { ConsentID = consentId }, "ConsentAnnual_FullDetail", cancellationToken);
         var result = body?.ConsentAnnual_FullDetailResult;
         if (result != null && NumberSessionExpiredException.IsSessionError(result.ErrCode))
             throw new NumberSessionExpiredException(result.ErrCode, result.ErrMsg);
         if (result == null || !result.FunctionOk || result.ConsentAnnual == null)
         {
-            // Subscription (Type S) consents from the PFS form aren't annual consents (ErrCode 6046); look them up in the general list.
-            _logger.LogWarning("[EasyPay GetConsentNotAnnual] Trying subscription consents. ConsentID={ConsentId} ErrCode={ErrCode} ErrMsg={ErrMsg}", consentId, result?.ErrCode, result?.ErrMsg);
-            return await GetSubscriptionConsentAsync(session, consentId, cancellationToken);
+            _logger.LogError("[EasyPay GetConsentNotFound] ConsentID={ConsentId} ErrCode={ErrCode} ErrMsg={ErrMsg}", consentId, result?.ErrCode, result?.ErrMsg);
+            return null;
         }
 
         var consent = result.ConsentAnnual;
@@ -337,112 +254,6 @@ public class NumberService : INumberService
             AvsResult = Blank(result.AVSresult),
             CvvResult = Blank(result.CVVresult)
         };
-    }
-
-    /// <summary>
-    /// Finds a subscription consent with Query/ConsentGeneral. Its query language is undocumented: "(G=4)" (G = consent
-    /// type, 4 = subscription) returns all subscription consents; no filter by consent ID was found, so match it here.
-    /// The list has no card type, and EndDate is the card's expiration.
-    /// </summary>
-    private async Task<NumberConsent?> GetSubscriptionConsentAsync(NumberSession session, long consentId, CancellationToken cancellationToken)
-    {
-        var body = await PostAsync<JsonElement>(session, ConsentGeneralQueryUrl, new { Query = "(G=4)" }, "ConsentGeneral_Query", cancellationToken);
-        if (body.ValueKind != JsonValueKind.Object || !body.TryGetProperty("ConsentGeneral_QueryResult", out var result))
-        {
-            _logger.LogError("[EasyPay FindSubscriptionConsentEmpty] ConsentID={ConsentId} Response={Response}", consentId, body.ToString());
-            return null;
-        }
-        var errCode = result.TryGetProperty("ErrCode", out var e) && e.TryGetInt32(out var code) ? code : 0;
-        if (NumberSessionExpiredException.IsSessionError(errCode))
-            throw new NumberSessionExpiredException(errCode, result.TryGetProperty("ErrMsg", out var m) ? m.ToString() : null);
-
-        if (!result.TryGetProperty("Consents", out var consents) || consents.ValueKind != JsonValueKind.Array)
-            return null;
-        foreach (var c in consents.EnumerateArray())
-        {
-            if (!c.TryGetProperty("ID", out var id) || !id.TryGetInt64(out var idValue) || idValue != consentId)
-                continue;
-
-            string? Text(string name) => c.TryGetProperty(name, out var v) && v.ValueKind != JsonValueKind.Null ? Blank(v.ToString()) : null;
-
-            // The list has no card type; the form's card check (AuthTxID) does, so read it from that transaction.
-            string? cardType = null;
-            if (c.TryGetProperty("AuthTxID", out var authTx) && authTx.TryGetInt64(out var authTxId) && authTxId > 0)
-            {
-                var tx = await PostAsync<JsonElement>(session, TransactionDetailUrl, new { TxID = authTxId }, "Transaction_FullDetail", cancellationToken);
-                cardType = FindText(tx, "CardType");
-                if (cardType == null)
-                    _logger.LogError("[EasyPay GetTransactionNoCardType] ConsentID={ConsentId} AuthTxID={AuthTxId}", consentId, authTxId);
-            }
-
-            return new NumberConsent
-            {
-                Id = idValue,
-                IsSubscription = true,
-                MerchId = c.TryGetProperty("MerchID", out var merch) && merch.TryGetInt32(out var merchId) ? merchId : 0,
-                IsEnabled = c.TryGetProperty("IsEnabled", out var enabled) && enabled.ValueKind == JsonValueKind.True,
-                RpGuid = Text("RPGUID"),
-                CustomerRefId = Text("CustomerRefID"),
-                LastFour = LastFourDigits(Text("AcctNo")),
-                CardType = cardType,
-                ExpDate = WcfDateToMonthYear(Text("EndDate")),
-                FirstName = Text("AcctHolderFirstName"),
-                LastName = Text("AcctHolderLastName")
-            };
-        }
-        _logger.LogError("[EasyPay FindSubscriptionConsentNotFound] ConsentID={ConsentId}", consentId);
-        return null;
-    }
-
-    // First non-empty value of a property with this name anywhere in a JSON response.
-    private static string? FindText(JsonElement element, string name)
-    {
-        switch (element.ValueKind)
-        {
-            case JsonValueKind.Object:
-                foreach (var property in element.EnumerateObject())
-                {
-                    if (property.NameEquals(name) && property.Value.ValueKind is JsonValueKind.String or JsonValueKind.Number)
-                    {
-                        var text = Blank(property.Value.ToString());
-                        if (text != null)
-                            return text;
-                    }
-                    var nested = FindText(property.Value, name);
-                    if (nested != null)
-                        return nested;
-                }
-                break;
-            case JsonValueKind.Array:
-                foreach (var item in element.EnumerateArray())
-                {
-                    var nested = FindText(item, name);
-                    if (nested != null)
-                        return nested;
-                }
-                break;
-        }
-        return null;
-    }
-
-    // Number's dates look like "/Date(1851307200000-0400)/" (ms since 1970). Returns "MM/yy".
-    private static string? WcfDateToMonthYear(string? value)
-    {
-        if (value == null)
-            return null;
-        var match = System.Text.RegularExpressions.Regex.Match(value, @"Date\((-?\d+)([+-]\d{4})?\)");
-        if (!match.Success || !long.TryParse(match.Groups[1].Value, out var ms))
-            return null;
-        var date = DateTimeOffset.FromUnixTimeMilliseconds(ms);
-        if (match.Groups[2].Success)
-        {
-            var offset = match.Groups[2].Value;
-            var hours = int.Parse(offset.Substring(1, 2), CultureInfo.InvariantCulture);
-            var minutes = int.Parse(offset.Substring(3, 2), CultureInfo.InvariantCulture);
-            var span = new TimeSpan(hours, minutes, 0);
-            date = date.ToOffset(offset[0] == '-' ? span.Negate() : span);
-        }
-        return date.ToString("MM/yy", CultureInfo.InvariantCulture);
     }
 
     /// <summary>
@@ -554,44 +365,6 @@ public class NumberService : INumberService
         };
     }
 
-    /// <summary>
-    /// Puts a PFS subscription on hold so it never bills on its own; the saved card stays usable.
-    /// Number overwrites every field sent, so all others are -1 ("keep the existing value"), except PaymentAdjustDate, which is omitted.
-    /// </summary>
-    public async Task<bool> HoldSubscriptionAsync(NumberSession session, long consentId, CancellationToken cancellationToken = default)
-    {
-        var request = new
-        {
-            ConsentID = consentId,
-            ConsentMods = new
-            {
-                ExpMonth = -1,
-                ExpYear = -1,
-                Email = "-1",
-                Zip = "-1",
-                RPGUID = "-1",
-                CustomerRefID = "-1",
-                ServiceDescrip = "-1",
-                PaymentAmt = -1,
-                // PaymentAdjustDate is left out: Number rejects "-1" there (ErrCode 7123, not a valid date).
-                OnHold = true
-            }
-        };
-
-        var body = await PostAsync<JsonElement>(session, SubscriptionModifyUrl, request, "ConsentSubscription_Modify", cancellationToken);
-        // Number's docs don't show this response; find the *Result object and read FunctionOk/ErrCode from it.
-        var result = body.ValueKind == JsonValueKind.Object
-            ? body.EnumerateObject().Select(p => p.Value).FirstOrDefault(v => v.ValueKind == JsonValueKind.Object && v.TryGetProperty("FunctionOk", out _))
-            : default;
-        var errCode = result.ValueKind == JsonValueKind.Object && result.TryGetProperty("ErrCode", out var e) && e.TryGetInt32(out var code) ? code : 0;
-        if (NumberSessionExpiredException.IsSessionError(errCode))
-            throw new NumberSessionExpiredException(errCode, result.TryGetProperty("ErrMsg", out var m) ? m.ToString() : null);
-
-        var ok = result.ValueKind == JsonValueKind.Object && result.TryGetProperty("FunctionOk", out var f) && f.ValueKind == JsonValueKind.True;
-        _logger.Log(ok ? LogLevel.Warning : LogLevel.Error, "[EasyPay HoldSubscriptionResult] ConsentID={ConsentId} Ok={Ok} Response={Response}", consentId, ok, body.ToString());
-        return ok;
-    }
-
     private async Task<T?> PostAsync<T>(NumberSession session, string url, object requestBody, string callName, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -619,25 +392,16 @@ public class NumberService : INumberService
     // PF Save Card on File form, from Number's PayForm builder (Consent Widget, Credit Card):
     // eVisible 3623 = First and Last Name, Zip, Email, card number, Expiration, CVV and the "Agree to Save Card on File"
     //   box (required to save the card). Name, zip and email are pre-filled from the contact.
-    // eSubmission 1421 = Save Card On File widget + Post Message to iFrame Parent + Redirect External + Send Only
-    //   TXID/ConsentID (without it Number appends an encrypted string instead of ?TXID=..&CID=..).
-    // eFeatures 0000 = no Subscription. eStyles 4402 = the PFS form's dark style with labels above the boxes.
+    // eSubmission 1431 = Save Card On File widget + Redirect External + Post Message to iFrame Parent + Silent Post to
+    //   PostURL + Send Only TXID/ConsentID (without it Number appends an encrypted string instead of ?TXID=..&CID=..).
+    // eFeatures 0000 = no Subscription. eStyles 4402 = Number's dark style with labels above the boxes.
     private static InitWidOptions SaveCardWidOptions() => new()
     {
         eVisible = "3623",
         eReadOnly = "0000",
         eStyles = "4402",
-        eSubmission = "1421",
+        eSubmission = "1431",
         eFeatures = "0000"
-    };
-
-    // PFS form: Number's sample values for the custom PayForm. eSubmission 0221 posts the result to the parent page and redirects.
-    private static InitWidOptions PfsWidOptions() => new()
-    {
-        eVisible = "0600",
-        eReadOnly = "0000",
-        eStyles = "4402", // Number's dark "champ" theme with labels on top (0002 is the light theme)
-        eSubmission = "0221"
     };
 
     // Number's docs don't give these fields' types, so read text, numbers and booleans alike.
@@ -661,18 +425,6 @@ public class NumberService : INumberService
                 && (text.Equals("true", StringComparison.OrdinalIgnoreCase) || text == "1" || text.Equals("Y", StringComparison.OrdinalIgnoreCase)),
             _ => false
         };
-    }
-
-    private static decimal? JsonDecimal(JsonElement? value)
-    {
-        if (value is not { } element)
-            return null;
-        if (element.ValueKind == JsonValueKind.Number && element.TryGetDecimal(out var number))
-            return number;
-        if (element.ValueKind == JsonValueKind.String
-            && decimal.TryParse(element.GetString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed))
-            return parsed;
-        return null;
     }
 
     // "www.site.com" is read as a relative path by the browser; Number needs a full address.
@@ -777,15 +529,6 @@ public class NumberService : INumberService
         public InitAmounts Amounts { get; set; } = new();
         public InitPayer Payer { get; set; } = new();
         public InitWidOptions WidOptions { get; set; } = new();
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public InitSubscription? Subscription { get; set; }
-    }
-
-    private sealed class InitSubscription
-    {
-        public decimal Amount { get; set; }
-        public string Period { get; set; } = string.Empty;
-        public string FirstPayDate { get; set; } = string.Empty;
     }
 
     private sealed class InitAmounts
@@ -831,42 +574,6 @@ public class NumberService : INumberService
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? eFeatures { get; set; }
         public string eColors { get; set; } = "#ffffff,#428bca,#007bff,#212121,#ffffff,#212121,#ffffff";
-    }
-
-    private sealed class TransactionDetailResponse
-    {
-        public TransactionDetailResult? Transaction_FullDetailResult { get; set; }
-    }
-
-    private sealed class TransactionDetailResult
-    {
-        public int ErrCode { get; set; }
-        public string? ErrMsg { get; set; }
-        public bool FunctionOk { get; set; }
-        public string? RespMsg { get; set; }
-        public TransactionDetailBody? Transaction { get; set; }
-    }
-
-    private sealed class TransactionDetailBody
-    {
-        public long ID { get; set; }
-        public JsonElement? CreatedOn { get; set; }
-        // The docs don't say whether these are numbers or text, so accept either.
-        public JsonElement? TxSTATUS { get; set; }
-        public JsonElement? TxType { get; set; }
-        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
-        public decimal AMOUNT { get; set; }
-        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
-        public long ConsentID { get; set; }
-        public string? REF_ID { get; set; }
-        public string? RPGUID { get; set; }
-        public string? TXN_CODE { get; set; }
-        public JsonElement? Flags { get; set; }
-        public JsonElement? AVSr { get; set; }
-        public JsonElement? CVVr { get; set; }
-        public JsonElement? IsPartialApproval { get; set; }
-        public JsonElement? PartialAuthApproved { get; set; }
-        public JsonElement? HAuthorizedAmount { get; set; }
     }
 
     private sealed class ConsentDetailResponse

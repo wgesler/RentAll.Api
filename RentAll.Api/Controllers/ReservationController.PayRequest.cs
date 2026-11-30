@@ -94,7 +94,7 @@ public partial class ReservationController
             if (error != null)
                 return error;
 
-            var result = await ProcessNumberReturnAsync(reservation!.ReservationId, request.TxId, request.ConsentId);
+            var result = await ProcessNumberReturnAsync(reservation!.ReservationId, request.ConsentId);
             var saved = request.ConsentId > 0 && result.ReservationConsentId == request.ConsentId;
             if (saved)
             {

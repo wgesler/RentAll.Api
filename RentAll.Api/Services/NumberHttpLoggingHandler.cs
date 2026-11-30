@@ -24,10 +24,7 @@ public class NumberHttpLoggingHandler : DelegatingHandler
     {
         ["Authenticate"] = "Authenticate",
         ["CardSale/InitForm"] = "CreateCardForm",
-        ["Query/Transaction_FullDetail"] = "GetTransaction",
         ["Query/ConsentAnnual_FullDetail"] = "GetConsent",
-        ["Query/ConsentGeneral"] = "FindSubscriptionConsent",
-        ["ConsentSubscription/Modify"] = "HoldSubscription",
         ["ConsentAnnual/ChargeStoredCard"] = "ChargeStoredCard",
         ["ACH/Combo"] = "SaveBankAccount",
         ["ACH/ProcPayment"] = "ChargeBankAccount"
