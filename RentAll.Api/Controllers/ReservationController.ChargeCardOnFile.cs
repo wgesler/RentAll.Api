@@ -146,7 +146,7 @@ public partial class ReservationController
                 // Approved in full: put this card's surcharge on each invoice, then apply the payment to match exactly.
                 await _accountingManager.ApplyCardSurchargePlanAsync(reservation, plan, cardLabel, CurrentUser);
                 var allocations = plan.Items
-                    .Select(item => new PaymentInvoiceAllocation { InvoiceId = item.InvoiceId, Amount = item.ChargeAmount + item.SurchargeAmount, Description = $"EasyPay card on file charge {cardLabel}".Trim() })
+                    .Select(item => new PaymentInvoiceAllocation { InvoiceId = item.InvoiceId, Amount = item.ChargeAmount + item.SurchargeAmount, Description = $"EasyPay card on file charge {cardLabel} (TxID {result.TxId})" })
                     .ToList();
                 payment = await RecordNumberPaymentAsync(reservation, new NumberPaymentToRecord(
                     result.TxId, approved, total, false, cardLabel, result.TxnCode,
