@@ -296,6 +296,31 @@ public partial class AccountingRepository
             }, transaction: transaction);
         }
 
+        // Lines that change number move to a temporary number first. Otherwise shifting lines down
+        // (a charge added above the payments: 3 -> 4, 4 -> 5) writes 3 -> 4 while 4 is still taken.
+        const int temporaryLineNumberOffset = 1_000_000;
+        foreach (var line in normalizedIncomingLedgerLines)
+        {
+            if (line.LedgerLineId == Guid.Empty || !currentLedgerLineIds.Contains(line.LedgerLineId))
+                continue;
+            var existingLine = currentInvoice.LedgerLines.Single(existing => existing.LedgerLineId == line.LedgerLineId);
+            if (existingLine.LineNumber == line.LineNumber)
+                continue;
+            await db.DapperProcQueryAsync<LedgerLineEntity>("Accounting.LedgerLine_UpdateById", new
+            {
+                LedgerLineId = existingLine.LedgerLineId,
+                InvoiceId = invoice.InvoiceId,
+                LineNumber = temporaryLineNumberOffset + line.LineNumber,
+                ReservationId = existingLine.ReservationId,
+                CostCodeId = existingLine.CostCodeId,
+                Amount = existingLine.Amount,
+                Description = existingLine.Description,
+                LedgerLineDate = existingLine.LedgerLineDate,
+                PaymentId = existingLine.PaymentId,
+                ModifiedBy = invoice.ModifiedBy
+            }, transaction: transaction);
+        }
+
         // Sync LedgerLines after deletes so line-number uniqueness cannot collide
         // with rows being replaced from UI payloads that use Guid.Empty for new items.
         foreach (var line in normalizedIncomingLedgerLines)
