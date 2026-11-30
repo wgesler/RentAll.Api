@@ -12,6 +12,8 @@ public class ContactCardResponseDto
     public string? ExpirationDate { get; set; }
     public bool HasNumberConsent { get; set; }
     public bool IsExternallyStored { get; set; }
+    /// <summary>The contact's default card, used for charges when the reservation has none of its own.</summary>
+    public bool IsDefault { get; set; }
 
     public ContactCardResponseDto(ContactCard card)
     {
@@ -25,5 +27,6 @@ public class ContactCardResponseDto
         ExpirationDate = card.ExpirationDate;
         HasNumberConsent = card.NumberConsentId is > 0;
         IsExternallyStored = card.IsExternallyStored;
+        IsDefault = card.IsDefault;
     }
 }

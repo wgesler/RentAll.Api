@@ -435,7 +435,7 @@ Send the same `propertyCode` with changed fields inside `properties`:
 - People: `company` contact (`entityTypeId` 3) when not Corporate/Platform
 - Dates/times: `billingStartDate`, `billingEndDate`, `checkInTimeId` (optional, default `5` = 4PM; `0` = 11AM through `6` = 5PM), `checkOutTimeId` (optional, default `4` = 11AM; `1` = 8AM through `8` = 3PM)
 - Access: `lockBoxCode`, `unitTenantCode`, `garageCode`
-- Billing: `billingMethodId` (0 Invoice, 1 CreditCard), `prorateTypeId` (optional, default `0` FirstMonth), `taxes`, `invoiceMethodId` (optional, default `0` Create), `collapseCharges`, `billedToEmployer` (Corporate only)
+- Billing: `billingMethodId` (0 Invoice, 1 AchDebit, 2 Realtime, 3 CreditCard), `prorateTypeId` (optional, default `0` FirstMonth), `taxes`, `invoiceMethodId` (optional, default `0` Create), `collapseCharges`, `billedToEmployer` (Corporate only)
 - Pets: `hasPets` (optional, default `false`). If `true`, `petFee`, `numberOfPets`, and `petDescription` are required
 - Maid: `maidService` (optional, default `false`). If `true`, `maidServiceFee`, `frequencyId`, and `maidStartDate` are required. Partners do not assign a maid user.
 - Extra fees: `extraFeeLines[]` with `feeDescription` and `costCodeId` required; `feeFrequencyId` defaults to `0` NA

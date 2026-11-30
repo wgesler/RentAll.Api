@@ -14,4 +14,6 @@ public class ContactCardEntity
     public int? NumberConsentId { get; set; }
     public bool IsExternallyStored { get; set; }
     public int? ChartOfAccountId { get; set; }
+    public Guid? ContactId { get; set; }
+    public bool IsDefault { get; set; }
 }

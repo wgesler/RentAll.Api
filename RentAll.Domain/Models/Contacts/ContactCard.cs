@@ -19,4 +19,8 @@ public class ContactCard
     /// <summary>The full number is held by the payment processor, not encrypted here.</summary>
     public bool IsExternallyStored { get; set; }
     public int? ChartOfAccountId { get; set; }
+    /// <summary>The contact the card belongs to; a contact can have several cards.</summary>
+    public Guid? ContactId { get; set; }
+    /// <summary>The contact's default card (Contact.ContactCardId points to it).</summary>
+    public bool IsDefault { get; set; }
 }

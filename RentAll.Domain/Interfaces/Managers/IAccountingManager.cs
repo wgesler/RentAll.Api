@@ -25,6 +25,10 @@ public interface IAccountingManager
     #region Payments
     Task<InvoicePayment> ApplyPaymentToInvoicesAsync(List<Guid> invoiceGuids, Guid organizationId, string offices, int costCodeId, string description, decimal amountPaid, DateOnly paymentDate, Guid currentUser);
     Task<Payment> ApplyInvoicePaymentAsync(Payment payment, IReadOnlyList<Guid>? autoSplitInvoiceIds, IReadOnlyList<PaymentInvoiceAllocation>? explicitAllocations, string officeAccess, Guid currentUser);
+    /// <summary>Splits a card charge across the reservation's unpaid invoices with the card type's surcharge (reads only).</summary>
+    Task<CardSurchargePlan> PlanCardSurchargeAsync(Reservation reservation, decimal amount, CardType cardType);
+    /// <summary>After approval: replaces each invoice's creation-time surcharge with this charge's surcharge.</summary>
+    Task ApplyCardSurchargePlanAsync(Reservation reservation, CardSurchargePlan plan, string cardLabel, Guid currentUser);
     Task<List<JournalEntry>> ApplyPaymentToOwnersAsync(OwnerPayments ownerPayments, Guid organizationId, string offices, Guid currentUser);
     Task<List<JournalEntry>> CreateJournalEntriesFromOwnerPaymentAsync(OwnerPaymentBatch ownerPaymentBatch, Guid currentUser);
     Task<Reservation> ApplySecurityDepositReturnAsync(Guid reservationId, Guid organizationId, string officeAccess, int chartOfAccountId, string description, decimal amount, DateOnly paymentDate, PaymentType paymentType, Guid currentUser);

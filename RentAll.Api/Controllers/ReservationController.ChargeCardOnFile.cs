@@ -6,8 +6,54 @@ namespace RentAll.Api.Controllers;
 public partial class ReservationController
 {
     /// <summary>
-    /// Charges the card Number saved for this reservation, for an amount staff enter, and applies the
-    /// approved amount to the reservation's unpaid invoices oldest first.
+    /// What the Charge Card on File dialog offers: the tenant's cards saved with Number (default first), each with its
+    /// card type's surcharge percentage, and the balance due before surcharge.
+    /// </summary>
+    [HttpGet("{reservationId:guid}/charge-card-on-file/options")]
+    public async Task<IActionResult> GetChargeCardOnFileOptions(Guid reservationId)
+    {
+        int? officeId = null;
+        try
+        {
+            var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
+            if (reservation == null)
+                return NotFound("Reservation not found");
+            officeId = reservation.OfficeId;
+
+            var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
+            var response = new ChargeCardOnFileOptionsResponseDto();
+            foreach (var card in await GetChargeableCardsAsync(reservation))
+            {
+                response.Cards.Add(new ChargeCardOptionDto
+                {
+                    ContactCardId = card.ContactCardId,
+                    Label = CardLabel(card),
+                    CardTypeId = card.CardTypeId,
+                    ExpirationDate = card.ExpirationDate,
+                    SurchargePercent = accountingOffice?.GetCreditCardFeePercentage((CardType)card.CardTypeId) ?? 0,
+                    IsDefault = card.IsDefault
+                });
+            }
+
+            // Everything owed, before surcharge: a plan for more than any balance covers every unpaid invoice.
+            var everything = await _accountingManager.PlanCardSurchargeAsync(reservation, decimal.MaxValue / 2, CardType.Visa);
+            response.BalanceDue = everything.ChargeAmount;
+            response.Invoices = everything.Items
+                .Select(item => new ChargeCardInvoiceDueDto { InvoiceId = item.InvoiceId, InvoiceCode = item.InvoiceCode, BalanceDue = item.ChargeAmount })
+                .ToList();
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            LogApplicationError(ex, "GetChargeCardOnFileOptions", officeId);
+            return ServerError("An error occurred while loading the cards on file");
+        }
+    }
+
+    /// <summary>
+    /// Charges the card staff picked (the tenant's default when none is given) for the amount entered plus that card
+    /// type's surcharge. The charge is split across the reservation's unpaid invoices oldest first; once approved, each
+    /// invoice's creation-time surcharge is replaced with this card's surcharge on its share, and the payment is applied.
     /// </summary>
     [HttpPost("{reservationId:guid}/charge-card-on-file")]
     public async Task<IActionResult> ChargeCardOnFile(Guid reservationId, [FromBody] ChargeCardOnFileRequestDto dto)
@@ -32,59 +78,94 @@ public partial class ReservationController
             if (organization == null)
                 return NotFound("Organization not found");
 
-            var (consentId, cardLabel) = await ResolveCardOnFileAsync(reservation);
-            if (consentId is not > 0)
-                return BadRequest("This reservation has no card on file from EasyPay.");
+            var cards = await GetChargeableCardsAsync(reservation);
+            var card = dto.ContactCardId is > 0
+                ? cards.FirstOrDefault(item => item.ContactCardId == dto.ContactCardId)
+                : cards.FirstOrDefault(item => item.IsDefault) ?? cards.FirstOrDefault();
+            if (card == null)
+                return BadRequest(dto.ContactCardId is > 0
+                    ? "That card isn't on file for this reservation's tenant."
+                    : "This reservation's tenant has no card on file from EasyPay.");
+            var cardLabel = CardLabel(card);
 
             // Check everything needed to record the payment before charging, so a card is never
             // charged for money that can't be applied.
             if (await ResolveCreditCardPaymentCostCodeAsync(reservation.OrganizationId, reservation.OfficeId) == null)
                 return BadRequest("This office has no active Payment cost code for credit cards.");
-            if ((await GetUnpaidInvoiceIdsAsync(reservation)).Count == 0)
+            var plan = await _accountingManager.PlanCardSurchargeAsync(reservation, amount, (CardType)card.CardTypeId);
+            if (plan.Items.Count == 0)
                 return BadRequest("This reservation has no unpaid invoices to apply the charge to.");
 
             var office = await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, CurrentOrganizationId);
             var referenceNo = (office?.UseExternalRefNo == true ? reservation.ExternalRefNo : reservation.ReservationCode)?.Trim();
+            var total = plan.TotalAmount;
 
             var result = await WithNumberSessionAsync(organization, reservation.OfficeId,
                 session => _numberService.ChargeStoredCardAsync(session, new NumberStoredCardCharge
                 {
-                    ConsentId = consentId.Value,
-                    Amount = amount,
+                    ConsentId = card.NumberConsentId!.Value,
+                    Amount = total,
                     ServiceDescription = $"Reservation {referenceNo ?? reservation.ReservationCode}",
                     ClientRefId = referenceNo ?? reservation.ReservationCode,
                     RpGuid = reservation.ReservationId.ToString(),
                     User = CurrentUser.ToString()
                 }, HttpContext.RequestAborted), HttpContext.RequestAborted);
 
+            ChargeCardOnFileResponseDto WithPlan(ChargeCardOnFileResponseDto response)
+            {
+                response.ChargeAmount = plan.ChargeAmount;
+                response.SurchargePercent = plan.SurchargePercent;
+                response.SurchargeAmount = plan.SurchargeAmount;
+                return response;
+            }
+
             if (!result.Approved)
             {
-                _logger.LogError("[EasyPay ChargeDeclined] ReservationId={ReservationId} ConsentID={ConsentId} Amount={Amount} TxID={TxId} ErrCode={ErrCode} Message={Message}",
-                    reservation.ReservationId, consentId, amount, result.TxId, result.ErrCode, result.Message);
+                _logger.LogError("[EasyPay ChargeDeclined] ReservationId={ReservationId} ContactCardId={ContactCardId} ConsentID={ConsentId} Amount={Amount} TxID={TxId} ErrCode={ErrCode} Message={Message}",
+                    reservation.ReservationId, card.ContactCardId, card.NumberConsentId, total, result.TxId, result.ErrCode, result.Message);
                 // A decline is a normal answer, not a failed request: the dialog shows Number's code and message.
-                return Ok(new ChargeCardOnFileResponseDto(result, amount, 0, cardLabel));
+                return Ok(WithPlan(new ChargeCardOnFileResponseDto(result, total, 0, cardLabel)));
             }
 
             // Number says the approved amount can differ from the requested one; trust what it approved.
             var approved = result.ApprovedTotal > 0 ? result.ApprovedTotal
                 : result.AuthorizedAmount > 0 ? result.AuthorizedAmount
-                : result.IsPartialApproval ? 0 : amount;
+                : result.IsPartialApproval ? 0 : total;
             if (approved <= 0)
             {
                 _logger.LogError("[EasyPay ChargeNotRecorded] ReservationId={ReservationId} TxID={TxId} Reason=ApprovedAmountUnclear", reservation.ReservationId, result.TxId);
-                return Ok(new ChargeCardOnFileResponseDto(result, amount, approved, cardLabel,
-                    message: $"EasyPay approved transaction {result.TxId} but did not report the approved amount. Record the payment by hand."));
+                return Ok(WithPlan(new ChargeCardOnFileResponseDto(result, total, approved, cardLabel,
+                    message: $"EasyPay approved transaction {result.TxId} but did not report the approved amount. Record the payment by hand.")));
             }
 
-            var isPartialApproval = result.IsPartialApproval || approved < amount;
-            var payment = await RecordNumberPaymentAsync(reservation, new NumberPaymentToRecord(
-                result.TxId, approved, amount, isPartialApproval, cardLabel, result.TxnCode,
-                "EasyPay card on file charge", CurrentUser));
-            var response = new ChargeCardOnFileResponseDto(result, amount, approved, cardLabel, payment,
-                payment == null ? $"EasyPay approved transaction {result.TxId} for {approved:0.00}, but the payment could not be recorded. Record it by hand." : null);
+            var isPartialApproval = result.IsPartialApproval || approved < total;
+            Payment? payment;
+            string? note = null;
+            if (!isPartialApproval)
+            {
+                // Approved in full: put this card's surcharge on each invoice, then apply the payment to match exactly.
+                await _accountingManager.ApplyCardSurchargePlanAsync(reservation, plan, cardLabel, CurrentUser);
+                var allocations = plan.Items
+                    .Select(item => new PaymentInvoiceAllocation { InvoiceId = item.InvoiceId, Amount = item.ChargeAmount + item.SurchargeAmount, Description = $"EasyPay card on file charge {cardLabel}".Trim() })
+                    .ToList();
+                payment = await RecordNumberPaymentAsync(reservation, new NumberPaymentToRecord(
+                    result.TxId, approved, total, false, cardLabel, result.TxnCode,
+                    "EasyPay card on file charge", CurrentUser), allocations);
+            }
+            else
+            {
+                // Partly approved: the invoices keep their surcharges; the payment is applied oldest first.
+                payment = await RecordNumberPaymentAsync(reservation, new NumberPaymentToRecord(
+                    result.TxId, approved, total, true, cardLabel, result.TxnCode,
+                    "EasyPay card on file charge", CurrentUser));
+                note = $"EasyPay approved {approved:0.00} of {total:0.00}. The invoices' surcharges were not changed; adjust them by hand if needed.";
+            }
 
-            _logger.LogError("[EasyPay CardCharged] ReservationId={ReservationId} TxID={TxId} Requested={Requested} Approved={Approved} PaymentId={PaymentId}",
-                reservation.ReservationId, result.TxId, amount, approved, payment?.PaymentId);
+            var response = WithPlan(new ChargeCardOnFileResponseDto(result, total, approved, cardLabel, payment,
+                payment == null ? $"EasyPay approved transaction {result.TxId} for {approved:0.00}, but the payment could not be recorded. Record it by hand." : note));
+
+            _logger.LogError("[EasyPay CardCharged] ReservationId={ReservationId} TxID={TxId} ContactCardId={ContactCardId} Charges={Charges} Surcharge={Surcharge} Requested={Requested} Approved={Approved} PaymentId={PaymentId}",
+                reservation.ReservationId, result.TxId, card.ContactCardId, plan.ChargeAmount, plan.SurchargeAmount, total, approved, payment?.PaymentId);
             return Ok(response);
         }
         catch (InvalidOperationException ex)
@@ -99,20 +180,33 @@ public partial class ReservationController
         }
     }
 
-    // The reservation's saved Number card, falling back to its first contact's card on file.
-    private async Task<(long? ConsentId, string? CardLabel)> ResolveCardOnFileAsync(Reservation reservation)
+    // The reservation's first contact's cards saved with Number, default first, then newest.
+    private async Task<List<ContactCard>> GetChargeableCardsAsync(Reservation reservation)
     {
-        ContactCard? card = null;
         var contactId = reservation.ContactIds.FirstOrDefault();
         var contact = contactId == Guid.Empty ? null : await _contactRepository.GetContactByIdAsync(contactId);
-        if (contact != null && contact.OrganizationId == reservation.OrganizationId && contact.ContactCardId is > 0)
-            card = await _contactRepository.GetContactCardByIdAsync(contact.ContactCardId.Value, contact.OrganizationId, contact.OfficeId);
+        if (contact == null || contact.OrganizationId != reservation.OrganizationId)
+            return [];
 
-        var consentId = reservation.NumberConsentId is > 0 ? reservation.NumberConsentId : card?.NumberConsentId;
-        // Only describe the card when it's the one being charged.
-        var label = card != null && card.NumberConsentId == consentId && !string.IsNullOrWhiteSpace(card.LastFour)
-            ? $"{(CardType)card.CardTypeId} ending {card.LastFour}"
-            : null;
-        return (consentId, label);
+        var cards = (await _contactRepository.GetContactCardsByContactIdAsync(contact.ContactId, contact.OrganizationId)).ToList();
+        // Cards saved before multiple cards may only be linked through the contact.
+        if (contact.ContactCardId is > 0 && cards.All(card => card.ContactCardId != contact.ContactCardId))
+        {
+            var current = await _contactRepository.GetContactCardByIdAsync(contact.ContactCardId.Value, contact.OrganizationId, contact.OfficeId);
+            if (current != null)
+            {
+                current.IsDefault = true;
+                cards.Insert(0, current);
+            }
+        }
+
+        return cards
+            .Where(card => card.NumberConsentId is > 0)
+            .OrderByDescending(card => card.IsDefault)
+            .ThenByDescending(card => card.ContactCardId)
+            .ToList();
     }
+
+    private static string CardLabel(ContactCard card)
+        => string.IsNullOrWhiteSpace(card.LastFour) ? ((CardType)card.CardTypeId).ToString() : $"{(CardType)card.CardTypeId} ending {card.LastFour}";
 }

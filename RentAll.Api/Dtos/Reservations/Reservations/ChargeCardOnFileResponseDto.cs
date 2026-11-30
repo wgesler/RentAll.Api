@@ -8,7 +8,6 @@ namespace RentAll.Api.Dtos.Reservations.Reservations;
 /// </summary>
 public class ChargeCardOnFileResponseDto
 {
-    /// <summary>Approved, PartiallyApproved, Declined or Error (Number couldn't process the request).</summary>
     public string Status { get; set; } = string.Empty;
     public bool Approved { get; set; }
     public long TransactionId { get; set; }
@@ -17,23 +16,19 @@ public class ChargeCardOnFileResponseDto
     public bool IsPartialApproval { get; set; }
     public Guid? PaymentId { get; set; }
     public string? PaymentCode { get; set; }
-    /// <summary>The card charged, e.g. "Visa ending 0939".</summary>
     public string? CardLabel { get; set; }
+    public decimal ChargeAmount { get; set; }
+    public decimal SurchargePercent { get; set; }
+    public decimal SurchargeAmount { get; set; }
 
-    /// <summary>Number's ErrCode (0 when none).</summary>
     public int NumberCode { get; set; }
-    /// <summary>Number's error text, without the "ERROR:6126:HIGH:" prefix.</summary>
     public string? NumberError { get; set; }
-    /// <summary>Number's response text (RespMsg), e.g. "APPROVED OK1400".</summary>
     public string? NumberResponse { get; set; }
     public string? TxnCode { get; set; }
     public string? AvsResult { get; set; }
     public string? CvvResult { get; set; }
-    /// <summary>What the code means in plain words, when known.</summary>
     public string? CodeMeaning { get; set; }
-    /// <summary>What staff should do next, when known.</summary>
     public string? SuggestedAction { get; set; }
-    /// <summary>A RentAll note, e.g. that the payment couldn't be recorded and must be entered by hand.</summary>
     public string? Message { get; set; }
 
     /// <param name="result">Number's answer to the charge.</param>

@@ -75,17 +75,15 @@ public class AccountingOffice
     public List<BankCard> BankCards { get; set; } = new();
     public List<BankAccount> Banks { get; set; } = new();
 
-    public decimal GetCreditCardFeePercentage(BillingMethod billingMethod)
+    /// <summary>The surcharge percentage for a card type, charged when a card of that type pays an invoice.</summary>
+    public decimal GetCreditCardFeePercentage(CardType cardType)
     {
-        if (!BillingMethodHelper.IsCreditCard(billingMethod))
-            return 0;
-
-        return billingMethod switch
+        return cardType switch
         {
-            BillingMethod.CreditCardVisa => VisaFeePercentage,
-            BillingMethod.CreditCardMc => McFeePercentage,
-            BillingMethod.CreditCardAmex => AmexFeePercentage,
-            BillingMethod.CreditCardDiscover => DiscoverFeePercentage,
+            CardType.Visa => VisaFeePercentage,
+            CardType.MasterCard => McFeePercentage,
+            CardType.AmericanExpress => AmexFeePercentage,
+            CardType.Discover => DiscoverFeePercentage,
             _ => 0
         };
     }

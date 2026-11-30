@@ -126,6 +126,7 @@ namespace RentAll.Api.Controllers
                 contact.ContactBankId = await SyncContactBankAsync(dto.OrganizationId, dto.OfficeId, null, dto.ContactBank);
 
                 var createdContact = await _contactRepository.CreateAsync(contact);
+                await _contactCardStore.SyncDefaultCardAsync(createdContact);
                 var afterLogin = await _contactManager.GenerateLoginForOwnerContact(createdContact, CurrentUser);
                 var response = new ContactResponseDto(afterLogin);
 
@@ -191,6 +192,7 @@ namespace RentAll.Api.Controllers
                 contact.ContactBankId = await SyncContactBankAsync(dto.OrganizationId, dto.OfficeId, existing.ContactBankId, dto.ContactBank);
 
                 var updatedContact = await _contactRepository.UpdateByIdAsync(contact);
+                await _contactCardStore.SyncDefaultCardAsync(updatedContact);
                 var response = new ContactResponseDto(updatedContact);
 
                 response.W9FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(updatedContact.OrganizationId, null, updatedContact.W9Path, ImageType.W9Forms);

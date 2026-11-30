@@ -1510,23 +1510,11 @@ public partial class AccountingManager
             LineNumber = ledgerLines.Count + 1,
             CostCodeId = ResolveDefaultCostCodeId(costCodeById, 0, "Credit Card Surcharge"),
             Amount = surcharge,
-            Description = "Credit Card Surcharge Fee",
+            Description = CreditCardSurchargeDescription,
             LedgerLineDate = ledgerLines[^1].LedgerLineDate
         };
         ApplyTransactionTypeFromCostCode(surchargeLine, costCodeById);
         ledgerLines.Add(surchargeLine);
-    }
-
-    private async Task<decimal> GetCreditCardSurchargePercentageAsync(Reservation reservation)
-    {
-        if (!BillingMethodHelper.IsCreditCard(reservation.BillingMethod))
-            return 0;
-
-        var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
-        if (accountingOffice == null)
-            return 0;
-
-        return accountingOffice.GetCreditCardFeePercentage(reservation.BillingMethod);
     }
 
     private async Task TryAddCompanyMarkupOrReferralLedgerLineAsync(Reservation reservation, List<LedgerLine> ledgerLines, IReadOnlyDictionary<int, CostCode> costCodeById)

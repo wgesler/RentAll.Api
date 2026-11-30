@@ -66,22 +66,27 @@ public class ContactCardStore
     }
 
     /// <summary>
-    /// Saves the card Number kept on file after a payment, as the contact's card. Creates the card
-    /// or replaces the existing one, and links it to the contact.
+    /// Saves the card Number kept on file as one of the contact's cards. A card Number already gave us (same
+    /// consent) is updated; any other card is added. The default only changes when staff choose a new one, except
+    /// that a contact's first card becomes its default so there is always a card to charge.
     /// </summary>
     public async Task<ContactCard> SaveNumberCardAsync(Contact contact, ContactCard numberCard, Guid modifiedBy)
     {
         numberCard.OrganizationId = contact.OrganizationId;
         numberCard.OfficeId = contact.OfficeId;
         numberCard.IsExternallyStored = true;
+        numberCard.ContactId = contact.ContactId;
+
+        var cards = (await _contactRepository.GetContactCardsByContactIdAsync(contact.ContactId, contact.OrganizationId)).ToList();
+        var sameConsent = numberCard.NumberConsentId is > 0
+            ? cards.FirstOrDefault(card => card.NumberConsentId == numberCard.NumberConsentId)
+            : null;
 
         ContactCard saved;
-        var existing = contact.ContactCardId is > 0
-            ? await _contactRepository.GetContactCardByIdAsync(contact.ContactCardId.Value, contact.OrganizationId, contact.OfficeId)
-            : null;
-        if (existing != null)
+        if (sameConsent != null)
         {
-            numberCard.ContactCardId = existing.ContactCardId;
+            numberCard.ContactCardId = sameConsent.ContactCardId;
+            numberCard.OfficeId = sameConsent.OfficeId;
             saved = await _contactRepository.UpdateContactCardByIdAsync(numberCard, null);
         }
         else
@@ -89,13 +94,46 @@ public class ContactCardStore
             saved = await _contactRepository.CreateContactCardAsync(numberCard, null);
         }
 
-        if (contact.ContactCardId != saved.ContactCardId)
+        // The current default may not be linked to the contact yet (cards saved before multiple cards): check the card itself.
+        var hasDefault = contact.ContactCardId is > 0
+            && (cards.Any(card => card.ContactCardId == contact.ContactCardId)
+                || await _contactRepository.GetContactCardByIdAsync(contact.ContactCardId.Value, contact.OrganizationId, contact.OfficeId) != null);
+        if (!hasDefault)
         {
+            await _contactRepository.SetDefaultContactCardAsync(saved.ContactCardId, contact.ContactId, contact.OrganizationId);
             contact.ContactCardId = saved.ContactCardId;
-            contact.ModifiedBy = modifiedBy;
-            await _contactRepository.UpdateByIdAsync(contact);
+            saved.IsDefault = true;
         }
         return saved;
+    }
+
+    /// <summary>
+    /// Keeps the contact's default card linked and flagged after a save that set Contact.ContactCardId directly
+    /// (the contact screen's card fields, intakes).
+    /// </summary>
+    public async Task SyncDefaultCardAsync(Contact contact)
+    {
+        if (contact.ContactCardId is > 0)
+        {
+            await _contactRepository.SetDefaultContactCardAsync(contact.ContactCardId.Value, contact.ContactId, contact.OrganizationId);
+            return;
+        }
+        await PromoteNewestCardAsync(contact);
+    }
+
+    /// <summary>
+    /// After the default card is removed: the newest remaining card becomes the default, or the contact has none.
+    /// </summary>
+    public async Task PromoteNewestCardAsync(Contact contact)
+    {
+        var newest = (await _contactRepository.GetContactCardsByContactIdAsync(contact.ContactId, contact.OrganizationId))
+            .OrderByDescending(card => card.ContactCardId)
+            .FirstOrDefault();
+        if (newest != null)
+        {
+            await _contactRepository.SetDefaultContactCardAsync(newest.ContactCardId, contact.ContactId, contact.OrganizationId);
+            contact.ContactCardId = newest.ContactCardId;
+        }
     }
 
     public static string ExtractLastFour(string? cardNumber)

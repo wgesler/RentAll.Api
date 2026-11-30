@@ -210,7 +210,7 @@ public partial class ReservationController
     /// the same way the invoice list's Apply Payment does. Returns null when it was already recorded
     /// or can't be applied.
     /// </summary>
-    private async Task<Payment?> RecordNumberPaymentAsync(Reservation reservation, NumberPaymentToRecord toRecord)
+    private async Task<Payment?> RecordNumberPaymentAsync(Reservation reservation, NumberPaymentToRecord toRecord, IReadOnlyList<PaymentInvoiceAllocation>? allocations = null)
     {
         if (toRecord.TxId > int.MaxValue)
         {
@@ -263,7 +263,10 @@ public partial class ReservationController
             CreatedBy = toRecord.CreatedBy
         };
 
-        return await _accountingManager.ApplyInvoicePaymentAsync(payment, invoiceIds, null, officeAccess, toRecord.CreatedBy);
+        // Exact per-invoice amounts when the caller split the charge (card surcharges); otherwise oldest first.
+        return allocations is { Count: > 0 }
+            ? await _accountingManager.ApplyInvoicePaymentAsync(payment, null, allocations, officeAccess, toRecord.CreatedBy)
+            : await _accountingManager.ApplyInvoicePaymentAsync(payment, invoiceIds, null, officeAccess, toRecord.CreatedBy);
     }
 
     private async Task<List<Guid>> GetUnpaidInvoiceIdsAsync(Reservation reservation)

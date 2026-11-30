@@ -37,7 +37,8 @@ public partial class ContactRepository
             LastFour = contactCard.LastFour,
             ExpirationDate = contactCard.ExpirationDate,
             NumberConsentId = contactCard.NumberConsentId,
-            IsExternallyStored = contactCard.IsExternallyStored
+            IsExternallyStored = contactCard.IsExternallyStored,
+            ContactId = contactCard.ContactId
         });
 
         if (res == null || !res.Any())
@@ -69,6 +70,30 @@ public partial class ContactRepository
         return ConvertEntityToModel(res.First());
     }
 
+    public async Task<IEnumerable<ContactCard>> GetContactCardsByContactIdAsync(Guid contactId, Guid organizationId)
+    {
+        await using var db = new SqlConnection(_dbConnectionString);
+        var res = await db.DapperProcQueryAsync<ContactCardEntity>("Organization.ContactCard_GetAllByContactId", new
+        {
+            ContactId = contactId,
+            OrganizationId = organizationId
+        });
+
+        return res == null ? [] : res.Select(ConvertEntityToModel).ToList();
+    }
+
+    // Flags the card as the contact's default, clears the others, and points Contact.ContactCardId to it.
+    public async Task SetDefaultContactCardAsync(int contactCardId, Guid contactId, Guid organizationId)
+    {
+        await using var db = new SqlConnection(_dbConnectionString);
+        await db.DapperProcExecuteAsync("Organization.ContactCard_SetDefault", new
+        {
+            ContactCardId = contactCardId,
+            ContactId = contactId,
+            OrganizationId = organizationId
+        });
+    }
+
     public async Task DeleteContactCardByIdAsync(int contactCardId, Guid organizationId, int officeId)
     {
         await using var db = new SqlConnection(_dbConnectionString);
@@ -96,7 +121,9 @@ public partial class ContactRepository
             ExpirationDate = e.ExpirationDate,
             NumberConsentId = e.NumberConsentId,
             IsExternallyStored = e.IsExternallyStored,
-            ChartOfAccountId = e.ChartOfAccountId
+            ChartOfAccountId = e.ChartOfAccountId,
+            ContactId = e.ContactId,
+            IsDefault = e.IsDefault
         };
     }
     #endregion

@@ -220,12 +220,13 @@ public class ExternalPropertyOwnerContactResolver
             cardId = await CreateContactCardAsync(contact.OrganizationId, contact.OfficeId, card);
         }
 
-        if (contact.ContactCardId == cardId)
-            return;
-
-        contact.ContactCardId = cardId;
-        contact.ModifiedBy = currentUser;
-        await _contactRepository.UpdateByIdAsync(contact);
+        if (contact.ContactCardId != cardId)
+        {
+            contact.ContactCardId = cardId;
+            contact.ModifiedBy = currentUser;
+            await _contactRepository.UpdateByIdAsync(contact);
+        }
+        await _contactCardStore.SyncDefaultCardAsync(contact);
     }
 
     private async Task<int> CreateContactCardAsync(Guid organizationId, int officeId, UpsertContactCardDto card)

@@ -6,6 +6,29 @@ namespace RentAll.Api.Controllers;
 public partial class ContactController
 {
     #region Contact Card Get
+    /// <summary>All of the contact's cards, default first, then newest.</summary>
+    [HttpGet("{contactId:guid}/cards")]
+    public async Task<IActionResult> GetContactCardsAsync(Guid contactId)
+    {
+        if (contactId == Guid.Empty)
+            return BadRequest("Contact ID is required");
+
+        try
+        {
+            var contact = await GetAuthorizedContactAsync(contactId);
+            if (contact == null)
+                return NotFound("Contact not found");
+
+            var cards = await _contactRepository.GetContactCardsByContactIdAsync(contact.ContactId, contact.OrganizationId);
+            return Ok(cards.Select(card => new ContactCardResponseDto(card)).ToList());
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting cards for contact {ContactId}", contactId);
+            return ServerError("An error occurred while retrieving the contact's cards");
+        }
+    }
+
     [HttpGet("{contactId:guid}/card/{contactCardId:int}/pan")]
     public async Task<IActionResult> GetContactCardPanAsync(Guid contactId, int contactCardId)
     {
@@ -21,10 +44,7 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            if (contact.ContactCardId != contactCardId)
-                return NotFound("Contact card not found");
-
-            var existing = await _contactRepository.GetContactCardByIdAsync(contactCardId, contact.OrganizationId, contact.OfficeId);
+            var existing = await GetContactsCardAsync(contact, contactCardId);
             if (existing == null)
                 return NotFound("Contact card not found");
 
@@ -64,10 +84,15 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            var created = await CreateContactCardInternalAsync(contact.OrganizationId, contact.OfficeId, dto);
-            contact.ContactCardId = created.ContactCardId;
-            contact.ModifiedBy = CurrentUser;
-            await _contactRepository.UpdateByIdAsync(contact);
+            // Adds a card; it becomes the default only if the contact has none. Make Default changes the default.
+            var created = await CreateContactCardInternalAsync(contact.OrganizationId, contact.OfficeId, dto, contact.ContactId);
+            var hasDefault = contact.ContactCardId is > 0
+                && await _contactRepository.GetContactCardByIdAsync(contact.ContactCardId.Value, contact.OrganizationId, contact.OfficeId) != null;
+            if (!hasDefault)
+            {
+                await _contactRepository.SetDefaultContactCardAsync(created.ContactCardId, contact.ContactId, contact.OrganizationId);
+                created.IsDefault = true;
+            }
             return Ok(new ContactCardResponseDto(created));
         }
         catch (Exception ex)
@@ -104,10 +129,7 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            if (contact.ContactCardId != contactCardId)
-                return NotFound("Contact card not found");
-
-            var existing = await _contactRepository.GetContactCardByIdAsync(contactCardId, contact.OrganizationId, contact.OfficeId);
+            var existing = await GetContactsCardAsync(contact, contactCardId);
             if (existing == null)
                 return NotFound("Contact card not found");
 
@@ -118,6 +140,40 @@ public partial class ContactController
         {
             _logger.LogError(ex, "Error updating contact card {ContactCardId} for contact {ContactId}", contactCardId, contactId);
             return ServerError("An error occurred while updating the contact card");
+        }
+    }
+
+    /// <summary>
+    /// Make Default: the only way the default changes. Flags this card, clears the contact's other cards, and
+    /// points Contact.ContactCardId to it.
+    /// </summary>
+    [HttpPut("{contactId:guid}/card/{contactCardId:int}/default")]
+    public async Task<IActionResult> SetDefaultContactCardAsync(Guid contactId, int contactCardId)
+    {
+        if (contactId == Guid.Empty)
+            return BadRequest("Contact ID is required");
+
+        if (contactCardId <= 0)
+            return BadRequest("Contact card ID is required");
+
+        try
+        {
+            var contact = await GetAuthorizedContactAsync(contactId);
+            if (contact == null)
+                return NotFound("Contact not found");
+
+            var card = await GetContactsCardAsync(contact, contactCardId);
+            if (card == null)
+                return NotFound("Contact card not found");
+
+            await _contactRepository.SetDefaultContactCardAsync(contactCardId, contact.ContactId, contact.OrganizationId);
+            var cards = await _contactRepository.GetContactCardsByContactIdAsync(contact.ContactId, contact.OrganizationId);
+            return Ok(cards.Select(item => new ContactCardResponseDto(item)).ToList());
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error setting default card {ContactCardId} for contact {ContactId}", contactCardId, contactId);
+            return ServerError("An error occurred while setting the default card");
         }
     }
     #endregion
@@ -138,17 +194,19 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            if (contact.ContactCardId != contactCardId)
-                return NotFound("Contact card not found");
-
-            var existing = await _contactRepository.GetContactCardByIdAsync(contactCardId, contact.OrganizationId, contact.OfficeId);
+            var existing = await GetContactsCardAsync(contact, contactCardId);
             if (existing == null)
                 return NotFound("Contact card not found");
 
-            await _contactRepository.DeleteContactCardByIdAsync(contactCardId, contact.OrganizationId, contact.OfficeId);
-            contact.ContactCardId = null;
-            contact.ModifiedBy = CurrentUser;
-            await _contactRepository.UpdateByIdAsync(contact);
+            await _contactRepository.DeleteContactCardByIdAsync(contactCardId, contact.OrganizationId, existing.OfficeId);
+            if (contact.ContactCardId == contactCardId)
+            {
+                // The default was removed: the newest remaining card takes over, or the contact has no card.
+                contact.ContactCardId = null;
+                contact.ModifiedBy = CurrentUser;
+                await _contactRepository.UpdateByIdAsync(contact);
+                await _contactCardStore.PromoteNewestCardAsync(contact);
+            }
             return NoContent();
         }
         catch (Exception ex)
@@ -170,6 +228,15 @@ public partial class ContactController
             : await _contactRepository.GetContactByIdsAsync(contactId, CurrentOrganizationId);
     }
 
+    /// <summary>One of the contact's cards: linked to the contact, or its default (cards saved before multiple cards).</summary>
+    private async Task<ContactCard?> GetContactsCardAsync(Contact contact, int contactCardId)
+    {
+        var card = await _contactRepository.GetContactCardByIdAsync(contactCardId, contact.OrganizationId, contact.OfficeId);
+        if (card == null)
+            return null;
+        return card.ContactId == contact.ContactId || contact.ContactCardId == contactCardId ? card : null;
+    }
+
     private async Task AttachContactCardAsync(ContactResponseDto response, Contact contact)
     {
         if (contact.ContactCardId is not > 0)
@@ -185,9 +252,11 @@ public partial class ContactController
 
     private async Task<int?> ResolveSavedContactCardIdAsync(Guid organizationId, int officeId, int? existingCardId, int? requestedCardId, UpsertContactCardDto? card)
     {
+        // Without card details the default stays as it is: only Make Default changes it, so a stale card ID on the
+        // contact form can't switch it back.
         var cardId = card != null
             ? await SyncContactCardAsync(organizationId, officeId, existingCardId, card)
-            : requestedCardId is > 0 ? requestedCardId : existingCardId is > 0 ? existingCardId : null;
+            : existingCardId is > 0 ? existingCardId : requestedCardId is > 0 ? requestedCardId : null;
 
         if (cardId is not > 0)
             return null;
@@ -231,9 +300,10 @@ public partial class ContactController
     }
 
     // ContactCardStore skips encryption when the office's payment integration is Number.
-    private Task<ContactCard> CreateContactCardInternalAsync(Guid organizationId, int officeId, CreateContactCardDto dto)
+    private Task<ContactCard> CreateContactCardInternalAsync(Guid organizationId, int officeId, CreateContactCardDto dto, Guid? contactId = null)
     {
         var model = dto.ToModel(organizationId, officeId);
+        model.ContactId = contactId;
         return _contactCardStore.CreateAsync(model, model.CardNumber);
     }
 

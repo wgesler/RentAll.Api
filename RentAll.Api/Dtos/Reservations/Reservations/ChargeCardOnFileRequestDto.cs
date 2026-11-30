@@ -1,11 +1,14 @@
 namespace RentAll.Api.Dtos.Reservations.Reservations;
 
-/// <summary>Charge the reservation's saved Number card; staff enter the amount.</summary>
+/// <summary>
+/// Charge one of the tenant's saved Number cards; staff enter the amount (before surcharge) and pick the card.
+/// The card type's surcharge is added on top.
+/// </summary>
 public class ChargeCardOnFileRequestDto
 {
-    /// <summary>From the route; set by the controller.</summary>
     public Guid ReservationId { get; set; }
     public decimal Amount { get; set; }
+    public int? ContactCardId { get; set; }
 
     public (bool IsValid, string? ErrorMessage) IsValid()
     {

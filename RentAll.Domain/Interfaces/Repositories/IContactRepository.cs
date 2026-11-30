@@ -27,6 +27,10 @@ public interface IContactRepository
     Task<ContactCard> CreateContactCardAsync(ContactCard contactCard, byte[]? encryptedCardNumber);
     Task<ContactCard> UpdateContactCardByIdAsync(ContactCard contactCard, byte[]? encryptedCardNumber);
     Task DeleteContactCardByIdAsync(int contactCardId, Guid organizationId, int officeId);
+    /// <summary>The contact's cards, default first, then newest.</summary>
+    Task<IEnumerable<ContactCard>> GetContactCardsByContactIdAsync(Guid contactId, Guid organizationId);
+    /// <summary>Makes the card the contact's default: flags it, clears the others, sets Contact.ContactCardId.</summary>
+    Task SetDefaultContactCardAsync(int contactCardId, Guid contactId, Guid organizationId);
     #endregion
 
     #region ContactBanks
