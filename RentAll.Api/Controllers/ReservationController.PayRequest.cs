@@ -28,7 +28,8 @@ public partial class ReservationController
 
             var office = await _organizationRepository.GetOfficeByIdAsync(reservation!.OfficeId, reservation.OrganizationId);
             var logoUrl = StoragePathBuilder.PublicOfficeLogoUrl(_storageSettings.AzureBlobBaseUrl, reservation.OrganizationId, office?.Name);
-            return Ok(new PayRequestResponseDto(link!, reservation, organization!, office, logoUrl));
+            var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
+            return Ok(new PayRequestResponseDto(link!, reservation, organization!, office, logoUrl, accountingOffice));
         }
         catch (Exception ex)
         {

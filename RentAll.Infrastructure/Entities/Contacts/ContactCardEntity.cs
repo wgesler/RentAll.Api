@@ -16,4 +16,5 @@ public class ContactCardEntity
     public int? ChartOfAccountId { get; set; }
     public Guid? ContactId { get; set; }
     public bool IsDefault { get; set; }
+    public bool DisableSurcharge { get; set; }
 }

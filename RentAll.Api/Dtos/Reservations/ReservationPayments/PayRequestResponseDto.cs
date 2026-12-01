@@ -16,8 +16,13 @@ public class PayRequestResponseDto
     public bool HasCardOnFile { get; set; }
     public bool CardAvailable { get; set; }
     public bool BankAvailable { get; set; }
+    // Credit card surcharge percentages shown in the payment disclosure (0 = no surcharge for that card).
+    public decimal VisaSurchargePercent { get; set; }
+    public decimal MasterCardSurchargePercent { get; set; }
+    public decimal DiscoverSurchargePercent { get; set; }
+    public decimal AmexSurchargePercent { get; set; }
 
-    public PayRequestResponseDto(PaymentLink link, Reservation reservation, Organization organization, Office? office, string? logoUrl)
+    public PayRequestResponseDto(PaymentLink link, Reservation reservation, Organization organization, Office? office, string? logoUrl, AccountingOffice? accountingOffice)
     {
         var referenceNo = office?.UseExternalRefNo == true ? reservation.ExternalRefNo : reservation.ReservationCode;
         ReservationCode = string.IsNullOrWhiteSpace(referenceNo) ? reservation.ReservationCode : referenceNo;
@@ -32,5 +37,9 @@ public class PayRequestResponseDto
         CardAvailable = true;
         // ACH Debit: entered on our page and saved with Number's ACH/Combo (no debit).
         BankAvailable = true;
+        VisaSurchargePercent = accountingOffice?.GetCreditCardFeePercentage(CardType.Visa) ?? 0;
+        MasterCardSurchargePercent = accountingOffice?.GetCreditCardFeePercentage(CardType.MasterCard) ?? 0;
+        DiscoverSurchargePercent = accountingOffice?.GetCreditCardFeePercentage(CardType.Discover) ?? 0;
+        AmexSurchargePercent = accountingOffice?.GetCreditCardFeePercentage(CardType.AmericanExpress) ?? 0;
     }
 }

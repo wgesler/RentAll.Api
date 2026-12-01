@@ -23,4 +23,6 @@ public class ContactCard
     public Guid? ContactId { get; set; }
     /// <summary>The contact's default card (Contact.ContactCardId points to it).</summary>
     public bool IsDefault { get; set; }
+    /// <summary>When true, charging this card adds no credit card surcharge.</summary>
+    public bool DisableSurcharge { get; set; }
 }

@@ -176,6 +176,37 @@ public partial class ContactController
             return ServerError("An error occurred while setting the default card");
         }
     }
+
+    /// <summary>Turns the credit card surcharge off (true) or back on (false) for one card; returns the contact's cards.</summary>
+    [HttpPut("{contactId:guid}/card/{contactCardId:int}/disable-surcharge/{disableSurcharge:bool}")]
+    public async Task<IActionResult> SetContactCardDisableSurchargeAsync(Guid contactId, int contactCardId, bool disableSurcharge)
+    {
+        if (contactId == Guid.Empty)
+            return BadRequest("Contact ID is required");
+
+        if (contactCardId <= 0)
+            return BadRequest("Contact card ID is required");
+
+        try
+        {
+            var contact = await GetAuthorizedContactAsync(contactId);
+            if (contact == null)
+                return NotFound("Contact not found");
+
+            var card = await GetContactsCardAsync(contact, contactCardId);
+            if (card == null)
+                return NotFound("Contact card not found");
+
+            await _contactRepository.SetContactCardDisableSurchargeAsync(contactCardId, contact.OrganizationId, disableSurcharge);
+            var cards = await _contactRepository.GetContactCardsByContactIdAsync(contact.ContactId, contact.OrganizationId);
+            return Ok(cards.Select(item => new ContactCardResponseDto(item)).ToList());
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error setting disable surcharge on card {ContactCardId} for contact {ContactId}", contactCardId, contactId);
+            return ServerError("An error occurred while updating the card");
+        }
+    }
     #endregion
 
     #region Contact Card Delete

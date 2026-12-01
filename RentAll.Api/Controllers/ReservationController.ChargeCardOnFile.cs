@@ -30,13 +30,13 @@ public partial class ReservationController
                     Label = CardLabel(card),
                     CardTypeId = card.CardTypeId,
                     ExpirationDate = card.ExpirationDate,
-                    SurchargePercent = accountingOffice?.GetCreditCardFeePercentage((CardType)card.CardTypeId) ?? 0,
+                    SurchargePercent = card.DisableSurcharge ? 0 : accountingOffice?.GetCreditCardFeePercentage((CardType)card.CardTypeId) ?? 0,
                     IsDefault = card.IsDefault
                 });
             }
 
             // Everything owed, before surcharge: a plan for more than any balance covers every unpaid invoice.
-            var everything = await _accountingManager.PlanCardSurchargeAsync(reservation, decimal.MaxValue / 2, CardType.Visa);
+            var everything = await _accountingManager.PlanCardSurchargeAsync(reservation, decimal.MaxValue / 2, CardType.Visa, disableSurcharge: true);
             response.BalanceDue = everything.ChargeAmount;
             response.Invoices = everything.Items
                 .Select(item => new ChargeCardInvoiceDueDto { InvoiceId = item.InvoiceId, InvoiceCode = item.InvoiceCode, BalanceDue = item.ChargeAmount })
@@ -92,7 +92,7 @@ public partial class ReservationController
             // charged for money that can't be applied.
             if (await ResolveCreditCardPaymentCostCodeAsync(reservation.OrganizationId, reservation.OfficeId) == null)
                 return BadRequest("This office has no active Payment cost code for credit cards.");
-            var plan = await _accountingManager.PlanCardSurchargeAsync(reservation, amount, (CardType)card.CardTypeId);
+            var plan = await _accountingManager.PlanCardSurchargeAsync(reservation, amount, (CardType)card.CardTypeId, card.DisableSurcharge);
             if (plan.Items.Count == 0)
                 return BadRequest("This reservation has no unpaid invoices to apply the charge to.");
 

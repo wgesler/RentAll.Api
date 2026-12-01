@@ -14,6 +14,7 @@ public class ContactCardResponseDto
     public bool IsExternallyStored { get; set; }
     /// <summary>The contact's default card, used for charges when the reservation has none of its own.</summary>
     public bool IsDefault { get; set; }
+    public bool DisableSurcharge { get; set; }
 
     public ContactCardResponseDto(ContactCard card)
     {
@@ -28,5 +29,6 @@ public class ContactCardResponseDto
         HasNumberConsent = card.NumberConsentId is > 0;
         IsExternallyStored = card.IsExternallyStored;
         IsDefault = card.IsDefault;
+        DisableSurcharge = card.DisableSurcharge;
     }
 }

@@ -38,7 +38,8 @@ public partial class AccountingManager
             return null;
 
         var card = await _contactRepository.GetContactCardByIdAsync(contact.ContactCardId.Value, contact.OrganizationId, contact.OfficeId);
-        return card == null ? null : (CardType)card.CardTypeId;
+        // A card with its surcharge turned off gets no estimate either.
+        return card == null || card.DisableSurcharge ? null : (CardType)card.CardTypeId;
     }
 
     /// <summary>
@@ -46,10 +47,11 @@ public partial class AccountingManager
     /// each invoice's share. Reads only: nothing changes until <see cref="ApplyCardSurchargePlanAsync"/>.
     /// An invoice's creation-time surcharge doesn't count toward what it owes, because the charge replaces it.
     /// </summary>
-    public async Task<CardSurchargePlan> PlanCardSurchargeAsync(Reservation reservation, decimal amount, CardType cardType)
+    public async Task<CardSurchargePlan> PlanCardSurchargeAsync(Reservation reservation, decimal amount, CardType cardType, bool disableSurcharge = false)
     {
         var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
-        var plan = new CardSurchargePlan { SurchargePercent = accountingOffice?.GetCreditCardFeePercentage(cardType) ?? 0 };
+        // Checked first: a card with its surcharge turned off is never surcharged.
+        var plan = new CardSurchargePlan { SurchargePercent = disableSurcharge ? 0 : accountingOffice?.GetCreditCardFeePercentage(cardType) ?? 0 };
 
         var invoices = await _accountingRepository.GetInvoicesAsync(new InvoiceGetCriteria
         {

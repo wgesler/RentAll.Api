@@ -31,6 +31,7 @@ public interface IContactRepository
     Task<IEnumerable<ContactCard>> GetContactCardsByContactIdAsync(Guid contactId, Guid organizationId);
     /// <summary>Makes the card the contact's default: flags it, clears the others, sets Contact.ContactCardId.</summary>
     Task SetDefaultContactCardAsync(int contactCardId, Guid contactId, Guid organizationId);
+    Task SetContactCardDisableSurchargeAsync(int contactCardId, Guid organizationId, bool disableSurcharge);
     #endregion
 
     #region ContactBanks

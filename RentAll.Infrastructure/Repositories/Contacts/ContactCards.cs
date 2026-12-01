@@ -94,6 +94,17 @@ public partial class ContactRepository
         });
     }
 
+    public async Task SetContactCardDisableSurchargeAsync(int contactCardId, Guid organizationId, bool disableSurcharge)
+    {
+        await using var db = new SqlConnection(_dbConnectionString);
+        await db.DapperProcExecuteAsync("Organization.ContactCard_SetDisableSurcharge", new
+        {
+            ContactCardId = contactCardId,
+            OrganizationId = organizationId,
+            DisableSurcharge = disableSurcharge
+        });
+    }
+
     public async Task DeleteContactCardByIdAsync(int contactCardId, Guid organizationId, int officeId)
     {
         await using var db = new SqlConnection(_dbConnectionString);
@@ -123,7 +134,8 @@ public partial class ContactRepository
             IsExternallyStored = e.IsExternallyStored,
             ChartOfAccountId = e.ChartOfAccountId,
             ContactId = e.ContactId,
-            IsDefault = e.IsDefault
+            IsDefault = e.IsDefault,
+            DisableSurcharge = e.DisableSurcharge
         };
     }
     #endregion
