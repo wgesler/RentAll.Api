@@ -70,6 +70,7 @@ public class OfficeCreateDto
     public int? AdministrativeFeeCcId { get; set; }
     public int? SecurityDepositCcId { get; set; }
     public int? SecurityDepositWaiverCcId { get; set; }
+    public int? CreditCardSurchargeCcId { get; set; }
     public string? QuotePreface { get; set; }
     public string? QuoteSuffix { get; set; }
     public string? QuoteDisclaimer { get; set; }
@@ -160,6 +161,9 @@ public class OfficeCreateDto
         if (SecurityDepositWaiverCcId.HasValue && SecurityDepositWaiverCcId.Value <= 0)
             return (false, "SecurityDepositWaiverCcId must be greater than 0 when provided");
 
+        if (CreditCardSurchargeCcId.HasValue && CreditCardSurchargeCcId.Value <= 0)
+            return (false, "CreditCardSurchargeCcId must be greater than 0 when provided");
+
         if (!Enum.IsDefined(typeof(IRSMethodType), IrsMethodTypeId))
             return (false, $"Invalid IrsMethodTypeId value: {IrsMethodTypeId}");
 
@@ -242,6 +246,7 @@ public class OfficeCreateDto
             AdministrativeFeeCcId = AdministrativeFeeCcId,
             SecurityDepositCcId = SecurityDepositCcId,
             SecurityDepositWaiverCcId = SecurityDepositWaiverCcId,
+            CreditCardSurchargeCcId = CreditCardSurchargeCcId,
             QuotePreface = QuotePreface,
             QuoteSuffix = QuoteSuffix,
             QuoteDisclaimer = QuoteDisclaimer,

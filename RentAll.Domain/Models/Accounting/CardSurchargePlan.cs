@@ -7,6 +7,7 @@ namespace RentAll.Domain.Models;
 public class CardSurchargePlan
 {
     public decimal SurchargePercent { get; set; }
+    public int SurchargeCostCodeId { get; set; }
     public List<CardSurchargePlanItem> Items { get; set; } = new();
     public decimal ChargeAmount => Items.Sum(item => item.ChargeAmount);
     public decimal SurchargeAmount => Items.Sum(item => item.SurchargeAmount);

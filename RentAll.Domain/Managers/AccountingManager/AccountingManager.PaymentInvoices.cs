@@ -1504,11 +1504,17 @@ public partial class AccountingManager
         if (surcharge == 0)
             return;
 
+        // No Credit Card Surcharge cost code set on the office: leave the estimate off rather than fail the invoice.
+        // The card charge adds the surcharge (and refuses to charge until the cost code is set).
+        var surchargeCostCodeId = await GetCreditCardSurchargeCostCodeIdAsync(reservation.OrganizationId, reservation.OfficeId);
+        if (surchargeCostCodeId is not > 0)
+            return;
+
         var surchargeLine = new LedgerLine
         {
             ReservationId = reservation.ReservationId,
             LineNumber = ledgerLines.Count + 1,
-            CostCodeId = ResolveDefaultCostCodeId(costCodeById, 0, "Credit Card Surcharge"),
+            CostCodeId = surchargeCostCodeId.Value,
             Amount = surcharge,
             Description = CreditCardSurchargeDescription,
             LedgerLineDate = ledgerLines[^1].LedgerLineDate

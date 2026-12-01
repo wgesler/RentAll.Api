@@ -72,6 +72,7 @@ public class OfficeEntity
     public int? AdministrativeFeeCcId { get; set; }
     public int? SecurityDepositCcId { get; set; }
     public int? SecurityDepositWaiverCcId { get; set; }
+    public int? CreditCardSurchargeCcId { get; set; }
 
     public string? QuotePreface { get; set; }
     public string? QuoteSuffix { get; set; }

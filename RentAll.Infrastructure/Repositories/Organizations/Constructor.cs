@@ -123,6 +123,7 @@ public partial class OrganizationRepository : IOrganizationRepository
             AdministrativeFeeCcId = e.AdministrativeFeeCcId,
             SecurityDepositCcId = e.SecurityDepositCcId,
             SecurityDepositWaiverCcId = e.SecurityDepositWaiverCcId,
+            CreditCardSurchargeCcId = e.CreditCardSurchargeCcId,
             QuotePreface = e.QuotePreface,
             QuoteSuffix = e.QuoteSuffix,
             QuoteDisclaimer = e.QuoteDisclaimer,

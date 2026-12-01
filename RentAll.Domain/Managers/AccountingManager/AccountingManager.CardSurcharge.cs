@@ -85,6 +85,13 @@ public partial class AccountingManager
             });
             remaining -= share;
         }
+
+        if (plan.SurchargeAmount != 0)
+        {
+            // Checked before the card is charged: a surcharge line can't be saved without its cost code.
+            plan.SurchargeCostCodeId = await GetCreditCardSurchargeCostCodeIdAsync(reservation.OrganizationId, reservation.OfficeId)
+                ?? throw new InvalidOperationException("This office charges a credit card surcharge but has no Credit Card Surcharge cost code set on the office. Set it before charging the card.");
+        }
         return plan;
     }
 
@@ -95,7 +102,9 @@ public partial class AccountingManager
     public async Task ApplyCardSurchargePlanAsync(Reservation reservation, CardSurchargePlan plan, string cardLabel, Guid currentUser)
     {
         var costCodeById = await LoadCostCodeByOfficeIdAsync(reservation.OrganizationId, reservation.OfficeId);
-        var surchargeCostCodeId = ResolveDefaultCostCodeId(costCodeById, 0, "Credit Card Surcharge");
+        var surchargeCostCodeId = plan.SurchargeCostCodeId > 0
+            ? plan.SurchargeCostCodeId
+            : await GetCreditCardSurchargeCostCodeIdAsync(reservation.OrganizationId, reservation.OfficeId) ?? 0;
         var today = DateOnly.FromDateTime(DateTime.Today);
 
         foreach (var item in plan.Items)
@@ -117,7 +126,6 @@ public partial class AccountingManager
                 {
                     InvoiceId = invoice.InvoiceId,
                     ReservationId = reservation.ReservationId,
-                    LineNumber = invoice.LedgerLines.Count == 0 ? 1 : invoice.LedgerLines.Max(line => line.LineNumber) + 1,
                     CostCodeId = surchargeCostCodeId,
                     Amount = item.SurchargeAmount,
                     Description = $"{CreditCardSurchargeDescription} ({plan.SurchargePercent:0.##}% {cardLabel})".Trim(),
@@ -129,10 +137,33 @@ public partial class AccountingManager
                 invoice.LedgerLines.Add(surchargeLine);
             }
 
+            // Charges first (the new surcharge after them), then payment lines; renumbered 1..n.
+            // Saving moves renumbered lines through temporary numbers, so the shift can't collide.
+            var orderedLines = invoice.LedgerLines
+                .OrderBy(line => line.PaymentId is { } paymentId && paymentId != Guid.Empty ? 1 : 0)
+                .ThenBy(line => line.LedgerLineId == Guid.Empty ? int.MaxValue : line.LineNumber)
+                .ToList();
+            for (var index = 0; index < orderedLines.Count; index++)
+                orderedLines[index].LineNumber = index + 1;
+            invoice.LedgerLines = orderedLines;
+
             invoice.TotalAmount = invoice.TotalAmount - removed.Sum(line => line.Amount) + item.SurchargeAmount;
             invoice.ModifiedBy = currentUser;
             await UpdateInvoiceAsync(invoice);
         }
+    }
+
+    /// <summary>The office's Credit Card Surcharge cost code (Office.CreditCardSurchargeCcId), when set and active.</summary>
+    private async Task<int?> GetCreditCardSurchargeCostCodeIdAsync(Guid organizationId, int officeId)
+    {
+        var office = await _organizationRepository.GetOfficeByIdAsync(officeId, organizationId);
+        if (office?.CreditCardSurchargeCcId is not > 0)
+            return null;
+
+        var costCodeById = await LoadCostCodeByOfficeIdAsync(organizationId, officeId);
+        return costCodeById.TryGetValue(office.CreditCardSurchargeCcId.Value, out var costCode) && costCode.IsActive
+            ? costCode.CostCodeId
+            : null;
     }
 
     // The surcharge line added when the invoice was created (exact description, not paid by a payment line).
