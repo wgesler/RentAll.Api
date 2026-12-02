@@ -312,7 +312,7 @@ public partial class ReservationController
         }
         catch (NumberSessionExpiredException ex)
         {
-            _logger.LogWarning("[EasyPay SessionRejected] OfficeId={OfficeId} ErrCode={ErrCode}; authenticating again", officeId, ex.ErrCode);
+            _logger.LogWarning("[Number SessionRejected] OfficeId={OfficeId} ErrCode={ErrCode}; authenticating again", officeId, ex.ErrCode);
             session = await GetStoredNumberSessionAsync(organization, officeId, forceRefresh: true, cancellationToken);
             return await call(session);
         }

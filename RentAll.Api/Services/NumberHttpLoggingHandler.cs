@@ -42,7 +42,7 @@ public class NumberHttpLoggingHandler : DelegatingHandler
         var requestBody = request.Content == null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         var url = request.RequestUri?.ToString() ?? string.Empty;
         var action = ResolveAction(request.RequestUri);
-        _logger.LogError("[EasyPay {Action}Request] {Method} {Url} Request={Request}", action, request.Method.Method, url, Mask(requestBody));
+        _logger.LogError("[Number {Action}Request] {Method} {Url} Request={Request}", action, request.Method.Method, url, Mask(requestBody));
         var watch = Stopwatch.StartNew();
 
         HttpResponseMessage response;
@@ -52,7 +52,7 @@ public class NumberHttpLoggingHandler : DelegatingHandler
         }
         catch (Exception ex)
         {
-            _logger.LogError("[EasyPay {Action}Failed] No response after {ElapsedMs}ms: {Error}", action, watch.ElapsedMilliseconds, ex.Message);
+            _logger.LogError("[Number {Action}Failed] No response after {ElapsedMs}ms: {Error}", action, watch.ElapsedMilliseconds, ex.Message);
             throw;
         }
 
@@ -64,7 +64,7 @@ public class NumberHttpLoggingHandler : DelegatingHandler
             responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
         }
 
-        _logger.LogError("[EasyPay {Action}Response] {Status} {ElapsedMs}ms Response={Response}", action, (int)response.StatusCode, watch.ElapsedMilliseconds, Mask(responseBody));
+        _logger.LogError("[Number {Action}Response] {Status} {ElapsedMs}ms Response={Response}", action, (int)response.StatusCode, watch.ElapsedMilliseconds, Mask(responseBody));
         return response;
     }
 

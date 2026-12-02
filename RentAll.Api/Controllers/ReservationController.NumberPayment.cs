@@ -21,13 +21,13 @@ public partial class ReservationController
     [HttpPost("external/number-payment/{reservationId:guid}")]
     public async Task<IActionResult> ReceiveNumberCardSaved(Guid reservationId)
     {
-        _logger.LogError("[EasyPay CardSavedNotificationReceived] ReservationId={ReservationId} Method={Method} Query={Query}",
+        _logger.LogError("[Number CardSavedNotificationReceived] ReservationId={ReservationId} Method={Method} Query={Query}",
             reservationId, Request.Method, Request.QueryString.Value);
 
         var consentId = await ReadNumberConsentIdAsync();
         if (consentId <= 0)
         {
-            _logger.LogError("[EasyPay CardSavedNotificationInvalid] ReservationId={ReservationId} Reason=NoCID", reservationId);
+            _logger.LogError("[Number CardSavedNotificationInvalid] ReservationId={ReservationId} Reason=NoCID", reservationId);
             return Ok();
         }
 
@@ -37,7 +37,7 @@ public partial class ReservationController
             var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId);
             if (reservation == null)
             {
-                _logger.LogError("[EasyPay CardSavedNotificationReservationNotFound] ReservationId={ReservationId} ConsentID={ConsentId}", reservationId, consentId);
+                _logger.LogError("[Number CardSavedNotificationReservationNotFound] ReservationId={ReservationId} ConsentID={ConsentId}", reservationId, consentId);
                 return Ok();
             }
 
@@ -89,7 +89,7 @@ public partial class ReservationController
             var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId);
             if (reservation == null)
             {
-                _logger.LogError("[EasyPay CardFormReturnReservationNotFound] ReservationId={ReservationId}", reservationId);
+                _logger.LogError("[Number CardFormReturnReservationNotFound] ReservationId={ReservationId}", reservationId);
                 result.Outcome = "Reservation not found";
                 return result;
             }
@@ -105,7 +105,7 @@ public partial class ReservationController
             if (consentId > 0)
                 outcome = await ReceiveNumberConsentAsync(organization, reservation, consentId);
             else
-                result.Outcome = "EasyPay sent no CID";
+                result.Outcome = "Number sent no CID";
 
             if (outcome != null)
                 result.Outcome = outcome is ObjectResult objectResult
@@ -172,24 +172,24 @@ public partial class ReservationController
         HttpContext.Items[NumberConsentItemKey] = consent;
         if (consent == null)
         {
-            _logger.LogError("[EasyPay PaymentNotVerified] ConsentID={ConsentId} Reason=ConsentNotFoundAtNumber", consentId);
+            _logger.LogError("[Number PaymentNotVerified] ConsentID={ConsentId} Reason=ConsentNotFoundAtNumber", consentId);
             return BadRequest("Saved card could not be verified");
         }
 
-        _logger.LogInformation("[EasyPay ConsentDetail] ConsentID={ConsentId} IsEnabled={IsEnabled} RPGUID={RpGuid} CustomerRefID={CustomerRefId} CardType={CardType} LastFour={LastFour} Exp={Exp}",
+        _logger.LogInformation("[Number ConsentDetail] ConsentID={ConsentId} IsEnabled={IsEnabled} RPGUID={RpGuid} CustomerRefID={CustomerRefId} CardType={CardType} LastFour={LastFour} Exp={Exp}",
             consent.Id, consent.IsEnabled, consent.RpGuid, consent.CustomerRefId, consent.CardType, consent.LastFour, consent.ExpDate);
 
         // Number's sample consent has a blank RPGUID, so a blank one is accepted; a different one is not.
         if (!string.IsNullOrWhiteSpace(consent.RpGuid)
             && !(Guid.TryParse(consent.RpGuid, out var consentGuid) && consentGuid == reservation.ReservationId))
         {
-            _logger.LogError("[EasyPay PaymentNotVerified] ConsentID={ConsentId} Reason=ReservationMismatch ConsentRPGUID={ConsentRpGuid} ReservationId={ReservationId}",
+            _logger.LogError("[Number PaymentNotVerified] ConsentID={ConsentId} Reason=ReservationMismatch ConsentRPGUID={ConsentRpGuid} ReservationId={ReservationId}",
                 consent.Id, consent.RpGuid, reservation.ReservationId);
             return BadRequest("Saved card does not match the reservation");
         }
         if (!consent.IsEnabled)
         {
-            _logger.LogError("[EasyPay ConsentDisabled] ConsentID={ConsentId} ReservationId={ReservationId}", consent.Id, reservation.ReservationId);
+            _logger.LogError("[Number ConsentDisabled] ConsentID={ConsentId} ReservationId={ReservationId}", consent.Id, reservation.ReservationId);
             return Ok();
         }
 
@@ -214,7 +214,7 @@ public partial class ReservationController
     {
         if (toRecord.TxId > int.MaxValue)
         {
-            _logger.LogError("[EasyPay PaymentNotRecorded] TxID={TxId} Reason=TxIdTooLarge", toRecord.TxId);
+            _logger.LogError("[Number PaymentNotRecorded] TxID={TxId} Reason=TxIdTooLarge", toRecord.TxId);
             return null;
         }
         var numberTxId = (int)toRecord.TxId;
@@ -225,7 +225,7 @@ public partial class ReservationController
         var duplicate = existing.FirstOrDefault(p => p.NumberTxId == numberTxId);
         if (duplicate != null)
         {
-            _logger.LogInformation("[EasyPay PaymentAlreadyRecorded] TxID={TxId} PaymentId={PaymentId}", numberTxId, duplicate.PaymentId);
+            _logger.LogInformation("[Number PaymentAlreadyRecorded] TxID={TxId} PaymentId={PaymentId}", numberTxId, duplicate.PaymentId);
             return null;
         }
 
@@ -234,14 +234,14 @@ public partial class ReservationController
             : await ResolveCreditCardPaymentCostCodeAsync(reservation.OrganizationId, reservation.OfficeId);
         if (costCode == null)
         {
-            _logger.LogError("[EasyPay PaymentNotRecorded] TxID={TxId} ReservationId={ReservationId} Reason=NoPaymentCostCode PaymentType={PaymentType}", numberTxId, reservation.ReservationId, toRecord.PaymentType);
+            _logger.LogError("[Number PaymentNotRecorded] TxID={TxId} ReservationId={ReservationId} Reason=NoPaymentCostCode PaymentType={PaymentType}", numberTxId, reservation.ReservationId, toRecord.PaymentType);
             return null;
         }
 
         var invoiceIds = await GetUnpaidInvoiceIdsAsync(reservation);
         if (invoiceIds.Count == 0)
         {
-            _logger.LogError("[EasyPay PaymentNotRecorded] TxID={TxId} ReservationId={ReservationId} Amount={Amount} Reason=NoUnpaidInvoices", numberTxId, reservation.ReservationId, toRecord.ApprovedAmount);
+            _logger.LogError("[Number PaymentNotRecorded] TxID={TxId} ReservationId={ReservationId} Amount={Amount} Reason=NoUnpaidInvoices", numberTxId, reservation.ReservationId, toRecord.ApprovedAmount);
             return null;
         }
 
@@ -290,7 +290,7 @@ public partial class ReservationController
             return;
         if (consentId > int.MaxValue)
         {
-            _logger.LogError("[EasyPay ConsentNotSaved] ConsentID={ConsentId} Reason=ConsentIdTooLarge", consentId);
+            _logger.LogError("[Number ConsentNotSaved] ConsentID={ConsentId} Reason=ConsentIdTooLarge", consentId);
             return;
         }
         if (reservation.NumberConsentId == (int)consentId)
@@ -301,12 +301,12 @@ public partial class ReservationController
             reservation.NumberConsentId = (int)consentId;
             reservation.ModifiedBy = SystemUserId;
             await _reservationRepository.UpdateByIdAsync(reservation);
-            _logger.LogInformation("[EasyPay ConsentSaved] ReservationId={ReservationId} ConsentID={ConsentId}", reservation.ReservationId, consentId);
+            _logger.LogInformation("[Number ConsentSaved] ReservationId={ReservationId} ConsentID={ConsentId}", reservation.ReservationId, consentId);
         }
         catch (Exception ex)
         {
             // The rest still runs; the card on file can be set again later.
-            _logger.LogError(ex, "[EasyPay ConsentNotSaved] ReservationId={ReservationId} ConsentID={ConsentId}", reservation.ReservationId, consentId);
+            _logger.LogError(ex, "[Number ConsentNotSaved] ReservationId={ReservationId} ConsentID={ConsentId}", reservation.ReservationId, consentId);
         }
     }
 
@@ -325,13 +325,13 @@ public partial class ReservationController
             var contact = contactId == Guid.Empty ? null : await _contactRepository.GetContactByIdAsync(contactId);
             if (contact == null || contact.OrganizationId != reservation.OrganizationId)
             {
-                _logger.LogError("[EasyPay CardNotSaved] ConsentID={ConsentId} ReservationId={ReservationId} Reason=NoContact", consentId, reservation.ReservationId);
+                _logger.LogError("[Number CardNotSaved] ConsentID={ConsentId} ReservationId={ReservationId} Reason=NoContact", consentId, reservation.ReservationId);
                 return;
             }
 
             var cardTypeId = MapNumberCardType(card.CardType);
             if (cardTypeId == null)
-                _logger.LogWarning("[EasyPay CardTypeUnknown] ConsentID={ConsentId} CardType={CardType}; saved as Visa", consentId, card.CardType);
+                _logger.LogWarning("[Number CardTypeUnknown] ConsentID={ConsentId} CardType={CardType}; saved as Visa", consentId, card.CardType);
 
             var name = string.Join(' ', new[] { card.FirstName, card.LastName }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim()));
 
@@ -345,13 +345,13 @@ public partial class ReservationController
             }, SystemUserId);
 
             HttpContext.Items[NumberCardItemKey] = saved.ContactCardId;
-            _logger.LogError("[EasyPay CardSaved] ConsentID={ConsentId} ContactId={ContactId} ContactCardId={ContactCardId}",
+            _logger.LogError("[Number CardSaved] ConsentID={ConsentId} ContactId={ContactId} ContactCardId={ContactCardId}",
                 consentId, contact.ContactId, saved.ContactCardId);
         }
         catch (Exception ex)
         {
             // The token is still on the reservation; the card can be saved again later.
-            _logger.LogError(ex, "[EasyPay CardNotSaved] ConsentID={ConsentId} ReservationId={ReservationId}", consentId, reservation.ReservationId);
+            _logger.LogError(ex, "[Number CardNotSaved] ConsentID={ConsentId} ReservationId={ReservationId}", consentId, reservation.ReservationId);
         }
     }
 

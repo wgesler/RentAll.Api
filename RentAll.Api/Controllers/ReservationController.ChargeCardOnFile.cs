@@ -85,7 +85,7 @@ public partial class ReservationController
             if (card == null)
                 return BadRequest(dto.ContactCardId is > 0
                     ? "That card isn't on file for this reservation's tenant."
-                    : "This reservation's tenant has no card on file from EasyPay.");
+                    : "This reservation's tenant has no card on file from Number.");
             var cardLabel = CardLabel(card);
 
             // Check everything needed to record the payment before charging, so a card is never
@@ -121,7 +121,7 @@ public partial class ReservationController
 
             if (!result.Approved)
             {
-                _logger.LogError("[EasyPay ChargeDeclined] ReservationId={ReservationId} ContactCardId={ContactCardId} ConsentID={ConsentId} Amount={Amount} TxID={TxId} ErrCode={ErrCode} Message={Message}",
+                _logger.LogError("[Number ChargeDeclined] ReservationId={ReservationId} ContactCardId={ContactCardId} ConsentID={ConsentId} Amount={Amount} TxID={TxId} ErrCode={ErrCode} Message={Message}",
                     reservation.ReservationId, card.ContactCardId, card.NumberConsentId, total, result.TxId, result.ErrCode, result.Message);
                 // A decline is a normal answer, not a failed request: the dialog shows Number's code and message.
                 return Ok(WithPlan(new ChargeCardOnFileResponseDto(result, total, 0, cardLabel)));
@@ -133,9 +133,9 @@ public partial class ReservationController
                 : result.IsPartialApproval ? 0 : total;
             if (approved <= 0)
             {
-                _logger.LogError("[EasyPay ChargeNotRecorded] ReservationId={ReservationId} TxID={TxId} Reason=ApprovedAmountUnclear", reservation.ReservationId, result.TxId);
+                _logger.LogError("[Number ChargeNotRecorded] ReservationId={ReservationId} TxID={TxId} Reason=ApprovedAmountUnclear", reservation.ReservationId, result.TxId);
                 return Ok(WithPlan(new ChargeCardOnFileResponseDto(result, total, approved, cardLabel,
-                    message: $"EasyPay approved transaction {result.TxId} but did not report the approved amount. Record the payment by hand.")));
+                    message: $"Number approved transaction {result.TxId} but did not report the approved amount. Record the payment by hand.")));
             }
 
             var isPartialApproval = result.IsPartialApproval || approved < total;
@@ -149,33 +149,33 @@ public partial class ReservationController
                     // Approved in full: put this card's surcharge on each invoice, then apply the payment to match exactly.
                     await _accountingManager.ApplyCardSurchargePlanAsync(reservation, plan, cardLabel, CurrentUser);
                     var allocations = plan.Items
-                        .Select(item => new PaymentInvoiceAllocation { InvoiceId = item.InvoiceId, Amount = item.ChargeAmount + item.SurchargeAmount, Description = $"EasyPay card on file charge {cardLabel} (TxID {result.TxId})" })
+                        .Select(item => new PaymentInvoiceAllocation { InvoiceId = item.InvoiceId, Amount = item.ChargeAmount + item.SurchargeAmount, Description = $"Number card on file charge {cardLabel} (TxID {result.TxId})" })
                         .ToList();
                     payment = await RecordNumberPaymentAsync(reservation, new NumberPaymentToRecord(
                         result.TxId, approved, total, false, cardLabel, result.TxnCode,
-                        "EasyPay card on file charge", CurrentUser), allocations);
+                        "Number card on file charge", CurrentUser), allocations);
                 }
                 else
                 {
                     // Partly approved: the invoices keep their surcharges; the payment is applied oldest first.
                     payment = await RecordNumberPaymentAsync(reservation, new NumberPaymentToRecord(
                         result.TxId, approved, total, true, cardLabel, result.TxnCode,
-                        "EasyPay card on file charge", CurrentUser));
-                    note = $"EasyPay approved {approved:0.00} of {total:0.00}. The invoices' surcharges were not changed; adjust them by hand if needed.";
+                        "Number card on file charge", CurrentUser));
+                    note = $"Number approved {approved:0.00} of {total:0.00}. The invoices' surcharges were not changed; adjust them by hand if needed.";
                 }
             }
             catch (Exception recordEx)
             {
-                _logger.LogError(recordEx, "[EasyPay ChargeNotRecorded] ReservationId={ReservationId} TxID={TxId} Approved={Approved} Reason={Reason}",
+                _logger.LogError(recordEx, "[Number ChargeNotRecorded] ReservationId={ReservationId} TxID={TxId} Approved={Approved} Reason={Reason}",
                     reservation.ReservationId, result.TxId, approved, recordEx.Message);
                 payment = null;
-                note = $"EasyPay approved transaction {result.TxId} for {approved:0.00}, but the payment could not be recorded ({recordEx.Message}). Record it by hand.";
+                note = $"Number approved transaction {result.TxId} for {approved:0.00}, but the payment could not be recorded ({recordEx.Message}). Record it by hand.";
             }
 
             var response = WithPlan(new ChargeCardOnFileResponseDto(result, total, approved, cardLabel, payment,
-                payment == null ? (note ?? $"EasyPay approved transaction {result.TxId} for {approved:0.00}, but the payment could not be recorded. Record it by hand.") : note));
+                payment == null ? (note ?? $"Number approved transaction {result.TxId} for {approved:0.00}, but the payment could not be recorded. Record it by hand.") : note));
 
-            _logger.LogError("[EasyPay CardCharged] ReservationId={ReservationId} TxID={TxId} ContactCardId={ContactCardId} Charges={Charges} Surcharge={Surcharge} Requested={Requested} Approved={Approved} PaymentId={PaymentId}",
+            _logger.LogError("[Number CardCharged] ReservationId={ReservationId} TxID={TxId} ContactCardId={ContactCardId} Charges={Charges} Surcharge={Surcharge} Requested={Requested} Approved={Approved} PaymentId={PaymentId}",
                 reservation.ReservationId, result.TxId, card.ContactCardId, plan.ChargeAmount, plan.SurchargeAmount, total, approved, payment?.PaymentId);
             return Ok(response);
         }

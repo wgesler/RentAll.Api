@@ -56,7 +56,7 @@ public class NumberService : INumberService
         }
         catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            _logger.LogError(ex, "[EasyPay AuthenticateNoResponse]");
+            _logger.LogError(ex, "[Number AuthenticateNoResponse]");
             throw new InvalidOperationException("Number could not be reached.", ex);
         }
 
@@ -66,13 +66,13 @@ public class NumberService : INumberService
 
         if (!result.FunctionOk)
         {
-            _logger.LogError("[EasyPay AuthenticateRejected] ErrCode={ErrCode} ErrMsg={ErrMsg}", result.ErrCode, result.ErrMsg);
+            _logger.LogError("[Number AuthenticateRejected] ErrCode={ErrCode} ErrMsg={ErrMsg}", result.ErrCode, result.ErrMsg);
             throw new InvalidOperationException(string.IsNullOrWhiteSpace(result.ErrMsg) ? $"Number Authenticate failed ({result.ErrCode})." : result.ErrMsg);
         }
 
         if (!result.AuthSuccess || string.IsNullOrWhiteSpace(result.SessKey))
         {
-            _logger.LogError("[EasyPay AuthenticateDeclined] RespMsg={RespMsg}", result.RespMsg);
+            _logger.LogError("[Number AuthenticateDeclined] RespMsg={RespMsg}", result.RespMsg);
             throw new InvalidOperationException(string.IsNullOrWhiteSpace(result.RespMsg) ? "Number Authenticate was declined." : result.RespMsg);
         }
 
@@ -116,24 +116,24 @@ public class NumberService : INumberService
         }
         catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            _logger.LogError(ex, "[EasyPay CreateCardFormNoResponse] Body={Body}", requestJson);
+            _logger.LogError(ex, "[Number CreateCardFormNoResponse] Body={Body}", requestJson);
             throw new InvalidOperationException("Number could not be reached.", ex);
         }
 
         var result = body?.PaymentInitResult;
         if (result == null)
         {
-            _logger.LogError("[EasyPay CreateCardFormEmptyResponse] Body={Body}", requestJson);
+            _logger.LogError("[Number CreateCardFormEmptyResponse] Body={Body}", requestJson);
             throw new InvalidOperationException("Number PayForm Init returned an empty response.");
         }
         if (NumberSessionExpiredException.IsSessionError(result.ErrCode))
         {
-            _logger.LogError("[EasyPay CreateCardFormSessionRejected] ErrCode={ErrCode} ErrMsg={ErrMsg}", result.ErrCode, result.ErrMsg);
+            _logger.LogError("[Number CreateCardFormSessionRejected] ErrCode={ErrCode} ErrMsg={ErrMsg}", result.ErrCode, result.ErrMsg);
             throw new NumberSessionExpiredException(result.ErrCode, result.ErrMsg);
         }
         if (!result.FunctionOk || string.IsNullOrWhiteSpace(result.PaymentUrl))
         {
-            _logger.LogError("[EasyPay CreateCardFormRejected] FunctionOk={FunctionOk} ErrCode={ErrCode} ErrMsg={ErrMsg} RespMsg={RespMsg} Body={Body}", result.FunctionOk, result.ErrCode, result.ErrMsg, result.RespMsg, requestJson);
+            _logger.LogError("[Number CreateCardFormRejected] FunctionOk={FunctionOk} ErrCode={ErrCode} ErrMsg={ErrMsg} RespMsg={RespMsg} Body={Body}", result.FunctionOk, result.ErrCode, result.ErrMsg, result.RespMsg, requestJson);
             var message = string.IsNullOrWhiteSpace(result.ErrMsg) ? result.RespMsg : result.ErrMsg;
             throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? $"Number PayForm Init failed ({result.ErrCode})." : message);
         }
@@ -186,7 +186,7 @@ public class NumberService : INumberService
             throw new NumberSessionExpiredException(result.ErrCode, result.ErrMsg);
         if (result == null || !result.FunctionOk || result.ConsentAnnual == null)
         {
-            _logger.LogError("[EasyPay GetConsentNotFound] ConsentID={ConsentId} ErrCode={ErrCode} ErrMsg={ErrMsg}", consentId, result?.ErrCode, result?.ErrMsg);
+            _logger.LogError("[Number GetConsentNotFound] ConsentID={ConsentId} ErrCode={ErrCode} ErrMsg={ErrMsg}", consentId, result?.ErrCode, result?.ErrMsg);
             return null;
         }
 
@@ -235,7 +235,7 @@ public class NumberService : INumberService
         if (NumberSessionExpiredException.IsSessionError(result.ErrCode))
             throw new NumberSessionExpiredException(result.ErrCode, result.ErrMsg);
 
-        _logger.LogInformation("[EasyPay ChargeStoredCardResult] ConsentID={ConsentId} Requested={Requested} FunctionOk={FunctionOk} TxApproved={TxApproved} TxID={TxId} Approved={Approved} Authorized={Authorized} Partial={Partial} ErrCode={ErrCode} RespMsg={RespMsg}",
+        _logger.LogInformation("[Number ChargeStoredCardResult] ConsentID={ConsentId} Requested={Requested} FunctionOk={FunctionOk} TxApproved={TxApproved} TxID={TxId} Approved={Approved} Authorized={Authorized} Partial={Partial} ErrCode={ErrCode} RespMsg={RespMsg}",
             charge.ConsentId, charge.Amount, result.FunctionOk, result.TxApproved, result.TxID, result.ApprovedAmounts?.TotalAmt, result.ResponseAuthorizedAmount, result.IsPartialApproval, result.ErrCode, result.RespMsg);
 
         return new NumberStoredCardChargeResult

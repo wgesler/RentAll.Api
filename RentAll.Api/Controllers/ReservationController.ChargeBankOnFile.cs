@@ -34,7 +34,7 @@ public partial class ReservationController
 
             var (consentId, bankLabel) = await ResolveBankOnFileAsync(reservation);
             if (consentId is not > 0)
-                return BadRequest("This reservation's tenant has no bank account saved with EasyPay.");
+                return BadRequest("This reservation's tenant has no bank account saved with Number.");
 
             // Check everything needed to record the payment before debiting, so an account is never debited for
             // money that can't be applied.
@@ -48,7 +48,7 @@ public partial class ReservationController
 
             if (!result.Approved)
             {
-                _logger.LogError("[EasyPay BankChargeDeclined] ReservationId={ReservationId} ConsentID={ConsentId} Amount={Amount} TxID={TxId} ErrCode={ErrCode} Message={Message}",
+                _logger.LogError("[Number BankChargeDeclined] ReservationId={ReservationId} ConsentID={ConsentId} Amount={Amount} TxID={TxId} ErrCode={ErrCode} Message={Message}",
                     reservation.ReservationId, consentId, amount, result.TxId, result.ErrCode, result.Message);
                 // A decline is a normal answer, not a failed request: the dialog shows Number's code and message.
                 return Ok(new ChargeCardOnFileResponseDto(result, amount, 0, bankLabel));
@@ -56,11 +56,11 @@ public partial class ReservationController
 
             var payment = await RecordNumberPaymentAsync(reservation, new NumberPaymentToRecord(
                 result.TxId, amount, amount, false, bankLabel, result.TxnCode,
-                "EasyPay ACH debit", CurrentUser, PaymentType.Ach));
+                "Number ACH debit", CurrentUser, PaymentType.Ach));
             var response = new ChargeCardOnFileResponseDto(result, amount, amount, bankLabel, payment,
-                payment == null ? $"EasyPay accepted ACH debit {result.TxId} for {amount:0.00}, but the payment could not be recorded. Record it by hand." : null);
+                payment == null ? $"Number accepted ACH debit {result.TxId} for {amount:0.00}, but the payment could not be recorded. Record it by hand." : null);
 
-            _logger.LogError("[EasyPay BankAccountCharged] ReservationId={ReservationId} TxID={TxId} Amount={Amount} PaymentId={PaymentId}",
+            _logger.LogError("[Number BankAccountCharged] ReservationId={ReservationId} TxID={TxId} Amount={Amount} PaymentId={PaymentId}",
                 reservation.ReservationId, result.TxId, amount, payment?.PaymentId);
             return Ok(response);
         }

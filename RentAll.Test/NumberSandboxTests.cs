@@ -9,24 +9,24 @@ using Xunit.Abstractions;
 namespace RentAll.Test;
 
 /// <summary>
-/// Live calls to the EasyPay sandbox, the same calls staff trigger by hand: authenticate, open the Save Card form,
+/// Live calls to the Number sandbox, the same calls staff trigger by hand: authenticate, open the Save Card form,
 /// read a saved card, charge it, save a bank account and debit it.
-/// Turned on and off with EasyPaySandboxTests:Enabled in RentAll.Api/appsettings.Development.json (off when the sandbox is down).
+/// Turned on and off with NumberSandboxTests:Enabled in RentAll.Api/appsettings.Development.json (off when the sandbox is down).
 /// </summary>
-public class EasyPaySandboxTests(ITestOutputHelper output)
+public class NumberSandboxTests(ITestOutputHelper output)
 {
     private const decimal TestAmount = 1.00m;
 
-    [EasyPaySandboxFact]
+    [NumberSandboxFact]
     public async Task Authenticate_ReturnsSession()
     {
         var session = await CreateSessionAsync();
 
-        Assert.False(string.IsNullOrWhiteSpace(session.SessKey), "EasyPay returned no session key.");
-        Assert.True(session.MerchId > 0, "EasyPay returned no merchant id.");
+        Assert.False(string.IsNullOrWhiteSpace(session.SessKey), "Number returned no session key.");
+        Assert.True(session.MerchId > 0, "Number returned no merchant id.");
     }
 
-    [EasyPaySandboxFact]
+    [NumberSandboxFact]
     public async Task CreateCardForm_ReturnsFormUrl()
     {
         var session = await CreateSessionAsync();
@@ -45,13 +45,13 @@ public class EasyPaySandboxTests(ITestOutputHelper output)
             Zip = "80202"
         });
 
-        Assert.True(Uri.TryCreate(payFormUrl, UriKind.Absolute, out _), $"EasyPay returned no form URL: '{payFormUrl}'.");
+        Assert.True(Uri.TryCreate(payFormUrl, UriKind.Absolute, out _), $"Number returned no form URL: '{payFormUrl}'.");
     }
 
     // First Data test cards: Visa 4005 5200 0000 0939, MasterCard 5405 0011 1111 1116,
     // Discover 6011 2087 0111 1117, Amex 3759 8765 4111 116. Each is saved once through the Save Card form;
-    // its consent id (the CID EasyPay returns) goes in EasyPaySandboxTests:CardConsentIds.
-    [EasyPaySandboxTheory]
+    // its consent id (the CID Number returns) goes in NumberSandboxTests:CardConsentIds.
+    [NumberSandboxTheory]
     [InlineData("Visa", "0939")]
     [InlineData("MasterCard", "1116")]
     [InlineData("Discover", "1117")]
@@ -68,7 +68,7 @@ public class EasyPaySandboxTests(ITestOutputHelper output)
         Assert.Equal(lastFour, consent.LastFour);
     }
 
-    [EasyPaySandboxTheory]
+    [NumberSandboxTheory]
     [InlineData("Visa")]
     [InlineData("MasterCard")]
     [InlineData("Discover")]
@@ -88,13 +88,13 @@ public class EasyPaySandboxTests(ITestOutputHelper output)
         });
 
         Assert.True(result.Approved, $"{cardType} charge declined: ErrCode={result.ErrCode} Message={result.Message} ErrMsg={result.ErrMsg}");
-        Assert.True(result.TxId > 0, "EasyPay returned no transaction id.");
-        Assert.False(string.IsNullOrWhiteSpace(result.TxnCode), "EasyPay returned no approval code.");
+        Assert.True(result.TxId > 0, "Number returned no transaction id.");
+        Assert.False(string.IsNullOrWhiteSpace(result.TxnCode), "Number returned no approval code.");
     }
 
     // First Data partial authorization test card (exp 12/28): Discover 6011 2087 0333 1119 asks $1169.10 and gets $584.55.
     // The partial Visa (4005 5717 0222 2222) declines the $0 card check, so it can't be saved as a card on file.
-    [EasyPaySandboxTheory]
+    [NumberSandboxTheory]
     [InlineData("Discover", "1169.10", "584.55")]
     public async Task ChargePartialAuthCard_IsPartiallyApproved(string cardType, string requested, string expectedApproved)
     {
@@ -110,24 +110,24 @@ public class EasyPaySandboxTests(ITestOutputHelper output)
         Assert.Equal(decimal.Parse(expectedApproved), approved);
     }
 
-    [EasyPaySandboxFact]
+    [NumberSandboxFact]
     public async Task DebitSavedBankAccount_IsApproved()
     {
         Assert.True(Sandbox.BankConsentId > 0,
-            "Set EasyPaySandboxTests:BankConsentId in appsettings.Development.json to the consent id of the saved test bank account.");
+            "Set NumberSandboxTests:BankConsentId in appsettings.Development.json to the consent id of the saved test bank account.");
 
         var session = await CreateSessionAsync();
         var debit = await Service.ChargeBankAccountAsync(session, Sandbox.BankConsentId, TestAmount);
 
         Assert.True(debit.Approved, $"Debit declined: ErrCode={debit.ErrCode} Message={debit.Message} ErrMsg={debit.ErrMsg}");
-        Assert.True(debit.TxId > 0, "EasyPay returned no transaction id.");
+        Assert.True(debit.TxId > 0, "Number returned no transaction id.");
     }
 
-    [EasyPaySandboxFact]
+    [NumberSandboxFact]
     public async Task SaveBankAccount_ThenDebit_IsApproved()
     {
         Assert.False(string.IsNullOrWhiteSpace(Sandbox.RoutingNumber) || string.IsNullOrWhiteSpace(Sandbox.AccountNumber),
-            "Set EasyPaySandboxTests:RoutingNumber and AccountNumber (the sandbox test bank account) in appsettings.Development.json.");
+            "Set NumberSandboxTests:RoutingNumber and AccountNumber (the sandbox test bank account) in appsettings.Development.json.");
 
         var session = await CreateSessionAsync();
         var saved = await Service.CreateAchConsentAsync(session, new NumberAchConsentRequest
@@ -148,7 +148,7 @@ public class EasyPaySandboxTests(ITestOutputHelper output)
         var debit = await Service.ChargeBankAccountAsync(session, saved.ConsentId, TestAmount);
 
         Assert.True(debit.Approved, $"Debit declined: ErrCode={debit.ErrCode} Message={debit.Message} ErrMsg={debit.ErrMsg}");
-        Assert.True(debit.TxId > 0, "EasyPay returned no transaction id.");
+        Assert.True(debit.TxId > 0, "Number returned no transaction id.");
     }
 
     private static Task<NumberStoredCardChargeResult> ChargeAsync(NumberSession session, long consentId, decimal amount)
@@ -193,7 +193,7 @@ public class EasyPaySandboxTests(ITestOutputHelper output)
         // Where the app sends the payer back after saving a card (the pay-response page).
         public string PayResponseUrl => $"{(NumberSettings.PaymentPagesBaseUrl ?? "http://localhost:4100").TrimEnd('/')}/payments/pay-response/sandbox-test";
 
-        public const string OffMessage = "EasyPay sandbox tests are off. Set EasyPaySandboxTests:Enabled to true in RentAll.Api/appsettings.Development.json to run them.";
+        public const string OffMessage = "Number sandbox tests are off. Set NumberSandboxTests:Enabled to true in RentAll.Api/appsettings.Development.json to run them.";
 
         public static SandboxSettings Load()
         {
@@ -205,7 +205,7 @@ public class EasyPaySandboxTests(ITestOutputHelper output)
             using var development = Parse(path);
             using var baseSettings = FindSettings("appsettings.json") is { } basePath ? Parse(basePath) : null;
             var root = development.RootElement;
-            var tests = root.TryGetProperty("EasyPaySandboxTests", out var t) ? t : default;
+            var tests = root.TryGetProperty("NumberSandboxTests", out var t) ? t : default;
             var number = root.TryGetProperty("NumberSettings", out var n) ? n : default;
             var baseNumber = baseSettings != null && baseSettings.RootElement.TryGetProperty("NumberSettings", out var b) ? b : default;
             string? Setting(string name) => Read(number, name) ?? Read(baseNumber, name);
@@ -238,7 +238,7 @@ public class EasyPaySandboxTests(ITestOutputHelper output)
         {
             long consentId = 0;
             Assert.True(ConsentIds.TryGetValue(group, out var ids) && ids.TryGetValue(cardType, out consentId) && consentId > 0,
-                $"Set EasyPaySandboxTests:{group}:{cardType} in appsettings.Development.json to the consent id of the saved {cardType} test card.");
+                $"Set NumberSandboxTests:{group}:{cardType} in appsettings.Development.json to the consent id of the saved {cardType} test card.");
             return consentId;
         }
 
@@ -282,21 +282,21 @@ public class EasyPaySandboxTests(ITestOutputHelper output)
     }
 }
 
-/// <summary>Skipped unless EasyPaySandboxTests:Enabled is true in RentAll.Api/appsettings.Development.json.</summary>
-internal sealed class EasyPaySandboxFactAttribute : FactAttribute
+/// <summary>Skipped unless NumberSandboxTests:Enabled is true in RentAll.Api/appsettings.Development.json.</summary>
+internal sealed class NumberSandboxFactAttribute : FactAttribute
 {
-    public EasyPaySandboxFactAttribute()
+    public NumberSandboxFactAttribute()
     {
-        if (!EasyPaySandboxTests.SandboxSettings.Load().Enabled)
-            Skip = EasyPaySandboxTests.SandboxSettings.OffMessage;
+        if (!NumberSandboxTests.SandboxSettings.Load().Enabled)
+            Skip = NumberSandboxTests.SandboxSettings.OffMessage;
     }
 }
 
-internal sealed class EasyPaySandboxTheoryAttribute : TheoryAttribute
+internal sealed class NumberSandboxTheoryAttribute : TheoryAttribute
 {
-    public EasyPaySandboxTheoryAttribute()
+    public NumberSandboxTheoryAttribute()
     {
-        if (!EasyPaySandboxTests.SandboxSettings.Load().Enabled)
-            Skip = EasyPaySandboxTests.SandboxSettings.OffMessage;
+        if (!NumberSandboxTests.SandboxSettings.Load().Enabled)
+            Skip = NumberSandboxTests.SandboxSettings.OffMessage;
     }
 }

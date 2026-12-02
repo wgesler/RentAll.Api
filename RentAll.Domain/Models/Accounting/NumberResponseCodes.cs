@@ -44,11 +44,11 @@ public static class NumberResponseCodes
         [963] = ("The payment network is unavailable.", "Try again later."),
 
         // Number API errors seen in testing.
-        [5030] = ("The EasyPay session expired.", "Try again; RentAll signs in again automatically."),
-        [5050] = ("The EasyPay session was rejected (the server's address changed).", "Try again; RentAll signs in again automatically."),
-        [6046] = ("EasyPay could not find this saved card as an annual consent.", "This card was saved as a subscription consent; see below."),
-        [6126] = ("This saved card can't be charged this way: EasyPay only charges annual consents here, and this card was saved as a subscription consent.", "Contact EasyPay: subscription consents need a different charge method."),
-        [7123] = ("EasyPay rejected a date in the request.", "Contact support."),
+        [5030] = ("The Number session expired.", "Try again; RentAll signs in again automatically."),
+        [5050] = ("The Number session was rejected (the server's address changed).", "Try again; RentAll signs in again automatically."),
+        [6046] = ("Number could not find this saved card as an annual consent.", "This card was saved as a subscription consent; see below."),
+        [6126] = ("This saved card can't be charged this way: Number only charges annual consents here, and this card was saved as a subscription consent.", "Contact Number: subscription consents need a different charge method."),
+        [7123] = ("Number rejected a date in the request.", "Contact support."),
     };
 
     /// <summary>The meaning and suggested action for an Number ErrCode, or null when we don't know it.</summary>

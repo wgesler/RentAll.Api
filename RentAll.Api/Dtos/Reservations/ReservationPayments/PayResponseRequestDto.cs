@@ -22,7 +22,7 @@ public class PayResponseRequestDto
         if (TxId < 0 || ConsentId < 0)
             return (false, "TXID and CID cannot be negative.");
         if (TxId == 0 && ConsentId == 0)
-            return (false, "EasyPay sent no TXID or CID.");
+            return (false, "Number sent no TXID or CID.");
         return (true, null);
     }
 }

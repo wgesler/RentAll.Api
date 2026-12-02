@@ -83,7 +83,7 @@ public partial class ReservationController
     public async Task<IActionResult> ReceivePayResponse(string token, [FromQuery(Name = "TXID")] string? txId = null, [FromQuery(Name = "CID")] string? consentId = null)
     {
         // Read as text: the Save Card on File form returns a blank TXID (no transaction at $0), which a number parameter rejects.
-        _logger.LogError("[EasyPay CardFormReturned] Query={Query}", Request.QueryString.Value);
+        _logger.LogError("[Number CardFormReturned] Query={Query}", Request.QueryString.Value);
         var request = new PayResponseRequestDto(token, ParseNumberId(txId), ParseNumberId(consentId));
         var (isValid, errorMessage) = request.IsValid();
         if (!isValid)
@@ -163,7 +163,7 @@ public partial class ReservationController
                 session => _numberService.CreateAchConsentAsync(session, ach, HttpContext.RequestAborted), HttpContext.RequestAborted);
             if (!result.Saved || result.ConsentId > int.MaxValue)
             {
-                _logger.LogError("[EasyPay BankAccountNotSaved] ReservationId={ReservationId} ErrCode={ErrCode} ErrMsg={ErrMsg} RespMsg={RespMsg}",
+                _logger.LogError("[Number BankAccountNotSaved] ReservationId={ReservationId} ErrCode={ErrCode} ErrMsg={ErrMsg} RespMsg={RespMsg}",
                     reservation.ReservationId, result.ErrCode, result.ErrMsg, result.RespMsg);
                 return Ok(new PayRequestAchResponseDto(result));
             }
@@ -187,7 +187,7 @@ public partial class ReservationController
                 ? await _contactBankStore.SaveAsync(contact, bank, dto.AccountDigits, link!.CreatedBy)
                 : await _contactBankStore.UpsertAsync(reservation.OrganizationId, reservation.OfficeId, null, bank, dto.AccountDigits);
             await _accountingRepository.CompletePaymentLinkByTokenAsync(link!.Token);
-            _logger.LogError("[EasyPay BankAccountSaved] ReservationId={ReservationId} ConsentID={ConsentId} AccountLast4={AccountLast4}",
+            _logger.LogError("[Number BankAccountSaved] ReservationId={ReservationId} ConsentID={ConsentId} AccountLast4={AccountLast4}",
                 reservation.ReservationId, saved.NumberConsentId, saved.LastFour);
             return Ok(new PayRequestAchResponseDto(saved));
         }
