@@ -294,7 +294,7 @@ public partial class MaintenanceRepository
         var workOrderCodeLookup = await BuildWorkOrderCodeLookupAsync(db, transaction, receipt, splits);
         foreach (var split in splits)
         {
-            var workOrderId = ResolveSplitWorkOrderId(split, existing: null, workOrderCodeLookup);
+            var workOrderId = ResolveSplitWorkOrderId(split, workOrderCodeLookup);
             var chartOfAccountId = split.ChartOfAccountId is > 0 ? split.ChartOfAccountId : null;
             var propertyId = NormalizeSplitPropertyId(split.PropertyId);
             await db.DapperProcQueryAsync<ReceiptSplitEntity>("Maintenance.ReceiptSplit_Add", new
@@ -338,14 +338,9 @@ public partial class MaintenanceRepository
             return;
 
         var workOrderCodeLookup = await BuildWorkOrderCodeLookupAsync(db, transaction, receipt, splitsToSync);
-        var currentById = currentSplits.ToDictionary(split => split.ReceiptSplitId);
-
         foreach (var split in splitsToSync)
         {
-            var existing = split.ReceiptSplitId > 0 && currentById.TryGetValue(split.ReceiptSplitId, out var match)
-                ? match
-                : null;
-            var workOrderId = ResolveSplitWorkOrderId(split, existing, workOrderCodeLookup);
+            var workOrderId = ResolveSplitWorkOrderId(split, workOrderCodeLookup);
             var chartOfAccountId = split.ChartOfAccountId is > 0 ? split.ChartOfAccountId : null;
             var propertyId = NormalizeSplitPropertyId(split.PropertyId);
 
@@ -406,14 +401,10 @@ public partial class MaintenanceRepository
         !split.WorkOrderId.HasValue
         && (!string.IsNullOrWhiteSpace(split.WorkOrderCode) || !string.IsNullOrWhiteSpace(split.WorkOrder));
 
-    private static bool HasWorkOrderFieldPresence(ReceiptSplit split) =>
-        split.WorkOrderId.HasValue
-        || split.WorkOrderCode is not null
-        || split.WorkOrder is not null;
-
+    // Saves exactly what was sent: the split's WorkOrderId, else its work order code, else no work order.
+    // Never falls back to the split's saved work order, so removing a work order from a split sticks.
     private static Guid? ResolveSplitWorkOrderId(
         ReceiptSplit incoming,
-        ReceiptSplit? existing,
         Dictionary<string, Guid> workOrderCodeLookup)
     {
         if (incoming.WorkOrderId.HasValue)
@@ -427,10 +418,7 @@ public partial class MaintenanceRepository
             && workOrderCodeLookup.TryGetValue(codeToResolve, out var resolvedWorkOrderId))
             return resolvedWorkOrderId;
 
-        if (HasWorkOrderFieldPresence(incoming))
-            return null;
-
-        return existing?.WorkOrderId;
+        return null;
     }
 
     private static Guid? NormalizeSplitPropertyId(Guid? propertyId) =>

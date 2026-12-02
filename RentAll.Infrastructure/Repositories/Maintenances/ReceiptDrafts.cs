@@ -317,7 +317,7 @@ public partial class MaintenanceRepository
         var workOrderCodeLookup = await BuildWorkOrderCodeLookupForDraftAsync(db, transaction, draft, splits);
         foreach (var split in splits)
         {
-            var workOrderId = ResolveSplitWorkOrderId(split, existing: null, workOrderCodeLookup);
+            var workOrderId = ResolveSplitWorkOrderId(split, workOrderCodeLookup);
             var chartOfAccountId = split.ChartOfAccountId is > 0 ? split.ChartOfAccountId : null;
             var propertyId = NormalizeSplitPropertyId(split.PropertyId);
             await db.DapperProcQueryAsync<ReceiptSplitEntity>("Maintenance.ReceiptDraftSplit_Add", new
@@ -361,14 +361,9 @@ public partial class MaintenanceRepository
             return;
 
         var workOrderCodeLookup = await BuildWorkOrderCodeLookupForDraftAsync(db, transaction, draft, splitsToSync);
-        var currentById = currentSplits.ToDictionary(split => split.ReceiptSplitId);
-
         foreach (var split in splitsToSync)
         {
-            var existing = split.ReceiptSplitId > 0 && currentById.TryGetValue(split.ReceiptSplitId, out var match)
-                ? match
-                : null;
-            var workOrderId = ResolveSplitWorkOrderId(split, existing, workOrderCodeLookup);
+            var workOrderId = ResolveSplitWorkOrderId(split, workOrderCodeLookup);
             var chartOfAccountId = split.ChartOfAccountId is > 0 ? split.ChartOfAccountId : null;
             var propertyId = NormalizeSplitPropertyId(split.PropertyId);
 
