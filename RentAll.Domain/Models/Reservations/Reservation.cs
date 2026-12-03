@@ -51,11 +51,17 @@ public class Reservation
     public decimal PetSecurityDeposit { get; set; }
     public int NumberOfPets { get; set; }
     public string? PetDescription { get; set; }
+    /// <summary>Corporate reservation with Tenant Incidentals: the pet charges go on the tenant's invoice.</summary>
+    public bool TenantPaysPets { get; set; }
     public bool MaidService { get; set; }
     public decimal MaidServiceFee { get; set; }
+    /// <summary>Not stored: set on the copy of the reservation that builds the tenant's invoice.</summary>
+    public bool IsTenantBillingCopy { get; set; }
     public FrequencyType Frequency { get; set; }
     public DateOnly MaidStartDate { get; set; }
     public Guid? MaidUserId { get; set; }
+    /// <summary>Corporate reservation with Tenant Incidentals: the maid service goes on the tenant's invoice.</summary>
+    public bool TenantPaysMaid { get; set; }
     public bool ReferralFee { get; set; }
     public ReferralMethodType ReferralMethod { get; set; }
     public decimal ReferralPercentage { get; set; }
@@ -63,6 +69,9 @@ public class Reservation
     public decimal Taxes { get; set; }
     public string? Notes { get; set; }
     public List<ExtraFeeLine> ExtraFeeLines { get; set; } = new List<ExtraFeeLine>();
+
+    /// <summary>A member-by-member copy (lists are shared; replace them on the copy rather than editing them).</summary>
+    public Reservation ShallowCopy() => (Reservation)MemberwiseClone();
     public bool AllowExtensions { get; set; }
     public bool BilledToEmployer { get; set; }
     public bool CollapseCharges { get; set; }

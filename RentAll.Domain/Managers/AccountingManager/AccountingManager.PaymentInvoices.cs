@@ -167,6 +167,10 @@ public partial class AccountingManager
         return ledgerLines;
     }
 
+    /// <summary>Get Charges for the tenant's invoice on a Corporate reservation with Tenant Incidentals.</summary>
+    public Task<List<LedgerLine>> CreateTenantLedgerLinesForReservationAsync(Reservation reservation, TenantIncidentals tenantIncidentals, DateOnly invoiceDate, DateOnly startDate, DateOnly endDate)
+        => CreateLedgerLinesForReservationIdAsync(TenantIncidentalsInvoiceRule.BuildTenantBillingReservation(reservation, tenantIncidentals), invoiceDate, startDate, endDate);
+
     private void ApplyMissingDefaultCostCodesFromOfficeCostCodes(IReadOnlyDictionary<int, CostCode> costCodeById)
     {
         // Same pattern as ApplyBillingCostCodesAsync / escrow COA resolvers:
@@ -248,6 +252,8 @@ public partial class AccountingManager
 
     public List<LedgerLine> GetLedgerLinesByReservationIdAsync(Reservation reservation, DateOnly startDate, DateOnly endDate, int rentalCostCodeId)
     {
+        // Tenant Incidentals: the company's invoice leaves off what the reservation marks Tenant Pays.
+        reservation = TenantIncidentalsInvoiceRule.BuildCompanyBillingReservation(reservation);
         var lineItems = new List<LedgerLine>();
         var lineNumber = 1;
 
@@ -442,10 +448,11 @@ public partial class AccountingManager
             lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Pet Fee", Amount = petFee, Quantity = perPet ? reservation.NumberOfPets : 1, Unit = LedgerLineUnit.None, Rate = perPet ? reservation.PetFee : petFee, CostCodeId = PET_FEE_EXPENSE_COST_CODE });
         }
 
-        // We add the one-time fees up front
+        // We add the one-time fees up front. A one-time fee with a Start Date is billed on the invoice whose period holds
+        // that date instead (AddExtraFeeLines).
         foreach (var extraFeeLine in reservation.ExtraFeeLines)
         {
-            if (extraFeeLine.FeeFrequency == FrequencyType.OneTime)
+            if (extraFeeLine.FeeFrequency == FrequencyType.OneTime && extraFeeLine.StartDate == null)
                 lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = $"{extraFeeLine.FeeDescription}", Amount = extraFeeLine.FeeAmount, Quantity = 1, Unit = LedgerLineUnit.None, Rate = extraFeeLine.FeeAmount, CostCodeId = extraFeeLine.CostCodeId });
         }
     }
@@ -608,13 +615,40 @@ public partial class AccountingManager
 
     private void AddExtraFeeLines(ExtraFeeLine extraFeeLine, DateOnly startDate, DateOnly endDate, int requestedYear, int startDateMonth, bool isProratedMonth, int days, List<LedgerLine> lines, ref int lineNumber)
     {
-        if (extraFeeLine.FeeFrequency == FrequencyType.OneTime)
-            return;
-
         if (startDate > endDate)
             return;
 
-        var fees = CountScheduledOccurrences(startDate, startDate, endDate, extraFeeLine.FeeFrequency);
+        if (extraFeeLine.FeeFrequency == FrequencyType.OneTime)
+        {
+            // One Time with a Start Date: on the invoice whose period holds the date, dated on the line.
+            // One Time without one is billed up front with the first month's lines.
+            if (extraFeeLine.StartDate is { } oneTimeDate && oneTimeDate >= startDate && oneTimeDate <= endDate)
+            {
+                lines.Add(new LedgerLine
+                {
+                    LineNumber = lineNumber++,
+                    Description = $"{extraFeeLine.FeeDescription} ({oneTimeDate:MM'/'dd})",
+                    Amount = extraFeeLine.FeeAmount,
+                    Quantity = 1,
+                    Unit = LedgerLineUnit.None,
+                    Rate = extraFeeLine.FeeAmount,
+                    CostCodeId = extraFeeLine.CostCodeId
+                });
+            }
+            return;
+        }
+
+        // Recurring with a Start Date: counted from that date, like maid service from Maid Start Date.
+        var scheduleStart = startDate;
+        if (extraFeeLine.StartDate is { } feeStart && feeStart > startDate)
+        {
+            if (feeStart > endDate)
+                return;
+            scheduleStart = feeStart;
+            days = endDate.DayNumber - feeStart.DayNumber + 1;
+        }
+
+        var fees = CountScheduledOccurrences(scheduleStart, scheduleStart, endDate, extraFeeLine.FeeFrequency);
         if (fees <= 0)
             return;
 
@@ -991,6 +1025,8 @@ public partial class AccountingManager
         IReadOnlyDictionary<int, CostCode> costCodeById,
         int rentalCostCodeId)
     {
+        // The tenant's invoices (Tenant Incidentals) do not cover the company's nights.
+        reservationInvoices = reservationInvoices.Where(invoice => !TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation)).ToList();
         var billingMonth = billedRow.MonthStart;
         var periodStart = billedRow.PeriodStart;
         var periodEnd = billedRow.PeriodEnd;
@@ -1109,6 +1145,8 @@ public partial class AccountingManager
         int? rentalCostCodeId = null,
         int rentalDaysAlreadyBilledInMonth = 0)
     {
+        // Tenant Incidentals: the company's invoice leaves off what the reservation marks Tenant Pays.
+        reservation = TenantIncidentalsInvoiceRule.BuildCompanyBillingReservation(reservation);
         if (costCodeById == null)
         {
             await CreateDefaultCostCodeAsync(reservation.OrganizationId, reservation.OfficeId);
@@ -1265,6 +1303,9 @@ public partial class AccountingManager
         var total = 0;
         foreach (var invoice in invoices)
         {
+            // The tenant's invoice (Tenant Incidentals) bills the same nights at the tenant's rent: not company billed days.
+            if (TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation))
+                continue;
             var referenceYear = invoice.AccountingPeriod != default ? invoice.AccountingPeriod.Year : invoice.InvoiceDate.Year;
             total += CountRentalDays(invoice.LedgerLines, reservation, billingMonth, referenceYear);
         }
@@ -1511,7 +1552,13 @@ public partial class AccountingManager
         if (NormalizeOptionalGuid(invoice.ReservationId) is { } reservationId)
         {
             var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, invoice.OrganizationId);
-            if (reservation != null)
+            if (reservation != null && TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation))
+            {
+                // The tenant's invoice (Tenant Incidentals) is addressed to the tenant, not the company.
+                var tenant = await _contactRepository.GetContactByIdsAsync(invoice.ContactId!.Value, invoice.OrganizationId);
+                name = tenant == null ? null : ResolveInvoiceResponsibleContactName(tenant, ReservationType.Individual);
+            }
+            else if (reservation != null)
                 name = await ResolveInvoiceRecipientNameAsync(invoice.OrganizationId, reservation);
         }
         else if (NormalizeOptionalGuid(invoice.ContactId) is { } contactId)
@@ -1626,6 +1673,9 @@ public partial class AccountingManager
 
         var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, invoice.OrganizationId);
         if (reservation == null)
+            return;
+        // The tenant's invoice (Tenant Incidentals) never carries the company's markup or referral.
+        if (TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation))
             return;
 
         var costCodeById = await LoadCostCodeByOfficeIdAsync(invoice.OrganizationId, invoice.OfficeId);
@@ -1962,6 +2012,9 @@ public partial class AccountingManager
         StripReferralLinesFromMainInvoiceAndAdjustTotal(mainInvoice);
 
         var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, mainInvoice.OrganizationId);
+        // The tenant's invoice (Tenant Incidentals) has no referral: the company's invoice carries it.
+        if (reservation != null && TenantIncidentalsInvoiceRule.IsTenantInvoice(mainInvoice, reservation))
+            return;
         if (reservation == null
             || !ReservationHasReferralFee(reservation)
             || reservation.ReferralMethod != ReferralMethodType.SeparateInvoice)
@@ -2214,6 +2267,13 @@ public partial class AccountingManager
         if (IsReferralSeparateInvoiceDocument(mainInvoice))
         {
             LogReferralBillSyncSkipped(mainInvoice, "ReferralOnlyInvoice");
+            return (false, false);
+        }
+
+        var tenantCheckReservation = await _reservationRepository.GetReservationByIdAsync(reservationId, mainInvoice.OrganizationId);
+        if (tenantCheckReservation != null && TenantIncidentalsInvoiceRule.IsTenantInvoice(mainInvoice, tenantCheckReservation))
+        {
+            LogReferralBillSyncSkipped(mainInvoice, "TenantIncidentalsInvoice");
             return (false, false);
         }
 

@@ -722,7 +722,7 @@ public partial class AccountingManager
             if (IsFirstInvoiceRentAccountFee(line.Description))
                 continue;
 
-            if (extraFeeDescriptions.Contains(line.Description))
+            if (IsExtraFeeLineDescription(extraFeeDescriptions, line.Description))
                 continue;
 
             if (occurrenceExtraDescriptions.Contains(line.Description))
@@ -736,6 +736,11 @@ public partial class AccountingManager
                 yield return line;
         }
     }
+
+    /// <summary>An extra fee's line: its description, or (One Time with a Start Date) its description plus " (MM/dd)".</summary>
+    private static bool IsExtraFeeLineDescription(HashSet<string> extraFeeDescriptions, string description)
+        => extraFeeDescriptions.Contains(description)
+            || extraFeeDescriptions.Any(fee => description.StartsWith(fee + " (", StringComparison.Ordinal) && description.EndsWith(")", StringComparison.Ordinal));
 
     private static IEnumerable<LedgerLine> GetOccurrenceExtraFeeLines(Invoice invoice, Reservation reservation)
     {
@@ -1246,7 +1251,7 @@ public partial class AccountingManager
             if (line.Description.StartsWith("Maid Service", StringComparison.Ordinal))
                 continue;
 
-            if (extraFeeDescriptions.Contains(line.Description))
+            if (IsExtraFeeLineDescription(extraFeeDescriptions, line.Description))
                 continue;
 
             costCodeById.TryGetValue(line.CostCodeId, out var costCode);

@@ -49,11 +49,13 @@ public class ReservationResponseDto
     public decimal PetSecurityDeposit { get; set; }
     public int NumberOfPets { get; set; }
     public string? PetDescription { get; set; }
+    public bool TenantPaysPets { get; set; }
     public bool MaidService { get; set; }
     public decimal MaidServiceFee { get; set; }
     public int FrequencyId { get; set; }
     public DateOnly MaidStartDate { get; set; }
     public Guid? MaidUserId { get; set; }
+    public bool TenantPaysMaid { get; set; }
     public bool ReferralFee { get; set; }
     public int ReferralMethodId { get; set; }
     public decimal ReferralPercentage { get; set; }
@@ -143,11 +145,13 @@ public class ReservationResponseDto
         PetSecurityDeposit = reservation.PetSecurityDeposit;
         NumberOfPets = reservation.NumberOfPets;
         PetDescription = reservation.PetDescription;
+        TenantPaysPets = reservation.TenantPaysPets;
         MaidService = reservation.MaidService;
         MaidServiceFee = reservation.MaidServiceFee;
         FrequencyId = (int)reservation.Frequency;
         MaidStartDate = reservation.MaidStartDate;
         MaidUserId = reservation.MaidUserId;
+        TenantPaysMaid = reservation.TenantPaysMaid;
         ReferralFee = reservation.ReferralFee;
         ReferralMethodId = (int)reservation.ReferralMethod;
         ReferralPercentage = reservation.ReferralPercentage;

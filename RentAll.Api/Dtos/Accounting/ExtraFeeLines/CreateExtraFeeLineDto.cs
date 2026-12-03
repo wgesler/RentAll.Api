@@ -7,6 +7,8 @@ public class CreateExtraFeeLineDto
     public decimal FeeAmount { get; set; }
     public int FeeFrequencyId { get; set; }
     public int CostCodeId { get; set; }
+    public bool TenantPays { get; set; }
+    public DateOnly? StartDate { get; set; }
 
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
@@ -33,7 +35,9 @@ public class CreateExtraFeeLineDto
             FeeDescription = FeeDescription,
             FeeAmount = FeeAmount,
             FeeFrequency = (FrequencyType)FeeFrequencyId,
-            CostCodeId = CostCodeId
+            CostCodeId = CostCodeId,
+            TenantPays = TenantPays,
+            StartDate = StartDate
         };
     }
 }

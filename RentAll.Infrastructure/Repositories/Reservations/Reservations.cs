@@ -258,11 +258,13 @@ namespace RentAll.Infrastructure.Repositories.Reservations
                     PetSecurityDeposit = reservation.PetSecurityDeposit,
                     NumberOfPets = reservation.NumberOfPets,
                     PetDescription = reservation.PetDescription,
+                    TenantPaysPets = reservation.TenantPaysPets,
                     MaidService = reservation.MaidService,
                     MaidServiceFee = reservation.MaidServiceFee,
                     FrequencyId = (int)reservation.Frequency,
                     MaidStartDate = reservation.MaidStartDate,
                     MaidUserId = reservation.MaidUserId,
+                    TenantPaysMaid = reservation.TenantPaysMaid,
                     ReferralFee = reservation.ReferralFee,
                     ReferralMethodId = (int)reservation.ReferralMethod,
                     ReferralPercentage = reservation.ReferralPercentage,
@@ -309,7 +311,9 @@ namespace RentAll.Infrastructure.Repositories.Reservations
                             FeeDescription = line.FeeDescription,
                             FeeAmount = line.FeeAmount,
                             FeeFrequencyId = (int)line.FeeFrequency,
-                            CostCodeId = line.CostCodeId
+                            CostCodeId = line.CostCodeId,
+                                TenantPays = line.TenantPays,
+                                StartDate = line.StartDate
                         }, transaction: transaction);
                     }
                 }
@@ -388,11 +392,13 @@ namespace RentAll.Infrastructure.Repositories.Reservations
                     PetSecurityDeposit = reservation.PetSecurityDeposit,
                     NumberOfPets = reservation.NumberOfPets,
                     PetDescription = reservation.PetDescription,
+                    TenantPaysPets = reservation.TenantPaysPets,
                     MaidService = reservation.MaidService,
                     MaidServiceFee = reservation.MaidServiceFee,
                     FrequencyId = (int)reservation.Frequency,
                     MaidStartDate = reservation.MaidStartDate,
                     MaidUserId = reservation.MaidUserId,
+                    TenantPaysMaid = reservation.TenantPaysMaid,
                     ReferralFee = reservation.ReferralFee,
                     ReferralMethodId = (int)reservation.ReferralMethod,
                     ReferralPercentage = reservation.ReferralPercentage,
@@ -439,7 +445,9 @@ namespace RentAll.Infrastructure.Repositories.Reservations
                                 FeeDescription = line.FeeDescription,
                                 FeeAmount = line.FeeAmount,
                                 FeeFrequencyId = (int)line.FeeFrequency,
-                                CostCodeId = line.CostCodeId
+                                CostCodeId = line.CostCodeId,
+                                TenantPays = line.TenantPays,
+                                StartDate = line.StartDate
                             }, transaction: transaction);
                         }
                         else if (currentExtraFeeLineIds.Contains(line.ExtraFeeLineId))
@@ -451,7 +459,9 @@ namespace RentAll.Infrastructure.Repositories.Reservations
                                 FeeDescription = line.FeeDescription,
                                 FeeAmount = line.FeeAmount,
                                 FeeFrequencyId = (int)line.FeeFrequency,
-                                CostCodeId = line.CostCodeId
+                                CostCodeId = line.CostCodeId,
+                                TenantPays = line.TenantPays,
+                                StartDate = line.StartDate
                             }, transaction: transaction);
                         }
                     }

@@ -8,6 +8,8 @@ public class ExtraFeeLineResponseDto
     public decimal FeeAmount { get; set; }
     public int FeeFrequencyId { get; set; }
     public int CostCodeId { get; set; }
+    public bool TenantPays { get; set; }
+    public DateOnly? StartDate { get; set; }
 
     public ExtraFeeLineResponseDto(ExtraFeeLine extraFeeLine)
     {
@@ -17,5 +19,7 @@ public class ExtraFeeLineResponseDto
         FeeAmount = extraFeeLine.FeeAmount;
         FeeFrequencyId = (int)extraFeeLine.FeeFrequency;
         CostCodeId = extraFeeLine.CostCodeId;
+        TenantPays = extraFeeLine.TenantPays;
+        StartDate = extraFeeLine.StartDate;
     }
 }

@@ -24,6 +24,10 @@ public interface IReservationRepository
     Task<Reservation> UpdateByIdAsync(Reservation reservation);
     Task MarkDepositReturnedAsync(Guid reservationId, Guid organizationId, Guid modifiedBy);
     Task<string?> GetLeaseAgreementPathAsync(Guid reservationId, Guid organizationId);
+    Task<TenantIncidentals?> GetTenantIncidentalsByReservationIdAsync(Guid reservationId, Guid organizationId);
+    Task<TenantIncidentals> SaveTenantIncidentalsAsync(TenantIncidentals model, Guid currentUser);
+    Task DeleteTenantIncidentalsAsync(Guid tenantIncidentalsId, Guid organizationId);
+    Task ClearTenantPaysAsync(Guid reservationId, Guid organizationId, Guid modifiedBy);
     Task UpdateLeaseAgreementPathAsync(Guid reservationId, Guid organizationId, string? leaseAgreementPath, Guid modifiedBy);
     Task ClearDepositReturnedAsync(Guid reservationId, Guid organizationId, Guid modifiedBy);
     Task MarkPaymentProcessedAsync(Guid reservationId, Guid organizationId, Guid modifiedBy);

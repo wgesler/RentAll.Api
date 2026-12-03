@@ -7,4 +7,6 @@ public class CreateInvoiceMonthlyDataDto
     public DateOnly InvoiceDate { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
+    /// <summary>True: Get Charges for the tenant's invoice (Corporate reservation with Tenant Incidentals).</summary>
+    public bool BillTenant { get; set; }
 }

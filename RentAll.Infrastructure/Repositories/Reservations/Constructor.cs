@@ -105,11 +105,13 @@ namespace RentAll.Infrastructure.Repositories.Reservations
                 PetSecurityDeposit = e.PetSecurityDeposit,
                 NumberOfPets = e.NumberOfPets,
                 PetDescription = e.PetDescription,
+                TenantPaysPets = e.TenantPaysPets,
                 MaidService = e.MaidService,
                 MaidServiceFee = e.MaidServiceFee,
                 Frequency = (FrequencyType)e.FrequencyId,
                 MaidStartDate = e.MaidStartDate,
                 MaidUserId = e.MaidUserId,
+                TenantPaysMaid = e.TenantPaysMaid,
                 ReferralFee = e.ReferralFee,
                 ReferralMethod = (ReferralMethodType)e.ReferralMethodId,
                 ReferralPercentage = e.ReferralPercentage,
@@ -156,7 +158,9 @@ namespace RentAll.Infrastructure.Repositories.Reservations
                 FeeDescription = e.FeeDescription,
                 FeeAmount = e.FeeAmount,
                 FeeFrequency = (FrequencyType)e.FeeFrequencyId,
-                CostCodeId = e.CostCodeId
+                CostCodeId = e.CostCodeId,
+                TenantPays = e.TenantPays,
+                StartDate = e.StartDate
             };
         }
 

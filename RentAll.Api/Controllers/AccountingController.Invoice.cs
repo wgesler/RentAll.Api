@@ -170,6 +170,26 @@ namespace RentAll.Api.Controllers
                 if (reservation == null)
                     return NotFound("Reservation not found");
 
+                if (dto.BillTenant)
+                {
+                    if (reservation.ReservationType != ReservationType.Corporate)
+                        return BadRequest("Tenant charges are only available on Corporate reservations");
+                    var tenantIncidentals = await _reservationRepository.GetTenantIncidentalsByReservationIdAsync(reservation.ReservationId, CurrentOrganizationId);
+                    if (tenantIncidentals == null)
+                        return BadRequest("This reservation has no Tenant Incidentals");
+
+                    var tenantLines = await _accountingManager.CreateTenantLedgerLinesForReservationAsync(reservation, tenantIncidentals, dto.InvoiceDate, dto.StartDate, dto.EndDate);
+                    var tenantData = new InvoiceMonthlyData
+                    {
+                        InvoiceCode = dto.InvoiceCode,
+                        ReservationId = dto.ReservationId,
+                        LedgerLines = tenantLines,
+                        BillToContactId = tenantIncidentals.TenantContactId,
+                        BillToContactName = tenantIncidentals.TenantContactName
+                    };
+                    return Ok(new InvoiceMonthlyDataResponseDto(tenantData));
+                }
+
                 var ledgerLines = await _accountingManager.CreateLedgerLinesForReservationIdAsync(reservation, dto.InvoiceDate, dto.StartDate, dto.EndDate);
                 var data = new InvoiceMonthlyData { InvoiceCode = dto.InvoiceCode, ReservationId = dto.ReservationId, LedgerLines = ledgerLines };
                 var response = new InvoiceMonthlyDataResponseDto(data);
