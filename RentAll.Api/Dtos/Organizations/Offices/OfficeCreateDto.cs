@@ -16,6 +16,7 @@ public class OfficeCreateDto
     public string Phone { get; set; } = string.Empty;
     public string? Fax { get; set; }
     public string? Website { get; set; }
+    public string? PropertyLink { get; set; }
     public string? MaintenanceEmail { get; set; }
     public string? AfterHoursPhone { get; set; }
     public string? AfterHoursInstructions { get; set; }
@@ -191,6 +192,7 @@ public class OfficeCreateDto
             Phone = Phone,
             Fax = Fax,
             Website = Website,
+            PropertyLink = string.IsNullOrWhiteSpace(PropertyLink) ? null : PropertyLink.Trim(),
             LogoPath = null, // Will be set by controller after file save
             MaintenanceEmail = MaintenanceEmail,
             AfterHoursPhone = AfterHoursPhone,

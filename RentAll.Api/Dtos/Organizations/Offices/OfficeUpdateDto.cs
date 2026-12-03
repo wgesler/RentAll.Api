@@ -17,6 +17,7 @@ public class OfficeUpdateDto
     public string Phone { get; set; } = string.Empty;
     public string? Fax { get; set; }
     public string? Website { get; set; }
+    public string? PropertyLink { get; set; }
     public string? LogoPath { get; set; }
     public string? MaintenanceEmail { get; set; }
     public string? AfterHoursPhone { get; set; }
@@ -198,6 +199,7 @@ public class OfficeUpdateDto
             Phone = Phone,
             Fax = Fax,
             Website = Website,
+            PropertyLink = string.IsNullOrWhiteSpace(PropertyLink) ? null : PropertyLink.Trim(),
             LogoPath = LogoPath,
             MaintenanceEmail = MaintenanceEmail,
             AfterHoursPhone = AfterHoursPhone,

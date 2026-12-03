@@ -68,6 +68,7 @@ public partial class OrganizationRepository : IOrganizationRepository
             Phone = e.Phone,
             Fax = e.Fax,
             Website = e.Website,
+            PropertyLink = e.PropertyLink,
             LogoPath = e.LogoPath,
             MaintenanceEmail = e.MaintenanceEmail,
             AfterHoursPhone = e.AfterHoursPhone,
