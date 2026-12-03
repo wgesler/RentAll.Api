@@ -5,6 +5,7 @@ public class PropertyAgreementLineResponseDto
     public int AgreementLineId { get; set; }
     public Guid? PropertyId { get; set; }
     public Guid OrganizationId { get; set; }
+    public int? OfficeId { get; set; }
     public string? Title { get; set; }
     public Guid? VendorId { get; set; }
     public string? VendorName { get; set; }
@@ -26,6 +27,7 @@ public class PropertyAgreementLineResponseDto
         AgreementLineId = model.AgreementLineId;
         PropertyId = model.AgreementId;
         OrganizationId = model.OrganizationId;
+        OfficeId = model.OfficeId;
         Title = model.Title;
         VendorId = model.VendorId;
         VendorName = model.VendorName;

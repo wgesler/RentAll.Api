@@ -260,6 +260,7 @@ namespace RentAll.Infrastructure.Repositories.Properties
                 AgreementLineId = e.AgreementLineId,
                 AgreementId = e.AgreementId,
                 OrganizationId = e.OrganizationId,
+                OfficeId = e.OfficeId,
                 Title = e.Title,
                 VendorId = e.VendorId,
                 VendorName = e.VendorName,

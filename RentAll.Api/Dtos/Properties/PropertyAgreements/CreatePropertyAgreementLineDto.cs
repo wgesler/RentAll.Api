@@ -3,6 +3,7 @@ namespace RentAll.Api.Dtos.Properties.PropertyAgreements;
 public class CreatePropertyAgreementLineDto
 {
     public Guid? PropertyId { get; set; }
+    public int? OfficeId { get; set; }
     public string? Title { get; set; }
     public Guid? VendorId { get; set; }
     public string? VendorName { get; set; }
@@ -49,6 +50,7 @@ public class CreatePropertyAgreementLineDto
         {
             AgreementId = NormalizePropertyId(PropertyId ?? defaultPropertyId),
             OrganizationId = organizationId,
+            OfficeId = OfficeId is > 0 ? OfficeId : null,
             Title = string.IsNullOrWhiteSpace(Title) ? null : Title.Trim(),
             VendorId = NormalizeBankCardId(BankCardId).HasValue ? null : VendorId,
             VendorName = NormalizeBankCardId(BankCardId).HasValue ? NormalizeVendorName(VendorName) : null,
