@@ -8,6 +8,8 @@ namespace RentAll.Domain.Managers;
 public partial class AccountingManager
 {
     const int PRORATE_DAYS = 30;
+    /// <summary>Maid service lines: the visit count is the line's Quantity (older lines read "Maid Service (N times)").</summary>
+    const string MaidServiceDescription = "Maid Service";
 
     int FURNISHED_EXPENSE_COST_CODE = 0;
     int UNFURNISHED_EXPENSE_COST_CODE = 0;
@@ -423,26 +425,28 @@ public partial class AccountingManager
             return;
 
         if (reservation.DepositType == DepositType.Deposit)
-            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Security Deposit", Amount = reservation.Deposit, CostCodeId = SECURITY_DEPOSIT_COST_CODE });
+            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Security Deposit", Amount = reservation.Deposit, Quantity = 1, Unit = LedgerLineUnit.None, Rate = reservation.Deposit, CostCodeId = SECURITY_DEPOSIT_COST_CODE });
         if (reservation.PetSecurityDeposit > 0)
-            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Pet Security Deposit", Amount = reservation.PetSecurityDeposit, CostCodeId = PET_SECURITY_DEPOSIT_COST_CODE });
+            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Pet Security Deposit", Amount = reservation.PetSecurityDeposit, Quantity = 1, Unit = LedgerLineUnit.None, Rate = reservation.PetSecurityDeposit, CostCodeId = PET_SECURITY_DEPOSIT_COST_CODE });
         if (reservation.ApplicationFee > 0)
-            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Application Fee", Amount = reservation.ApplicationFee, CostCodeId = APPLICATION_FEE_COST_CODE });
+            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Application Fee", Amount = reservation.ApplicationFee, Quantity = 1, Unit = LedgerLineUnit.None, Rate = reservation.ApplicationFee, CostCodeId = APPLICATION_FEE_COST_CODE });
         if (reservation.AdministrativeFee > 0)
-            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Administrative Fee", Amount = reservation.AdministrativeFee, CostCodeId = ADMINISTRATIVE_FEE_COST_CODE });
+            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Administrative Fee", Amount = reservation.AdministrativeFee, Quantity = 1, Unit = LedgerLineUnit.None, Rate = reservation.AdministrativeFee, CostCodeId = ADMINISTRATIVE_FEE_COST_CODE });
         if (reservation.HasPets)
         {
             var petFee = reservation.PetFee;
             if (PET_FEE_TIMES_NO_DOGS)
                 petFee *= reservation.NumberOfPets;
-            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Pet Fee", Amount = petFee, CostCodeId = PET_FEE_EXPENSE_COST_CODE });
+            // Charged per pet: Quantity is the number of pets at the per-pet fee; otherwise one flat fee.
+            var perPet = PET_FEE_TIMES_NO_DOGS && reservation.NumberOfPets > 0;
+            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Pet Fee", Amount = petFee, Quantity = perPet ? reservation.NumberOfPets : 1, Unit = LedgerLineUnit.None, Rate = perPet ? reservation.PetFee : petFee, CostCodeId = PET_FEE_EXPENSE_COST_CODE });
         }
 
         // We add the one-time fees up front
         foreach (var extraFeeLine in reservation.ExtraFeeLines)
         {
             if (extraFeeLine.FeeFrequency == FrequencyType.OneTime)
-                lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = $"{extraFeeLine.FeeDescription}", Amount = extraFeeLine.FeeAmount, CostCodeId = extraFeeLine.CostCodeId });
+                lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = $"{extraFeeLine.FeeDescription}", Amount = extraFeeLine.FeeAmount, Quantity = 1, Unit = LedgerLineUnit.None, Rate = extraFeeLine.FeeAmount, CostCodeId = extraFeeLine.CostCodeId });
         }
     }
 
@@ -463,7 +467,7 @@ public partial class AccountingManager
         if (!shouldCharge)
             return;
 
-        lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Departure Fee", Amount = reservation.DepartureFee, CostCodeId = DEPARTURE_EXPENSE_COST_CODE });
+        lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Departure Fee", Amount = reservation.DepartureFee, Quantity = 1, Unit = LedgerLineUnit.None, Rate = reservation.DepartureFee, CostCodeId = DEPARTURE_EXPENSE_COST_CODE });
     }
 
     private void AddRentalLine(int days, Reservation reservation, DateOnly startDate, DateOnly endDate, int daysInMonth, bool isDepartureMonthYear, bool isLastDayOfMonth, List<LedgerLine> lines, ref int lineNumber, int costCodeId)
@@ -480,35 +484,39 @@ public partial class AccountingManager
             // Days in month (days < days in month) 
             if (days < daysInMonth && days < PRORATE_DAYS)
             {
-                lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = rentLine, Amount = (reservation.BillingRate / PRORATE_DAYS) * days, CostCodeId = costCodeId });
+                lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = rentLine, Amount = RoundProrated(reservation.BillingRate, days), Quantity = days, Unit = LedgerLineUnit.ProratedDay, Rate = reservation.BillingRate, CostCodeId = costCodeId });
                 if (reservation.DepositType == DepositType.SDW)
-                    lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Security Deposit Waiver", Amount = (reservation.Deposit / PRORATE_DAYS) * days, CostCodeId = SECURITY_DEPOSIT_WAIVER_COST_CODE });
-                AddPropertyProtectionLine(reservation, (reservation.PropertyProtectionFee / PRORATE_DAYS) * days, lines, ref lineNumber);
+                    lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Security Deposit Waiver", Amount = RoundProrated(reservation.Deposit, days), Quantity = days, Unit = LedgerLineUnit.ProratedDay, Rate = reservation.Deposit, CostCodeId = SECURITY_DEPOSIT_WAIVER_COST_CODE });
+                AddPropertyProtectionLine(reservation, RoundProrated(reservation.PropertyProtectionFee, days), days, LedgerLineUnit.ProratedDay, lines, ref lineNumber);
             }
             else
             {
                 // Full month
-                lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = rentLine, Amount = reservation.BillingRate, CostCodeId = costCodeId });
+                lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = rentLine, Amount = reservation.BillingRate, Quantity = 1, Unit = LedgerLineUnit.Month, Rate = reservation.BillingRate, CostCodeId = costCodeId });
                 if (reservation.DepositType == DepositType.SDW)
-                    lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Security Deposit Waiver", Amount = reservation.Deposit, CostCodeId = SECURITY_DEPOSIT_WAIVER_COST_CODE });
-                AddPropertyProtectionLine(reservation, reservation.PropertyProtectionFee, lines, ref lineNumber);
+                    lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Security Deposit Waiver", Amount = reservation.Deposit, Quantity = 1, Unit = LedgerLineUnit.Month, Rate = reservation.Deposit, CostCodeId = SECURITY_DEPOSIT_WAIVER_COST_CODE });
+                AddPropertyProtectionLine(reservation, reservation.PropertyProtectionFee, 1, LedgerLineUnit.Month, lines, ref lineNumber);
             }
         }
         else
         {
-            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = rentLine, Amount = days * reservation.BillingRate, CostCodeId = costCodeId });
+            lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = rentLine, Amount = days * reservation.BillingRate, Quantity = days, Unit = reservation.BillingType == BillingType.Nightly ? LedgerLineUnit.Night : LedgerLineUnit.Day, Rate = reservation.BillingRate, CostCodeId = costCodeId });
             if (reservation.DepositType == DepositType.SDW)
-                lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Security Deposit Waiver", Amount = (reservation.Deposit / PRORATE_DAYS) * days, CostCodeId = SECURITY_DEPOSIT_WAIVER_COST_CODE });
-            AddPropertyProtectionLine(reservation, (reservation.PropertyProtectionFee / PRORATE_DAYS) * days, lines, ref lineNumber);
+                lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Security Deposit Waiver", Amount = RoundProrated(reservation.Deposit, days), Quantity = days, Unit = LedgerLineUnit.ProratedDay, Rate = reservation.Deposit, CostCodeId = SECURITY_DEPOSIT_WAIVER_COST_CODE });
+            AddPropertyProtectionLine(reservation, RoundProrated(reservation.PropertyProtectionFee, days), days, LedgerLineUnit.ProratedDay, lines, ref lineNumber);
         }
     }
 
-    private void AddPropertyProtectionLine(Reservation reservation, decimal amount, List<LedgerLine> lines, ref int lineNumber)
+    /// <summary>Monthly amount prorated to days of a 30-day month, rounded to the cent once (Prorated Day lines).</summary>
+    private static decimal RoundProrated(decimal monthlyAmount, int days)
+        => Math.Round(monthlyAmount * days / PRORATE_DAYS, 2, MidpointRounding.AwayFromZero);
+
+    private void AddPropertyProtectionLine(Reservation reservation, decimal amount, int quantity, LedgerLineUnit unit, List<LedgerLine> lines, ref int lineNumber)
     {
         if (reservation.PropertyProtectionFee <= 0 || amount <= 0)
             return;
 
-        lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Property Protection Fee", Amount = amount, CostCodeId = PROPERTY_PROTECTION_COST_CODE });
+        lines.Add(new LedgerLine { LineNumber = lineNumber++, Description = "Property Protection Fee", Amount = amount, Quantity = quantity, Unit = unit, Rate = reservation.PropertyProtectionFee, CostCodeId = PROPERTY_PROTECTION_COST_CODE });
     }
 
     private void AddMaidServiceLines(Reservation reservation, DateOnly startDate, DateOnly endDate, int requestedYear, int startDateMonth, List<LedgerLine> lines, ref int lineNumber)
@@ -526,8 +534,11 @@ public partial class AccountingManager
         => new()
         {
             LineNumber = lineNumber,
-            Description = $"Maid Service ({visitCount} times)",
+            Description = MaidServiceDescription,
             Amount = visitCount * feePerVisit,
+            Quantity = visitCount,
+            Unit = LedgerLineUnit.Visit,
+            Rate = feePerVisit,
             CostCodeId = costCodeId
         };
 
@@ -609,21 +620,48 @@ public partial class AccountingManager
 
         var daysInMonth = DateTime.DaysInMonth(startDate.Year, startDate.Month);
         decimal amount;
+        decimal quantity;
+        LedgerLineUnit unit;
         if (extraFeeLine.FeeFrequency == FrequencyType.Monthly && days > 0 && days < daysInMonth)
-            amount = (extraFeeLine.FeeAmount / PRORATE_DAYS) * days;
+        {
+            amount = RoundProrated(extraFeeLine.FeeAmount, days);
+            quantity = days;
+            unit = LedgerLineUnit.ProratedDay;
+        }
         else
+        {
             amount = fees * extraFeeLine.FeeAmount;
+            quantity = fees;
+            unit = ToLedgerLineUnit(extraFeeLine.FeeFrequency);
+        }
 
         lines.Add(new LedgerLine
         {
             LineNumber = lineNumber++,
             Description = $"{extraFeeLine.FeeDescription}",
             Amount = amount,
+            Quantity = quantity,
+            Unit = unit,
+            Rate = extraFeeLine.FeeAmount,
             CostCodeId = extraFeeLine.CostCodeId
         });
     }
 
     #endregion
+
+    /// <summary>The invoice line unit for an extra fee's frequency (what one occurrence counts as).</summary>
+    private static LedgerLineUnit ToLedgerLineUnit(FrequencyType frequency)
+        => frequency switch
+        {
+            FrequencyType.Daily => LedgerLineUnit.Day,
+            FrequencyType.Weekly => LedgerLineUnit.Week,
+            FrequencyType.EOW => LedgerLineUnit.EveryOtherWeek,
+            FrequencyType.Monthly => LedgerLineUnit.Month,
+            FrequencyType.Quarterly => LedgerLineUnit.Quarter,
+            FrequencyType.BiAnnually => LedgerLineUnit.HalfYear,
+            FrequencyType.Annually => LedgerLineUnit.Year,
+            _ => LedgerLineUnit.None
+        };
 
     #region Day Calculation Methods
     private static int CalculateNumberOfDays(DateOnly startDate, DateOnly endDate, BillingType billingType, bool isDepartureMonthYear, bool isLastDayOfMonth)
@@ -1516,6 +1554,9 @@ public partial class AccountingManager
             LineNumber = ledgerLines.Count + 1,
             CostCodeId = surchargeCostCodeId.Value,
             Amount = surcharge,
+            Quantity = 1,
+            Unit = LedgerLineUnit.None,
+            Rate = surcharge,
             Description = CreditCardSurchargeDescription,
             LedgerLineDate = ledgerLines[^1].LedgerLineDate
         };
@@ -1568,6 +1609,9 @@ public partial class AccountingManager
             ReservationId = reservation.ReservationId,
             CostCodeId = rentLine.CostCodeId,
             Amount = markupAmount,
+            Quantity = 1,
+            Unit = LedgerLineUnit.None,
+            Rate = markupAmount,
             Description = $"Company Markup {markupPercent}%",
             LedgerLineDate = rentLine.LedgerLineDate
         };
@@ -1625,6 +1669,9 @@ public partial class AccountingManager
         primary.ReservationId = templateLine.ReservationId;
         primary.CostCodeId = templateLine.CostCodeId;
         primary.Amount = templateLine.Amount;
+        primary.Quantity = templateLine.Quantity;
+        primary.Unit = templateLine.Unit;
+        primary.Rate = templateLine.Rate;
         primary.Description = templateLine.Description;
         primary.LedgerLineDate = templateLine.LedgerLineDate;
         primary.TransactionType = templateLine.TransactionType;
@@ -1700,6 +1747,9 @@ public partial class AccountingManager
                 ReservationId = reservation.ReservationId,
                 CostCodeId = rentLine.CostCodeId,
                 Amount = -credit,
+                Quantity = 1,
+                Unit = LedgerLineUnit.None,
+                Rate = -credit,
                 Description = referralDescription,
                 LedgerLineDate = rentLine.LedgerLineDate
             };
@@ -1783,6 +1833,9 @@ public partial class AccountingManager
             existing.ReservationId = templateLine.ReservationId;
             existing.CostCodeId = templateLine.CostCodeId;
             existing.Amount = templateLine.Amount;
+            existing.Quantity = templateLine.Quantity;
+            existing.Unit = templateLine.Unit;
+            existing.Rate = templateLine.Rate;
             existing.LedgerLineDate = templateLine.LedgerLineDate;
             existing.TransactionType = templateLine.TransactionType;
             EnsureReferralLineFollowsRentLine(ledgerLines, rentLine, existing);
@@ -1854,6 +1907,9 @@ public partial class AccountingManager
                 ReservationId = reservation.ReservationId,
                 CostCodeId = rentLine.CostCodeId,
                 Amount = -amount,
+                Quantity = 1,
+                Unit = LedgerLineUnit.None,
+                Rate = -amount,
                 Description = referralDescription,
                 LedgerLineDate = rentLine.LedgerLineDate
             };

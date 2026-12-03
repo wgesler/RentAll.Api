@@ -10,6 +10,9 @@ public class LedgerLineResponseDto
     public int TransactionTypeId { get; set; }
     public decimal Amount { get; set; }
     public string Description { get; set; } = string.Empty;
+    public decimal Quantity { get; set; }
+    public int UnitId { get; set; }
+    public decimal? Rate { get; set; }
     public DateOnly LedgerLineDate { get; set; }
     public Guid? PaymentId { get; set; }
     public DateTimeOffset CreatedOn { get; set; }
@@ -27,6 +30,9 @@ public class LedgerLineResponseDto
         TransactionTypeId = (int)ledgerLine.TransactionType;
         Amount = ledgerLine.Amount;
         Description = ledgerLine.Description;
+        Quantity = ledgerLine.Quantity;
+        UnitId = (int)ledgerLine.Unit;
+        Rate = ledgerLine.Rate;
         LedgerLineDate = ledgerLine.LedgerLineDate;
         PaymentId = ledgerLine.PaymentId;
         CreatedOn = ledgerLine.CreatedOn;

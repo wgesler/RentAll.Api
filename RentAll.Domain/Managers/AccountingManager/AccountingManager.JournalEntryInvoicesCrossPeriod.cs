@@ -533,7 +533,7 @@ public partial class AccountingManager
         if (maidTemplate == null)
             return true;
 
-        if (!TryParseMaidServiceVisitCount(maidTemplate.Description, out var originalVisitCount))
+        if (!TryGetMaidServiceVisitCount(maidTemplate, out var originalVisitCount))
             return false;
 
         if (!TryGetSliceDateRange(slices[0], out var firstStart, out _))
@@ -1349,7 +1349,7 @@ public partial class AccountingManager
         if (!TryGetSliceDateRange(secondSlice, out var slice2Start, out var slice2End))
             return false;
 
-        if (!TryParseMaidServiceVisitCount(maidTemplate.Description, out var originalVisitCount))
+        if (!TryGetMaidServiceVisitCount(maidTemplate, out var originalVisitCount))
             return false;
 
         if (!TryResolveBilledMaidServiceOccurrenceDates(
@@ -1610,6 +1610,18 @@ public partial class AccountingManager
     private static void RemoveMaidServiceLines(Invoice slice)
         => slice.LedgerLines.RemoveAll(l => l.Amount != 0 && l.Description.StartsWith("Maid Service", StringComparison.Ordinal));
 
+    /// <summary>The line's visit count: its Quantity on Visit lines, else the count in an older "Maid Service (N times)" description.</summary>
+    private static bool TryGetMaidServiceVisitCount(LedgerLine line, out int visitCount)
+    {
+        if (line.Unit == LedgerLineUnit.Visit && line.Quantity > 0)
+        {
+            visitCount = (int)line.Quantity;
+            return true;
+        }
+
+        return TryParseMaidServiceVisitCount(line.Description, out visitCount);
+    }
+
     private static bool TryParseMaidServiceVisitCount(string description, out int visitCount)
     {
         visitCount = 0;
@@ -1677,7 +1689,11 @@ public partial class AccountingManager
             ReservationId = template.ReservationId,
             CostCodeId = template.CostCodeId,
             Amount = visitCount * feePerVisit,
-            Description = $"Maid Service ({visitCount} times)",
+            // Visit lines carry the count in Quantity; older lines keep their "(N times)" wording.
+            Description = template.Unit == LedgerLineUnit.Visit ? template.Description : $"Maid Service ({visitCount} times)",
+            Quantity = visitCount,
+            Unit = LedgerLineUnit.Visit,
+            Rate = feePerVisit,
             LedgerLineDate = template.LedgerLineDate,
             CreatedOn = template.CreatedOn,
             CreatedBy = template.CreatedBy,

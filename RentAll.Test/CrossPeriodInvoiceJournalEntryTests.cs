@@ -138,8 +138,8 @@ public class CrossPeriodInvoiceJournalEntryTests
             .OrderBy(entry => entry.AccountingPeriod)
             .ToList();
 
-        Assert.Contains(chargeEntries[0].JournalEntryLines, line => AccountingManagerJournalEntryTestSupport.MatchesChargeLineMemo(line.Memo, "Maid Service (1 times)") && line.Credit == 100m);
-        Assert.Contains(chargeEntries[1].JournalEntryLines, line => AccountingManagerJournalEntryTestSupport.MatchesChargeLineMemo(line.Memo, "Maid Service (1 times)") && line.Credit == 100m);
+        Assert.Contains(chargeEntries[0].JournalEntryLines, line => AccountingManagerJournalEntryTestSupport.MatchesChargeLineMemo(line.Memo, "Maid Service") && line.Credit == 100m);
+        Assert.Contains(chargeEntries[1].JournalEntryLines, line => AccountingManagerJournalEntryTestSupport.MatchesChargeLineMemo(line.Memo, "Maid Service") && line.Credit == 100m);
         Assert.Contains(chargeEntries[0].JournalEntryLines, line => AccountingManagerJournalEntryTestSupport.MatchesChargeLineMemo(line.Memo, "Security Deposit") && line.Credit == 500m);
         Assert.Contains(chargeEntries[0].JournalEntryLines, line => AccountingManagerJournalEntryTestSupport.MatchesChargeLineMemo(line.Memo, "Pet Fee") && line.Credit == 250m);
         Assert.DoesNotContain(chargeEntries[1].JournalEntryLines, line => AccountingManagerJournalEntryTestSupport.MatchesChargeLineMemo(line.Memo, "Security Deposit"));
@@ -920,7 +920,10 @@ public class CrossPeriodInvoiceJournalEntryTests
     private static void AssertMaidServiceCount(IEnumerable<LedgerLine> lines, int expectedTimes, decimal feePerVisit)
     {
         var maidLine = Assert.Single(lines, line => line.Description.StartsWith("Maid Service"));
-        Assert.Equal($"Maid Service ({expectedTimes} times)", maidLine.Description);
+        Assert.Equal("Maid Service", maidLine.Description);
+        Assert.Equal(LedgerLineUnit.Visit, maidLine.Unit);
+        Assert.Equal(expectedTimes, maidLine.Quantity);
+        Assert.Equal(feePerVisit, maidLine.Rate);
         Assert.Equal(expectedTimes * feePerVisit, maidLine.Amount);
     }
 
@@ -931,18 +934,10 @@ public class CrossPeriodInvoiceJournalEntryTests
         decimal feePerVisit)
     {
         var maidLine = Assert.Single(lines, line => line.Description.StartsWith("Maid Service"));
-        var times = ExtractMaidServiceTimes(maidLine.Description);
+        Assert.Equal(LedgerLineUnit.Visit, maidLine.Unit);
+        var times = (int)maidLine.Quantity;
         Assert.InRange(times, minTimes, maxTimes);
         Assert.Equal(times * feePerVisit, maidLine.Amount);
     }
 
-    private static int ExtractMaidServiceTimes(string description)
-    {
-        var open = description.IndexOf('(');
-        var close = description.IndexOf(" times)", StringComparison.Ordinal);
-        if (open < 0 || close <= open)
-            throw new InvalidOperationException($"Unexpected maid service description: {description}");
-
-        return int.Parse(description.Substring(open + 1, close - open - 1));
-    }
 }

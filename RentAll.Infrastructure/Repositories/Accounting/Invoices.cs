@@ -99,6 +99,9 @@ public partial class AccountingRepository
                     CostCodeId = line.CostCodeId,
                     Amount = line.Amount,
                     Description = line.Description,
+                    Quantity = line.Quantity,
+                    UnitId = (int)line.Unit,
+                    Rate = line.Rate,
                     LedgerLineDate = line.LedgerLineDate,
                     CreatedBy = invoice.CreatedBy
                 }, transaction: transaction);
@@ -315,6 +318,9 @@ public partial class AccountingRepository
                 CostCodeId = existingLine.CostCodeId,
                 Amount = existingLine.Amount,
                 Description = existingLine.Description,
+                Quantity = existingLine.Quantity,
+                UnitId = (int)existingLine.Unit,
+                Rate = existingLine.Rate,
                 LedgerLineDate = existingLine.LedgerLineDate,
                 PaymentId = existingLine.PaymentId,
                 ModifiedBy = invoice.ModifiedBy
@@ -336,6 +342,9 @@ public partial class AccountingRepository
                     CostCodeId = line.CostCodeId,
                     Amount = line.Amount,
                     Description = line.Description,
+                    Quantity = line.Quantity,
+                    UnitId = (int)line.Unit,
+                    Rate = line.Rate,
                     LedgerLineDate = line.LedgerLineDate,
                     CreatedBy = invoice.CreatedBy
                 }, transaction: transaction);
@@ -353,6 +362,9 @@ public partial class AccountingRepository
                     CostCodeId = line.CostCodeId,
                     Amount = line.Amount,
                     Description = line.Description,
+                    Quantity = line.Quantity,
+                    UnitId = (int)line.Unit,
+                    Rate = line.Rate,
                     LedgerLineDate = line.LedgerLineDate,
                     PaymentId = ResolvePaymentId(line.PaymentId, existingLine.PaymentId),
                     ModifiedBy = invoice.ModifiedBy

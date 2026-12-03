@@ -13,6 +13,9 @@ public class LedgerLine
     public TransactionType TransactionType { get; set; }
     public decimal Amount { get; set; }
     public string Description { get; set; } = string.Empty;
+    public decimal Quantity { get; set; } = 1;
+    public LedgerLineUnit Unit { get; set; }
+    public decimal? Rate { get; set; }
     public DateOnly LedgerLineDate { get; set; }
     public Guid? PaymentId { get; set; }
     public DateTimeOffset CreatedOn { get; set; }

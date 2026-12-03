@@ -9,6 +9,9 @@ public class UpdateLedgerLineDto
     public int CostCodeId { get; set; }
     public decimal Amount { get; set; }
     public string Description { get; set; } = string.Empty;
+    public decimal? Quantity { get; set; }
+    public int? UnitId { get; set; }
+    public decimal? Rate { get; set; }
     public DateOnly LedgerLineDate { get; set; }
     public Guid? PaymentId { get; set; }
 
@@ -23,6 +26,10 @@ public class UpdateLedgerLineDto
             return (false, "Description is required");
         if (LedgerLineDate == default)
             return (false, "LedgerLineDate is required");
+        if (Quantity is <= 0)
+            return (false, "Quantity must be greater than zero");
+        if (UnitId.HasValue && !Enum.IsDefined(typeof(LedgerLineUnit), UnitId.Value))
+            return (false, $"Invalid UnitId value: {UnitId.Value}");
 
         return (true, null);
     }
@@ -38,6 +45,9 @@ public class UpdateLedgerLineDto
             CostCodeId = CostCodeId,
             Amount = Amount,
             Description = Description.Trim(),
+            Quantity = Quantity ?? 1,
+            Unit = (LedgerLineUnit)(UnitId ?? 0),
+            Rate = Rate,
             LedgerLineDate = LedgerLineDate,
             PaymentId = PaymentId,
             ModifiedBy = currentUser
