@@ -107,7 +107,7 @@ public partial class AccountingManager
             {
                 if (logDecisions)
                 {
-                    await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped fiscal year {fiscalYearStart:MM/dd/yyyy}-{fiscalYearEnd:MM/dd/yyyy} — before accounting office start ({accountingOffice.StartMonth:00}/{accountingOffice.StartYear}).");
+                    await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped fiscal year {fiscalYearStart:MM'/'dd'/'yyyy}-{fiscalYearEnd:MM'/'dd'/'yyyy} — before accounting office start ({accountingOffice.StartMonth:00}/{accountingOffice.StartYear}).");
                 }
                 continue;
             }
@@ -116,7 +116,7 @@ public partial class AccountingManager
             {
                 if (logDecisions)
                 {
-                    await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped fiscal year {fiscalYearStart:MM/dd/yyyy}-{fiscalYearEnd:MM/dd/yyyy} — period is hard closed.");
+                    await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped fiscal year {fiscalYearStart:MM'/'dd'/'yyyy}-{fiscalYearEnd:MM'/'dd'/'yyyy} — period is hard closed.");
                 }
                 continue;
             }
@@ -152,7 +152,7 @@ public partial class AccountingManager
             {
                 if (logDecisions)
                 {
-                    await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped fiscal year {fiscalYearStart:MM/dd/yyyy}-{fiscalYearEnd:MM/dd/yyyy} — no profit and loss account balances to close.");
+                    await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped fiscal year {fiscalYearStart:MM'/'dd'/'yyyy}-{fiscalYearEnd:MM'/'dd'/'yyyy} — no profit and loss account balances to close.");
                 }
                 continue;
             }
@@ -171,7 +171,7 @@ public partial class AccountingManager
 
             if (logDecisions)
             {
-                await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: netIncome, $"Created retained earnings journal entry for fiscal year {fiscalYearStart:MM/dd/yyyy}-{fiscalYearEnd:MM/dd/yyyy} — net income ${netIncome:0.00}, {journalEntry.JournalEntryLines.Count} line(s).");
+                await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: netIncome, $"Created retained earnings journal entry for fiscal year {fiscalYearStart:MM'/'dd'/'yyyy}-{fiscalYearEnd:MM'/'dd'/'yyyy} — net income ${netIncome:0.00}, {journalEntry.JournalEntryLines.Count} line(s).");
             }
         }
     }
@@ -418,7 +418,7 @@ public partial class AccountingManager
         {
             if (logDecisions)
             {
-                await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped retained earnings refresh for fiscal year {fiscalYearStart:MM/dd/yyyy}-{fiscalYearEnd:MM/dd/yyyy} — period is hard closed.");
+                await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped retained earnings refresh for fiscal year {fiscalYearStart:MM'/'dd'/'yyyy}-{fiscalYearEnd:MM'/'dd'/'yyyy} — period is hard closed.");
             }
             return;
         }
@@ -431,7 +431,7 @@ public partial class AccountingManager
         {
             if (logDecisions)
             {
-                await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped retained earnings refresh for fiscal year {fiscalYearStart:MM/dd/yyyy}-{fiscalYearEnd:MM/dd/yyyy} — retained earnings journal entry is hard closed.");
+                await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped retained earnings refresh for fiscal year {fiscalYearStart:MM'/'dd'/'yyyy}-{fiscalYearEnd:MM'/'dd'/'yyyy} — retained earnings journal entry is hard closed.");
             }
             return;
         }
@@ -461,7 +461,7 @@ public partial class AccountingManager
         {
             if (logDecisions)
             {
-                await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped retained earnings refresh for fiscal year {fiscalYearStart:MM/dd/yyyy}-{fiscalYearEnd:MM/dd/yyyy} — no profit and loss account balances to close.");
+                await LogRetainedEarningsDecisionAsync(organizationId, accountingOffice.OfficeId, processingDate, amount: null, $"Skipped retained earnings refresh for fiscal year {fiscalYearStart:MM'/'dd'/'yyyy}-{fiscalYearEnd:MM'/'dd'/'yyyy} — no profit and loss account balances to close.");
             }
             return;
         }
@@ -490,7 +490,7 @@ public partial class AccountingManager
                 accountingOffice.OfficeId,
                 processingDate,
                 amount: netIncome,
-                $"Updated retained earnings journal entry for fiscal year {fiscalYearStart:MM/dd/yyyy}-{fiscalYearEnd:MM/dd/yyyy} — net income ${netIncome:0.00}, {rebuiltJournalEntry.JournalEntryLines.Count} line(s).");
+                $"Updated retained earnings journal entry for fiscal year {fiscalYearStart:MM'/'dd'/'yyyy}-{fiscalYearEnd:MM'/'dd'/'yyyy} — net income ${netIncome:0.00}, {rebuiltJournalEntry.JournalEntryLines.Count} line(s).");
         }
     }
 

@@ -1243,7 +1243,7 @@ public partial class AccountingManager
         var allocationDetails = (splitAllocations ?? Array.Empty<InvoicePaymentSplitAllocation>())
             .OrderBy(allocation => allocation.AccountingPeriod)
             .Select(allocation =>
-                $"{allocation.AccountingPeriod:MM/yyyy}: {allocation.Days} days @ {allocation.PerDiem:0.00}/day, amount {allocation.Amount:0.00}");
+                $"{allocation.AccountingPeriod:MM'/'yyyy}: {allocation.Days} days @ {allocation.PerDiem:0.00}/day, amount {allocation.Amount:0.00}");
 
         var body = $"Total payment {paymentTotal:0.00}. {string.Join("; ", allocationDetails)}";
         return string.IsNullOrWhiteSpace(prefix) ? body : $"{prefix.Trim()} {body}";

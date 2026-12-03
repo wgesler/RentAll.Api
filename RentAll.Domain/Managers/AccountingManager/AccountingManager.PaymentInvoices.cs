@@ -478,7 +478,7 @@ public partial class AccountingManager
         if (days < daysInMonth && reservation.BillingType == BillingType.Nightly && isDepartureMonthYear) // && isLastDayOfMonth
             endDate = endDate.AddDays(-1);
 
-        var rentLine = $"Rental Fee ({startDate:MM/dd}-{endDate:MM/dd})";
+        var rentLine = $"Rental Fee ({startDate:MM'/'dd}-{endDate:MM'/'dd})";
         if (reservation.BillingType == BillingType.Monthly)
         {
             // Days in month (days < days in month) 

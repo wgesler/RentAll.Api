@@ -39,6 +39,15 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 // RentAll API host: services, middleware and endpoints are configured below.
+// Every date, number and currency the API turns into text uses one fixed culture (en-US),
+// never the server's regional settings, so stored text like "Rental Fee (12/01-12/31)" is always the same.
+// useUserOverride: false ignores any Windows region customizations (such as a changed date separator).
+var fixedCulture = new System.Globalization.CultureInfo("en-US", useUserOverride: false);
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = fixedCulture;
+System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = fixedCulture;
+System.Globalization.CultureInfo.CurrentCulture = fixedCulture;
+System.Globalization.CultureInfo.CurrentUICulture = fixedCulture;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Get some app settings and bind to IOptions<AppSettings>

@@ -29,10 +29,10 @@ public partial class AccountingManager
             return (null, $"Reservation {invoice.ReservationId} was not found; cannot regenerate cross-period ledger lines.", false);
 
         if (!await TryPopulateCrossPeriodInvoiceLedgerLinesAsync(firstPeriodInvoice, reservation))
-            return (null, $"Could not regenerate ledger lines for the first accounting period ({firstPeriodInvoice.AccountingPeriod:MM/yyyy}).", false);
+            return (null, $"Could not regenerate ledger lines for the first accounting period ({firstPeriodInvoice.AccountingPeriod:MM'/'yyyy}).", false);
 
         if (!await TryPopulateCrossPeriodInvoiceLedgerLinesAsync(secondPeriodInvoice, reservation))
-            return (null, $"Could not regenerate ledger lines for the second accounting period ({secondPeriodInvoice.AccountingPeriod:MM/yyyy}).", false);
+            return (null, $"Could not regenerate ledger lines for the second accounting period ({secondPeriodInvoice.AccountingPeriod:MM'/'yyyy}).", false);
 
         if (TryGetNaFrequencyExtraFee(invoice, reservation, out var naFeeDescription))
             return (null, $"Extra fee '{naFeeDescription}' has an unsupported (NA) frequency; cannot determine how to split it across accounting periods.", false);
@@ -834,8 +834,8 @@ public partial class AccountingManager
 
         var message = string.Join(" || ",
             FormatSection("ORIGINAL", original),
-            FormatSection($"P1 {firstSlice.AccountingPeriod:MM/yyyy}", firstSlice),
-            FormatSection($"P2 {secondSlice.AccountingPeriod:MM/yyyy}", secondSlice));
+            FormatSection($"P1 {firstSlice.AccountingPeriod:MM'/'yyyy}", firstSlice),
+            FormatSection($"P2 {secondSlice.AccountingPeriod:MM'/'yyyy}", secondSlice));
 
         return message.Length > 2000 ? message[..2000] : message;
     }
@@ -1652,7 +1652,7 @@ public partial class AccountingManager
 
     private static string ReplaceDescriptionDateRange(string? description, DateOnly start, DateOnly end)
     {
-        var replacement = $"({start:MM/dd}-{end:MM/dd})";
+        var replacement = $"({start:MM'/'dd}-{end:MM'/'dd})";
         if (string.IsNullOrWhiteSpace(description))
             return replacement;
 
@@ -1781,7 +1781,7 @@ public partial class AccountingManager
     }
 
     private static string FormatInvoicePeriod(DateOnly periodStart, DateOnly periodEnd)
-        => $"{periodStart:MM/dd/yyyy} - {periodEnd:MM/dd/yyyy}";
+        => $"{periodStart:MM'/'dd'/'yyyy} - {periodEnd:MM'/'dd'/'yyyy}";
 
     private static DateOnly FirstDayOfMonth(DateOnly date)
         => new(date.Year, date.Month, 1);

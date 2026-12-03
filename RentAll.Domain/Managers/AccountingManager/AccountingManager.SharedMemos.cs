@@ -695,7 +695,7 @@ public partial class AccountingManager
         if (transferDate == default)
             throw new ArgumentException("Transfer date is required.", nameof(transferDate));
 
-        return $"{transferCode.Trim()}: Transfer: {transferDate:M/d/yyyy}";
+        return $"{transferCode.Trim()}: Transfer: {transferDate:M'/'d'/'yyyy}";
     }
 
     // Example: TR-123: Transfer: 3/11/2026
@@ -727,7 +727,7 @@ public partial class AccountingManager
         if (depositDate == default)
             throw new ArgumentException("Deposit date is required.", nameof(depositDate));
 
-        return $"{depositCode.Trim()}: Deposit: {bankAccountDisplayName.Trim()} {depositDate:M/d/yyyy}";
+        return $"{depositCode.Trim()}: Deposit: {bankAccountDisplayName.Trim()} {depositDate:M'/'d'/'yyyy}";
     }
 
     // Example: DP-123: Deposit: Wells Fargo 3/11/2026
@@ -813,7 +813,7 @@ public partial class AccountingManager
     #region Retained Earnings Memo
 
     public static string BuildRetainedEarningsMemo(DateOnly processingDate)
-        => $"Retained Earnings for {processingDate:MM/dd/yyyy}";
+        => $"Retained Earnings for {processingDate:MM'/'dd'/'yyyy}";
 
     #endregion
 

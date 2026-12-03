@@ -246,8 +246,8 @@ public partial class AccountingManager
     private async Task LogDepartureFeeRunAsync(Guid organizationId, int? officeId, DateOnly rangeStart, DateOnly rangeEnd, int reservationCount, string message)
     {
         var fullMessage = reservationCount > 0
-            ? $"Departure fee sync ({rangeStart:MM/dd/yyyy}-{rangeEnd:MM/dd/yyyy}): {message} ({reservationCount} reservation(s) with departures in range)."
-            : $"Departure fee sync ({rangeStart:MM/dd/yyyy}-{rangeEnd:MM/dd/yyyy}): {message}.";
+            ? $"Departure fee sync ({rangeStart:MM'/'dd'/'yyyy}-{rangeEnd:MM'/'dd'/'yyyy}): {message} ({reservationCount} reservation(s) with departures in range)."
+            : $"Departure fee sync ({rangeStart:MM'/'dd'/'yyyy}-{rangeEnd:MM'/'dd'/'yyyy}): {message}.";
 
         await LogAccountingLogAsync(new AccountingLog
         {
@@ -260,7 +260,7 @@ public partial class AccountingManager
 
     private async Task LogDepartureFeeDecisionAsync(Guid organizationId, int officeId, Guid propertyId, string propertyCode, string reservationCode, DateOnly departureDate, decimal? amount, string message)
     {
-        var fullMessage = $"Departure fee [{propertyCode}] {reservationCode} (departs {departureDate:MM/dd/yyyy}): {message}";
+        var fullMessage = $"Departure fee [{propertyCode}] {reservationCode} (departs {departureDate:MM'/'dd'/'yyyy}): {message}";
         await LogPeriodicAccountingDecisionAsync(organizationId, officeId, propertyId, amount, fullMessage);
     }
 

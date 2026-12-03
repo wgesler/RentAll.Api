@@ -218,10 +218,10 @@ public partial class ReservationController
     private async Task<string?> ValidateExternalReservationStayAsync(Property property, DateOnly arrival, DateOnly departure, Guid? excludeReservationId)
     {
         if (property.AvailableFrom.HasValue && arrival < property.AvailableFrom.Value)
-            return $"This property is not available until {property.AvailableFrom.Value:M/d/yyyy}.";
+            return $"This property is not available until {property.AvailableFrom.Value:M'/'d'/'yyyy}.";
 
         if (property.AvailableUntil.HasValue && departure > property.AvailableUntil.Value)
-            return $"This property is not available after {property.AvailableUntil.Value:M/d/yyyy}.";
+            return $"This property is not available after {property.AvailableUntil.Value:M'/'d'/'yyyy}.";
 
         var reservations = await _reservationRepository.GetReservationListByPropertyIdAsync(property.PropertyId, property.OrganizationId);
         var conflict = reservations.FirstOrDefault(reservation => reservation.ReservationId != excludeReservationId && arrival < reservation.DepartureDate && departure > reservation.ArrivalDate);
