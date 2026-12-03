@@ -34,8 +34,8 @@ public class ContactEntity
     public string? Notes { get; set; }
     public bool IsInternational { get; set; }
     public int? Markup { get; set; }
-    public int? PaymentTermsId { get; set; }
-    public int? ProrateTypeId { get; set; }
+    public int PaymentTermsId { get; set; }
+    public int ProrateTypeId { get; set; }
     public int InvoiceMethodTypeId { get; set; }
     public bool IncludeTermsOnInvoiceLines { get; set; }
     public int ChargeGroupingId { get; set; }

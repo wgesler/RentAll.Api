@@ -37,8 +37,8 @@ public class Contact
     public string? Notes { get; set; }
     public bool IsInternational { get; set; }
     public int? Markup { get; set; }
-    public TermType? PaymentTerms { get; set; }
-    public ProrateType? ProrateType { get; set; }
+    public TermType PaymentTerms { get; set; } = TermType.DueOnReceipt;
+    public ProrateType ProrateType { get; set; } = ProrateType.FirstMonth;
     public InvoiceMethod InvoiceMethod { get; set; } = InvoiceMethod.Create;
     public bool IncludeTermsOnInvoiceLines { get; set; }
     public ChargeGrouping ChargeGrouping { get; set; }

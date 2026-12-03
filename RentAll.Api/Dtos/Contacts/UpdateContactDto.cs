@@ -177,8 +177,9 @@ public class UpdateContactDto
             Notes = Notes,
             IsInternational = IsInternational,
             Markup = Markup,
-            PaymentTerms = PaymentTermsId.HasValue ? (TermType)PaymentTermsId.Value : null,
-            ProrateType = ProrateTypeId.HasValue ? (ProrateType)ProrateTypeId.Value : null,
+            PaymentTerms = (TermType)(PaymentTermsId ?? (int)TermType.DueOnReceipt),
+            // Not sent: tenants prorate the second month, everyone else the first (as new reservations do).
+            ProrateType = (ProrateType)(ProrateTypeId ?? (EntityTypeId == (int)EntityType.Tenant ? (int)ProrateType.SecondMonth : (int)ProrateType.FirstMonth)),
             InvoiceMethod = (InvoiceMethod)(InvoiceMethodTypeId ?? (int)InvoiceMethod.Create),
             IncludeTermsOnInvoiceLines = IncludeTermsOnInvoiceLines ?? false,
             ChargeGrouping = (ChargeGrouping)(ChargeGroupingId ?? 0),

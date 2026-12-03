@@ -38,8 +38,8 @@ public class ContactResponseDto
     public string? Notes { get; set; }
     public bool IsInternational { get; set; }
     public int? Markup { get; set; }
-    public int? PaymentTermsId { get; set; }
-    public int? ProrateTypeId { get; set; }
+    public int PaymentTermsId { get; set; }
+    public int ProrateTypeId { get; set; }
     public int InvoiceMethodTypeId { get; set; }
     public bool IncludeTermsOnInvoiceLines { get; set; }
     public int ChargeGroupingId { get; set; }
@@ -104,8 +104,8 @@ public class ContactResponseDto
         Notes = contact.Notes;
         IsInternational = contact.IsInternational;
         Markup = contact.Markup;
-        PaymentTermsId = (int?)contact.PaymentTerms;
-        ProrateTypeId = (int?)contact.ProrateType;
+        PaymentTermsId = (int)contact.PaymentTerms;
+        ProrateTypeId = (int)contact.ProrateType;
         InvoiceMethodTypeId = (int)contact.InvoiceMethod;
         IncludeTermsOnInvoiceLines = contact.IncludeTermsOnInvoiceLines;
         ChargeGroupingId = (int)contact.ChargeGrouping;
