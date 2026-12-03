@@ -480,6 +480,28 @@ namespace RentAll.Infrastructure.Repositories.Reservations
             }
         }
 
+        public async Task<string?> GetLeaseAgreementPathAsync(Guid reservationId, Guid organizationId)
+        {
+            await using var db = new SqlConnection(_dbConnectionString);
+            return await db.DapperProcQueryScalarAsync<string?>("Property.Reservation_GetLeaseAgreementPath", new
+            {
+                ReservationId = reservationId,
+                OrganizationId = organizationId
+            });
+        }
+
+        public async Task UpdateLeaseAgreementPathAsync(Guid reservationId, Guid organizationId, string? leaseAgreementPath, Guid modifiedBy)
+        {
+            await using var db = new SqlConnection(_dbConnectionString);
+            await db.DapperProcExecuteAsync("Property.Reservation_UpdateLeaseAgreementPath", new
+            {
+                ReservationId = reservationId,
+                OrganizationId = organizationId,
+                LeaseAgreementPath = leaseAgreementPath,
+                ModifiedBy = modifiedBy
+            });
+        }
+
         public async Task MarkDepositReturnedAsync(Guid reservationId, Guid organizationId, Guid modifiedBy)
         {
             await using var db = new SqlConnection(_dbConnectionString);

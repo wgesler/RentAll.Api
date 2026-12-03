@@ -21,5 +21,6 @@ public enum DocumentType
     SecurityDepositReport = 16,
     Escrow = 17,
     OwnerApAging = 18,
-    OwnerDocument = 19
+    OwnerDocument = 19,
+    SignedLeases = 20
 }

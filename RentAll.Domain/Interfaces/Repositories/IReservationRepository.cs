@@ -23,6 +23,8 @@ public interface IReservationRepository
     Task<Reservation> CreateAsync(Reservation reservation);
     Task<Reservation> UpdateByIdAsync(Reservation reservation);
     Task MarkDepositReturnedAsync(Guid reservationId, Guid organizationId, Guid modifiedBy);
+    Task<string?> GetLeaseAgreementPathAsync(Guid reservationId, Guid organizationId);
+    Task UpdateLeaseAgreementPathAsync(Guid reservationId, Guid organizationId, string? leaseAgreementPath, Guid modifiedBy);
     Task ClearDepositReturnedAsync(Guid reservationId, Guid organizationId, Guid modifiedBy);
     Task MarkPaymentProcessedAsync(Guid reservationId, Guid organizationId, Guid modifiedBy);
     Task ClearPaymentProcessedAsync(Guid reservationId, Guid organizationId, Guid modifiedBy);
