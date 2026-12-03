@@ -38,6 +38,8 @@ public class UpdateContactDto
     public int? PaymentTermsId { get; set; }
     public int? ProrateTypeId { get; set; }
     public int? InvoiceMethodTypeId { get; set; }
+    public bool? IncludeTermsOnInvoiceLines { get; set; }
+    public int? ChargeGroupingId { get; set; }
     public string? InsurancePath { get; set; }
     public DateOnly? InsuranceExpiration { get; set; }
     public FileDetails? InsuranceFileDetails { get; set; }
@@ -104,6 +106,8 @@ public class UpdateContactDto
 
         if (InvoiceMethodTypeId.HasValue && !Enum.IsDefined(typeof(InvoiceMethod), InvoiceMethodTypeId.Value))
             return (false, $"Invalid InvoiceMethodTypeId value: {InvoiceMethodTypeId}");
+        if (ChargeGroupingId.HasValue && !Enum.IsDefined(typeof(ChargeGrouping), ChargeGroupingId.Value))
+            return (false, $"Invalid ChargeGroupingId value: {ChargeGroupingId}");
 
         if (FederalTaxClassificationId.HasValue && !Enum.IsDefined(typeof(FederalTaxType), FederalTaxClassificationId.Value))
             return (false, $"Invalid FederalTaxClassificationId value: {FederalTaxClassificationId}");
@@ -175,7 +179,9 @@ public class UpdateContactDto
             Markup = Markup,
             PaymentTerms = PaymentTermsId.HasValue ? (TermType)PaymentTermsId.Value : null,
             ProrateType = ProrateTypeId.HasValue ? (ProrateType)ProrateTypeId.Value : null,
-            InvoiceMethod = InvoiceMethodTypeId.HasValue ? (InvoiceMethod)InvoiceMethodTypeId.Value : null,
+            InvoiceMethod = (InvoiceMethod)(InvoiceMethodTypeId ?? (int)InvoiceMethod.Create),
+            IncludeTermsOnInvoiceLines = IncludeTermsOnInvoiceLines ?? false,
+            ChargeGrouping = (ChargeGrouping)(ChargeGroupingId ?? 0),
             InsurancePath = InsurancePath,
             InsuranceExpiration = InsuranceExpiration,
             PropertyManagedBy = PropertyManagedBy.HasValue ? (PropertyManagerType)PropertyManagedBy.Value : null,

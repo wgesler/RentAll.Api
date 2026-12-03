@@ -39,7 +39,9 @@ public class Contact
     public int? Markup { get; set; }
     public TermType? PaymentTerms { get; set; }
     public ProrateType? ProrateType { get; set; }
-    public InvoiceMethod? InvoiceMethod { get; set; }
+    public InvoiceMethod InvoiceMethod { get; set; } = InvoiceMethod.Create;
+    public bool IncludeTermsOnInvoiceLines { get; set; }
+    public ChargeGrouping ChargeGrouping { get; set; }
     public string? InsurancePath { get; set; }
     public DateOnly? InsuranceExpiration { get; set; }
     public FileDetails? InsuranceFileDetails { get; set; }

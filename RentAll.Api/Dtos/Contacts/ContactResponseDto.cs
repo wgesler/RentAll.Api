@@ -40,7 +40,9 @@ public class ContactResponseDto
     public int? Markup { get; set; }
     public int? PaymentTermsId { get; set; }
     public int? ProrateTypeId { get; set; }
-    public int? InvoiceMethodTypeId { get; set; }
+    public int InvoiceMethodTypeId { get; set; }
+    public bool IncludeTermsOnInvoiceLines { get; set; }
+    public int ChargeGroupingId { get; set; }
     public string? InsurancePath { get; set; }
     public DateOnly? InsuranceExpiration { get; set; }
     public FileDetails? InsuranceFileDetails { get; set; }
@@ -104,7 +106,9 @@ public class ContactResponseDto
         Markup = contact.Markup;
         PaymentTermsId = (int?)contact.PaymentTerms;
         ProrateTypeId = (int?)contact.ProrateType;
-        InvoiceMethodTypeId = (int?)contact.InvoiceMethod;
+        InvoiceMethodTypeId = (int)contact.InvoiceMethod;
+        IncludeTermsOnInvoiceLines = contact.IncludeTermsOnInvoiceLines;
+        ChargeGroupingId = (int)contact.ChargeGrouping;
         InsurancePath = contact.InsurancePath;
         InsuranceExpiration = contact.InsuranceExpiration;
         InsuranceFileDetails = contact.InsuranceFileDetails;

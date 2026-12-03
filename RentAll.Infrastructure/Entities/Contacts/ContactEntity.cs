@@ -36,7 +36,9 @@ public class ContactEntity
     public int? Markup { get; set; }
     public int? PaymentTermsId { get; set; }
     public int? ProrateTypeId { get; set; }
-    public int? InvoiceMethodTypeId { get; set; }
+    public int InvoiceMethodTypeId { get; set; }
+    public bool IncludeTermsOnInvoiceLines { get; set; }
+    public int ChargeGroupingId { get; set; }
     public string? InsurancePath { get; set; }
     public DateOnly? InsuranceExpiration { get; set; }
     public int? PropertyManagedBy { get; set; }
