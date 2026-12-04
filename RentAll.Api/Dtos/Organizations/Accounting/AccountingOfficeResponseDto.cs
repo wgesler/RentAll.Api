@@ -39,6 +39,7 @@ public class AccountingOfficeResponseDto
     public int HardClosedYear { get; set; }
     public int WorkOrderNo { get; set; }
     public int PaymentIntegrationTypeId { get; set; }
+    public int? MerchId { get; set; }
     public decimal VisaFeePercentage { get; set; }
     public decimal McFeePercentage { get; set; }
     public decimal AmexFeePercentage { get; set; }
@@ -115,6 +116,7 @@ public class AccountingOfficeResponseDto
         HardClosedYear = accountingOffice.HardClosedYear;
         WorkOrderNo = accountingOffice.WorkOrderNo;
         PaymentIntegrationTypeId = accountingOffice.PaymentIntegrationTypeId;
+        MerchId = accountingOffice.MerchId;
         VisaFeePercentage = accountingOffice.VisaFeePercentage;
         McFeePercentage = accountingOffice.McFeePercentage;
         AmexFeePercentage = accountingOffice.AmexFeePercentage;

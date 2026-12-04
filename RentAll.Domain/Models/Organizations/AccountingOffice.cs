@@ -37,6 +37,7 @@ public class AccountingOffice
     public int HardClosedYear { get; set; } = 2020;
     public int WorkOrderNo { get; set; }
     public int PaymentIntegrationTypeId { get; set; }
+    public int? MerchId { get; set; }
     public decimal VisaFeePercentage { get; set; }
     public decimal McFeePercentage { get; set; }
     public decimal AmexFeePercentage { get; set; }

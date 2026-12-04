@@ -370,6 +370,12 @@ public partial class ReservationController
     // The stored procedure deletes a key once its ExpiresOn passes, so a null read means sign in again.
     private async Task<NumberSession> GetStoredNumberSessionAsync(Organization organization, int officeId, bool forceRefresh, CancellationToken cancellationToken)
     {
+        // Every Number call sends the office's own Merchant ID (Accounting Office settings), not the login's first merchant.
+        var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(organization.OrganizationId, officeId);
+        if (accountingOffice?.MerchId is not > 0)
+            throw new InvalidOperationException("The Number Merchant ID is not set up for this office. Add it in the accounting office's Client Billing Methods.");
+        var merchId = accountingOffice.MerchId.Value;
+
         var credential = await _accountingRepository.GetNumberCredentialByOfficeIdAsync(organization.OrganizationId, officeId);
         if (credential == null || forceRefresh)
         {
@@ -390,7 +396,7 @@ public partial class ReservationController
         if (string.IsNullOrWhiteSpace(credential.SessKey))
             throw new InvalidOperationException("Number session was not stored for this office.");
 
-        return new NumberSession { SessKey = credential.SessKey, MerchId = credential.MerchId, ExpiresOn = credential.ExpiresOn };
+        return new NumberSession { SessKey = credential.SessKey, MerchId = merchId, ExpiresOn = credential.ExpiresOn };
     }
 
     /// <summary>The payer for this request (the payment link's contact), when it is not the reservation's first contact.</summary>

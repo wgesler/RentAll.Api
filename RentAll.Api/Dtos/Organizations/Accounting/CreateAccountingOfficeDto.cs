@@ -37,6 +37,8 @@ public class CreateAccountingOfficeDto
     public int HardClosedYear { get; set; } = 2020;
     public int WorkOrderNo { get; set; }
     public int PaymentIntegrationTypeId { get; set; }
+    /// <summary>The Number merchant ID for this office (sent as MerchID). Required when PaymentIntegrationTypeId is Number.</summary>
+    public int? MerchId { get; set; }
     public decimal VisaFeePercentage { get; set; }
     public decimal McFeePercentage { get; set; }
     public decimal AmexFeePercentage { get; set; }
@@ -157,6 +159,9 @@ public class CreateAccountingOfficeDto
         if (!Enum.IsDefined(typeof(PaymentIntegrationType), PaymentIntegrationTypeId))
             return (false, $"PaymentIntegrationTypeId must be 0=None, 1=Number, or 2=Stripe. Received {PaymentIntegrationTypeId}.");
 
+        if (PaymentIntegrationTypeId == (int)PaymentIntegrationType.Number && MerchId is not > 0)
+            return (false, "Merchant ID is required when Payment Integration is Number");
+
         return (true, null);
     }
 
@@ -197,6 +202,7 @@ public class CreateAccountingOfficeDto
             HardClosedYear = HardClosedYear,
             WorkOrderNo = WorkOrderNo,
             PaymentIntegrationTypeId = PaymentIntegrationTypeId,
+            MerchId = MerchId,
             VisaFeePercentage = VisaFeePercentage,
             McFeePercentage = McFeePercentage,
             AmexFeePercentage = AmexFeePercentage,

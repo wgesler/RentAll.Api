@@ -181,6 +181,7 @@ public partial class OrganizationRepository : IOrganizationRepository
             HardClosedYear = e.HardClosedYear,
             WorkOrderNo = e.WorkOrderNo,
             PaymentIntegrationTypeId = e.PaymentIntegrationTypeId,
+            MerchId = e.MerchId,
             VisaFeePercentage = e.VisaFeePercentage,
             McFeePercentage = e.McFeePercentage,
             AmexFeePercentage = e.AmexFeePercentage,

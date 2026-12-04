@@ -15,12 +15,16 @@ public static class EmailTemplateNames
 {
     public const string PaymentRequest = "PaymentRequest";
     public const string PaymentReceived = "PaymentReceived";
+    public const string PaymentRequestGeneric = "PaymentRequestGeneric";
+    public const string PaymentReceivedGeneric = "PaymentReceivedGeneric";
 
     /// <summary>Every name the settings screen offers, with its display label.</summary>
     public static readonly IReadOnlyDictionary<string, string> All = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        [PaymentRequest] = "Payment Request",
-        [PaymentReceived] = "Payment Received"
+        [PaymentRequest] = "Payment Information - Reservation",
+        [PaymentReceived] = "Payment Confirmation - Reservation",
+        [PaymentRequestGeneric] = "Payment Information - Generic",
+        [PaymentReceivedGeneric] = "Payment Confirmation - Generic"
     };
 
     public static bool IsKnown(string? emailName) => !string.IsNullOrWhiteSpace(emailName) && All.ContainsKey(emailName.Trim());
