@@ -5,6 +5,7 @@ public class ExternalExportPropertyListEntity
     public Guid PropertyId { get; set; }
     public Guid OrganizationId { get; set; }
     public string PropertyCode { get; set; } = string.Empty;
+    public string? ExternalRefNo { get; set; }
     public int PropertyLeaseTypeId { get; set; }
     public string Address1 { get; set; } = string.Empty;
     public string? Suite { get; set; }

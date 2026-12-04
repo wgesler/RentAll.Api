@@ -497,6 +497,7 @@ namespace RentAll.Infrastructure.Repositories.Properties
                 PropertyId = e.PropertyId,
                 OrganizationId = e.OrganizationId,
                 PropertyCode = e.PropertyCode,
+                ExternalRefNo = e.ExternalRefNo,
                 PropertyLeaseTypeId = e.PropertyLeaseTypeId,
                 Address1 = e.Address1,
                 Suite = e.Suite,

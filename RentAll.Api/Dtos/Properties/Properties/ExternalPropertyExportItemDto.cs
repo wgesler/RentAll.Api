@@ -5,6 +5,7 @@ namespace RentAll.Api.Dtos.Properties.Properties;
 public class ExternalPropertyExportItemDto
 {
     public string PropertyCode { get; set; } = string.Empty;
+    public string? ExternalRefNo { get; set; }
     public int PropertyLeaseTypeId { get; set; }
     public string? PrimaryPhotoUrl { get; set; }
 
@@ -89,6 +90,7 @@ public class ExternalPropertyExportItemDto
         return new ExternalPropertyExportItemDto
         {
             PropertyCode = property.PropertyCode,
+            ExternalRefNo = property.ExternalRefNo,
             PropertyLeaseTypeId = property.PropertyLeaseTypeId,
             Address1 = property.Address1,
             Suite = property.Suite,
@@ -117,6 +119,7 @@ public class ExternalPropertyExportItemDto
         return new ExternalPropertyExportItemDto
         {
             PropertyCode = property.PropertyCode,
+            ExternalRefNo = property.ExternalRefNo,
             PropertyLeaseTypeId = Enum.IsDefined(typeof(PropertyLeaseType), property.PropertyLeaseType)
                 ? (int)property.PropertyLeaseType
                 : 0,
