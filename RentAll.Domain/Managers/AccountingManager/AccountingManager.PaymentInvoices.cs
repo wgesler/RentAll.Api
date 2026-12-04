@@ -935,7 +935,12 @@ public partial class AccountingManager
             .OrderBy(row => row.MonthStart)
             .ToList();
 
-        if (openBilledRows.Count == 0)
+        // Tenant Incidentals: the tenant's invoices are previewed alongside the company's.
+        var tenantIncidentals = reservation.ReservationType == ReservationType.Corporate
+            ? await _reservationRepository.GetTenantIncidentalsByReservationIdAsync(reservationId, organizationId)
+            : null;
+
+        if (openBilledRows.Count == 0 && tenantIncidentals == null)
             return Array.Empty<Invoice>();
 
         var previewInvoices = new List<Invoice>();
@@ -959,9 +964,80 @@ public partial class AccountingManager
                 reservation.OfficeId);
         }
 
+        try
+        {
+            if (tenantIncidentals != null)
+                await AppendTenantInvoicePreviewsAsync(organizationId, reservation, tenantIncidentals, billedRows, existingInvoices, previewInvoices);
+        }
+        catch (Exception ex)
+        {
+            LogApplicationDiagnostic(
+                "GetReservationInvoicePreviewsAsync",
+                $"ReservationCode={reservation.ReservationCode}",
+                ex,
+                organizationId,
+                reservation.OfficeId);
+        }
+
         return previewInvoices
             .OrderBy(invoice => invoice.AccountingPeriod)
             .ToList();
+    }
+
+    /// <summary>
+    /// Tenant Incidentals: one tenant invoice preview per billable month, from the month Tenant Incidentals was added,
+    /// that has no tenant invoice yet. The lines are
+    /// the tenant's Get Charges for the month's billing period (tenant rent plus whatever the reservation marks Tenant
+    /// Pays); the invoice goes to the tenant contact, numbered after the existing invoices and the company previews.
+    /// </summary>
+    private async Task AppendTenantInvoicePreviewsAsync(
+        Guid organizationId,
+        Reservation reservation,
+        TenantIncidentals tenantIncidentals,
+        IReadOnlyList<Billed> billedRows,
+        IReadOnlyList<Invoice> reservationInvoices,
+        List<Invoice> previewInvoices)
+    {
+        var tenantMonthsBilled = reservationInvoices
+            .Where(invoice => TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation))
+            .Select(invoice => FirstDayOfMonth(invoice.AccountingPeriod))
+            .ToHashSet();
+
+        var nextSequence = ResolveNextInvoiceSequence(reservation, reservationInvoices.Concat(previewInvoices).ToList());
+        var tenantName = NormalizeOptionalString(tenantIncidentals.TenantContactName);
+        // Months before Tenant Incidentals was added were billed to the company in full: no tenant invoice for them.
+        var firstTenantMonth = FirstDayOfMonth(DateOnly.FromDateTime(tenantIncidentals.CreatedOn.Date));
+
+        foreach (var billedRow in billedRows.Where(row => !row.Ignore && row.DaysStayed > 0).OrderBy(row => row.MonthStart))
+        {
+            var billingMonth = FirstDayOfMonth(billedRow.MonthStart);
+            if (billingMonth < firstTenantMonth || tenantMonthsBilled.Contains(billingMonth))
+                continue;
+
+            var ledgerLines = await CreateTenantLedgerLinesForReservationAsync(reservation, tenantIncidentals, billingMonth, billedRow.PeriodStart, billedRow.PeriodEnd);
+            if (ledgerLines.Count == 0)
+                continue;
+
+            for (var lineIndex = 0; lineIndex < ledgerLines.Count; lineIndex++)
+                ledgerLines[lineIndex].LineNumber = lineIndex + 1;
+
+            var preview = BuildPreBillingInvoicePreview(
+                organizationId,
+                reservation,
+                billingMonth,
+                billedRow.PeriodStart,
+                billedRow.PeriodEnd,
+                ledgerLines,
+                ledgerLines.Sum(line => line.Amount),
+                nextSequence++,
+                tenantName);
+            preview.ContactId = tenantIncidentals.TenantContactId;
+            preview.ContactName = tenantName;
+            preview.ResponsibleParty = tenantName;
+            preview.BilledPeriodStart = billedRow.PeriodStart;
+            preview.BilledPeriodEnd = billedRow.PeriodEnd;
+            previewInvoices.Add(preview);
+        }
     }
 
     private async Task AppendInvoicePreviewsForOpenBilledRowsAsync(
