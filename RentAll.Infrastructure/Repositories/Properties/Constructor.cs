@@ -164,6 +164,7 @@ namespace RentAll.Infrastructure.Repositories.Properties
             {
                 PropertyId = e.PropertyId,
                 PropertyCode = e.PropertyCode,
+                ExternalRefNo = e.ExternalRefNo,
                 PropertyLeaseType = (PropertyLeaseType)e.PropertyLeaseTypeId,
                 AgentId = e.AgentId,
                 ShortAddress = e.ShortAddress,

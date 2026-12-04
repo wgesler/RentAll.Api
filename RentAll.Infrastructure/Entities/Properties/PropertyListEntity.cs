@@ -4,6 +4,7 @@ public class PropertyListEntity
 {
     public Guid PropertyId { get; set; }
     public string PropertyCode { get; set; } = string.Empty;
+    public string? ExternalRefNo { get; set; }
     public int PropertyLeaseTypeId { get; set; }
     public Guid? AgentId { get; set; }
     public string ShortAddress { get; set; } = string.Empty;
