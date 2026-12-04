@@ -36,8 +36,12 @@ public partial class ReservationController
         }
     }
 
+    /// <summary>
+    /// Emails the payment request. contactId (optional): the reservation's Tenant Incidentals tenant, who then gets the
+    /// email and whose card or bank account is saved; without it, the reservation's first contact, as before.
+    /// </summary>
     [HttpPost("{reservationId:guid}/payment-request-email")]
-    public async Task<IActionResult> SendReservationPaymentRequestEmail(Guid reservationId)
+    public async Task<IActionResult> SendReservationPaymentRequestEmail(Guid reservationId, [FromQuery] Guid? contactId = null)
     {
         var request = new ReservationPaymentLinkRequestDto(reservationId);
         var (isValid, errorMessage) = request.IsValid();
@@ -51,86 +55,12 @@ public partial class ReservationController
             if (reservation == null)
                 return NotFound("Reservation not found");
 
-            // The organization's SendGrid template, set in Settings > Email > SendGrid Templates.
-            var storedTemplate = await _emailRepository.GetEmailTemplateByNameAsync(CurrentOrganizationId, reservation.OfficeId, EmailTemplateNames.PaymentRequest);
-            var templateId = storedTemplate?.TemplateId?.Trim();
-            if (string.IsNullOrWhiteSpace(templateId))
-                return BadRequest("No Payment Request template is set. Add its SendGrid template ID in Settings > Email > SendGrid Templates.");
+            // Tenant Incidentals: the tenant pays their own charges, so the link is for them (only that tenant is accepted).
+            var payerError = await UseTenantIncidentalsPayerAsync(reservation, contactId);
+            if (payerError != null)
+                return BadRequest(payerError);
 
-            var organization = await _organizationRepository.GetOrganizationByIdAsync(CurrentOrganizationId);
-            if (organization == null)
-                return NotFound("Organization not found");
-
-            var office = await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, CurrentOrganizationId);
-            var referenceNo = office?.UseExternalRefNo == true ? reservation.ExternalRefNo : reservation.ReservationCode;
-            if (string.IsNullOrWhiteSpace(referenceNo))
-                return BadRequest(office?.UseExternalRefNo == true ? "This reservation does not have an external reference number." : "Reservation code is required.");
-
-            var contactId = reservation.ContactIds.FirstOrDefault();
-            var contact = contactId == Guid.Empty ? null : await _contactRepository.GetContactByIdAsync(contactId);
-            if (contact != null && contact.OrganizationId != CurrentOrganizationId)
-                contact = null;
-
-            var toEmail = contact?.Email?.Trim() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(toEmail))
-                return BadRequest("The tenant does not have an email address.");
-
-            var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(CurrentOrganizationId, reservation.OfficeId);
-            var (paymentUrl, validationToken) = await CreatePayRequestUrlAsync(reservation, CurrentUser);
-            var payerName = PayerName(contact, reservation);
-            var toName = string.Join(' ', new[] { payerName.First, payerName.Last }.Where(part => !string.IsNullOrWhiteSpace(part))).Trim();
-            if (string.IsNullOrWhiteSpace(toName))
-                toName = (reservation.TenantName ?? reservation.ContactName ?? toEmail).Trim();
-            var salutationName = toName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? toName;
-            var address = AccountingOfficeAddress(accountingOffice);
-            // The staff member who clicked Send Payment Email signs it.
-            var sender = await _userRepository.GetUserByIdAsync(CurrentUser);
-            var senderName = string.Join(' ', new[] { sender?.FirstName, sender?.LastName }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim()));
-
-            var email = new Email
-            {
-                OrganizationId = CurrentOrganizationId,
-                OfficeId = reservation.OfficeId,
-                OfficeName = office?.Name,
-                PropertyId = reservation.PropertyId,
-                ReservationId = reservation.ReservationId,
-                FromRecipient = EmailAddress.Create(string.Empty, string.Empty),
-                ToRecipients = [EmailAddress.Create(toEmail, toName)],
-                Subject = "Your Payment Details Are Needed",
-                PlainTextContent = string.Empty,
-                HtmlContent = $"Payment request sent with SendGrid template {templateId}. PaymentUrl={paymentUrl}",
-                TemplateId = templateId,
-                TemplateData = new Dictionary<string, object?>
-                {
-                    ["salutationName"] = salutationName,
-                    ["senderName"] = senderName,
-                    ["companyName"] = organization.Name ?? string.Empty,
-                    ["companyOffice"] = string.Join(' ', new[] { organization.Name, office?.Name }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim())),
-                    ["displayName"] = organization.DisplayName?.Trim() ?? string.Empty,
-                    ["reservationCode"] = referenceNo.Trim(),
-                    ["paymentUrl"] = paymentUrl,
-                    ["validationToken"] = validationToken,
-                    ["accountingPhone"] = FormatPhone(accountingOffice?.Phone),
-                    ["accountingOfficeAddressSingleLine"] = address,
-                    ["logoUrl"] = StoragePathBuilder.PublicOfficeLogoUrl(
-                        _storageSettings.AzureBlobBaseUrl,
-                        CurrentOrganizationId,
-                        office?.Name)
-                },
-                EmailType = EmailType.PaymentRequest,
-                EmailStatus = EmailStatus.Attempting,
-                CreatedBy = CurrentUser
-            };
-
-            if (string.IsNullOrWhiteSpace(email.FromRecipient.Email))
-                email.FromRecipient = EmailAddress.Create(_sendGridSettings.FromEmail, _sendGridSettings.FromName);
-
-            var result = await _emailManager.SendEmail(organization.GetSendGridKeyVaultSecretName(), email);
-            if (result.EmailStatus == EmailStatus.Succeeded)
-                return Ok(new ReservationPaymentLinkResponseDto(paymentUrl));
-            if (result.EmailStatus == EmailStatus.Failed)
-                return BadRequest(string.IsNullOrWhiteSpace(result.LastError) ? "Payment request email failed." : result.LastError);
-            return Accepted(new ReservationPaymentLinkResponseDto(paymentUrl));
+            return await SendPaymentRequestEmailCoreAsync(reservation);
         }
         catch (InvalidOperationException ex)
         {
@@ -142,6 +72,129 @@ public partial class ReservationController
             LogApplicationError(ex, "SendPaymentRequestEmail", reservation?.OfficeId);
             return ServerError("An error occurred while sending the payment request email");
         }
+    }
+
+    /// <summary>
+    /// Emails a payment request to any contact (tenant, company, owner, vendor). The link is the contact's; their current
+    /// reservation (or next one) is included when they have one, as a reservation contact or its Tenant Incidentals
+    /// tenant. Without one, the card or bank account is kept on file for the contact only.
+    /// </summary>
+    [HttpPost("contact/{contactId:guid}/payment-request-email")]
+    public async Task<IActionResult> SendContactPaymentRequestEmail(Guid contactId)
+    {
+        if (contactId == Guid.Empty)
+            return BadRequest("ContactId is required");
+
+        int? officeId = null;
+        try
+        {
+            var contact = await _contactRepository.GetContactByIdsAsync(contactId, CurrentOrganizationId);
+            if (contact == null)
+                return NotFound("Contact not found");
+            officeId = contact.OfficeId;
+
+            HttpContext.Items[PayerContactItemKey] = contactId;
+            var current = await _reservationRepository.GetCurrentReservationForContactAsync(contactId, CurrentOrganizationId);
+            var reservation = current is { } found
+                ? await _reservationRepository.GetReservationByIdAsync(found.ReservationId, CurrentOrganizationId)
+                : null;
+            reservation ??= BuildContactOnlyPaymentReservation(contact, contact.OfficeId);
+            officeId = reservation.OfficeId;
+
+            return await SendPaymentRequestEmailCoreAsync(reservation);
+        }
+        catch (InvalidOperationException ex)
+        {
+            LogApplicationError(ex, "SendContactPaymentRequestEmail", officeId);
+            return BadRequest(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            LogApplicationError(ex, "SendContactPaymentRequestEmail", officeId);
+            return ServerError("An error occurred while sending the payment request email");
+        }
+    }
+
+    /// <summary>Creates the payment link and emails the Payment Request template to the payer (see ResolvePayerContactAsync).</summary>
+    private async Task<IActionResult> SendPaymentRequestEmailCoreAsync(Reservation reservation)
+    {
+        // The organization's SendGrid template, set in Settings > Email > SendGrid Templates.
+        var storedTemplate = await _emailRepository.GetEmailTemplateByNameAsync(CurrentOrganizationId, reservation.OfficeId, EmailTemplateNames.PaymentRequest);
+        var templateId = storedTemplate?.TemplateId?.Trim();
+        if (string.IsNullOrWhiteSpace(templateId))
+            return BadRequest("No Payment Request template is set. Add its SendGrid template ID in Settings > Email > SendGrid Templates.");
+
+        var organization = await _organizationRepository.GetOrganizationByIdAsync(CurrentOrganizationId);
+        if (organization == null)
+            return NotFound("Organization not found");
+
+        var office = await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, CurrentOrganizationId);
+        var referenceNo = office?.UseExternalRefNo == true ? reservation.ExternalRefNo : reservation.ReservationCode;
+        if (string.IsNullOrWhiteSpace(referenceNo))
+            return BadRequest(office?.UseExternalRefNo == true ? "This reservation does not have an external reference number." : "Reservation code is required.");
+
+        var contact = await ResolvePayerContactAsync(reservation);
+
+        var toEmail = contact?.Email?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(toEmail))
+            return BadRequest("The tenant does not have an email address.");
+
+        var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(CurrentOrganizationId, reservation.OfficeId);
+        var (paymentUrl, validationToken) = await CreatePayRequestUrlAsync(reservation, CurrentUser);
+        var payerName = PayerName(contact, reservation);
+        var toName = string.Join(' ', new[] { payerName.First, payerName.Last }.Where(part => !string.IsNullOrWhiteSpace(part))).Trim();
+        if (string.IsNullOrWhiteSpace(toName))
+            toName = (reservation.TenantName ?? reservation.ContactName ?? toEmail).Trim();
+        var salutationName = toName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? toName;
+        var address = AccountingOfficeAddress(accountingOffice);
+        // The staff member who clicked Send Payment Email signs it.
+        var sender = await _userRepository.GetUserByIdAsync(CurrentUser);
+        var senderName = string.Join(' ', new[] { sender?.FirstName, sender?.LastName }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim()));
+
+        var email = new Email
+        {
+            OrganizationId = CurrentOrganizationId,
+            OfficeId = reservation.OfficeId,
+            OfficeName = office?.Name,
+            PropertyId = IsContactOnlyPayment ? null : reservation.PropertyId,
+            ReservationId = IsContactOnlyPayment ? null : reservation.ReservationId,
+            FromRecipient = EmailAddress.Create(string.Empty, string.Empty),
+            ToRecipients = [EmailAddress.Create(toEmail, toName)],
+            Subject = "Your Payment Details Are Needed",
+            PlainTextContent = string.Empty,
+            HtmlContent = $"Payment request sent with SendGrid template {templateId}. PaymentUrl={paymentUrl}",
+            TemplateId = templateId,
+            TemplateData = new Dictionary<string, object?>
+            {
+                ["salutationName"] = salutationName,
+                ["senderName"] = senderName,
+                ["companyName"] = organization.Name ?? string.Empty,
+                ["companyOffice"] = string.Join(' ', new[] { organization.Name, office?.Name }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim())),
+                ["displayName"] = organization.DisplayName?.Trim() ?? string.Empty,
+                ["reservationCode"] = IsContactOnlyPayment ? string.Empty : referenceNo.Trim(),
+                ["paymentUrl"] = paymentUrl,
+                ["validationToken"] = validationToken,
+                ["accountingPhone"] = FormatPhone(accountingOffice?.Phone),
+                ["accountingOfficeAddressSingleLine"] = address,
+                ["logoUrl"] = StoragePathBuilder.PublicOfficeLogoUrl(
+                    _storageSettings.AzureBlobBaseUrl,
+                    CurrentOrganizationId,
+                    office?.Name)
+            },
+            EmailType = EmailType.PaymentRequest,
+            EmailStatus = EmailStatus.Attempting,
+            CreatedBy = CurrentUser
+        };
+
+        if (string.IsNullOrWhiteSpace(email.FromRecipient.Email))
+            email.FromRecipient = EmailAddress.Create(_sendGridSettings.FromEmail, _sendGridSettings.FromName);
+
+        var result = await _emailManager.SendEmail(organization.GetSendGridKeyVaultSecretName(), email);
+        if (result.EmailStatus == EmailStatus.Succeeded)
+            return Ok(new ReservationPaymentLinkResponseDto(paymentUrl));
+        if (result.EmailStatus == EmailStatus.Failed)
+            return BadRequest(string.IsNullOrWhiteSpace(result.LastError) ? "Payment request email failed." : result.LastError);
+        return Accepted(new ReservationPaymentLinkResponseDto(paymentUrl));
     }
 
     /// <summary>How long an emailed payment link stays usable.</summary>
@@ -159,7 +212,9 @@ public partial class ReservationController
             Token = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24)).TrimEnd('=').Replace('+', '-').Replace('/', '_'),
             OrganizationId = reservation.OrganizationId,
             OfficeId = reservation.OfficeId,
-            ReservationId = reservation.ReservationId,
+            // Contact based: always the payer; the reservation only when they have one.
+            ReservationId = IsContactOnlyPayment ? null : reservation.ReservationId,
+            ContactId = HttpContext.Items[PayerContactItemKey] as Guid? ?? NullIfEmpty(reservation.ContactIds.FirstOrDefault()),
             ExpiresOn = DateTimeOffset.UtcNow.Add(PaymentLinkLifetime),
             CreatedBy = createdBy
         });
@@ -181,10 +236,7 @@ public partial class ReservationController
 
             var office = await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, reservation.OrganizationId);
             var referenceNo = office?.UseExternalRefNo == true ? reservation.ExternalRefNo : reservation.ReservationCode;
-            var contactId = reservation.ContactIds.FirstOrDefault();
-            var contact = contactId == Guid.Empty ? null : await _contactRepository.GetContactByIdAsync(contactId);
-            if (contact != null && contact.OrganizationId != reservation.OrganizationId)
-                contact = null;
+            var contact = await ResolvePayerContactAsync(reservation);
 
             var toEmail = contact?.Email?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(toEmail))
@@ -202,8 +254,8 @@ public partial class ReservationController
                 OrganizationId = reservation.OrganizationId,
                 OfficeId = reservation.OfficeId,
                 OfficeName = office?.Name,
-                PropertyId = reservation.PropertyId,
-                ReservationId = reservation.ReservationId,
+                PropertyId = IsContactOnlyPayment ? null : reservation.PropertyId,
+                ReservationId = IsContactOnlyPayment ? null : reservation.ReservationId,
                 FromRecipient = EmailAddress.Create(_sendGridSettings.FromEmail, _sendGridSettings.FromName),
                 ToRecipients = [EmailAddress.Create(toEmail, toName)],
                 Subject = "Payment Information Received",
@@ -216,7 +268,7 @@ public partial class ReservationController
                     ["companyName"] = organization.Name ?? string.Empty,
                     ["companyOffice"] = string.Join(' ', new[] { organization.Name, office?.Name }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim())),
                     ["displayName"] = organization.DisplayName?.Trim() ?? string.Empty,
-                    ["reservationCode"] = referenceNo?.Trim() ?? string.Empty,
+                    ["reservationCode"] = IsContactOnlyPayment ? string.Empty : referenceNo?.Trim() ?? string.Empty,
                     ["validationToken"] = link.Token,
                     ["accountingPhone"] = FormatPhone(accountingOffice?.Phone),
                     ["accountingOfficeAddressSingleLine"] = AccountingOfficeAddress(accountingOffice),
@@ -271,10 +323,7 @@ public partial class ReservationController
         if (string.IsNullOrWhiteSpace(referenceNo))
             throw new InvalidOperationException(office?.UseExternalRefNo == true ? "This reservation does not have an external reference number." : "Reservation code is required.");
 
-        var contactId = reservation.ContactIds.FirstOrDefault();
-        var contact = contactId == Guid.Empty ? null : await _contactRepository.GetContactByIdAsync(contactId);
-        if (contact != null && contact.OrganizationId != reservation.OrganizationId)
-            contact = null;
+        var contact = await ResolvePayerContactAsync(reservation);
 
         var payerName = PayerName(contact, reservation);
         var payForm = new NumberPayForm
@@ -342,6 +391,82 @@ public partial class ReservationController
             throw new InvalidOperationException("Number session was not stored for this office.");
 
         return new NumberSession { SessKey = credential.SessKey, MerchId = credential.MerchId, ExpiresOn = credential.ExpiresOn };
+    }
+
+    /// <summary>The payer for this request (the payment link's contact), when it is not the reservation's first contact.</summary>
+    private const string PayerContactItemKey = "PaymentLink.PayerContactId";
+
+    /// <summary>Set when the payer has no reservation: the reservation passed around stands in for the contact.</summary>
+    private const string NoReservationItemKey = "PaymentLink.NoReservation";
+
+    /// <summary>The payer has no current or future reservation: card / bank on file for the contact only.</summary>
+    private bool IsContactOnlyPayment => HttpContext.Items.ContainsKey(NoReservationItemKey);
+
+    /// <summary>The card is also the reservation's card on file only when the payer is the reservation's own contact.</summary>
+    private bool PayerIsReservationContact(Reservation reservation)
+    {
+        if (IsContactOnlyPayment)
+            return false;
+        return HttpContext.Items[PayerContactItemKey] is not Guid payerId
+            || payerId == Guid.Empty
+            || payerId == reservation.ContactIds.FirstOrDefault();
+    }
+
+    private static Guid? NullIfEmpty(Guid value) => value == Guid.Empty ? null : value;
+
+    /// <summary>
+    /// contactId other than the reservation's contact must be its Tenant Incidentals tenant; it then pays for this request
+    /// (payment email, card / bank on file, charges). Returns an error message when it isn't.
+    /// </summary>
+    private async Task<string?> UseTenantIncidentalsPayerAsync(Reservation reservation, Guid? contactId)
+    {
+        if (contactId is not { } payerId || payerId == Guid.Empty || reservation.ContactIds.FirstOrDefault() == payerId)
+            return null;
+        var tenantIncidentals = await _reservationRepository.GetTenantIncidentalsByReservationIdAsync(reservation.ReservationId, reservation.OrganizationId);
+        if (tenantIncidentals == null || tenantIncidentals.TenantContactId != payerId)
+            return "This contact is not the reservation's contact or its Tenant Incidentals tenant.";
+        HttpContext.Items[PayerContactItemKey] = payerId;
+        return null;
+    }
+
+    /// <summary>
+    /// A contact with no current or future reservation: an unsaved stand-in so the payment steps work for the contact
+    /// alone. Its id is the contact's (the card processor's reference), its code the contact's code; nothing about it is
+    /// saved as a reservation (IsContactOnlyPayment).
+    /// </summary>
+    private Reservation BuildContactOnlyPaymentReservation(Contact contact, int officeId)
+    {
+        HttpContext.Items[NoReservationItemKey] = true;
+        HttpContext.Items[PayerContactItemKey] = contact.ContactId;
+        var name = string.Join(' ', new[] { contact.FirstName, contact.LastName }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim()));
+        if (string.IsNullOrWhiteSpace(name))
+            name = (contact.CompanyName ?? contact.DisplayName ?? contact.FullName ?? string.Empty).Trim();
+        return new Reservation
+        {
+            ReservationId = contact.ContactId,
+            OrganizationId = contact.OrganizationId,
+            OfficeId = officeId,
+            ReservationCode = contact.ContactCode,
+            ExternalRefNo = contact.ContactCode,
+            ContactIds = new List<Guid> { contact.ContactId },
+            ContactName = name,
+            TenantName = name
+        };
+    }
+
+    /// <summary>
+    /// Who is paying: the payment link's contact when it has one (Tenant Incidentals tenant), otherwise the reservation's
+    /// first contact. Used for the email, the card / bank form, and where the card or bank account is saved.
+    /// </summary>
+    private async Task<Contact?> ResolvePayerContactAsync(Reservation reservation)
+    {
+        var contactId = HttpContext.Items[PayerContactItemKey] is Guid payerId && payerId != Guid.Empty
+            ? payerId
+            : reservation.ContactIds.FirstOrDefault();
+        if (contactId == Guid.Empty)
+            return null;
+        var contact = await _contactRepository.GetContactByIdAsync(contactId);
+        return contact != null && contact.OrganizationId == reservation.OrganizationId ? contact : null;
     }
 
     private static (string First, string Last) PayerName(Contact? contact, Reservation reservation)

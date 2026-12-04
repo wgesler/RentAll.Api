@@ -22,10 +22,11 @@ public class PayRequestResponseDto
     public decimal DiscoverSurchargePercent { get; set; }
     public decimal AmexSurchargePercent { get; set; }
 
-    public PayRequestResponseDto(PaymentLink link, Reservation reservation, Organization organization, Office? office, string? logoUrl, AccountingOffice? accountingOffice)
+    /// <param name="contactOnly">No reservation: card on file for the contact only (the page shows no reservation).</param>
+    public PayRequestResponseDto(PaymentLink link, Reservation reservation, Organization organization, Office? office, string? logoUrl, AccountingOffice? accountingOffice, bool contactOnly = false)
     {
         var referenceNo = office?.UseExternalRefNo == true ? reservation.ExternalRefNo : reservation.ReservationCode;
-        ReservationCode = string.IsNullOrWhiteSpace(referenceNo) ? reservation.ReservationCode : referenceNo;
+        ReservationCode = contactOnly ? string.Empty : string.IsNullOrWhiteSpace(referenceNo) ? reservation.ReservationCode : referenceNo;
         OrganizationName = organization.Name ?? string.Empty;
         DisplayName = organization.DisplayName?.Trim() ?? string.Empty;
         OfficeName = office?.Name ?? string.Empty;
@@ -33,7 +34,7 @@ public class PayRequestResponseDto
         TenantName = (reservation.TenantName ?? reservation.ContactName ?? string.Empty).Trim();
         ExpiresOn = link.ExpiresOn;
         IsCompleted = link.CompletedOn != null;
-        HasCardOnFile = reservation.NumberConsentId is > 0;
+        HasCardOnFile = !contactOnly && reservation.NumberConsentId is > 0;
         CardAvailable = true;
         // ACH Debit: entered on our page and saved with Number's ACH/Combo (no debit).
         BankAvailable = true;

@@ -17,12 +17,39 @@ namespace RentAll.Api.Controllers
                 if (tenantIncidentals == null)
                     return NoContent();
 
-                return Ok(new TenantIncidentalsResponseDto(tenantIncidentals));
+                var response = new TenantIncidentalsResponseDto(tenantIncidentals);
+                var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
+                if (reservation != null && await UseTenantIncidentalsPayerAsync(reservation, tenantIncidentals.TenantContactId) == null)
+                {
+                    // The tenant's own card / bank account on file (not the reservation contact's).
+                    response.HasNumberCardOnFile = (await GetChargeableCardsAsync(reservation)).Count > 0;
+                    response.HasNumberBankOnFile = (await ResolveBankOnFileAsync(reservation)).ConsentId is > 0;
+                }
+                return Ok(response);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting tenant incidentals for ReservationId: {ReservationId}", reservationId);
                 return ServerError("An error occurred while retrieving the tenant incidentals");
+            }
+        }
+
+        /// <summary>The reservations where the contact is the Tenant Incidentals tenant (their ReservationIds).</summary>
+        [HttpGet("tenant-incidentals/by-contact/{contactId:guid}")]
+        public async Task<IActionResult> GetTenantIncidentalsReservationIdsByContact(Guid contactId)
+        {
+            if (contactId == Guid.Empty)
+                return BadRequest("ContactId is required");
+
+            try
+            {
+                var records = await _reservationRepository.GetTenantIncidentalsByTenantContactIdAsync(contactId, CurrentOrganizationId);
+                return Ok(records.Select(record => record.ReservationId).Distinct().ToList());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting tenant incidentals for ContactId: {ContactId}", contactId);
+                return ServerError("An error occurred while retrieving the tenant's reservations");
             }
         }
 
@@ -49,9 +76,18 @@ namespace RentAll.Api.Controllers
                     return BadRequest("Tenant contact not found");
                 if (contact.EntityType != EntityType.Tenant)
                     return BadRequest("The tenant contact must be a Tenant");
+                if (contact.OfficeId != reservation.OfficeId && !contact.OfficeAccess.Contains(reservation.OfficeId))
+                    return BadRequest("The tenant contact must belong to the reservation's office");
 
                 var saved = await _reservationRepository.SaveTenantIncidentalsAsync(dto.ToModel(reservationId, CurrentOrganizationId), CurrentUser);
-                return Ok(new TenantIncidentalsResponseDto(saved));
+                var response = new TenantIncidentalsResponseDto(saved);
+                if (await UseTenantIncidentalsPayerAsync(reservation, saved.TenantContactId) == null)
+                {
+                    // The tenant's own card / bank account on file (not the reservation contact's).
+                    response.HasNumberCardOnFile = (await GetChargeableCardsAsync(reservation)).Count > 0;
+                    response.HasNumberBankOnFile = (await ResolveBankOnFileAsync(reservation)).ConsentId is > 0;
+                }
+                return Ok(response);
             }
             catch (Exception ex)
             {

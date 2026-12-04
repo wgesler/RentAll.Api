@@ -111,6 +111,7 @@ public partial class AccountingRepository
             OrganizationId = link.OrganizationId,
             OfficeId = link.OfficeId,
             ReservationId = link.ReservationId,
+            ContactId = link.ContactId,
             ExpiresOn = link.ExpiresOn,
             CreatedBy = link.CreatedBy
         });
@@ -134,6 +135,7 @@ public partial class AccountingRepository
         OrganizationId = e.OrganizationId,
         OfficeId = e.OfficeId,
         ReservationId = e.ReservationId,
+        ContactId = e.ContactId,
         ExpiresOn = e.ExpiresOn,
         CompletedOn = e.CompletedOn,
         CreatedOn = e.CreatedOn,

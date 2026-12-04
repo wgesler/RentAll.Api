@@ -7,7 +7,10 @@ public class PaymentLink
     public string Token { get; set; } = string.Empty;
     public Guid OrganizationId { get; set; }
     public int OfficeId { get; set; }
-    public Guid ReservationId { get; set; }
+    /// <summary>The contact's current or next reservation when the link was sent; null: card on file only.</summary>
+    public Guid? ReservationId { get; set; }
+    /// <summary>Who the link is for (set on every new link). Null only on older links: the reservation's first contact.</summary>
+    public Guid? ContactId { get; set; }
     public DateTimeOffset ExpiresOn { get; set; }
     public DateTimeOffset? CompletedOn { get; set; }
     public DateTimeOffset CreatedOn { get; set; }

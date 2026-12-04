@@ -20,6 +20,40 @@ namespace RentAll.Infrastructure.Repositories.Reservations
             return MapTenantIncidentals(rows?.FirstOrDefault());
         }
 
+        /// <summary>The Tenant Incidentals records where the contact is the tenant (one per reservation).</summary>
+        public async Task<IReadOnlyList<TenantIncidentals>> GetTenantIncidentalsByTenantContactIdAsync(Guid tenantContactId, Guid organizationId)
+        {
+            await using var db = new SqlConnection(_dbConnectionString);
+            var rows = await db.DapperProcQueryAsync<TenantIncidentalsEntity>("Property.TenantIncidentals_GetByTenantContactId", new
+            {
+                TenantContactId = tenantContactId,
+                OrganizationId = organizationId
+            });
+            return (rows ?? Enumerable.Empty<TenantIncidentalsEntity>()).Select(MapTenantIncidentals).Where(t => t != null).Select(t => t!).ToList();
+        }
+
+        /// <summary>
+        /// The contact's current reservation (arrived, not departed), otherwise their next one: as one of its contacts, or
+        /// as its Tenant Incidentals tenant (IsTenant). Null when they have neither.
+        /// </summary>
+        public async Task<(Guid ReservationId, bool IsTenant)?> GetCurrentReservationForContactAsync(Guid contactId, Guid organizationId)
+        {
+            await using var db = new SqlConnection(_dbConnectionString);
+            var rows = await db.DapperProcQueryAsync<CurrentReservationForContactEntity>("Property.Reservation_GetCurrentForContact", new
+            {
+                ContactId = contactId,
+                OrganizationId = organizationId
+            });
+            var row = rows?.FirstOrDefault();
+            return row == null ? null : (row.ReservationId, row.IsTenant);
+        }
+
+        private sealed class CurrentReservationForContactEntity
+        {
+            public Guid ReservationId { get; set; }
+            public bool IsTenant { get; set; }
+        }
+
         /// <summary>Adds the reservation's tenant incidentals, or updates the one it has.</summary>
         public async Task<TenantIncidentals> SaveTenantIncidentalsAsync(TenantIncidentals model, Guid currentUser)
         {

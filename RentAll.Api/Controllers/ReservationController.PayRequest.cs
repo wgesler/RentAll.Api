@@ -29,7 +29,7 @@ public partial class ReservationController
             var office = await _organizationRepository.GetOfficeByIdAsync(reservation!.OfficeId, reservation.OrganizationId);
             var logoUrl = StoragePathBuilder.PublicOfficeLogoUrl(_storageSettings.AzureBlobBaseUrl, reservation.OrganizationId, office?.Name);
             var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
-            return Ok(new PayRequestResponseDto(link!, reservation, organization!, office, logoUrl, accountingOffice));
+            return Ok(new PayRequestResponseDto(link!, reservation, organization!, office, logoUrl, accountingOffice, IsContactOnlyPayment));
         }
         catch (Exception ex)
         {
@@ -95,8 +95,11 @@ public partial class ReservationController
             if (error != null)
                 return error;
 
-            var result = await ProcessNumberReturnAsync(reservation!.ReservationId, request.ConsentId);
-            var saved = request.ConsentId > 0 && result.ReservationConsentId == request.ConsentId;
+            var result = await ProcessNumberReturnAsync(reservation!, request.ConsentId);
+            // When the payer isn't the reservation's own contact (a Tenant Incidentals tenant, or no reservation), the card
+            // is saved to the contact only, so that is what counts.
+            var saved = request.ConsentId > 0
+                && (result.ReservationConsentId == request.ConsentId || (!PayerIsReservationContact(reservation) && result.ContactCardId.HasValue));
             if (saved)
             {
                 await _accountingRepository.CompletePaymentLinkByTokenAsync(link!.Token);
@@ -143,10 +146,7 @@ public partial class ReservationController
 
             var office = await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, reservation.OrganizationId);
             var referenceNo = (office?.UseExternalRefNo == true ? reservation.ExternalRefNo : reservation.ReservationCode)?.Trim();
-            var contactId = reservation.ContactIds.FirstOrDefault();
-            var contact = contactId == Guid.Empty ? null : await _contactRepository.GetContactByIdAsync(contactId);
-            if (contact != null && contact.OrganizationId != reservation.OrganizationId)
-                contact = null;
+            var contact = await ResolvePayerContactAsync(reservation);
 
             var ach = dto.ToModel();
             ach.Email = contact?.Email?.Trim();
@@ -155,7 +155,7 @@ public partial class ReservationController
             ach.City = contact?.City?.Trim();
             ach.State = contact?.State?.Trim();
             ach.Zip = contact?.Zip?.Trim();
-            ach.ServiceDescription = $"Reservation {referenceNo ?? reservation.ReservationCode}";
+            ach.ServiceDescription = IsContactOnlyPayment ? "Payment method on file" : $"Reservation {referenceNo ?? reservation.ReservationCode}";
             ach.ClientRefId = referenceNo ?? reservation.ReservationCode;
             ach.RpGuid = reservation.ReservationId.ToString();
 
@@ -178,7 +178,7 @@ public partial class ReservationController
                 RoutingNumber = dto.RoutingDigits,
                 LastFour = dto.AccountLast4,
                 NumberConsentId = (int)result.ConsentId,
-                ReservationId = reservation.ReservationId,
+                ReservationId = IsContactOnlyPayment ? null : reservation.ReservationId,
                 AuthorizedOn = DateTimeOffset.UtcNow
             };
             // The tenant contact's bank account (ContactBank) is created or replaced and linked. Without a contact, the
@@ -214,13 +214,31 @@ public partial class ReservationController
         if (link.ExpiresOn < DateTimeOffset.UtcNow)
             return (link, null, null, StatusCode(StatusCodes.Status410Gone, "This payment link has expired. Please ask for a new one."));
 
-        var reservation = await _reservationRepository.GetReservationByIdAsync(link.ReservationId);
-        if (reservation == null || reservation.OrganizationId != link.OrganizationId)
-            return (link, null, null, NotFound("This payment link is not valid."));
+        Reservation? reservation;
+        if (link.ReservationId is { } linkReservationId && linkReservationId != Guid.Empty)
+        {
+            reservation = await _reservationRepository.GetReservationByIdAsync(linkReservationId);
+            if (reservation == null || reservation.OrganizationId != link.OrganizationId)
+                return (link, null, null, NotFound("This payment link is not valid."));
+        }
+        else
+        {
+            // No reservation (card on file for the contact only): the contact stands in for the reservation.
+            var payer = link.ContactId is { } payerContactId && payerContactId != Guid.Empty
+                ? await _contactRepository.GetContactByIdAsync(payerContactId)
+                : null;
+            if (payer == null || payer.OrganizationId != link.OrganizationId)
+                return (link, null, null, NotFound("This payment link is not valid."));
+            reservation = BuildContactOnlyPaymentReservation(payer, link.OfficeId);
+        }
 
         var organization = await _organizationRepository.GetOrganizationByIdAsync(link.OrganizationId);
         if (organization == null)
             return (link, reservation, null, NotFound("This payment link is not valid."));
+
+        // A link for the Tenant Incidentals tenant: every step of this request pays as that contact.
+        if (link.ContactId is { } payerId && payerId != Guid.Empty)
+            HttpContext.Items[PayerContactItemKey] = payerId;
 
         return (link, reservation, organization, null);
     }

@@ -167,9 +167,20 @@ public partial class AccountingManager
         return ledgerLines;
     }
 
-    /// <summary>Get Charges for the tenant's invoice on a Corporate reservation with Tenant Incidentals.</summary>
-    public Task<List<LedgerLine>> CreateTenantLedgerLinesForReservationAsync(Reservation reservation, TenantIncidentals tenantIncidentals, DateOnly invoiceDate, DateOnly startDate, DateOnly endDate)
-        => CreateLedgerLinesForReservationIdAsync(TenantIncidentalsInvoiceRule.BuildTenantBillingReservation(reservation, tenantIncidentals), invoiceDate, startDate, endDate);
+    /// <summary>
+    /// Get Charges for the tenant's invoice on a Corporate reservation with Tenant Incidentals. When the tenant pays no
+    /// rent, the $0.00 rental line is left off (the invoice is just the charges marked Tenant Pays).
+    /// </summary>
+    public async Task<List<LedgerLine>> CreateTenantLedgerLinesForReservationAsync(Reservation reservation, TenantIncidentals tenantIncidentals, DateOnly invoiceDate, DateOnly startDate, DateOnly endDate)
+    {
+        var lines = await CreateLedgerLinesForReservationIdAsync(TenantIncidentalsInvoiceRule.BuildTenantBillingReservation(reservation, tenantIncidentals), invoiceDate, startDate, endDate);
+        if (tenantIncidentals.BillingRate == 0m)
+        {
+            lines.RemoveAll(line => IsRentalFeeLedgerLine(line) && line.Amount == 0m);
+            RenumberLedgerLines(lines);
+        }
+        return lines;
+    }
 
     private void ApplyMissingDefaultCostCodesFromOfficeCostCodes(IReadOnlyDictionary<int, CostCode> costCodeById)
     {

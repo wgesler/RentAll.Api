@@ -74,8 +74,10 @@ public partial class ReservationController
     /// Handles what the Save Card on File form returned to the pay-response page (?CID=..): confirms the annual
     /// consent with Number, saves it to the reservation and the contact's card on file, and reports what happened.
     /// </summary>
-    private async Task<NumberReturnResult> ProcessNumberReturnAsync(Guid reservationId, long consentId)
+    /// <summary>reservation: the payment link's reservation, or the contact's stand-in when it has none.</summary>
+    private async Task<NumberReturnResult> ProcessNumberReturnAsync(Reservation reservation, long consentId)
     {
+        var reservationId = reservation.ReservationId;
         var result = new NumberReturnResult
         {
             ReservationId = reservationId,
@@ -86,13 +88,6 @@ public partial class ReservationController
         Organization? organization = null;
         try
         {
-            var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId);
-            if (reservation == null)
-            {
-                _logger.LogError("[Number CardFormReturnReservationNotFound] ReservationId={ReservationId}", reservationId);
-                result.Outcome = "Reservation not found";
-                return result;
-            }
             result.ReservationCode = reservation.ReservationCode;
             organization = await _organizationRepository.GetOrganizationByIdAsync(reservation.OrganizationId);
             if (organization == null)
@@ -114,7 +109,8 @@ public partial class ReservationController
             result.Consent = HttpContext.Items[NumberConsentItemKey] as NumberConsent;
             result.ContactCardId = HttpContext.Items[NumberCardItemKey] as int?;
 
-            var saved = await _reservationRepository.GetReservationByIdAsync(reservationId);
+            // No reservation: nothing was saved as a reservation's card.
+            var saved = IsContactOnlyPayment ? null : await _reservationRepository.GetReservationByIdAsync(reservationId);
             result.ReservationConsentId = saved?.NumberConsentId;
         }
         catch (Exception ex)
@@ -280,13 +276,26 @@ public partial class ReservationController
             IncludeInactive = false,
             IncludePaid = false
         });
-        return invoices.Select(invoice => invoice.InvoiceId).ToList();
+        // Tenant Incidentals: a tenant's payment pays only their invoices; the reservation contact's only the company's.
+        var payerContactId = PayerIsReservationContact(reservation) ? null : HttpContext.Items[PayerContactItemKey] as Guid?;
+        return invoices
+            .Where(invoice => RentAll.Domain.Managers.AccountingManager.IsInvoiceForPayer(invoice, reservation, payerContactId))
+            .Select(invoice => invoice.InvoiceId)
+            .ToList();
     }
+
+    /// <summary>The Tenant Incidentals tenant as payer for this request (validated); null when it's the reservation's contact.</summary>
+    private Guid? TenantPayerContactId(Reservation reservation)
+        => PayerIsReservationContact(reservation) ? null : HttpContext.Items[PayerContactItemKey] as Guid?;
 
     // A ConsentID means Number kept the card on file; store it so later charges can use it.
     private async Task SaveNumberConsentAsync(Reservation reservation, long consentId)
     {
         if (consentId <= 0)
+            return;
+        // Only the reservation's own contact's card is the reservation's card on file; a Tenant Incidentals tenant's, or a
+        // card with no reservation, is saved to the contact only.
+        if (!PayerIsReservationContact(reservation))
             return;
         if (consentId > int.MaxValue)
         {
@@ -321,8 +330,7 @@ public partial class ReservationController
 
         try
         {
-            var contactId = reservation.ContactIds.FirstOrDefault();
-            var contact = contactId == Guid.Empty ? null : await _contactRepository.GetContactByIdAsync(contactId);
+            var contact = await ResolvePayerContactAsync(reservation);
             if (contact == null || contact.OrganizationId != reservation.OrganizationId)
             {
                 _logger.LogError("[Number CardNotSaved] ConsentID={ConsentId} ReservationId={ReservationId} Reason=NoContact", consentId, reservation.ReservationId);

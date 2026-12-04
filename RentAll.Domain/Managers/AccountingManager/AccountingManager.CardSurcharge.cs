@@ -1,4 +1,5 @@
 using RentAll.Domain.Enums;
+using RentAll.Domain.Helpers;
 using RentAll.Domain.Models;
 
 namespace RentAll.Domain.Managers;
@@ -47,7 +48,8 @@ public partial class AccountingManager
     /// each invoice's share. Reads only: nothing changes until <see cref="ApplyCardSurchargePlanAsync"/>.
     /// An invoice's creation-time surcharge doesn't count toward what it owes, because the charge replaces it.
     /// </summary>
-    public async Task<CardSurchargePlan> PlanCardSurchargeAsync(Reservation reservation, decimal amount, CardType cardType, bool disableSurcharge = false)
+    /// <param name="payerContactId">A Tenant Incidentals tenant paying their own invoices; null: the reservation's contact (company invoices).</param>
+    public async Task<CardSurchargePlan> PlanCardSurchargeAsync(Reservation reservation, decimal amount, CardType cardType, bool disableSurcharge = false, Guid? payerContactId = null)
     {
         var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
         // Checked first: a card with its surcharge turned off is never surcharged.
@@ -64,7 +66,7 @@ public partial class AccountingManager
         });
 
         var remaining = amount;
-        foreach (var listed in invoices.OrderBy(invoice => invoice.InvoiceDate).ThenBy(invoice => invoice.InvoiceCode, StringComparer.OrdinalIgnoreCase))
+        foreach (var listed in invoices.Where(invoice => IsInvoiceForPayer(invoice, reservation, payerContactId)).OrderBy(invoice => invoice.InvoiceDate).ThenBy(invoice => invoice.InvoiceCode, StringComparer.OrdinalIgnoreCase))
         {
             if (remaining <= 0)
                 break;
@@ -176,4 +178,13 @@ public partial class AccountingManager
         => invoice.LedgerLines.Where(line => line.PaymentId == null
             && string.Equals(line.Description.Trim(), CreditCardSurchargeDescription, StringComparison.OrdinalIgnoreCase));
     #endregion
+
+    /// <summary>
+    /// Tenant Incidentals: a tenant's payment only pays the tenant's invoices; the reservation contact's payment only pays
+    /// the company's (never a tenant invoice).
+    /// </summary>
+    public static bool IsInvoiceForPayer(Invoice invoice, Reservation reservation, Guid? payerContactId)
+        => payerContactId is { } payerId && payerId != Guid.Empty
+            ? invoice.ContactId == payerId
+            : !TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation);
 }

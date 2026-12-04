@@ -10,7 +10,7 @@ public partial class ReservationController
     /// card type's surcharge percentage, and the balance due before surcharge.
     /// </summary>
     [HttpGet("{reservationId:guid}/charge-card-on-file/options")]
-    public async Task<IActionResult> GetChargeCardOnFileOptions(Guid reservationId)
+    public async Task<IActionResult> GetChargeCardOnFileOptions(Guid reservationId, [FromQuery] Guid? contactId = null)
     {
         int? officeId = null;
         try
@@ -19,6 +19,9 @@ public partial class ReservationController
             if (reservation == null)
                 return NotFound("Reservation not found");
             officeId = reservation.OfficeId;
+            var payerError = await UseTenantIncidentalsPayerAsync(reservation, contactId);
+            if (payerError != null)
+                return BadRequest(payerError);
 
             var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
             var response = new ChargeCardOnFileOptionsResponseDto();
@@ -36,7 +39,7 @@ public partial class ReservationController
             }
 
             // Everything owed, before surcharge: a plan for more than any balance covers every unpaid invoice.
-            var everything = await _accountingManager.PlanCardSurchargeAsync(reservation, decimal.MaxValue / 2, CardType.Visa, disableSurcharge: true);
+            var everything = await _accountingManager.PlanCardSurchargeAsync(reservation, decimal.MaxValue / 2, CardType.Visa, disableSurcharge: true, TenantPayerContactId(reservation));
             response.BalanceDue = everything.ChargeAmount;
             response.Invoices = everything.Items
                 .Select(item => new ChargeCardInvoiceDueDto { InvoiceId = item.InvoiceId, InvoiceCode = item.InvoiceCode, BalanceDue = item.ChargeAmount })
@@ -56,7 +59,7 @@ public partial class ReservationController
     /// invoice's creation-time surcharge is replaced with this card's surcharge on its share, and the payment is applied.
     /// </summary>
     [HttpPost("{reservationId:guid}/charge-card-on-file")]
-    public async Task<IActionResult> ChargeCardOnFile(Guid reservationId, [FromBody] ChargeCardOnFileRequestDto dto)
+    public async Task<IActionResult> ChargeCardOnFile(Guid reservationId, [FromBody] ChargeCardOnFileRequestDto dto, [FromQuery] Guid? contactId = null)
     {
         if (dto == null)
             return BadRequest("Charge data is required");
@@ -73,6 +76,9 @@ public partial class ReservationController
             if (reservation == null)
                 return NotFound("Reservation not found");
             officeId = reservation.OfficeId;
+            var payerError = await UseTenantIncidentalsPayerAsync(reservation, contactId);
+            if (payerError != null)
+                return BadRequest(payerError);
 
             var organization = await _organizationRepository.GetOrganizationByIdAsync(CurrentOrganizationId);
             if (organization == null)
@@ -92,7 +98,7 @@ public partial class ReservationController
             // charged for money that can't be applied.
             if (await ResolveCreditCardPaymentCostCodeAsync(reservation.OrganizationId, reservation.OfficeId) == null)
                 return BadRequest("This office has no active Payment cost code for credit cards.");
-            var plan = await _accountingManager.PlanCardSurchargeAsync(reservation, amount, (CardType)card.CardTypeId, card.DisableSurcharge);
+            var plan = await _accountingManager.PlanCardSurchargeAsync(reservation, amount, (CardType)card.CardTypeId, card.DisableSurcharge, TenantPayerContactId(reservation));
             if (plan.Items.Count == 0)
                 return BadRequest("This reservation has no unpaid invoices to apply the charge to.");
 
@@ -191,12 +197,11 @@ public partial class ReservationController
         }
     }
 
-    // The reservation's first contact's cards saved with Number, default first, then newest.
+    // The payer's cards saved with Number (the reservation's first contact, or its Tenant Incidentals tenant), default first, then newest.
     private async Task<List<ContactCard>> GetChargeableCardsAsync(Reservation reservation)
     {
-        var contactId = reservation.ContactIds.FirstOrDefault();
-        var contact = contactId == Guid.Empty ? null : await _contactRepository.GetContactByIdAsync(contactId);
-        if (contact == null || contact.OrganizationId != reservation.OrganizationId)
+        var contact = await ResolvePayerContactAsync(reservation);
+        if (contact == null)
             return [];
 
         var cards = (await _contactRepository.GetContactCardsByContactIdAsync(contact.ContactId, contact.OrganizationId)).ToList();

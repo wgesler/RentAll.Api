@@ -10,7 +10,7 @@ public partial class ReservationController
     /// staff enter, and applies it to the reservation's unpaid invoices oldest first as an ACH payment.
     /// </summary>
     [HttpPost("{reservationId:guid}/charge-bank-on-file")]
-    public async Task<IActionResult> ChargeBankOnFile(Guid reservationId, [FromBody] ChargeCardOnFileRequestDto dto)
+    public async Task<IActionResult> ChargeBankOnFile(Guid reservationId, [FromBody] ChargeCardOnFileRequestDto dto, [FromQuery] Guid? contactId = null)
     {
         if (dto == null)
             return BadRequest("Debit data is required");
@@ -27,6 +27,9 @@ public partial class ReservationController
             if (reservation == null)
                 return NotFound("Reservation not found");
             officeId = reservation.OfficeId;
+            var payerError = await UseTenantIncidentalsPayerAsync(reservation, contactId);
+            if (payerError != null)
+                return BadRequest(payerError);
 
             var organization = await _organizationRepository.GetOrganizationByIdAsync(CurrentOrganizationId);
             if (organization == null)
@@ -76,12 +79,11 @@ public partial class ReservationController
         }
     }
 
-    // The tenant contact's bank account saved with Number (ContactBank with an ACH consent).
+    // The payer's bank account saved with Number (ContactBank with an ACH consent): the reservation's first contact, or its Tenant Incidentals tenant.
     private async Task<(long? ConsentId, string? BankLabel)> ResolveBankOnFileAsync(Reservation reservation)
     {
-        var contactId = reservation.ContactIds.FirstOrDefault();
-        var contact = contactId == Guid.Empty ? null : await _contactRepository.GetContactByIdAsync(contactId);
-        if (contact == null || contact.OrganizationId != reservation.OrganizationId || contact.ContactBankId is not > 0)
+        var contact = await ResolvePayerContactAsync(reservation);
+        if (contact == null || contact.ContactBankId is not > 0)
             return (null, null);
 
         var bank = await _contactRepository.GetContactBankByIdAsync(contact.ContactBankId.Value, contact.OrganizationId, contact.OfficeId);
