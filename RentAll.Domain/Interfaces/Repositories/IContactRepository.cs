@@ -14,6 +14,7 @@ public interface IContactRepository
     Task<Contact?> GetContactByLeadAsync(Guid organizationId, string officeAccess, int? leadOwnerId, string? firstName, string? lastName, string? address);
     Task<Contact?> GetContactByEmailAsync(string email, Guid organizationId);
     Task<IReadOnlyList<Contact>> GetContactsByExternalRefNoAsync(Guid organizationId, string externalRefNo);
+    Task<IReadOnlyList<Contact>> GetContactsByEmailAndEntityTypeAsync(Guid organizationId, string email, int entityTypeId);
     Task<Contact?> GetContactByContactCodeAsync(string contactCode, Guid organizationId);
     Task<bool> ExistsByContactCodeAsync(string contactCode, Guid organizationId);
 

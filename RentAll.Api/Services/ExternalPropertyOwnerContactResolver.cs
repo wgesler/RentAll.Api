@@ -284,42 +284,62 @@ public class ExternalPropertyOwnerContactResolver
         Guid organizationId,
         int officeId,
         Guid currentUser,
-        string fieldLabel = "Owner",
-        bool matchByExternalRefNo = false)
-        => ResolveOwnerAsync(owner, organizationId, officeId, currentUser, fieldLabel, matchByExternalRefNo);
+        string fieldLabel = "Owner")
+        => ResolveOwnerAsync(owner, organizationId, officeId, currentUser, fieldLabel);
 
-    private async Task<(bool Success, bool Updated, Contact? Contact, string? ErrorMessage)> ResolveOwnerAsync(ExternalPropertyContactDto owner, Guid organizationId, int officeId, Guid currentUser, string fieldLabel, bool matchByExternalRefNo = false)
+    /// <summary>
+    /// The one lookup for every external contact (reservation contacts, contacts batch, property owners and vendor).
+    /// The office may require an ExternalRefNo. Then ExternalRefNo and contact type, then email and contact type: a
+    /// person can be an owner and a tenant, as two contacts. A null contact with no error means create a new one.
+    /// </summary>
+    public async Task<(Contact? Contact, string? ErrorMessage)> FindExistingExternalContactAsync(ExternalPropertyContactDto contactDto, EntityType entityType, Guid organizationId, int officeId, string fieldLabel)
+    {
+        var externalRefNo = contactDto.ExternalRefNo?.Trim();
+        if (string.IsNullOrWhiteSpace(externalRefNo))
+        {
+            var office = await _organizationRepository.GetOfficeByIdAsync(officeId, organizationId);
+            if (office?.UseExternalRefNo == true)
+                return (null, $"{fieldLabel}.externalRefNo is required for this office.");
+        }
+        else
+        {
+            var byExternalRefNo = (await _contactRepository.GetContactsByExternalRefNoAsync(organizationId, externalRefNo)).Where(contact => contact.EntityType == entityType).ToList();
+            if (byExternalRefNo.Count > 1)
+                return (null, $"{fieldLabel}.externalRefNo '{externalRefNo}' matches more than one {entityType} contact.");
+            if (byExternalRefNo.Count == 1)
+                return (byExternalRefNo[0], null);
+        }
+
+        var email = contactDto.Email?.Trim();
+        if (string.IsNullOrWhiteSpace(email))
+            return (null, null);
+
+        var byEmail = await _contactRepository.GetContactsByEmailAndEntityTypeAsync(organizationId, email, (int)entityType);
+        if (byEmail.Count > 1)
+            return (null, $"{fieldLabel} email '{email}' matches more than one {entityType} contact.");
+        if (byEmail.Count == 0)
+            return (null, null);
+
+        // Two external records sharing an email are not merged: the matched contact keeps its own ExternalRefNo.
+        var matched = byEmail[0];
+        var matchedExternalRefNo = matched.ExternalRefNo?.Trim();
+        if (!string.IsNullOrWhiteSpace(externalRefNo) && !string.IsNullOrWhiteSpace(matchedExternalRefNo) && !string.Equals(matchedExternalRefNo, externalRefNo, StringComparison.OrdinalIgnoreCase))
+            return (null, $"{fieldLabel} email '{email}' belongs to {entityType} contact {matched.ContactCode} with a different externalRefNo '{matchedExternalRefNo}'.");
+        return (matched, null);
+    }
+
+    private async Task<(bool Success, bool Updated, Contact? Contact, string? ErrorMessage)> ResolveOwnerAsync(ExternalPropertyContactDto owner, Guid organizationId, int officeId, Guid currentUser, string fieldLabel)
     {
         var (isValid, validationError) = owner.IsValid(fieldLabel);
         if (!isValid)
             return (false, false, null, validationError);
 
-        var email = owner.Email.Trim();
-        Contact? existingContact;
-        if (matchByExternalRefNo)
-        {
-            var externalRefNo = owner.ExternalRefNo?.Trim();
-            if (string.IsNullOrWhiteSpace(externalRefNo))
-                return (false, false, null, $"{fieldLabel}.externalRefNo is required.");
-
-            var matches = await _contactRepository.GetContactsByExternalRefNoAsync(organizationId, externalRefNo);
-            if (matches.Count > 1)
-                return (false, false, null, $"{fieldLabel}.externalRefNo '{externalRefNo}' matches more than one contact.");
-
-            existingContact = matches.Count == 1 ? matches[0] : null;
-        }
-        else
-        {
-            existingContact = await _contactRepository.GetContactByEmailAsync(email, organizationId);
-        }
+        var (existingContact, lookupError) = await FindExistingExternalContactAsync(owner, owner.ResolveEntityType(EntityType.Owner), organizationId, officeId, fieldLabel);
+        if (lookupError != null)
+            return (false, false, null, lookupError);
 
         if (existingContact != null)
         {
-            var entityType = owner.ResolveEntityType(EntityType.Owner);
-            var matchedBy = matchByExternalRefNo ? $"externalRefNo '{owner.ExternalRefNo?.Trim()}'" : $"email '{email}'";
-            if (existingContact.EntityType != entityType)
-                return (false, false, null, $"{fieldLabel} {matchedBy} is already used by {existingContact.EntityType} contact {existingContact.ContactCode}. Use a different {(matchByExternalRefNo ? "externalRefNo" : "email")} or change that contact to {entityType}.");
-
             owner.ApplyToExistingOwnerContact(existingContact, officeId, currentUser);
             var updateImageError = await StoreOwnerDocumentsAsync(owner, existingContact, organizationId, officeId, fieldLabel);
             if (updateImageError != null)
@@ -348,14 +368,12 @@ public class ExternalPropertyOwnerContactResolver
         if (!isValid)
             return (false, null, validationError);
 
-        var email = vendor.Email.Trim();
-        var existingContact = await _contactRepository.GetContactByEmailAsync(email, organizationId);
+        var (existingContact, lookupError) = await FindExistingExternalContactAsync(vendor, vendor.ResolveEntityType(EntityType.Vendor), organizationId, officeId, "Vendor");
+        if (lookupError != null)
+            return (false, null, lookupError);
+
         if (existingContact != null)
         {
-            var entityType = vendor.ResolveEntityType(EntityType.Vendor);
-            if (existingContact.EntityType != entityType)
-                return (false, null, $"Vendor email '{email}' is already used by {existingContact.EntityType} contact {existingContact.ContactCode}. Use a different email or change that contact to {entityType}.");
-
             vendor.ApplyToExistingVendorContact(existingContact, officeId, currentUser);
             var updateImageError = await StoreOwnerDocumentsAsync(vendor, existingContact, organizationId, officeId, "Vendor");
             if (updateImageError != null)

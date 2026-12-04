@@ -404,7 +404,6 @@ public partial class ReservationController
 
     /// <summary>Set when the payer has no reservation: the reservation passed around stands in for the contact.</summary>
     private const string NoReservationItemKey = "PaymentLink.NoReservation";
-
     /// <summary>The payer has no current or future reservation: card / bank on file for the contact only.</summary>
     private bool IsContactOnlyPayment => HttpContext.Items.ContainsKey(NoReservationItemKey);
 
@@ -426,10 +425,12 @@ public partial class ReservationController
     /// </summary>
     private async Task<string?> UseTenantIncidentalsPayerAsync(Reservation reservation, Guid? contactId)
     {
+        // The main contact is never the tenant: they pay as the reservation's contact.
         if (contactId is not { } payerId || payerId == Guid.Empty || reservation.ContactIds.FirstOrDefault() == payerId)
             return null;
+        // A tenant payer only when the reservation has a company and this contact is its Tenant Incidentals tenant.
         var tenantIncidentals = await _reservationRepository.GetTenantIncidentalsByReservationIdAsync(reservation.ReservationId, reservation.OrganizationId);
-        if (tenantIncidentals == null || tenantIncidentals.TenantContactId != payerId)
+        if (reservation.CompanyId is not { } companyId || companyId == Guid.Empty || payerId == companyId || tenantIncidentals == null || tenantIncidentals.TenantContactId != payerId)
             return "This contact is not the reservation's contact or its Tenant Incidentals tenant.";
         HttpContext.Items[PayerContactItemKey] = payerId;
         return null;

@@ -46,8 +46,7 @@ public partial class PropertyController
                     context.OrganizationId,
                     context.OfficeId,
                     SystemUserId,
-                    $"Owners[{index}]",
-                    matchByExternalRefNo: true);
+                    $"Owners[{index}]");
 
                 item.Success = result.Success;
                 item.Updated = result.Updated;
@@ -114,7 +113,7 @@ public partial class PropertyController
             {
                 var prefix = $"Owners[{index}]";
                 var itemErrors = new List<string>();
-                ExternalPropertyIntakeErrors.CollectContactElement(ownerElement, prefix, itemErrors, ownerOnly: true, requireExternalRefNo: true);
+                ExternalPropertyIntakeErrors.CollectContactElement(ownerElement, prefix, itemErrors, ownerOnly: true);
                 if (itemErrors.Count == 0)
                 {
                     try

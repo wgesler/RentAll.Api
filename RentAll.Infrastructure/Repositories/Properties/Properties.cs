@@ -178,6 +178,8 @@ namespace RentAll.Infrastructure.Repositories.Properties
             {
                 OrganizationId = property.OrganizationId,
                 PropertyCode = property.PropertyCode,
+                // A property without its own ExternalRefNo uses its PropertyCode.
+                ExternalRefNo = string.IsNullOrWhiteSpace(property.ExternalRefNo) ? property.PropertyCode : property.ExternalRefNo.Trim(),
                 PropertyLeaseTypeId = (int)property.PropertyLeaseType,
                 AgentId = property.AgentId,
                 Owner1Id = property.Owner1Id,
@@ -317,6 +319,8 @@ namespace RentAll.Infrastructure.Repositories.Properties
                 PropertyId = property.PropertyId,
                 OrganizationId = property.OrganizationId,
                 PropertyCode = property.PropertyCode,
+                // A property without its own ExternalRefNo uses its PropertyCode.
+                ExternalRefNo = string.IsNullOrWhiteSpace(property.ExternalRefNo) ? property.PropertyCode : property.ExternalRefNo.Trim(),
                 PropertyLeaseTypeId = (int)property.PropertyLeaseType,
                 AgentId = property.AgentId,
                 Owner1Id = property.Owner1Id,

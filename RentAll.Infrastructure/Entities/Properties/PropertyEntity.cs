@@ -5,6 +5,7 @@ public class PropertyEntity
     public Guid PropertyId { get; set; }
     public Guid OrganizationId { get; set; }
     public string PropertyCode { get; set; } = string.Empty;
+    public string? ExternalRefNo { get; set; }
     public int PropertyLeaseTypeId { get; set; }
     public Guid? AgentId { get; set; }
     public Guid? Owner1Id { get; set; }

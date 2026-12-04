@@ -144,6 +144,22 @@ namespace RentAll.Infrastructure.Repositories.Contacts
             return res.Select(ConvertEntityToModel).ToList();
         }
 
+        public async Task<IReadOnlyList<Contact>> GetContactsByEmailAndEntityTypeAsync(Guid organizationId, string email, int entityTypeId)
+        {
+            await using var db = new SqlConnection(_dbConnectionString);
+            var res = await db.DapperProcQueryAsync<ContactEntity>("Organization.Contact_GetByOrganizationAndEmailAndEntityType", new
+            {
+                OrganizationId = organizationId,
+                Email = email,
+                EntityTypeId = entityTypeId
+            });
+
+            if (res == null || !res.Any())
+                return [];
+
+            return res.Select(ConvertEntityToModel).ToList();
+        }
+
         public async Task<Contact?> GetContactByContactCodeAsync(string contactCode, Guid organizationId)
         {
             await using var db = new SqlConnection(_dbConnectionString);

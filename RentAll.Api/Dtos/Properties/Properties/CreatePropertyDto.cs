@@ -4,6 +4,7 @@ public class CreatePropertyDto
 {
     public Guid OrganizationId { get; set; }
     public string PropertyCode { get; set; } = string.Empty;
+    public string? ExternalRefNo { get; set; }
     public int PropertyLeaseTypeId { get; set; }
     public Guid? AgentId { get; set; }
     public Guid? Owner1Id { get; set; }
@@ -202,6 +203,7 @@ public class CreatePropertyDto
         {
             OrganizationId = OrganizationId,
             PropertyCode = PropertyCode,
+            ExternalRefNo = ExternalRefNo,
             PropertyLeaseType = (PropertyLeaseType)PropertyLeaseTypeId,
             AgentId = AgentId is { } agentId && agentId != Guid.Empty ? agentId : null,
             Owner1Id = Owner1Id,
@@ -331,6 +333,7 @@ public class CreatePropertyDto
             OrganizationId = OrganizationId,
             PropertyId = propertyId,
             PropertyCode = PropertyCode,
+            ExternalRefNo = ExternalRefNo,
             PropertyLeaseTypeId = PropertyLeaseTypeId,
             AgentId = AgentId,
             Owner1Id = Owner1Id,

@@ -27,6 +27,7 @@ namespace RentAll.Infrastructure.Repositories.Properties
                 PropertyId = e.PropertyId,
                 OrganizationId = e.OrganizationId,
                 PropertyCode = e.PropertyCode,
+                ExternalRefNo = e.ExternalRefNo,
                 PropertyLeaseType = (PropertyLeaseType)e.PropertyLeaseTypeId,
                 AgentId = e.AgentId,
                 Owner1Id = e.Owner1Id,

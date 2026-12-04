@@ -7,6 +7,8 @@ namespace RentAll.Api.Dtos.Properties.Properties;
 public class CreateExternalPropertyDto
 {
     public string PropertyCode { get; set; } = string.Empty;
+    /// <summary>Optional: a property saved without one uses its PropertyCode.</summary>
+    public string? ExternalRefNo { get; set; }
     public int PropertyLeaseTypeId { get; set; }
     public ExternalPropertyContactDto? Owner1 { get; set; }
     public ExternalPropertyContactDto? Owner2 { get; set; }
@@ -146,6 +148,8 @@ public class CreateExternalPropertyDto
 
         if (string.IsNullOrWhiteSpace(PropertyCode))
             errors.Add("propertyCode is required.");
+        if (!string.IsNullOrWhiteSpace(ExternalRefNo) && ExternalRefNo.Trim().Length > 100)
+            errors.Add($"externalRefNo is {ExternalRefNo.Trim().Length} characters; max is 100.");
         if (string.IsNullOrWhiteSpace(Address1))
             errors.Add("address1 is required.");
         if (string.IsNullOrWhiteSpace(City))
@@ -238,6 +242,7 @@ public class CreateExternalPropertyDto
         {
             OrganizationId = context.OrganizationId,
             PropertyCode = propertyCode,
+            ExternalRefNo = string.IsNullOrWhiteSpace(ExternalRefNo) ? null : ExternalRefNo.Trim(),
             PropertyLeaseTypeId = PropertyLeaseTypeId,
             Owner1Id = owner1Id,
             Owner2Id = owner2Id,
@@ -327,6 +332,8 @@ public class CreateExternalPropertyDto
         updateDto.OrganizationId = context.OrganizationId;
         updateDto.PropertyId = existingProperty.PropertyId;
         updateDto.PropertyCode = propertyCode;
+        if (!string.IsNullOrWhiteSpace(ExternalRefNo))
+            updateDto.ExternalRefNo = ExternalRefNo.Trim();
         updateDto.VendorId = propertyVendorContactId;
         updateDto.OfficeId = context.OfficeId;
         updateDto.PropertyLeaseTypeId = PropertyLeaseTypeId;

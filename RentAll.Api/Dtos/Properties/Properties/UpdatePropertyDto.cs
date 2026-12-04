@@ -5,6 +5,7 @@ public class UpdatePropertyDto
     public Guid OrganizationId { get; set; }
     public Guid PropertyId { get; set; }
     public string PropertyCode { get; set; } = string.Empty;
+    public string? ExternalRefNo { get; set; }
     public int PropertyLeaseTypeId { get; set; }
     public Guid? AgentId { get; set; }
     public Guid? Owner1Id { get; set; }
@@ -157,6 +158,7 @@ public class UpdatePropertyDto
             OrganizationId = property.OrganizationId,
             PropertyId = property.PropertyId,
             PropertyCode = property.PropertyCode,
+            ExternalRefNo = property.ExternalRefNo,
             PropertyLeaseTypeId = NormalizeEnumId(property.PropertyLeaseType, 0),
             AgentId = property.AgentId,
             Owner1Id = property.Owner1Id,
@@ -342,6 +344,7 @@ public class UpdatePropertyDto
             OrganizationId = OrganizationId,
             PropertyId = PropertyId,
             PropertyCode = PropertyCode,
+            ExternalRefNo = ExternalRefNo,
             PropertyLeaseType = (PropertyLeaseType)PropertyLeaseTypeId,
             AgentId = AgentId is { } agentId && agentId != Guid.Empty ? agentId : null,
             Owner1Id = Owner1Id,

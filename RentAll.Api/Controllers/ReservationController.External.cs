@@ -242,13 +242,12 @@ public partial class ReservationController
         if (!isValid)
             return (false, null, validationError);
 
-        var email = contact.Email.Trim();
-        var existing = await _contactRepository.GetContactByEmailAsync(email, context.OrganizationId);
+        var (existing, lookupError) = await _externalPropertyOwnerContactResolver.FindExistingExternalContactAsync(contact, entityType, context.OrganizationId, context.OfficeId, fieldLabel);
+        if (lookupError != null)
+            return (false, null, lookupError);
+
         if (existing != null)
         {
-            if (existing.EntityType != entityType)
-                return (false, null, $"{fieldLabel} email '{email}' is already used by {existing.EntityType} contact {existing.ContactCode}. Use a different email or change that contact to {entityType}.");
-
             contact.ApplyToExistingOwnerContact(existing, context.OfficeId, currentUser);
             var updated = await _contactRepository.UpdateByIdAsync(existing);
             await _contactBankStore.ApplyExternalAsync(updated, contact.BankName, contact.RoutingNumber, contact.AccountNumber, contact.BankAccountTypeId, contact.NameOnAccount, currentUser);

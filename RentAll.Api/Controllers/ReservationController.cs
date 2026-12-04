@@ -33,6 +33,7 @@ namespace RentAll.Api.Controllers
         private readonly StorageSettings _storageSettings;
         private readonly NumberSettings _numberSettings;
         private readonly ContactBankStore _contactBankStore;
+        private readonly ExternalPropertyOwnerContactResolver _externalPropertyOwnerContactResolver;
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
         private readonly IFileService _fileService;
         private readonly ILogger<ReservationController> _logger;
@@ -57,6 +58,7 @@ namespace RentAll.Api.Controllers
             IOptions<StorageSettings> storageSettings,
             IOptions<NumberSettings> numberSettings,
             ContactBankStore contactBankStore,
+            ExternalPropertyOwnerContactResolver externalPropertyOwnerContactResolver,
             IFileAttachmentHelper fileAttachmentHelper,
             IFileService fileService,
             ILogger<ReservationController> logger)
@@ -80,6 +82,7 @@ namespace RentAll.Api.Controllers
             _storageSettings = storageSettings?.Value ?? throw new ArgumentNullException(nameof(storageSettings));
             _numberSettings = numberSettings?.Value ?? throw new ArgumentNullException(nameof(numberSettings));
             _contactBankStore = contactBankStore;
+            _externalPropertyOwnerContactResolver = externalPropertyOwnerContactResolver;
             _fileAttachmentHelper = fileAttachmentHelper;
             _fileService = fileService;
             _logger = logger;
