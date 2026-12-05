@@ -49,7 +49,7 @@ public partial class AccountingManager
     /// An invoice's creation-time surcharge doesn't count toward what it owes, because the charge replaces it.
     /// </summary>
     /// <param name="payerContactId">A Tenant Incidentals tenant paying their own invoices; null: the reservation's contact (company invoices).</param>
-    public async Task<CardSurchargePlan> PlanCardSurchargeAsync(Reservation reservation, decimal amount, CardType cardType, bool disableSurcharge = false, Guid? payerContactId = null)
+    public async Task<CardSurchargePlan> PlanCardSurchargeAsync(Reservation reservation, decimal amount, CardType cardType, bool disableSurcharge = false, Guid? payerContactId = null, IReadOnlyCollection<Guid>? onlyInvoiceIds = null)
     {
         var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
         // Checked first: a card with its surcharge turned off is never surcharged.
@@ -66,7 +66,8 @@ public partial class AccountingManager
         });
 
         var remaining = amount;
-        foreach (var listed in invoices.Where(invoice => IsInvoiceForPayer(invoice, reservation, payerContactId)).OrderBy(invoice => invoice.InvoiceDate).ThenBy(invoice => invoice.InvoiceCode, StringComparer.OrdinalIgnoreCase))
+        // Staff picked the invoices to pay: only those (still oldest first).
+        foreach (var listed in invoices.Where(invoice => IsInvoiceForPayer(invoice, reservation, payerContactId) && (onlyInvoiceIds == null || onlyInvoiceIds.Count == 0 || onlyInvoiceIds.Contains(invoice.InvoiceId))).OrderBy(invoice => invoice.InvoiceDate).ThenBy(invoice => invoice.InvoiceCode, StringComparer.OrdinalIgnoreCase))
         {
             if (remaining <= 0)
                 break;

@@ -98,7 +98,7 @@ public partial class ReservationController
             // charged for money that can't be applied.
             if (await ResolveCreditCardPaymentCostCodeAsync(reservation.OrganizationId, reservation.OfficeId) == null)
                 return BadRequest("This office has no active Payment cost code for credit cards.");
-            var plan = await _accountingManager.PlanCardSurchargeAsync(reservation, amount, (CardType)card.CardTypeId, card.DisableSurcharge, TenantPayerContactId(reservation));
+            var plan = await _accountingManager.PlanCardSurchargeAsync(reservation, amount, (CardType)card.CardTypeId, card.DisableSurcharge, TenantPayerContactId(reservation), dto.InvoiceIds);
             if (plan.Items.Count == 0)
                 return BadRequest("This reservation has no unpaid invoices to apply the charge to.");
 
@@ -166,7 +166,7 @@ public partial class ReservationController
                     // Partly approved: the invoices keep their surcharges; the payment is applied oldest first.
                     payment = await RecordNumberPaymentAsync(reservation, new NumberPaymentToRecord(
                         result.TxId, approved, total, true, cardLabel, result.TxnCode,
-                        "Number card on file charge", CurrentUser));
+                        "Number card on file charge", CurrentUser), onlyInvoiceIds: dto.InvoiceIds);
                     note = $"Number approved {approved:0.00} of {total:0.00}. The invoices' surcharges were not changed; adjust them by hand if needed.";
                 }
             }

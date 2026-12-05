@@ -206,7 +206,7 @@ public partial class ReservationController
     /// the same way the invoice list's Apply Payment does. Returns null when it was already recorded
     /// or can't be applied.
     /// </summary>
-    private async Task<Payment?> RecordNumberPaymentAsync(Reservation reservation, NumberPaymentToRecord toRecord, IReadOnlyList<PaymentInvoiceAllocation>? allocations = null)
+    private async Task<Payment?> RecordNumberPaymentAsync(Reservation reservation, NumberPaymentToRecord toRecord, IReadOnlyList<PaymentInvoiceAllocation>? allocations = null, IReadOnlyCollection<Guid>? onlyInvoiceIds = null)
     {
         if (toRecord.TxId > int.MaxValue)
         {
@@ -234,7 +234,7 @@ public partial class ReservationController
             return null;
         }
 
-        var invoiceIds = await GetUnpaidInvoiceIdsAsync(reservation);
+        var invoiceIds = await GetUnpaidInvoiceIdsAsync(reservation, onlyInvoiceIds);
         if (invoiceIds.Count == 0)
         {
             _logger.LogError("[Number PaymentNotRecorded] TxID={TxId} ReservationId={ReservationId} Amount={Amount} Reason=NoUnpaidInvoices", numberTxId, reservation.ReservationId, toRecord.ApprovedAmount);
@@ -265,7 +265,7 @@ public partial class ReservationController
             : await _accountingManager.ApplyInvoicePaymentAsync(payment, invoiceIds, null, officeAccess, toRecord.CreatedBy);
     }
 
-    private async Task<List<Guid>> GetUnpaidInvoiceIdsAsync(Reservation reservation)
+    private async Task<List<Guid>> GetUnpaidInvoiceIdsAsync(Reservation reservation, IReadOnlyCollection<Guid>? onlyInvoiceIds = null)
     {
         var invoices = await _accountingRepository.GetInvoicesAsync(new InvoiceGetCriteria
         {
@@ -280,6 +280,7 @@ public partial class ReservationController
         var payerContactId = PayerIsReservationContact(reservation) ? null : HttpContext.Items[PayerContactItemKey] as Guid?;
         return invoices
             .Where(invoice => RentAll.Domain.Managers.AccountingManager.IsInvoiceForPayer(invoice, reservation, payerContactId))
+            .Where(invoice => onlyInvoiceIds == null || onlyInvoiceIds.Count == 0 || onlyInvoiceIds.Contains(invoice.InvoiceId))
             .Select(invoice => invoice.InvoiceId)
             .ToList();
     }

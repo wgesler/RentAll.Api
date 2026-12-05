@@ -43,7 +43,7 @@ public partial class ReservationController
             // money that can't be applied.
             if (await ResolveAchPaymentCostCodeAsync(reservation.OrganizationId, reservation.OfficeId) == null)
                 return BadRequest("This office has no active Payment cost code for ACH.");
-            if ((await GetUnpaidInvoiceIdsAsync(reservation)).Count == 0)
+            if ((await GetUnpaidInvoiceIdsAsync(reservation, dto.InvoiceIds)).Count == 0)
                 return BadRequest("This reservation has no unpaid invoices to apply the debit to.");
 
             var result = await WithNumberSessionAsync(organization, reservation.OfficeId,
@@ -59,7 +59,7 @@ public partial class ReservationController
 
             var payment = await RecordNumberPaymentAsync(reservation, new NumberPaymentToRecord(
                 result.TxId, amount, amount, false, bankLabel, result.TxnCode,
-                "Number ACH debit", CurrentUser, PaymentType.Ach));
+                "Number ACH debit", CurrentUser, PaymentType.Ach), onlyInvoiceIds: dto.InvoiceIds);
             var response = new ChargeCardOnFileResponseDto(result, amount, amount, bankLabel, payment,
                 payment == null ? $"Number accepted ACH debit {result.TxId} for {amount:0.00}, but the payment could not be recorded. Record it by hand." : null);
 
