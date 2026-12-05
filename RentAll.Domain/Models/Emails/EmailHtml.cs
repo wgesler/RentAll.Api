@@ -11,6 +11,7 @@ public class EmailHtml
     public string CorporateLease { get; set; } = string.Empty;
     public string Invoice { get; set; } = string.Empty;
     public string CorporateInvoice { get; set; } = string.Empty;
+    public string TenantInvoice { get; set; } = string.Empty;
     public string OwnerStatement { get; set; } = string.Empty;
     public string Schedules { get; set; } = string.Empty;
     public string MissingReceipts { get; set; } = string.Empty;

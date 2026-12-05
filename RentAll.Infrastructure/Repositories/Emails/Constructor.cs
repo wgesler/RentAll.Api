@@ -68,6 +68,7 @@ namespace RentAll.Infrastructure.Repositories.Emails
                 CorporateLease = e.CorporateLease,
                 Invoice = e.Invoice,
                 CorporateInvoice = e.CorporateInvoice,
+                TenantInvoice = e.TenantInvoice ?? string.Empty,
                 OwnerStatement = e.OwnerStatement ?? string.Empty,
                 Schedules = e.Schedules ?? string.Empty,
                 MissingReceipts = e.MissingReceipts ?? string.Empty,

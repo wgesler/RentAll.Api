@@ -11,6 +11,7 @@ public class CreateEmailHtmlDto
     public string CorporateLease { get; set; } = string.Empty;
     public string Invoice { get; set; } = string.Empty;
     public string CorporateInvoice { get; set; } = string.Empty;
+    public string TenantInvoice { get; set; } = string.Empty;
     public string OwnerStatement { get; set; } = string.Empty;
     public string Schedules { get; set; } = string.Empty;
     public string MissingReceipts { get; set; } = string.Empty;
@@ -106,6 +107,7 @@ public class CreateEmailHtmlDto
             CorporateLease = CorporateLease,
             Invoice = Invoice,
             CorporateInvoice = CorporateInvoice,
+            TenantInvoice = TenantInvoice ?? string.Empty,
             OwnerStatement = OwnerStatement,
             Schedules = Schedules,
             MissingReceipts = MissingReceipts,
