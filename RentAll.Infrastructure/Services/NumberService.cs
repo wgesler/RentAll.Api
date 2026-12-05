@@ -23,6 +23,9 @@ public class NumberService : INumberService
     private const string ChargeStoredCardUrl = NumberApiBaseUrl + "ConsentAnnual/ChargeStoredCard";
     private const string AchComboUrl = NumberApiBaseUrl + "ACH/Combo";
     private const string AchProcPaymentUrl = NumberApiBaseUrl + "ACH/ProcPayment";
+    private const string CardTransactionQueryUrl = NumberApiBaseUrl + "Query/Transaction";
+    private const string AchTransactionQueryUrl = NumberApiBaseUrl + "Query/ACHTransaction";
+    private const string BatchLogQueryUrl = NumberApiBaseUrl + "Query/BatchLog";
 
     // Form types: PF is the standard PayForm; PFS is the custom PayForm that Number says creates a consent (saved card).
     private const string PayFormType = "PF";
@@ -363,6 +366,142 @@ public class NumberService : INumberService
             ErrCode = errCode,
             ApprovedTotal = approved ? amount : 0
         };
+    }
+
+    public async Task<IReadOnlyList<NumberReportTransaction>> QueryCardTransactionsAsync(NumberSession session, string query, CancellationToken cancellationToken = default)
+    {
+        var records = await QueryAsync(session, CardTransactionQueryUrl, query, "Transaction_QueryResult", "Transactions", "Query_Transaction", cancellationToken);
+        return records
+            // Card search only: ACH has its own query (Query/ACHTransaction).
+            .Where(record => !(ReadText(record, "TxType") ?? string.Empty).StartsWith("ACH", StringComparison.OrdinalIgnoreCase))
+            .Select(record =>
+            {
+                var authorized = ReadDecimal(record, "HAuthorizedAmount");
+                return new NumberReportTransaction
+                {
+                    TxId = ReadLong(record, "ID"),
+                    Kind = "Card",
+                    TxType = ReadText(record, "TxType"),
+                    Status = ReadText(record, "TxSTATUS"),
+                    CreatedOn = ReadDate(record, "CreatedOn") ?? ReadDate(record, "TXN_DATETIME"),
+                    Amount = ReadDecimal(record, "AMOUNT"),
+                    Surcharge = ReadDecimal(record, "SURCHARGE"),
+                    IsPartialApproval = record.TryGetProperty("IsPartialApproval", out var partial) && JsonBool(partial),
+                    AuthorizedAmount = authorized >= 0 ? authorized : null,
+                    AccountHolder = JoinName(ReadText(record, "ACCT_FIRST_NAME"), ReadText(record, "ACCT_LAST_NAME")),
+                    AccountLast4 = LastFourDigits(ReadText(record, "ACCT_NO")),
+                    CardType = ReadText(record, "CARD_TYPE"),
+                    ApprovalCode = ReadText(record, "TXN_CODE"),
+                    ConsentId = ReadLong(record, "ConsentID"),
+                    BatchNo = ReadLong(record, "BatchNO"),
+                    Origin = ReadText(record, "Origin"),
+                    RefId = ReadText(record, "REF_ID")
+                };
+            })
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<NumberReportTransaction>> QueryAchTransactionsAsync(NumberSession session, string query, CancellationToken cancellationToken = default)
+    {
+        var records = await QueryAsync(session, AchTransactionQueryUrl, query, "ACHTransaction_QueryResult", "Transactions", "Query_ACHTransaction", cancellationToken);
+        return records.Select(record => new NumberReportTransaction
+        {
+            TxId = ReadLong(record, "ID"),
+            Kind = "ACH",
+            TxType = ReadText(record, "TxType"),
+            Status = ReadText(record, "TxSTATUS"),
+            CreatedOn = ReadDate(record, "CreatedOn") ?? ReadDate(record, "TXN_DATETIME"),
+            SettledOn = ReadDate(record, "SettledOn"),
+            ResolvedOn = ReadDate(record, "ResolvedOn"),
+            Amount = ReadDecimal(record, "Amt"),
+            AccountHolder = JoinName(ReadText(record, "FirstName"), ReadText(record, "LastName")) ?? ReadText(record, "CustName"),
+            AccountLast4 = ReadText(record, "AcctLast4"),
+            CardType = ReadText(record, "AcctType"),
+            ApprovalCode = ReadText(record, "AuthID"),
+            ConsentId = ReadLong(record, "ConsentID"),
+            BatchNo = ReadLong(record, "BatchNO"),
+            Origin = ReadText(record, "Origin"),
+            RefId = ReadText(record, "REF_ID"),
+            ReturnReason = ReadText(record, "ReturnReason")
+        }).ToList();
+    }
+
+    public async Task<IReadOnlyList<NumberBatchLog>> QueryBatchLogsAsync(NumberSession session, string query, CancellationToken cancellationToken = default)
+    {
+        var records = await QueryAsync(session, BatchLogQueryUrl, query, "Batch_Log_QueryResult", "BatchLogs", "Query_BatchLog", cancellationToken);
+        return records.Select(record => new NumberBatchLog
+        {
+            Id = ReadLong(record, "ID"),
+            BatchNo = ReadLong(record, "BatchNO"),
+            Amount = ReadDecimal(record, "BatchAmt"),
+            Records = (int)ReadLong(record, "BatchRecs"),
+            Code = ReadText(record, "Code"),
+            SettleResponse = ReadText(record, "SettleResp"),
+            BatchOpen = ReadText(record, "BatchOpen"),
+            BatchClose = ReadText(record, "BatchClose"),
+            CreatedOn = ReadDate(record, "CreatedOn"),
+            FinishedOn = ReadDate(record, "FinishedOn"),
+            CreatedBy = ReadText(record, "CreatedBy")
+        }).ToList();
+    }
+
+    /// <summary>
+    /// Runs one of Number's Query endpoints ({ "Query": "..." }) and returns the records in its result's list.
+    /// Number's docs don't give the field types, so records are read field by field.
+    /// </summary>
+    private async Task<IReadOnlyList<JsonElement>> QueryAsync(NumberSession session, string url, string query, string resultName, string listName, string callName, CancellationToken cancellationToken)
+    {
+        var body = await PostAsync<JsonElement>(session, url, new { Query = query }, callName, cancellationToken);
+        var result = body.ValueKind == JsonValueKind.Object && body.TryGetProperty(resultName, out var r) ? r : default;
+        if (result.ValueKind != JsonValueKind.Object)
+            throw new InvalidOperationException($"Number {callName} returned an empty response.");
+
+        var errCode = (int)ReadLong(result, "ErrCode");
+        if (NumberSessionExpiredException.IsSessionError(errCode))
+            throw new NumberSessionExpiredException(errCode, ReadText(result, "ErrMsg"));
+
+        var functionOk = result.TryGetProperty("FunctionOk", out var ok) && JsonBool(ok);
+        if (!functionOk && errCode != 0)
+        {
+            _logger.LogError("[Number {Call}] ErrCode={ErrCode} ErrMsg={ErrMsg} Query={Query}", callName, errCode, ReadText(result, "ErrMsg"), query);
+            throw new InvalidOperationException(ReadText(result, "ErrMsg") ?? $"Number {callName} failed ({errCode}).");
+        }
+
+        return result.TryGetProperty(listName, out var list) && list.ValueKind == JsonValueKind.Array
+            ? list.EnumerateArray().ToList()
+            : [];
+    }
+
+    private static string? ReadText(JsonElement record, string name) => record.TryGetProperty(name, out var value) ? JsonText(value) : null;
+
+    private static long ReadLong(JsonElement record, string name)
+    {
+        if (!record.TryGetProperty(name, out var value))
+            return 0;
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var number))
+            return number;
+        return value.ValueKind == JsonValueKind.String && long.TryParse(value.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
+    }
+
+    private static decimal ReadDecimal(JsonElement record, string name)
+    {
+        if (!record.TryGetProperty(name, out var value))
+            return 0;
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out var number))
+            return number;
+        return value.ValueKind == JsonValueKind.String && decimal.TryParse(value.GetString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
+    }
+
+    private static DateTimeOffset? ReadDate(JsonElement record, string name)
+    {
+        var text = ReadText(record, name);
+        return text != null && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed) ? parsed : null;
+    }
+
+    private static string? JoinName(string? firstName, string? lastName)
+    {
+        var name = $"{firstName} {lastName}".Trim();
+        return name.Length == 0 ? null : name;
     }
 
     private async Task<T?> PostAsync<T>(NumberSession session, string url, object requestBody, string callName, CancellationToken cancellationToken)

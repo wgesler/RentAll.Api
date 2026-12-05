@@ -1,0 +1,34 @@
+using RentAll.Domain.Models.Accounting;
+
+namespace RentAll.Api.Dtos.Reports.Number;
+
+/// <summary>A Number settlement batch.</summary>
+public class NumberSettlementReportRowDto
+{
+    public long Id { get; set; }
+    public long BatchNo { get; set; }
+    public decimal Amount { get; set; }
+    public int Records { get; set; }
+    public string? Code { get; set; }
+    public string? SettleResponse { get; set; }
+    public string? BatchOpen { get; set; }
+    public string? BatchClose { get; set; }
+    public DateTimeOffset? CreatedOn { get; set; }
+    public DateTimeOffset? FinishedOn { get; set; }
+    public string? CreatedBy { get; set; }
+
+    public NumberSettlementReportRowDto(NumberBatchLog batch)
+    {
+        Id = batch.Id;
+        BatchNo = batch.BatchNo;
+        Amount = batch.Amount;
+        Records = batch.Records;
+        Code = batch.Code;
+        SettleResponse = batch.SettleResponse;
+        BatchOpen = batch.BatchOpen;
+        BatchClose = batch.BatchClose;
+        CreatedOn = batch.CreatedOn;
+        FinishedOn = batch.FinishedOn;
+        CreatedBy = batch.CreatedBy;
+    }
+}

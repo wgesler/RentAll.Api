@@ -256,5 +256,6 @@ public interface IAccountingRepository
     Task<NumberCredential?> GetNumberCredentialByOfficeIdAsync(Guid organizationId, int officeId);
     Task<NumberCredential> AddNumberCredentialAsync(NumberCredential credential);
     Task<NumberCredential> UpdateNumberCredentialByOfficeIdAsync(NumberCredential credential);
+    Task<IReadOnlyList<NumberPaymentMatch>> GetPaymentsByNumberTxIdsAsync(Guid organizationId, int officeId, IEnumerable<long> numberTxIds);
     #endregion
 }
