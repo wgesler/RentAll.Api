@@ -11,7 +11,7 @@ public class GetNumberReportDto
     public int OfficeId { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
-    /// <summary>Transactions only: -1 all, 1 open, 2 settled, 3 failed, 4 returned, 5 void (Number's status codes).</summary>
+    /// <summary>Transactions: -1 all, 1 open, 2 settled, 3 failed, 4 returned, 5 void. Settlements: -1 all, 1 failed, 2 approved (Number's codes).</summary>
     public int Status { get; set; } = -1;
     /// <summary>Transactions only: "All", "Card" or "ACH".</summary>
     public string Kind { get; set; } = "All";

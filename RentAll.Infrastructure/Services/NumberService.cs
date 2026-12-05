@@ -492,10 +492,20 @@ public class NumberService : INumberService
         return value.ValueKind == JsonValueKind.String && decimal.TryParse(value.GetString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
     }
 
+    // Number sends dates as ISO strings in its docs, but its WCF services answer "/Date(1733052000000-0700)/": read both.
     private static DateTimeOffset? ReadDate(JsonElement record, string name)
     {
         var text = ReadText(record, name);
-        return text != null && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed) ? parsed : null;
+        if (text == null)
+            return null;
+        DateTimeOffset? date = null;
+        var wcf = System.Text.RegularExpressions.Regex.Match(text, @"^/Date\((-?\d+)([+-]\d{4})?\)/$");
+        if (wcf.Success && long.TryParse(wcf.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var milliseconds))
+            date = DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
+        else if (DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed))
+            date = parsed;
+        // Number fills unset dates with a placeholder (0001-01-01 / 1900-01-01): treat those as no date.
+        return date is { Year: > 2000 } ? date : null;
     }
 
     private static string? JoinName(string? firstName, string? lastName)

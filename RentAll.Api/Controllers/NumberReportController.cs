@@ -61,13 +61,16 @@ public class NumberReportController : BaseController
         }, cancellationToken);
     }
 
-    /// <summary>Number's settlement batches created in the range.</summary>
+    /// <summary>Number's settlement batches created in the range; Status: -1 all, 1 failed, 2 approved (Number's batch status codes).</summary>
     [HttpPost("settlements")]
     public async Task<IActionResult> GetSettlements([FromBody] GetNumberReportDto dto, CancellationToken cancellationToken)
     {
         return await RunReportAsync(dto, "Number settlements", async (organization, session) =>
         {
-            var batches = await _numberService.QueryBatchLogsAsync(session, dto.ToNumberQuery(session.MerchId, null), cancellationToken);
+            if (dto.Status is not (-1 or 1 or 2))
+                throw new InvalidOperationException("Settlement status must be All, Approved or Failed");
+            var status = dto.Status == -1 ? (int?)null : dto.Status;
+            var batches = await _numberService.QueryBatchLogsAsync(session, dto.ToNumberQuery(session.MerchId, status), cancellationToken);
             return batches.OrderByDescending(batch => batch.CreatedOn).Select(batch => new NumberSettlementReportRowDto(batch)).ToList();
         }, cancellationToken);
     }
