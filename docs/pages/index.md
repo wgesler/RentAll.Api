@@ -20,6 +20,8 @@ A request can carry 1–50 records. Each record is handled on its own: the respo
 
 ## Reference
 
+[Download the full reference as a PDF](https://docs.rentallexchange.com/api/pdf/RentAll-API.pdf) (cover, table of contents and every page below; updated with each release).
+
 - [Property API](property.md): create, update and read properties.
 - [Owner API](owner.md): create, update and read property owners.
 - [Reservation API](reservation.md): create, update and read reservations.

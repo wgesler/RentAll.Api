@@ -17,9 +17,23 @@ theme:
     - navigation.top
     - search.highlight
     - toc.follow
+    # One menu on the left: the pages, with each page's sections nested under it (no separate table of contents on the right).
+    - toc.integrate
 
 extra_css:
   - stylesheets/extra.css
+
+# Search, plus one PDF of the whole reference (cover, table of contents, every page), rebuilt on each deploy.
+# The PDF is only built when ENABLE_PDF_EXPORT is set (the deploy workflow sets it), so `mkdocs serve` stays fast.
+plugins:
+  - search
+  - to-pdf:
+      enabled_if_env: ENABLE_PDF_EXPORT
+      output_path: pdf/RentAll-API.pdf
+      cover_title: RentAll API
+      cover_subtitle: External API Reference
+      toc_title: Contents
+      toc_level: 3
 
 markdown_extensions:
   - tables
@@ -39,3 +53,4 @@ nav:
   - Reservation API: reservation.md
   - Leads & Tickets API: leads-tickets.md
   - What's new: changelog.md
+  - Download PDF: https://docs.rentallexchange.com/api/pdf/RentAll-API.pdf
