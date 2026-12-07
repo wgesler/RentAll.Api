@@ -49,9 +49,10 @@ public class Organization
 
     public string? GetSendGridKeyVaultSecretName() => GetKeyVaultSecretName("sendgrid-api-key--");
 
-    public string? GetNumberAcctCodeKeyVaultSecretName() => GetKeyVaultSecretName("easypay-acct-code--", "default");
+    // Number credentials are per organization (number-acct-code--{suffix}); the Merchant ID is per office.
+    public string? GetNumberAcctCodeKeyVaultSecretName() => GetKeyVaultSecretName("number-acct-code--");
 
-    public string? GetNumberTokenKeyVaultSecretName() => GetKeyVaultSecretName("easypay-token--", "default");
+    public string? GetNumberTokenKeyVaultSecretName() => GetKeyVaultSecretName("number-token--");
 
     public string? GetExternalPropertyKeyVaultSecretName() => GetKeyVaultSecretName("external-property-api-key--");
 

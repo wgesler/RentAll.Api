@@ -172,9 +172,9 @@ public class NumberSandboxTests(ITestOutputHelper output)
         new SimpleHttpClientFactory(),
         NullLogger<NumberService>.Instance);
 
-    // The secrets RentAll uses for every organization (easypay-acct-code--default / easypay-token--default).
+    // The local development secrets (number-acct-code--default / number-token--default).
     private static Task<NumberSession> CreateSessionAsync()
-        => Service.CreateSessionAsync("easypay-acct-code--default", "easypay-token--default");
+        => Service.CreateSessionAsync("number-acct-code--default", "number-token--default");
 
     private sealed class SimpleHttpClientFactory : IHttpClientFactory
     {

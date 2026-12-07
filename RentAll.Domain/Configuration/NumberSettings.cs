@@ -12,4 +12,11 @@ public class NumberSettings
     /// </summary>
     public string? PaymentPagesBaseUrl { get; set; }
     public string? EIndex { get; set; }
+
+    /// <summary>
+    /// Optional Key Vault secret names that override the per-organization ones (number-acct-code--{suffix},
+    /// number-token--{suffix}). Set only for local development; leave blank in production.
+    /// </summary>
+    public string? AcctCodeSecretName { get; set; }
+    public string? TokenSecretName { get; set; }
 }

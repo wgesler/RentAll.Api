@@ -46,8 +46,9 @@ public class NumberService : INumberService
 
     public async Task<NumberSession> CreateSessionAsync(string? acctCodeSecretName, string? tokenSecretName, CancellationToken cancellationToken = default)
     {
-        var acctCode = await ReadSecretAsync(acctCodeSecretName, cancellationToken);
-        var token = await ReadSecretAsync(tokenSecretName, cancellationToken);
+        // Local development can override the per-organization secret names (see NumberSettings).
+        var acctCode = await ReadSecretAsync(string.IsNullOrWhiteSpace(_settings.AcctCodeSecretName) ? acctCodeSecretName : _settings.AcctCodeSecretName, cancellationToken);
+        var token = await ReadSecretAsync(string.IsNullOrWhiteSpace(_settings.TokenSecretName) ? tokenSecretName : _settings.TokenSecretName, cancellationToken);
 
         AuthenticateResponse? body;
         try
