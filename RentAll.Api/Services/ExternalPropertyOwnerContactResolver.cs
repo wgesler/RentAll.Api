@@ -217,19 +217,14 @@ public class ExternalPropertyOwnerContactResolver
 
     /// <summary>
     /// The one lookup for every external contact (reservation contacts, contacts batch, property owners and vendor).
-    /// The office may require an ExternalRefNo. Then ExternalRefNo and contact type, then email and contact type: a
-    /// person can be an owner and a tenant, as two contacts. A null contact with no error means create a new one.
+    /// externalRefNo given: match by externalRefNo and contact type. No match (or no externalRefNo): match by email and
+    /// contact type. Still no match: a null contact with no error means create a new one. A person can be an owner and
+    /// a tenant, as two contacts.
     /// </summary>
     public async Task<(Contact? Contact, string? ErrorMessage)> FindExistingExternalContactAsync(ExternalPropertyContactDto contactDto, EntityType entityType, Guid organizationId, int officeId, string fieldLabel)
     {
         var externalRefNo = contactDto.ExternalRefNo?.Trim();
-        if (string.IsNullOrWhiteSpace(externalRefNo))
-        {
-            var office = await _organizationRepository.GetOfficeByIdAsync(officeId, organizationId);
-            if (office?.UseExternalRefNo == true)
-                return (null, $"{fieldLabel}.externalRefNo is required for this office.");
-        }
-        else
+        if (!string.IsNullOrWhiteSpace(externalRefNo))
         {
             var byExternalRefNo = (await _contactRepository.GetContactsByExternalRefNoAsync(organizationId, externalRefNo)).Where(contact => contact.EntityType == entityType).ToList();
             if (byExternalRefNo.Count > 1)
@@ -245,15 +240,7 @@ public class ExternalPropertyOwnerContactResolver
         var byEmail = await _contactRepository.GetContactsByEmailAndEntityTypeAsync(organizationId, email, (int)entityType);
         if (byEmail.Count > 1)
             return (null, $"{fieldLabel} email '{email}' matches more than one {entityType} contact.");
-        if (byEmail.Count == 0)
-            return (null, null);
-
-        // Two external records sharing an email are not merged: the matched contact keeps its own ExternalRefNo.
-        var matched = byEmail[0];
-        var matchedExternalRefNo = matched.ExternalRefNo?.Trim();
-        if (!string.IsNullOrWhiteSpace(externalRefNo) && !string.IsNullOrWhiteSpace(matchedExternalRefNo) && !string.Equals(matchedExternalRefNo, externalRefNo, StringComparison.OrdinalIgnoreCase))
-            return (null, $"{fieldLabel} email '{email}' belongs to {entityType} contact {matched.ContactCode} with a different externalRefNo '{matchedExternalRefNo}'.");
-        return (matched, null);
+        return (byEmail.Count == 1 ? byEmail[0] : null, null);
     }
 
     private async Task<(bool Success, bool Updated, Contact? Contact, string? ErrorMessage)> ResolveOwnerAsync(ExternalPropertyContactDto owner, Guid organizationId, int officeId, Guid currentUser, string fieldLabel)

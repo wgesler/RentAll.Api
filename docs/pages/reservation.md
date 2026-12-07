@@ -93,7 +93,7 @@ Used by the Reservation contact and <span class="new">companyContact</span> fiel
 
 | Parameter | Required | Format/Type | Description |
 |---|---|---|---|
-| externalRefNo | Conditional | String | Required when the office is configured to use external reference numbers; optional otherwise. Used to match the contact on later requests. Max 100 characters. |
+| externalRefNo | No | String | Optional. When given, it is used first to find an existing contact of the same type; if none matches (or it is not given), the contact is matched by email and type, and a new contact is created if neither matches. Max 100 characters. |
 | firstName | Yes\* | String | Required when a Contact is supplied; non-empty. |
 | lastName | Yes\* | String | Required when a Contact is supplied; non-empty. |
 | email | Yes\* | String | Required when a Contact is supplied; non-empty. |

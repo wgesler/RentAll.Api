@@ -35,7 +35,7 @@ Request-level values apply to the entire owners array and are not repeated insid
 
 | Parameter | Required | Format/Type | Description |
 |---|---|---|---|
-| externalRefNo | Conditional | String | Required when the office is configured to use external reference numbers; optional otherwise. Used to match the owner on later requests. Max 100 characters. |
+| externalRefNo | No | String | Optional. When given, it is used first to find an existing contact of the same type; if none matches (or it is not given), the contact is matched by email and type, and a new contact is created if neither matches. Max 100 characters. |
 | ownerTypeId | No | Integer | Owner type: 0 = Individual; 1 = Company. If omitted, Company is used when companyName is supplied, otherwise Individual. |
 | companyName | Conditional | String \| null | Required when ownerTypeId = 1 (Company). |
 | firstName | Yes | String | Owner first name. |

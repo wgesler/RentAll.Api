@@ -38,7 +38,7 @@
 | Parameter | Required | Format/Type | Description |
 |---|---|---|---|
 | entityTypeId | Yes | Integer | Contact type: 3 = Company; 4 = Owner; 5 = Tenant; 6 = Vendor. |
-| externalRefNo | Conditional | String | Required when the office is configured to use external reference numbers; optional otherwise. Used to match the contact on later requests. Max 100 characters. |
+| externalRefNo | No | String | Optional. When given, it is used first to find an existing contact of the same type; if none matches (or it is not given), the contact is matched by email and type, and a new contact is created if neither matches. Max 100 characters. |
 | email | Yes | String | Email address. |
 | firstName | By type | String | See Required Fields by Type. |
 | lastName | By type | String | See Required Fields by Type. |

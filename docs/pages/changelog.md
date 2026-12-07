@@ -17,6 +17,10 @@ Newest first. Items marked **Breaking** need a change on your side.
 - `ownerAgreement` is accepted on POST/PUT but is not returned by GET.
 - `externalCalendar` (a single iCal URL) is documented; prefer `iCalUrls`.
 
+**Contact matching (all APIs)**
+
+- A contact's `externalRefNo` is optional on every API. When given, it is used first to find an existing contact of the same type; otherwise the contact is matched by email and type, and a new contact is created if neither matches.
+
 **Payment cards (all APIs)**
 
 - **Breaking:** payment card fields (`cardTypeId`, `cardName`, `cardNumber`, `contactCard`) are no longer accepted on any contact: property owners and vendor, the Owner API, the Contact API and reservation contacts. They are ignored and not saved. Cards are added through the payment interface.
