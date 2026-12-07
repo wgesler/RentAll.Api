@@ -25,7 +25,9 @@ jobs:
         run: pip install -r docs/requirements.txt
 
       - name: Build site
-        run: mkdocs build --strict -f docs/mkdocs.yml -d site/api
+        run: |
+          mkdocs build --strict -f docs/mkdocs.yml -d "$GITHUB_WORKSPACE/site/api"
+          echo '<html><head><meta http-equiv="refresh" content="0;url=/api/"></head></html>' > site/index.html
 
       - name: Deploy to Azure Static Web App
         uses: Azure/static-web-apps-deploy@v1
