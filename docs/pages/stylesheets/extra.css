@@ -1,0 +1,31 @@
+/* Same look as the Word docs: dark-blue header, blue striping, yellow for what's new. */
+:root {
+  --md-primary-fg-color: #1F4E79;
+  --md-primary-fg-color--light: #2E6AA3;
+  --md-primary-fg-color--dark: #163A5A;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: #1F4E79;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.md-typeset table:not([class]) tbody tr:nth-child(even) td {
+  background-color: #D9EAF7;
+}
+
+/* New or changed items: a row containing <span class="new"></span>, or text wrapped in it. */
+.md-typeset table:not([class]) tbody tr:has(.new) td {
+  background-color: #FFF2CC;
+}
+
+.md-typeset .new:not(:empty) {
+  background-color: #FFF2CC;
+  padding: 0 0.15em;
+}
+
+/* Highlighted lines in examples (```json hl_lines="7"). */
+.md-typeset .highlight .hll {
+  background-color: #FFF2CC;
+}

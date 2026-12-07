@@ -1,0 +1,24 @@
+# RentAll External API
+
+The RentAll external API lets integration partners send properties and other records into RentAll and read them back.
+
+## Host
+
+`https://api.rentallexchange.com`
+
+## Authentication
+
+Every request sends your API key in the `X-Api-Key` header, along with `Content-Type: application/json`. Each client has its own key; get it from RentAll. Requests with a missing or invalid key return **401 Unauthorized**.
+
+## Request-level identifiers
+
+Intake requests (POST / PUT) send `organizationId`, `officeId` and `vendorId` once, on the outer request object, with an array of records. GET requests send them as query parameters.
+
+## Batches
+
+A request can carry 1–50 records. Each record is handled on its own: the response lists a result for every record, so one bad record does not stop the others. Only request-level problems (identifiers, the records array, more than 50 records) reject the whole request.
+
+## Reference
+
+- [Property API](property.md): create, update and read properties.
+- [What's new](changelog.md): recent changes, newest first. Items that changed recently are also highlighted in yellow on the reference pages.

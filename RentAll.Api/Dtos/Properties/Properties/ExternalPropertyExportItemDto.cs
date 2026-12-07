@@ -1,4 +1,5 @@
 using RentAll.Domain.Models.Properties;
+using System.Text.Json.Serialization;
 
 namespace RentAll.Api.Dtos.Properties.Properties;
 
@@ -29,6 +30,13 @@ public class ExternalPropertyExportItemDto
     public decimal? MaidServiceFee { get; set; }
     public decimal? PetFee { get; set; }
 
+    // The owner agreement's terms, as POST/PUT take them (agreementType: 0 = FlatRate, 1 = Percentage, 2 = Minimum).
+    public int? AgreementType { get; set; }
+    public decimal? AgreementOwnerFlatRate { get; set; }
+    public decimal? AgreementOwnerSplit { get; set; }
+    public decimal? AgreementOfficeSplit { get; set; }
+
+    [JsonPropertyName("iCalUrls")]
     public List<string> ExternalCalendars { get; set; } = [];
     public string Description { get; set; } = string.Empty;
 
@@ -112,6 +120,17 @@ public class ExternalPropertyExportItemDto
             Description = property.Description ?? string.Empty,
             Unfurnished = property.Unfurnished
         };
+    }
+
+    /// <summary>Adds the property's owner agreement terms (none when the property has no agreement).</summary>
+    public void ApplyAgreement(PropertyAgreement? agreement)
+    {
+        if (agreement == null)
+            return;
+        AgreementType = (int)agreement.ManagementFeeType;
+        AgreementOwnerFlatRate = agreement.FlatRateAmount;
+        AgreementOwnerSplit = agreement.RevenueSplitOwner;
+        AgreementOfficeSplit = agreement.RevenueSplitOffice;
     }
 
     public static ExternalPropertyExportItemDto FromProperty(Property property)

@@ -162,10 +162,10 @@ public static class ExternalPropertyPatchMerger
             updateDto.PetFee = petFee;
         }
 
-        if (presentFields.Contains("externalCalendars") || presentFields.Contains("externalCalendar"))
+        if (presentFields.Contains("iCalUrls") || presentFields.Contains("externalCalendar"))
         {
             if (!TryGetExternalCalendars(body, out var calendars, out var calendarError))
-                errors.Add(calendarError ?? "externalCalendars must be an array of iCal URLs.");
+                errors.Add(calendarError ?? "iCalUrls must be an array of iCal URLs.");
             else
                 updateDto.ExternalCalendars = calendars;
         }
@@ -338,7 +338,7 @@ public static class ExternalPropertyPatchMerger
         calendars = [];
         error = null;
         var legacyUrl = TryGetTrimmedString(body, "externalCalendar", out var externalCalendar) ? TrimOrNull(externalCalendar) : null;
-        if (!TryGetProperty(body, "externalCalendars", out var element) || element.ValueKind == JsonValueKind.Null)
+        if (!TryGetProperty(body, "iCalUrls", out var element) || element.ValueKind == JsonValueKind.Null)
         {
             calendars = PropertyICalDto.MergeCalendarInputs(null, legacyUrl);
             return true;
@@ -346,7 +346,7 @@ public static class ExternalPropertyPatchMerger
 
         if (element.ValueKind != JsonValueKind.Array)
         {
-            error = $"externalCalendars must be an array. Received {ExternalPropertyIntakeErrors.Describe(element)}.";
+            error = $"iCalUrls must be an array. Received {ExternalPropertyIntakeErrors.Describe(element)}.";
             return false;
         }
 
@@ -362,7 +362,7 @@ public static class ExternalPropertyPatchMerger
 
             if (item.ValueKind != JsonValueKind.Object)
             {
-                error = $"externalCalendars items must be iCal URL strings. Received {ExternalPropertyIntakeErrors.Describe(item)}.";
+                error = $"iCalUrls items must be iCal URL strings. Received {ExternalPropertyIntakeErrors.Describe(item)}.";
                 return false;
             }
 

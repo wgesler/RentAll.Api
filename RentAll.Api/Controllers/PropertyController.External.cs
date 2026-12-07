@@ -98,20 +98,30 @@ public partial class PropertyController
         return Ok(response);
     }
 
+    /// <summary>Saves each property on its own: invalid ones and failed saves come back as failed items; the rest are added or updated.</summary>
     private async Task<ExternalPropertyBatchResponseDto> ProcessExternalPropertyUpsertsAsync(
         ExternalPropertyIntakeContext context,
-        IReadOnlyList<CreateExternalPropertyDto> properties,
+        IReadOnlyList<ExternalPropertyIntakeItem> items,
         string operation)
     {
         var response = new ExternalPropertyBatchResponseDto();
-        for (var index = 0; index < properties.Count; index++)
+        foreach (var item in items)
         {
-            var propertyDto = properties[index];
             var itemResult = new ExternalPropertyBatchItemResultDto
             {
-                Index = index,
-                PropertyCode = (propertyDto.PropertyCode ?? string.Empty).Trim()
+                Index = item.Index,
+                PropertyCode = item.PropertyCode
             };
+
+            if (item.Property is not { } propertyDto)
+            {
+                var itemError = item.ErrorMessage ?? "Invalid request data";
+                await LogExternalPropertyParseFailureAsync(item.Body, operation, PropertyUploadLogEvents.PropertyCreate, itemError, context);
+                itemResult.Success = false;
+                itemResult.ErrorMessage = itemError;
+                response.Results.Add(itemResult);
+                continue;
+            }
 
             var upsertResult = await UpsertExternalPropertyAsync(propertyDto, context, operation);
             await CompleteExternalPropertyAttemptAsync(

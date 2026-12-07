@@ -51,7 +51,11 @@ public class CreateExternalPropertyRequestDto
         };
     }
 
-    public static (bool Success, ExternalPropertyIntakeContext? Context, List<CreateExternalPropertyDto>? Properties, string? ErrorMessage) TryParseFromBody(JsonElement body)
+    /// <summary>
+    /// Request-level problems (organizationId, officeId, vendorId, the properties array, more than 50 items) fail the whole
+    /// request. Each property is checked on its own: an invalid one comes back as that item's error and the rest still go through.
+    /// </summary>
+    public static (bool Success, ExternalPropertyIntakeContext? Context, List<ExternalPropertyIntakeItem>? Items, string? ErrorMessage) TryParseFromBody(JsonElement body)
     {
         if (body.ValueKind != JsonValueKind.Object)
             return (false, null, null, "Property data is required");
@@ -59,38 +63,45 @@ public class CreateExternalPropertyRequestDto
         var errors = new List<string>();
         ExternalPropertyIntakeJson.CollectIntakeContextErrors(body, errors, out var context);
 
-        var properties = new List<CreateExternalPropertyDto>();
+        var items = new List<ExternalPropertyIntakeItem>();
         var (propertiesParsed, propertiesElement, propertiesError) = ExternalPropertyIntakeJson.TryParseRequiredPropertiesArray(body);
         if (!propertiesParsed)
             errors.Add(propertiesError ?? "Properties must contain at least one item");
+        else if (propertiesElement.GetArrayLength() > MaxPropertiesPerRequest)
+            errors.Add($"Properties cannot exceed {MaxPropertiesPerRequest} items per request");
         else
         {
-            if (propertiesElement.GetArrayLength() > MaxPropertiesPerRequest)
-                errors.Add($"Properties cannot exceed {MaxPropertiesPerRequest} items per request");
-
             var index = 0;
             foreach (var propertyElement in propertiesElement.EnumerateArray())
             {
                 var prefix = $"Properties[{index}]";
+                var propertyCode = propertyElement.ValueKind == JsonValueKind.Object
+                    && ExternalPropertyIntakeJson.TryGetProperty(propertyElement, "propertyCode", out var codeElement)
+                    && codeElement.ValueKind == JsonValueKind.String
+                    ? (codeElement.GetString() ?? string.Empty).Trim()
+                    : string.Empty;
                 var itemErrors = ExternalPropertyIntakeErrors.CollectFromJson(propertyElement, prefix);
+                CreateExternalPropertyDto? propertyDto = null;
                 if (itemErrors.Count == 0)
                 {
                     try
                     {
-                        var propertyDto = ExternalPropertyIntakeJson.DeserializePropertyItem(propertyElement);
+                        propertyDto = ExternalPropertyIntakeJson.DeserializePropertyItem(propertyElement);
                         var (itemIsValid, itemError) = propertyDto.IsValid();
                         if (!itemIsValid)
+                        {
                             itemErrors.Add($"{prefix}: {itemError}");
-                        else
-                            properties.Add(propertyDto);
+                            propertyDto = null;
+                        }
                     }
                     catch (JsonException ex)
                     {
                         itemErrors.Add(ExternalPropertyIntakeErrors.FromJsonException(ex, propertyElement, prefix));
+                        propertyDto = null;
                     }
                 }
 
-                errors.AddRange(itemErrors);
+                items.Add(new ExternalPropertyIntakeItem(index, propertyCode, propertyElement, propertyDto, itemErrors.Count > 0 ? ExternalPropertyIntakeErrors.Join(itemErrors) : null));
                 index++;
             }
         }
@@ -98,6 +109,9 @@ public class CreateExternalPropertyRequestDto
         if (errors.Count > 0 || context == null)
             return (false, null, null, errors.Count > 0 ? ExternalPropertyIntakeErrors.Join(errors) : "Invalid request data");
 
-        return (true, context, properties, null);
+        return (true, context, items, null);
     }
 }
+
+/// <summary>One property of a POST batch: the parsed property when it is valid, otherwise its validation error.</summary>
+public sealed record ExternalPropertyIntakeItem(int Index, string PropertyCode, JsonElement Body, CreateExternalPropertyDto? Property, string? ErrorMessage);

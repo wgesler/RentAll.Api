@@ -46,6 +46,8 @@ public class CreateExternalPropertyDto
     public string? OwnerAgreement { get; set; }
 
     public string? ExternalCalendar { get; set; }
+    // The API's name for the property's external calendar (iCal) URLs; stored as ExternalCalendars.
+    [JsonPropertyName("iCalUrls")]
     public List<string> ExternalCalendars { get; set; } = [];
     public string Description { get; set; } = string.Empty;
 

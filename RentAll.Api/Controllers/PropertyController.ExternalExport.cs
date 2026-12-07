@@ -42,6 +42,9 @@ public partial class PropertyController
             foreach (var exportProperty in exportProperties.OrderBy(property => property.PropertyCode))
             {
                 var propertyDto = ExternalPropertyExportItemDto.FromExportList(exportProperty);
+                // Agreement terms only for the organization's own properties, not partner properties.
+                if (exportProperty.OrganizationId == query.OrganizationId)
+                    propertyDto.ApplyAgreement(await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(exportProperty.PropertyId));
                 if (primaryPhotos.TryGetValue(exportProperty.PropertyId, out var primaryPhoto))
                 {
                     propertyDto.PrimaryPhotoUrl = await ResolveExternalPrimaryPhotoUrlAsync(
@@ -100,6 +103,8 @@ public partial class PropertyController
                 return NotFound("Property not found");
 
             var propertyDto = ExternalPropertyExportItemDto.FromProperty(property);
+            if (property.OrganizationId == query.OrganizationId)
+                propertyDto.ApplyAgreement(await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(property.PropertyId));
             var primaryPhotos = await _propertyRepository.GetPrimaryPropertyPhotosByPropertyIdsAsync([property.PropertyId]);
             var primaryPhoto = primaryPhotos.FirstOrDefault();
             if (primaryPhoto != null)
