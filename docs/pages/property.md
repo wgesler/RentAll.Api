@@ -55,7 +55,7 @@ vendor is required.
 | Parameter          | Required | Format/Type           | Description                                                                                                                                   |
 |------------------------|--------------|---------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
 | propertyCode           | Yes          | String                    | Property identifier / upsert key.                                                                                                                 |
-| externalRefNo <span class="new"></span> | No           | String \| null            | External reference number for the property. If not supplied and the office is configured to use external reference numbers, propertyCode is used. |
+| externalRefNo | No           | String \| null            | External reference number for the property. If not supplied and the office is configured to use external reference numbers, propertyCode is used. |
 | propertyLeaseTypeId    | Yes          | Integer                   | Property lease type: 0 = RentalProgram; 1 = Direct; 2 = ThirdParty.                                                                               |
 | owner1                 | Yes/No       | Contact \| null           | Primary owner Contact. Required when propertyLeaseTypeId = 0 (RentalProgram).                                                                     |
 | owner2                 | No           | Contact \| null           | Owner contact object.                                                                                                                             |
@@ -248,7 +248,7 @@ embedded directly in the Property.
 
 ### Responses
 
-<span class="new">Each property in the batch is handled on its own. Valid properties are saved; invalid ones (or, for PUT, a `propertyCode` that does not exist) come back as failed items. One bad property does not stop the rest.</span>
+Each property in the batch is handled on its own. Valid properties are saved; invalid ones (or, for PUT, a `propertyCode` that does not exist) come back as failed items. One bad property does not stop the rest.
 
 | Status | When |
 |---|---|
@@ -305,9 +305,9 @@ level. properties contains the matching property records. Property items
 contain the intake property fields, no Contact information, plus
 primaryPhotoUrl.
 
-<span class="new">Only active properties are returned. Inactive, deleted and offline properties are not included.</span>
+Only active properties are returned. Inactive, deleted and offline properties are not included.
 
-```json hl_lines="7"
+```json
 {
   "organizationId": "11111111-1111-1111-1111-111111111111",
   "officeId": 1,

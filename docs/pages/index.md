@@ -21,4 +21,7 @@ A request can carry 1–50 records. Each record is handled on its own: the respo
 ## Reference
 
 - [Property API](property.md): create, update and read properties.
+- [Owner API](owner.md): create, update and read property owners.
+- [Reservation API](reservation.md): create, update and read reservations.
+- [Leads & Tickets API](leads-tickets.md): send rental, owner, general and partner leads, and maintenance tickets.
 - [What's new](changelog.md): recent changes, newest first. Items that changed recently are also highlighted in yellow on the reference pages.

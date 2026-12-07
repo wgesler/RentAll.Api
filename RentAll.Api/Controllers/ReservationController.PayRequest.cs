@@ -99,13 +99,13 @@ public partial class ReservationController
             // When the payer isn't the reservation's own contact (a Tenant Incidentals tenant, or no reservation), the card
             // is saved to the contact only, so that is what counts.
             var saved = request.ConsentId > 0
-                && (result.ReservationConsentId == request.ConsentId || (!PayerIsReservationContact(reservation) && result.ContactCardId.HasValue));
+                && (result.ReservationConsentId == request.ConsentId || (!PayerIsReservationContact(reservation!) && result.ContactCardId.HasValue));
             if (saved)
             {
                 await _accountingRepository.CompletePaymentLinkByTokenAsync(link!.Token);
                 // Only the first completion sends it, so reopening the pay-response page doesn't email the tenant again.
                 if (link.CompletedOn == null)
-                    await TrySendPaymentReceivedEmailAsync(link, reservation, organization!);
+                    await TrySendPaymentReceivedEmailAsync(link, reservation!, organization!);
             }
 
             return Ok(new PayResponseResponseDto(saved, request.ConsentId, result.ReservationCode, result.Consent, result.Website));
