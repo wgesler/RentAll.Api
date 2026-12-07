@@ -2,7 +2,7 @@
 # Build: pip install -r requirements.txt && mkdocs build   (output: site/)
 # Preview while editing: mkdocs serve   (http://127.0.0.1:8000)
 site_name: RentAll API
-site_url: https://docs.rentallexchange.com/
+site_url: https://docs.rentallexchange.com/api/
 site_description: RentAll external API reference for integration partners.
 docs_dir: pages
 site_dir: site
