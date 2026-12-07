@@ -1,0 +1,14 @@
+---
+description: Rules for every external (client-facing) API endpoint
+alwaysApply: true
+---
+
+# External API rules
+
+These apply to every external endpoint (`.../external...`, X-Api-Key) and its docs in `RentAll.Api/docs/pages`.
+
+- **No internal DTOs out.** Never return an internal DTO or entity (e.g. `PropertyResponseDto`, `TicketResponseDto`). Return a client-facing DTO: what the client sent, or the same shape GET returns. No internal IDs or GUIDs we generate (PropertyId, ContactId, PhotoId, CreatedBy, AgentId...). Client-known values (organizationId, codes, externalRefNo, importId) are fine.
+- **No sensitive data out.** Never return SSN/EIN (identificationNumber), bank details (bank name, routing, account number), or card details (card type, name, number), masked or not.
+- **Lists never fail everything.** A batch processes each item on its own: save the good ones, return the bad ones as failed items with an errorMessage, and respond 200. Only request-level problems (bad organizationId/officeId/vendorId, missing/empty/oversized array, bad API key) fail the whole request.
+- **Everything accepted is documented.** Every field an endpoint accepts and every field it returns is in the docs, with required/conditional rules, allowed values, limits and defaults. Every endpoint's status codes are documented. Docs never describe endpoints or fields that don't exist.
+- **Lookup routes.** `.../external/{externalRefNo}` looks up by the client's externalRefNo only. `.../code/{code}` looks up by our code (propertyCode, reservationCode, contactCode). Never mix the two on one route.

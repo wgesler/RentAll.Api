@@ -67,7 +67,7 @@ public partial class PropertyController
             itemResult.Success = patchResult.Success;
             itemResult.Updated = patchResult.Success;
             itemResult.ErrorMessage = patchResult.ErrorMessage;
-            itemResult.Property = patchResult.Property;
+            itemResult.Property = patchResult.Success ? await BuildExternalPropertyResultAsync(context.OrganizationId, patchResult.PropertyCode) : null;
             itemResult.PhotoImport = patchResult.PhotoImport;
             itemResult.PhotoImportError = patchResult.PhotoImportError;
 
@@ -133,7 +133,7 @@ public partial class PropertyController
             itemResult.Success = upsertResult.Success;
             itemResult.Updated = upsertResult.Updated;
             itemResult.ErrorMessage = upsertResult.ErrorMessage;
-            itemResult.Property = upsertResult.Property;
+            itemResult.Property = upsertResult.Success ? await BuildExternalPropertyResultAsync(context.OrganizationId, upsertResult.Property?.PropertyCode) : null;
             itemResult.PhotoImport = upsertResult.PhotoImport;
             itemResult.PhotoImportError = upsertResult.PhotoImportError;
 
@@ -227,6 +227,21 @@ public partial class PropertyController
             || propertyCodeElement.ValueKind != JsonValueKind.String
             || string.IsNullOrWhiteSpace(propertyCodeElement.GetString()))
             errors.Add($"{prefix}.propertyCode is required.");
+    }
+
+    // The saved property as the client sees it on GET; never internal ids.
+    private async Task<ExternalPropertyExportItemDto?> BuildExternalPropertyResultAsync(Guid organizationId, string? propertyCode)
+    {
+        if (string.IsNullOrWhiteSpace(propertyCode))
+            return null;
+
+        var property = await _propertyRepository.GetPropertyByCodeAsync(propertyCode, organizationId);
+        if (property == null)
+            return null;
+
+        var propertyDto = ExternalPropertyExportItemDto.FromProperty(property);
+        propertyDto.ApplyAgreement(await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(property.PropertyId));
+        return propertyDto;
     }
 
     private sealed record ExternalPropertyPatchResult(

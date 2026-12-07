@@ -1,5 +1,6 @@
 using RentAll.Api.Dtos.External;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace RentAll.Api.Dtos.Reservations.Reservations;
 
@@ -56,7 +57,18 @@ public class CreateExternalReservationDto
     public DateOnly? dCarpetDate { get; set; }
     public DateOnly? dInspectingDate { get; set; }
     public ExternalPropertyContactDto? Contact { get; set; }
+    // The API name for the reservation's company contact.
+    [JsonPropertyName("companyContact")]
     public ExternalPropertyContactDto? Company { get; set; }
+
+    // Older clients send "company"; accepted as an alias for companyContact (undocumented).
+    [JsonPropertyName("company")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ExternalPropertyContactDto? CompanyAlias
+    {
+        get => null;
+        set { if (value != null) Company ??= value; }
+    }
     public List<CreateExternalReservationExtraFeeDto> ExtraFeeLines { get; set; } = [];
 
     public bool ResolvedHasPets => HasPets ?? false;
@@ -183,9 +195,9 @@ public class CreateExternalReservationDto
         else
             errors.AddRange(ValidateContact(Contact, "contact", ExpectedContactEntityType));
         if (RequiresCompany && Company == null)
-            errors.Add("company is required when reservationTypeId is 1=Corporate or 3=Platform.");
+            errors.Add("companyContact is required when reservationTypeId is 1=Corporate or 3=Platform.");
         if (Company != null)
-            errors.AddRange(ValidateContact(Company, "company", EntityType.Company));
+            errors.AddRange(ValidateContact(Company, "companyContact", EntityType.Company));
         for (var index = 0; index < ExtraFeeLines.Count; index++)
             errors.AddRange(ExtraFeeLines[index].CollectErrors($"extraFeeLines[{index}]"));
 
@@ -233,10 +245,11 @@ public class CreateExternalReservationDto
         CollectPetFields(body, prefix, errors);
         CollectMaidFields(body, prefix, errors);
         CollectRequiredContact(body, prefix, "contact", errors);
+        var companyField = !ExternalIntakeErrors.HasProperty(body, "companyContact") && ExternalIntakeErrors.HasProperty(body, "company") ? "company" : "companyContact";
         if (RequiresCompanyFromJson(body))
-            CollectRequiredContact(body, prefix, "company", errors);
+            CollectRequiredContact(body, prefix, companyField, errors);
         else
-            CollectOptionalContact(body, prefix, "company", errors);
+            CollectOptionalContact(body, prefix, companyField, errors);
         CollectExtraFeeLines(body, prefix, errors);
 
         return errors.Select(error => error.StartsWith(prefix, StringComparison.Ordinal) ? error : $"{prefix}.{error}").ToList();

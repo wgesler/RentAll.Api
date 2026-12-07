@@ -18,12 +18,17 @@ Intake requests (POST / PUT) send `organizationId`, `officeId` and `vendorId` on
 
 A request can carry 1–50 records. Each record is handled on its own: the response lists a result for every record, so one bad record does not stop the others. Only request-level problems (identifiers, the records array, more than 50 records) reject the whole request.
 
+## Payment cards
+
+<span class="new">Payment card information (cardTypeId, cardName, cardNumber, contactCard) has been removed from every API. Card fields sent on any contact (property owners and vendors, owners, contacts, reservation contacts) are ignored and not saved. Cards are added through the payment interface.</span>
+
 ## Reference
 
 [Download the full reference as a PDF](https://docs.rentallexchange.com/api/pdf/RentAll-API.pdf) (cover, table of contents and every page below; updated with each release).
 
 - [Property API](property.md): create, update and read properties.
-- [Owner API](owner.md): create, update and read property owners.
 - [Reservation API](reservation.md): create, update and read reservations.
+- [Owner API](owner.md): create, update and read property owners.
+- [Contact API](contact.md): create, update and read contacts of any type (owners, tenants, vendors, companies).
 - [Leads & Tickets API](leads-tickets.md): send rental, owner, general and partner leads, and maintenance tickets.
-- [What's new](changelog.md): recent changes, newest first. Items that changed recently are also highlighted in yellow on the reference pages.
+- [What's new](changelog.md): recent changes, newest first.

@@ -49,8 +49,9 @@ markdown_extensions:
 nav:
   - Overview: index.md
   - Property API: property.md
-  - Owner API: owner.md
   - Reservation API: reservation.md
+  - Owner API: owner.md
+  - Contact API: contact.md
   - Leads & Tickets API: leads-tickets.md
   - What's new: changelog.md
   - Download PDF: https://docs.rentallexchange.com/api/pdf/RentAll-API.pdf

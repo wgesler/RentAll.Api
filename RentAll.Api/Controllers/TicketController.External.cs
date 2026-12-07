@@ -32,8 +32,9 @@ public partial class TicketController
             var code = await _organizationManager.GenerateEntityCodeAsync(dto.OrganizationId, EntityType.Ticket);
             var ticket = dto.ToModel(code, SystemUserId);
 
-            var created = await _ticketRepository.CreateTicketAsync(ticket);
-            return Ok(new TicketResponseDto(created));
+            await _ticketRepository.CreateTicketAsync(ticket);
+            // Return the ticket as the client sent it; never internal ids.
+            return Ok(dto);
         }
         catch (Exception ex)
         {

@@ -1,0 +1,5 @@
+# Local preview without the PDF plugin (it needs GTK, which Windows lacks).
+# Run: py -m mkdocs serve -f mkdocs.serve.yml
+INHERIT: mkdocs.yml
+plugins:
+  - search

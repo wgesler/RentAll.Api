@@ -179,80 +179,8 @@ public class ExternalPropertyOwnerContactResolver
             contact.OwnerTypeId = ownerTypeId;
         if (TryGetProperty(contactElement, "vendorTypeId", out var vendorTypeElement) && TryCoerceInt32(vendorTypeElement, out var vendorTypeId))
             contact.VendorTypeId = vendorTypeId;
-        contact.CardName = TryGetTrimmedString(contactElement, "cardName");
-        contact.CardNumber = TryGetTrimmedString(contactElement, "cardNumber");
-        if (TryGetProperty(contactElement, "cardTypeId", out var cardTypeElement)
-            && ExternalPropertyContactDto.TryCoerceCardType(cardTypeElement, out var cardTypeId))
-            contact.CardTypeId = cardTypeId;
-
-        contact.ContactCard = TryGetContactCard(contactElement) ?? contact.GetResolvedContactCard();
-
+        // External contacts never take card data; cards come in through the Number interface.
         return true;
-    }
-
-    private async Task ApplyContactCardAsync(Contact contact, UpsertContactCardDto? card, Guid currentUser)
-    {
-        if (card == null || card.IsEmpty())
-            return;
-
-        int? cardId;
-        if (contact.ContactCardId is > 0)
-        {
-            var existing = await _contactRepository.GetContactCardByIdAsync(contact.ContactCardId.Value, contact.OrganizationId, contact.OfficeId);
-            if (existing == null)
-                cardId = await CreateContactCardAsync(contact.OrganizationId, contact.OfficeId, card);
-            else
-            {
-                var updateDto = new UpdateContactCardDto
-                {
-                    ContactCardId = existing.ContactCardId,
-                    CardTypeId = card.CardTypeId,
-                    CardName = card.CardName,
-                    CardNumber = card.CardNumber
-                };
-                var model = updateDto.ToModel(contact.OrganizationId, contact.OfficeId);
-                var updated = await _contactCardStore.UpdateAsync(model, card.CardNumber, existing);
-                cardId = updated.ContactCardId;
-            }
-        }
-        else
-        {
-            cardId = await CreateContactCardAsync(contact.OrganizationId, contact.OfficeId, card);
-        }
-
-        if (contact.ContactCardId != cardId)
-        {
-            contact.ContactCardId = cardId;
-            contact.ModifiedBy = currentUser;
-            await _contactRepository.UpdateByIdAsync(contact);
-        }
-        await _contactCardStore.SyncDefaultCardAsync(contact);
-    }
-
-    private async Task<int> CreateContactCardAsync(Guid organizationId, int officeId, UpsertContactCardDto card)
-    {
-        var createDto = new CreateContactCardDto { CardTypeId = card.CardTypeId, CardName = card.CardName, CardNumber = card.CardNumber };
-        var model = createDto.ToModel(organizationId, officeId);
-        var created = await _contactCardStore.CreateAsync(model, model.CardNumber);
-        return created.ContactCardId;
-    }
-
-    private static UpsertContactCardDto? TryGetContactCard(JsonElement contactElement)
-    {
-        if (!TryGetProperty(contactElement, "contactCard", out var cardElement) || cardElement.ValueKind != JsonValueKind.Object)
-            return null;
-
-        var card = new UpsertContactCardDto
-        {
-            CardName = TryGetTrimmedString(cardElement, "cardName") ?? string.Empty,
-            CardNumber = TryGetTrimmedString(cardElement, "cardNumber") ?? string.Empty
-        };
-
-        if (TryGetProperty(cardElement, "cardTypeId", out var typeElement)
-            && ExternalPropertyContactDto.TryCoerceCardType(typeElement, out var nestedCardTypeId))
-            card.CardTypeId = nestedCardTypeId;
-
-        return card.IsEmpty() ? null : card;
     }
 
     public static (bool Success, ExternalPropertyIntakeContext? Context, string? ErrorMessage) TryParseIntakeContext(JsonElement body)
@@ -345,7 +273,6 @@ public class ExternalPropertyOwnerContactResolver
             if (updateImageError != null)
                 return (false, false, null, updateImageError);
             var updatedContact = await _contactRepository.UpdateByIdAsync(existingContact);
-            await ApplyContactCardAsync(updatedContact, owner.GetResolvedContactCard(), currentUser);
             await ApplyContactBankAsync(updatedContact, owner, currentUser);
             return (true, true, updatedContact, null);
         }
@@ -357,8 +284,53 @@ public class ExternalPropertyOwnerContactResolver
         if (createImageError != null)
             return (false, false, null, createImageError);
         var createdContact = await _contactRepository.CreateAsync(newOwner);
-        await ApplyContactCardAsync(createdContact, owner.GetResolvedContactCard(), currentUser);
         await ApplyContactBankAsync(createdContact, owner, currentUser);
+        return (true, false, createdContact, null);
+    }
+
+    // Any contact type (Company, Owner, Tenant, Vendor): required fields follow the type.
+    public async Task<(bool Success, bool Updated, Contact? Contact, string? ErrorMessage)> UpsertContactAsync(ExternalPropertyContactDto contactDto, Guid organizationId, int officeId, Guid currentUser, string fieldLabel)
+    {
+        var (isValid, validationError) = contactDto.IsValid(fieldLabel, byEntityType: true);
+        if (!isValid)
+            return (false, false, null, validationError);
+
+        var entityType = (EntityType)contactDto.EntityTypeId;
+        var (existingContact, lookupError) = await FindExistingExternalContactAsync(contactDto, entityType, organizationId, officeId, fieldLabel);
+        if (lookupError != null)
+            return (false, false, null, lookupError);
+
+        if (existingContact != null)
+        {
+            if (entityType == EntityType.Vendor)
+                contactDto.ApplyToExistingVendorContact(existingContact, officeId, currentUser);
+            else
+                contactDto.ApplyToExistingOwnerContact(existingContact, officeId, currentUser);
+            if (entityType == EntityType.Company)
+                contactDto.ApplyCompanyDefaults(existingContact);
+            var updateImageError = await StoreOwnerDocumentsAsync(contactDto, existingContact, organizationId, officeId, fieldLabel);
+            if (updateImageError != null)
+                return (false, false, null, updateImageError);
+            var updatedContact = await _contactRepository.UpdateByIdAsync(existingContact);
+            await ApplyContactBankAsync(updatedContact, contactDto, currentUser);
+            return (true, true, updatedContact, null);
+        }
+
+        var code = await _contactManager.GenerateContactCodeAsync(organizationId, (int)entityType);
+        var newContact = entityType switch
+        {
+            EntityType.Vendor => contactDto.ToNewVendorContactModel(organizationId, officeId, code, currentUser),
+            EntityType.Tenant => contactDto.ToNewTenantContactModel(organizationId, officeId, code, currentUser),
+            EntityType.Company => contactDto.ToNewCompanyContactModel(organizationId, officeId, code, currentUser),
+            _ => contactDto.ToNewOwnerContactModel(organizationId, officeId, code, currentUser)
+        };
+        if (entityType == EntityType.Company)
+            contactDto.ApplyCompanyDefaults(newContact);
+        var createImageError = await StoreOwnerDocumentsAsync(contactDto, newContact, organizationId, officeId, fieldLabel);
+        if (createImageError != null)
+            return (false, false, null, createImageError);
+        var createdContact = await _contactRepository.CreateAsync(newContact);
+        await ApplyContactBankAsync(createdContact, contactDto, currentUser);
         return (true, false, createdContact, null);
     }
 
@@ -379,7 +351,6 @@ public class ExternalPropertyOwnerContactResolver
             if (updateImageError != null)
                 return (false, null, updateImageError);
             var updatedContact = await _contactRepository.UpdateByIdAsync(existingContact);
-            await ApplyContactCardAsync(updatedContact, vendor.GetResolvedContactCard(), currentUser);
             await ApplyContactBankAsync(updatedContact, vendor, currentUser);
             return (true, updatedContact.ContactId, null);
         }
@@ -391,7 +362,6 @@ public class ExternalPropertyOwnerContactResolver
         if (createImageError != null)
             return (false, null, createImageError);
         var createdContact = await _contactRepository.CreateAsync(newVendor);
-        await ApplyContactCardAsync(createdContact, vendor.GetResolvedContactCard(), currentUser);
         await ApplyContactBankAsync(createdContact, vendor, currentUser);
         return (true, createdContact.ContactId, null);
     }

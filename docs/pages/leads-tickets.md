@@ -38,6 +38,7 @@
 | decisionDate | No | Date | YYYY-MM-DD. |
 | organizationName | No | String |  |
 | additionalInformation | No | String |  |
+| notes | No | String | Internal notes stored with the lead. |
 | iNeedAsap | No | Boolean | Defaults to false if omitted. |
 | emailPhoneConsent | No | Boolean | Defaults to false if omitted. |
 | smsConsent | No | Boolean | Defaults to false if omitted. |
@@ -59,6 +60,15 @@
   "smsConsent": true
 }
 ```
+
+### Responses
+
+| Status | When |
+|---|---|
+| 200 OK | The rental lead was created. The body returns the lead as it was sent, with the same fields as the request. No internal IDs are returned. |
+| 400 Bad Request | Missing or invalid data, an invalid `organizationId`, or an `officeId` that does not belong to the organization. |
+| 401 Unauthorized | Missing or invalid `X-Api-Key`. |
+| 500 Internal Server Error | An unexpected server error. |
 
 ## 2. External Owner Lead Intake API (v1)
 
@@ -101,10 +111,13 @@ Request Body
 | numberOfBaths | No | String |  |
 | approxSqFootage | No | String |  |
 | typeOfProperty | No | String |  |
+| propertyCode | No | String | Code of the related property, if any. |
+| propertyOffice | No | String | Office of the related property, if any. |
 | tellUsWhatYouLikeMostAboutYourProperty | No | String |  |
 | tellUsAnyDrawbacks | No | String |  |
 | preferredContactMethod | No | String |  |
 | timeDateForContact | No | String |  |
+| notes | No | String | Internal notes stored with the lead. |
 | emailPhoneConsent | No | Boolean | Defaults to false if omitted. |
 | smsConsent | No | Boolean | Defaults to false if omitted. |
 
@@ -124,6 +137,15 @@ Request Body
   "smsConsent": true
 }
 ```
+
+### Responses
+
+| Status | When |
+|---|---|
+| 200 OK | The owner lead was created. The body returns the lead as it was sent, with the same fields as the request. No internal IDs are returned. |
+| 400 Bad Request | Missing or invalid data, an invalid `organizationId`, or an `officeId` that does not belong to the organization. |
+| 401 Unauthorized | Missing or invalid `X-Api-Key`. |
+| 500 Internal Server Error | An unexpected server error. |
 
 ## 3. External General Lead Intake API (v1)
 
@@ -150,6 +172,7 @@ Request Body
 | email | Yes | String | Valid email format. |
 | phone | Yes | String | Non-empty. |
 | message | Yes | String | Non-empty. |
+| notes | No | String | Internal notes stored with the lead. |
 
 ### Example Request JSON
 
@@ -164,6 +187,15 @@ Request Body
   "message": "Interested in learning more."
 }
 ```
+
+### Responses
+
+| Status | When |
+|---|---|
+| 200 OK | The general lead was created. The body returns the lead as it was sent, with the same fields as the request. No internal IDs are returned. |
+| 400 Bad Request | Missing or invalid data, an invalid `organizationId`, or an `officeId` that does not belong to the organization. |
+| 401 Unauthorized | Missing or invalid `X-Api-Key`. |
+| 500 Internal Server Error | An unexpected server error. |
 
 ## 4. External Partner Lead Intake API (v1)
 
@@ -193,6 +225,7 @@ Request Body
 | marketsCitiesServed | No | String |  |
 | furnishedPropertiesInPortfolio | No | String |  |
 | aboutYourBusiness | No | String |  |
+| howHearAboutUs | No | String | How the partner heard about you. |
 | notes | No | String |  |
 | emailPhoneConsent | No | Boolean | Defaults to false if omitted. |
 | smsConsent | No | Boolean | Defaults to false if omitted. |
@@ -215,6 +248,15 @@ Request Body
   "smsConsent": true
 }
 ```
+
+### Responses
+
+| Status | When |
+|---|---|
+| 200 OK | The partner lead was created. The body returns the lead as it was sent, with the same fields as the request. No internal IDs are returned. |
+| 400 Bad Request | Missing or invalid data, an invalid `organizationId`, or an `officeId` that does not belong to the organization. |
+| 401 Unauthorized | Missing or invalid `X-Api-Key`. |
+| 500 Internal Server Error | An unexpected server error. |
 
 ## 5. External Ticket Intake API (v1)
 
@@ -265,3 +307,12 @@ Request Body
   "smsConsent": true
 }
 ```
+
+### Responses
+
+| Status | When |
+|---|---|
+| 200 OK | The ticket was created. The body returns the ticket as it was sent, with the same fields as the request. No internal IDs are returned. |
+| 400 Bad Request | Missing or invalid data, an invalid `organizationId`, or an `officeId` that does not belong to the organization. |
+| 401 Unauthorized | Missing or invalid `X-Api-Key`. |
+| 500 Internal Server Error | An unexpected server error. |

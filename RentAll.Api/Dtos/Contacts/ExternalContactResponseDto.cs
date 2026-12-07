@@ -1,11 +1,18 @@
+using RentAll.Api.Dtos.Properties.Properties;
+
 namespace RentAll.Api.Dtos.Contacts;
 
+// A saved contact as GET returns it: no internal ids, bank, card or SSN/EIN data.
 public class ExternalContactResponseDto
 {
     public string? ContactCode { get; set; }
+    public int EntityTypeId { get; set; }
     public string? ExternalRefNo { get; set; }
     public int? OwnerTypeId { get; set; }
+    public int? VendorTypeId { get; set; }
     public string? CompanyName { get; set; }
+    public string? DisplayName { get; set; }
+    public string? CompanyEmail { get; set; }
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
     public string? PreferredName { get; set; }
@@ -23,16 +30,7 @@ public class ExternalContactResponseDto
     public DateOnly? DateOfBirth { get; set; }
     public int? FederalTaxClassificationId { get; set; }
     public int? OwnerIdTypeId { get; set; }
-    public string? IdentificationNumber { get; set; }
     public int? OwnerDocumentId { get; set; }
-    public string? BankName { get; set; }
-    public string? RoutingNumber { get; set; }
-    public string? AccountNumber { get; set; }
-    public int? BankAccountTypeId { get; set; }
-    public string? NameOnAccount { get; set; }
-    public int? CardTypeId { get; set; }
-    public string? CardName { get; set; }
-    public string? CardNumber { get; set; }
     public bool IsActive { get; set; }
     public List<string> Properties { get; set; } = [];
 
@@ -41,6 +39,7 @@ public class ExternalContactResponseDto
         return new ExternalContactResponseDto
         {
             ContactCode = string.IsNullOrWhiteSpace(contact.ContactCode) ? null : contact.ContactCode.Trim(),
+            EntityTypeId = (int)contact.EntityType,
             FirstName = contact.FirstName ?? string.Empty,
             LastName = contact.LastName ?? string.Empty,
             Email = contact.Email ?? string.Empty,
@@ -59,50 +58,17 @@ public class ExternalContactResponseDto
             DateOfBirth = contact.DateOfBirth,
             FederalTaxClassificationId = contact.FederalTaxClassification.HasValue ? (int)contact.FederalTaxClassification.Value : null,
             OwnerIdTypeId = contact.OwnerIdType.HasValue ? (int)contact.OwnerIdType.Value : null,
-            IdentificationNumber = ExternalPropertyContactDto.FormatIdentificationNumber(contact.OwnerIdType.HasValue ? (int)contact.OwnerIdType.Value : null, contact.IdentificationNumber),
             OwnerDocumentId = contact.OwnerDocument.HasValue ? (int)contact.OwnerDocument.Value : null,
             PropertyManagedBy = contact.PropertyManagedBy.HasValue ? (int)contact.PropertyManagedBy.Value : null,
             OwnerTypeId = (int)contact.OwnerType,
+            VendorTypeId = (int)contact.VendorType,
             CompanyName = contact.CompanyName,
+            DisplayName = contact.DisplayName,
+            CompanyEmail = contact.CompanyEmail,
             Properties = (contact.Properties ?? []).Where(code => !string.IsNullOrWhiteSpace(code)).Select(code => code.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
         };
     }
 
-    public void ApplyBank(ContactBank bank)
-    {
-        BankName = bank.BankName;
-        RoutingNumber = bank.RoutingNumber;
-        AccountNumber = MaskAccountNumber(bank.LastFour);
-        BankAccountTypeId = bank.BankAccountTypeId;
-        NameOnAccount = bank.NameOnAccount;
-    }
-
-    public void ApplyCard(int cardTypeId, string? cardName, string? lastFour)
-    {
-        CardTypeId = cardTypeId;
-        CardName = string.IsNullOrWhiteSpace(cardName) ? null : cardName.Trim();
-        CardNumber = MaskCardNumber(lastFour);
-    }
-
-    public static string? MaskCardNumber(string? lastFour)
-    {
-        var digits = new string((lastFour ?? string.Empty).Where(char.IsDigit).ToArray());
-        if (digits.Length < 4)
-            return null;
-
-        var suffix = digits[^4..];
-        return $"**** **** **** {suffix}";
-    }
-
-    public static string? MaskAccountNumber(string? lastFour)
-    {
-        var digits = new string((lastFour ?? string.Empty).Where(char.IsDigit).ToArray());
-        if (digits.Length < 4)
-            return null;
-
-        return $"{new string('*', 8)}{digits[^4..]}";
-    }
-
     public static bool IsExportable(Contact contact) =>
-        contact.IsActive && contact.EntityType == EntityType.Owner;
+        contact.IsActive && ExternalPropertyContactDto.IsAllowedContactEntityType((int)contact.EntityType);
 }

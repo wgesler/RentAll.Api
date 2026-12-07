@@ -246,7 +246,7 @@ public static class ExternalPropertyIntakeErrors
             errors.Add($"{prefix}.{field} is {raw.Length} characters; max is {maxLength}. Received \"{raw}\".");
     }
 
-    public static void CollectContactElement(JsonElement element, string contactPrefix, List<string> errors, bool ownerOnly = false, bool requireExternalRefNo = false)
+    public static void CollectContactElement(JsonElement element, string contactPrefix, List<string> errors, bool ownerOnly = false, bool requireExternalRefNo = false, bool namesByEntityType = false)
     {
         if (element.ValueKind != JsonValueKind.Object)
         {
@@ -254,8 +254,12 @@ public static class ExternalPropertyIntakeErrors
             return;
         }
 
-        CollectRequiredString(element, contactPrefix, "firstName", errors);
-        CollectRequiredString(element, contactPrefix, "lastName", errors);
+        // With namesByEntityType, which names are required depends on the contact type (checked on the parsed contact).
+        if (!namesByEntityType)
+        {
+            CollectRequiredString(element, contactPrefix, "firstName", errors);
+            CollectRequiredString(element, contactPrefix, "lastName", errors);
+        }
         CollectRequiredString(element, contactPrefix, "email", errors);
         if (requireExternalRefNo)
         {
@@ -273,7 +277,6 @@ public static class ExternalPropertyIntakeErrors
         if (!ownerOnly)
             CollectEnum<VendorType>(element, contactPrefix, "vendorTypeId", errors, "0=Individual or 1=Company");
         CollectOwnerProfile(element, contactPrefix, errors);
-        CollectContactCard(element, contactPrefix, errors);
     }
 
     private static void CollectOwnerProfile(JsonElement contact, string contactPrefix, List<string> errors)
@@ -344,39 +347,6 @@ public static class ExternalPropertyIntakeErrors
 
         if (!ExternalPropertyContactDto.TryCoerceContactEntityType(element, out _))
             errors.Add($"{contactPrefix}.entityTypeId must be 3=Company, 4=Owner, 5=Tenant, or 6=Vendor. Received {Describe(element)}.");
-    }
-
-    private static void CollectContactCard(JsonElement contact, string contactPrefix, List<string> errors)
-    {
-        var cardSource = contact;
-        if ((!ExternalPropertyIntakeJson.TryGetProperty(contact, "cardTypeId", out var flatType) || flatType.ValueKind == JsonValueKind.Null)
-            && !HasNonEmptyString(contact, "cardName")
-            && !HasNonEmptyString(contact, "cardNumber")
-            && ExternalPropertyIntakeJson.TryGetProperty(contact, "contactCard", out var nested)
-            && nested.ValueKind == JsonValueKind.Object)
-        {
-            cardSource = nested;
-        }
-        else if (ExternalPropertyIntakeJson.TryGetProperty(contact, "contactCard", out var card) && card.ValueKind != JsonValueKind.Null && card.ValueKind != JsonValueKind.Object
-            && !HasCardField(contact))
-        {
-            errors.Add($"{contactPrefix}.contactCard must be an object. Received {Describe(card)}.");
-            return;
-        }
-
-        var hasType = ExternalPropertyIntakeJson.TryGetProperty(cardSource, "cardTypeId", out var typeElement) && typeElement.ValueKind != JsonValueKind.Null;
-        var cardName = HasNonEmptyString(cardSource, "cardName") ? GetTrimmedString(cardSource, "cardName") : string.Empty;
-        var cardNumber = HasNonEmptyString(cardSource, "cardNumber") ? GetTrimmedString(cardSource, "cardNumber") : string.Empty;
-
-        if (!hasType && cardName.Length == 0 && cardNumber.Length == 0)
-            return;
-
-        if (!hasType || !ExternalPropertyContactDto.TryCoerceCardType(typeElement, out _))
-            errors.Add($"{contactPrefix}.cardTypeId must be 0=Visa, 1=MasterCard, 2=Discover, or 3=AmericanExpress. Received {(hasType ? Describe(typeElement) : "missing")}.");
-        if (cardName.Length == 0)
-            errors.Add($"{contactPrefix}.cardName is required.");
-        if (cardNumber.Length == 0)
-            errors.Add($"{contactPrefix}.cardNumber is required.");
     }
 
     private static bool HasCardField(JsonElement contact) =>

@@ -9,7 +9,8 @@ public class ExternalPropertyBatchItemResultDto
     public bool Success { get; set; }
     public bool Updated { get; set; }
     public string? ErrorMessage { get; set; }
-    public PropertyResponseDto? Property { get; set; }
+    // The saved property in the same shape as GET: no internal ids or contacts.
+    public ExternalPropertyExportItemDto? Property { get; set; }
     public ExternalPropertyPhotoImportCreatedResponseDto? PhotoImport { get; set; }
     public string? PhotoImportError { get; set; }
 }

@@ -4,7 +4,6 @@ public class ExternalPropertyPhotoImportStatusResponseDto
 {
     public Guid ImportId { get; set; }
     public string PropertyCode { get; set; } = string.Empty;
-    public Guid PropertyId { get; set; }
     public string Status { get; set; } = string.Empty;
     public DateTimeOffset CreatedOn { get; set; }
     public DateTimeOffset? CompletedOn { get; set; }
@@ -21,6 +20,5 @@ public class ExternalPropertyPhotoImportItemStatusDto
     public string Url { get; set; } = string.Empty;
     public int SortOrder { get; set; }
     public string Status { get; set; } = string.Empty;
-    public int? PhotoId { get; set; }
     public string? ErrorMessage { get; set; }
 }

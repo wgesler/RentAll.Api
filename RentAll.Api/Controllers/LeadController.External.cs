@@ -32,8 +32,9 @@ public partial class LeadController
             if (orgOfficeError != null)
                 return orgOfficeError;
 
-            var created = await _leadRepository.CreateGeneralAsync(dto.ToModel(dto.OrganizationId));
-            return Ok(new LeadGeneralResponseDto(created));
+            await _leadRepository.CreateGeneralAsync(dto.ToModel(dto.OrganizationId));
+            // Return the lead as the client sent it; never internal ids.
+            return Ok(dto);
         }
         catch (Exception ex)
         {
@@ -68,8 +69,9 @@ public partial class LeadController
             if (orgOfficeError != null)
                 return orgOfficeError;
 
-            var created = await _leadRepository.CreateRentalAsync(dto.ToModel(dto.OrganizationId));
-            return Ok(new LeadRentalResponseDto(created));
+            await _leadRepository.CreateRentalAsync(dto.ToModel(dto.OrganizationId));
+            // Return the lead as the client sent it; never internal ids.
+            return Ok(dto);
         }
         catch (Exception ex)
         {
@@ -104,8 +106,9 @@ public partial class LeadController
             if (orgOfficeError != null)
                 return orgOfficeError;
 
-            var created = await _leadRepository.CreatePartnerAsync(dto.ToModel(dto.OrganizationId));
-            return Ok(new LeadPartnerResponseDto(created));
+            await _leadRepository.CreatePartnerAsync(dto.ToModel(dto.OrganizationId));
+            // Return the lead as the client sent it; never internal ids.
+            return Ok(dto);
         }
         catch (Exception ex)
         {
@@ -140,8 +143,9 @@ public partial class LeadController
             if (orgOfficeError != null)
                 return orgOfficeError;
 
-            var created = await _leadRepository.CreateOwnerAsync(dto.ToModel(dto.OrganizationId));
-            return Ok(new LeadOwnerResponseDto(created));
+            await _leadRepository.CreateOwnerAsync(dto.ToModel(dto.OrganizationId));
+            // Return the lead as the client sent it; never internal ids.
+            return Ok(dto);
         }
         catch (Exception ex)
         {

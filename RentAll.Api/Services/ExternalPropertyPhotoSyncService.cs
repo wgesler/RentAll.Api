@@ -220,7 +220,6 @@ public class ExternalPropertyPhotoSyncService
             {
                 ImportId = importId,
                 PropertyCode = keys.PropertyCode,
-                PropertyId = propertyId,
                 Status = PropertyPhotoImportStatus.Pending.ToString(),
                 PhotoCount = items.Count
             }, null);

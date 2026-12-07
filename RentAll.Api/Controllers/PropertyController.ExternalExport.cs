@@ -27,13 +27,6 @@ public partial class PropertyController
                 .Where(property => property.OfficeId == query.OfficeId)
                 .ToList();
 
-            if (await HasPartnerIntegrationAccessAsync(query.OrganizationId))
-            {
-                var partnerProperties = (await _partnerRepository.GetExternalExportListAsync())
-                    .Where(property => property.OfficeId == query.OfficeId);
-                exportProperties.AddRange(partnerProperties);
-            }
-
             var primaryPhotos = (await _propertyRepository.GetPrimaryPropertyPhotosByPropertyIdsAsync(
                 exportProperties.Select(property => property.PropertyId).ToList()))
                 .ToDictionary(photo => photo.PropertyId);
@@ -42,9 +35,7 @@ public partial class PropertyController
             foreach (var exportProperty in exportProperties.OrderBy(property => property.PropertyCode))
             {
                 var propertyDto = ExternalPropertyExportItemDto.FromExportList(exportProperty);
-                // Agreement terms only for the organization's own properties, not partner properties.
-                if (exportProperty.OrganizationId == query.OrganizationId)
-                    propertyDto.ApplyAgreement(await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(exportProperty.PropertyId));
+                propertyDto.ApplyAgreement(await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(exportProperty.PropertyId));
                 if (primaryPhotos.TryGetValue(exportProperty.PropertyId, out var primaryPhoto))
                 {
                     propertyDto.PrimaryPhotoUrl = await ResolveExternalPrimaryPhotoUrlAsync(
@@ -75,8 +66,9 @@ public partial class PropertyController
         }
     }
 
+    // .../code/{propertyCode}: lookup by RentAll's propertyCode.
     [AllowAnonymous]
-    [HttpGet("external/{propertyCode}")]
+    [HttpGet("code/{propertyCode}")]
     public async Task<IActionResult> GetExternalPropertyByCodeAsync(
         string propertyCode,
         [FromQuery] ExternalPropertyExportQueryDto query)
@@ -97,31 +89,11 @@ public partial class PropertyController
 
         try
         {
-            var includePartners = await HasPartnerIntegrationAccessAsync(query.OrganizationId);
-            var property = await ResolveExternalExportPropertyAsync(query.OrganizationId, propertyCode.Trim(), includePartners);
+            var property = await ResolveExternalExportPropertyAsync(query.OrganizationId, propertyCode.Trim());
             if (property == null || property.OfficeId != query.OfficeId)
                 return NotFound("Property not found");
 
-            var propertyDto = ExternalPropertyExportItemDto.FromProperty(property);
-            if (property.OrganizationId == query.OrganizationId)
-                propertyDto.ApplyAgreement(await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(property.PropertyId));
-            var primaryPhotos = await _propertyRepository.GetPrimaryPropertyPhotosByPropertyIdsAsync([property.PropertyId]);
-            var primaryPhoto = primaryPhotos.FirstOrDefault();
-            if (primaryPhoto != null)
-            {
-                propertyDto.PrimaryPhotoUrl = await ResolveExternalPrimaryPhotoUrlAsync(
-                    property.OrganizationId,
-                    property.OfficeName,
-                    property.PropertyCode,
-                    primaryPhoto);
-            }
-
-            return Ok(new ExternalPropertyExportResponseDto
-            {
-                OrganizationId = query.OrganizationId,
-                OfficeId = query.OfficeId,
-                Properties = [propertyDto]
-            });
+            return Ok(await BuildExternalPropertyDetailAsync(query, property));
         }
         catch (Exception ex)
         {
@@ -135,8 +107,9 @@ public partial class PropertyController
         }
     }
 
+    // .../code/{propertyCode}/photos: lookup by RentAll's propertyCode.
     [AllowAnonymous]
-    [HttpGet("external/{propertyCode}/photos")]
+    [HttpGet("code/{propertyCode}/photos")]
     public async Task<IActionResult> GetExternalPropertyPhotosAsync(
         string propertyCode,
         [FromQuery] ExternalPropertyOrganizationQueryDto query)
@@ -157,36 +130,11 @@ public partial class PropertyController
 
         try
         {
-            var includePartners = await HasPartnerIntegrationAccessAsync(query.OrganizationId);
-            var property = await ResolveExternalExportPropertyAsync(query.OrganizationId, propertyCode.Trim(), includePartners);
+            var property = await ResolveExternalExportPropertyAsync(query.OrganizationId, propertyCode.Trim());
             if (property == null)
                 return NotFound("Property not found");
 
-            var photos = await _propertyRepository.GetPropertyPhotosByPropertyIdAsync(property.PropertyId);
-            var photoItems = new List<ExternalPropertyPhotoUrlItemDto>();
-
-            foreach (var photo in photos.OrderBy(item => item.Order).ThenBy(item => item.PhotoId))
-            {
-                var url = await ResolveExternalPrimaryPhotoUrlAsync(
-                    property.OrganizationId,
-                    property.OfficeName,
-                    property.PropertyCode,
-                    photo);
-                if (string.IsNullOrWhiteSpace(url))
-                    continue;
-
-                photoItems.Add(new ExternalPropertyPhotoUrlItemDto
-                {
-                    Url = url,
-                    SortOrder = photo.Order
-                });
-            }
-
-            return Ok(new ExternalPropertyPhotosExportResponseDto
-            {
-                PropertyCode = property.PropertyCode,
-                Photos = photoItems
-            });
+            return Ok(await BuildExternalPropertyPhotosAsync(property));
         }
         catch (Exception ex)
         {
@@ -199,27 +147,155 @@ public partial class PropertyController
         }
     }
 
-    private async Task<bool> HasPartnerIntegrationAccessAsync(Guid organizationId)
-    {
-        var features = await _organizationRepository.GetFeaturesByOrganizationIdAsync(organizationId);
-        return features.Any(feature =>
-            feature.FeatureTypeId == FeatureType.PartnerIntegration
-            && feature.HasAccess);
-    }
-
-    private async Task<Property?> ResolveExternalExportPropertyAsync(
-        Guid requestingOrganizationId,
-        string propertyCode,
-        bool includePartners)
+    // GET returns only the requesting organization's own properties.
+    private async Task<Property?> ResolveExternalExportPropertyAsync(Guid requestingOrganizationId, string propertyCode)
     {
         var organizationProperty = await _propertyRepository.GetPropertyByCodeAsync(propertyCode, requestingOrganizationId);
-        if (IsExternalExportEligible(organizationProperty))
-            return organizationProperty;
+        return IsExternalExportEligible(organizationProperty) ? organizationProperty : null;
+    }
 
-        if (!includePartners)
-            return null;
+    // .../external/{externalRefNo}: lookup by the client's externalRefNo only.
+    [AllowAnonymous]
+    [HttpGet("external/{externalRefNo}")]
+    public async Task<IActionResult> GetExternalPropertyByExternalRefNoAsync(string externalRefNo, [FromQuery] ExternalPropertyExportQueryDto query)
+    {
+        if (query == null)
+            return BadRequest("Query parameters are required");
 
-        return await _propertyRepository.GetPartnerExternalExportByCodeAsync(propertyCode);
+        var (isValid, errorMessage) = query.Validate();
+        if (!isValid)
+            return BadRequest(errorMessage ?? "Invalid request data");
+
+        if (string.IsNullOrWhiteSpace(externalRefNo))
+            return BadRequest("ExternalRefNo is required");
+
+        var accessError = await ValidateExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
+        if (accessError != null)
+            return accessError;
+
+        try
+        {
+            var properties = await ResolveExternalExportPropertiesByExternalRefNoAsync(query.OrganizationId, externalRefNo.Trim());
+            var property = properties.FirstOrDefault(item => item.OfficeId == query.OfficeId);
+            if (property == null)
+                return NotFound("Property not found");
+
+            return Ok(await BuildExternalPropertyDetailAsync(query, property));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting external property by externalRefNo. OrganizationId={OrganizationId}, OfficeId={OfficeId}, ExternalRefNo={ExternalRefNo}", query.OrganizationId, query.OfficeId, externalRefNo);
+            return ServerError("An error occurred while retrieving the property");
+        }
+    }
+
+    // .../external/{externalRefNo}/photos: lookup by the client's externalRefNo only.
+    [AllowAnonymous]
+    [HttpGet("external/{externalRefNo}/photos")]
+    public async Task<IActionResult> GetExternalPropertyPhotosByExternalRefNoAsync(string externalRefNo, [FromQuery] ExternalPropertyOrganizationQueryDto query)
+    {
+        if (query == null)
+            return BadRequest("Query parameters are required");
+
+        var (isValid, errorMessage) = query.Validate();
+        if (!isValid)
+            return BadRequest(errorMessage ?? "Invalid request data");
+
+        if (string.IsNullOrWhiteSpace(externalRefNo))
+            return BadRequest("ExternalRefNo is required");
+
+        var accessError = await ValidateExternalPropertyOrganizationAccessAsync(query.OrganizationId);
+        if (accessError != null)
+            return accessError;
+
+        try
+        {
+            var properties = await ResolveExternalExportPropertiesByExternalRefNoAsync(query.OrganizationId, externalRefNo.Trim());
+            if (properties.Count == 0)
+                return NotFound("Property not found");
+            if (properties.Count > 1)
+                return BadRequest("ExternalRefNo matches more than one property; use code/{propertyCode}/photos.");
+
+            return Ok(await BuildExternalPropertyPhotosAsync(properties[0]));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting external property photos by externalRefNo. OrganizationId={OrganizationId}, ExternalRefNo={ExternalRefNo}", query.OrganizationId, externalRefNo);
+            return ServerError("An error occurred while retrieving property photos");
+        }
+    }
+
+    private async Task<ExternalPropertyExportResponseDto> BuildExternalPropertyDetailAsync(ExternalPropertyExportQueryDto query, Property property)
+    {
+        var propertyDto = ExternalPropertyExportItemDto.FromProperty(property);
+        if (property.OrganizationId == query.OrganizationId)
+            propertyDto.ApplyAgreement(await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(property.PropertyId));
+        var primaryPhotos = await _propertyRepository.GetPrimaryPropertyPhotosByPropertyIdsAsync([property.PropertyId]);
+        var primaryPhoto = primaryPhotos.FirstOrDefault();
+        if (primaryPhoto != null)
+        {
+            propertyDto.PrimaryPhotoUrl = await ResolveExternalPrimaryPhotoUrlAsync(
+                property.OrganizationId,
+                property.OfficeName,
+                property.PropertyCode,
+                primaryPhoto);
+        }
+
+        return new ExternalPropertyExportResponseDto
+        {
+            OrganizationId = query.OrganizationId,
+            OfficeId = query.OfficeId,
+            Properties = [propertyDto]
+        };
+    }
+
+    private async Task<ExternalPropertyPhotosExportResponseDto> BuildExternalPropertyPhotosAsync(Property property)
+    {
+        var photos = await _propertyRepository.GetPropertyPhotosByPropertyIdAsync(property.PropertyId);
+        var photoItems = new List<ExternalPropertyPhotoUrlItemDto>();
+
+        foreach (var photo in photos.OrderBy(item => item.Order).ThenBy(item => item.PhotoId))
+        {
+            var url = await ResolveExternalPrimaryPhotoUrlAsync(
+                property.OrganizationId,
+                property.OfficeName,
+                property.PropertyCode,
+                photo);
+            if (string.IsNullOrWhiteSpace(url))
+                continue;
+
+            photoItems.Add(new ExternalPropertyPhotoUrlItemDto
+            {
+                Url = url,
+                SortOrder = photo.Order
+            });
+        }
+
+        return new ExternalPropertyPhotosExportResponseDto
+        {
+            PropertyCode = property.PropertyCode,
+            Photos = photoItems
+        };
+    }
+
+    // The organization's own eligible properties with this externalRefNo.
+    private async Task<List<Property>> ResolveExternalExportPropertiesByExternalRefNoAsync(Guid organizationId, string externalRefNo)
+    {
+        var codes = (await _propertyRepository.GetExternalExportListByOrganizationIdAsync(organizationId))
+            .Where(item => string.Equals(item.ExternalRefNo?.Trim(), externalRefNo, StringComparison.OrdinalIgnoreCase))
+            .Select(item => item.PropertyCode)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var properties = new List<Property>();
+        foreach (var code in codes)
+        {
+            var property = await ResolveExternalExportPropertyAsync(organizationId, code);
+            if (property != null)
+                properties.Add(property);
+        }
+
+        return properties;
     }
 
     private static bool IsExternalExportEligible(Property? property) =>

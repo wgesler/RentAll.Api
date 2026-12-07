@@ -41,11 +41,9 @@ public class ExternalPropertyContactDto
     public int? OwnerTypeId { get; set; }
     public int? VendorTypeId { get; set; }
     public string? CompanyName { get; set; }
-    [JsonConverter(typeof(CardTypeIdJsonConverter))]
-    public int? CardTypeId { get; set; }
-    public string? CardName { get; set; }
-    public string? CardNumber { get; set; }
-    public UpsertContactCardDto? ContactCard { get; set; }
+    // Company contacts only: default to companyName and email when not supplied.
+    public string? DisplayName { get; set; }
+    public string? CompanyEmail { get; set; }
     public string? BankName { get; set; }
     public string? RoutingNumber { get; set; }
     public string? AccountNumber { get; set; }
@@ -86,54 +84,24 @@ public class ExternalPropertyContactDto
         return true;
     }
 
-    public static bool TryCoerceCardType(JsonElement element, out int cardTypeId)
+    public (bool IsValid, string? ErrorMessage) IsValid(string fieldLabel, bool byEntityType = false)
     {
-        cardTypeId = 0;
-        if (element.ValueKind == JsonValueKind.Number)
-            return element.TryGetInt32(out cardTypeId) && Enum.IsDefined(typeof(CardType), cardTypeId);
-
-        if (element.ValueKind != JsonValueKind.String)
-            return false;
-
-        var raw = element.GetString()?.Trim() ?? string.Empty;
-        if (raw.Length == 0)
-            return false;
-
-        if (int.TryParse(raw, out cardTypeId))
-            return Enum.IsDefined(typeof(CardType), cardTypeId);
-
-        var compact = raw.Replace(" ", "", StringComparison.Ordinal).Replace("-", "", StringComparison.Ordinal);
-        if (Enum.TryParse<CardType>(compact, ignoreCase: true, out var named) || Enum.TryParse<CardType>(raw, ignoreCase: true, out named))
-        {
-            cardTypeId = (int)named;
-            return true;
-        }
-
-        cardTypeId = compact.ToLowerInvariant() switch
-        {
-            "visa" => (int)CardType.Visa,
-            "mc" or "mastercard" => (int)CardType.MasterCard,
-            "disc" or "discover" => (int)CardType.Discover,
-            "amex" or "americanexpress" => (int)CardType.AmericanExpress,
-            _ => -1
-        };
-
-        return cardTypeId >= 0;
-    }
-
-    public (bool IsValid, string? ErrorMessage) IsValid(string fieldLabel)
-    {
-        var errors = CollectErrors(fieldLabel);
+        var errors = CollectErrors(fieldLabel, byEntityType);
         return errors.Count == 0 ? (true, null) : (false, ExternalPropertyIntakeErrors.Join(errors));
     }
 
-    public List<string> CollectErrors(string fieldLabel)
+    public List<string> CollectErrors(string fieldLabel, bool byEntityType = false)
     {
         var errors = new List<string>();
-        if (string.IsNullOrWhiteSpace(FirstName))
-            errors.Add($"{fieldLabel}.firstName is required.");
-        if (string.IsNullOrWhiteSpace(LastName))
-            errors.Add($"{fieldLabel}.lastName is required.");
+        if (byEntityType)
+            CollectEntityTypeRequiredErrors(fieldLabel, errors);
+        else
+        {
+            if (string.IsNullOrWhiteSpace(FirstName))
+                errors.Add($"{fieldLabel}.firstName is required.");
+            if (string.IsNullOrWhiteSpace(LastName))
+                errors.Add($"{fieldLabel}.lastName is required.");
+        }
         if (string.IsNullOrWhiteSpace(Email))
             errors.Add($"{fieldLabel}.email is required.");
         if (!string.IsNullOrWhiteSpace(State) && !UsStateCode.IsRecognized(State))
@@ -158,23 +126,52 @@ public class ExternalPropertyContactDto
         CollectOwnerProfileErrors(fieldLabel, errors);
         CollectOptionalFieldErrors(fieldLabel, errors);
 
-        var card = GetResolvedContactCard();
-        var hasCardInput = CardTypeId.HasValue
-            || !string.IsNullOrWhiteSpace(CardName)
-            || !string.IsNullOrWhiteSpace(CardNumber)
-            || (ContactCard != null && !ContactCard.IsEmpty());
-        if (hasCardInput)
-        {
-            var cardTypeId = CardTypeId ?? ContactCard?.CardTypeId;
-            if (!cardTypeId.HasValue || !Enum.IsDefined(typeof(CardType), cardTypeId.Value))
-                errors.Add($"{fieldLabel}.cardTypeId must be 0=Visa, 1=MasterCard, 2=Discover, or 3=AmericanExpress. Received {(cardTypeId.HasValue ? cardTypeId.Value.ToString() : "missing")}.");
-            if (string.IsNullOrWhiteSpace(card?.CardName))
-                errors.Add($"{fieldLabel}.cardName is required.");
-            if (string.IsNullOrWhiteSpace(card?.CardNumber))
-                errors.Add($"{fieldLabel}.cardNumber is required.");
-        }
-
         return errors;
+    }
+
+    // Required fields by contact type, matching the contact screen in RentAll.
+    private void CollectEntityTypeRequiredErrors(string fieldLabel, List<string> errors)
+    {
+        switch (EntityTypeId)
+        {
+            case (int)EntityType.Owner:
+            case (int)EntityType.Tenant:
+                AddRequired(errors, fieldLabel, "firstName", FirstName);
+                AddRequired(errors, fieldLabel, "lastName", LastName);
+                break;
+            case (int)EntityType.Vendor:
+                if (!VendorTypeId.HasValue)
+                    errors.Add($"{fieldLabel}.vendorTypeId is required for a Vendor. Use 0=Individual or 1=Company.");
+                else if (VendorTypeId == (int)VendorType.Company)
+                    AddRequired(errors, fieldLabel, "companyName", CompanyName);
+                else if (VendorTypeId == (int)VendorType.Individual)
+                {
+                    AddRequired(errors, fieldLabel, "firstName", FirstName);
+                    AddRequired(errors, fieldLabel, "lastName", LastName);
+                }
+                break;
+            case (int)EntityType.Company:
+                AddRequired(errors, fieldLabel, "companyName", CompanyName);
+                AddRequired(errors, fieldLabel, "phone", Phone);
+                AddRequired(errors, fieldLabel, "address1", Address1);
+                AddRequired(errors, fieldLabel, "city", City);
+                AddRequired(errors, fieldLabel, "state", State);
+                AddRequired(errors, fieldLabel, "zip", Zip);
+                break;
+        }
+    }
+
+    private static void AddRequired(List<string> errors, string fieldLabel, string fieldName, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            errors.Add($"{fieldLabel}.{fieldName} is required.");
+    }
+
+    // Company contacts: display name and company email default to companyName and email.
+    public void ApplyCompanyDefaults(Contact contact)
+    {
+        contact.DisplayName = TrimOrNull(DisplayName) ?? TrimOrNull(CompanyName) ?? contact.DisplayName;
+        contact.CompanyEmail = TrimOrNull(CompanyEmail) ?? TrimOrNull(Email) ?? contact.CompanyEmail;
     }
 
     public Contact ToNewOwnerContactModel(Guid organizationId, int officeId, string contactCode, Guid currentUser)
@@ -330,24 +327,6 @@ public class ExternalPropertyContactDto
 
     public EntityType ResolveEntityType(EntityType fallback) =>
         IsAllowedContactEntityType(EntityTypeId) ? (EntityType)EntityTypeId : fallback;
-
-    public UpsertContactCardDto? GetResolvedContactCard()
-    {
-        if (ContactCard != null && !ContactCard.IsEmpty())
-            return ContactCard;
-
-        var cardName = (CardName ?? string.Empty).Trim();
-        var cardNumber = (CardNumber ?? string.Empty).Trim();
-        if (!CardTypeId.HasValue && cardName.Length == 0 && cardNumber.Length == 0)
-            return null;
-
-        return new UpsertContactCardDto
-        {
-            CardTypeId = CardTypeId ?? 0,
-            CardName = cardName,
-            CardNumber = cardNumber
-        };
-    }
 
     private OwnerType? ResolveOwnerType(bool required)
     {
@@ -506,32 +485,6 @@ public sealed class ContactEntityTypeIdJsonConverter : JsonConverter<int>
 
     public override void Write(Utf8JsonWriter writer, int value, JsonSerializerOptions options) =>
         writer.WriteNumberValue(value);
-}
-
-public sealed class CardTypeIdJsonConverter : JsonConverter<int?>
-{
-    public override int? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        if (reader.TokenType == JsonTokenType.Null)
-            return null;
-
-        using var document = JsonDocument.ParseValue(ref reader);
-        if (document.RootElement.ValueKind == JsonValueKind.Null)
-            return null;
-
-        if (ExternalPropertyContactDto.TryCoerceCardType(document.RootElement, out var cardTypeId))
-            return cardTypeId;
-
-        throw new JsonException("cardTypeId must be 0=Visa, 1=MasterCard, 2=Discover, or 3=AmericanExpress.");
-    }
-
-    public override void Write(Utf8JsonWriter writer, int? value, JsonSerializerOptions options)
-    {
-        if (value.HasValue)
-            writer.WriteNumberValue(value.Value);
-        else
-            writer.WriteNullValue();
-    }
 }
 
 public class ExternalContactImageDto

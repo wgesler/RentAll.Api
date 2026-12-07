@@ -30,29 +30,41 @@ public partial class ContactController
             return partnerError;
 
         var response = new ExternalContactBatchResponseDto();
-        var hadException = false;
-        for (var index = 0; index < contacts.Count; index++)
+        foreach (var intakeItem in contacts)
         {
-            var contact = contacts[index];
-            var email = contact.Email.Trim();
-            var item = new ExternalContactBatchItemResultDto();
+            var contact = intakeItem.Contact;
+            var item = new ExternalContactBatchItemResultDto
+            {
+                Index = intakeItem.Index,
+                Email = intakeItem.Email,
+                ExternalRefNo = intakeItem.ExternalRefNo,
+                Contact = contact == null ? null : ExternalContactResultDto.FromRequest(contact)
+            };
 
-            var itemFailedWithException = false;
-            try
+            // One bad contact does not fail the batch: it comes back as a failed item.
+            if (contact == null || intakeItem.ErrorMessage != null)
             {
-                var result = await _externalPropertyOwnerContactResolver.UpsertOwnerAsync(contact, context.OrganizationId, context.OfficeId, SystemUserId, $"Contacts[{index}]");
-                item.Success = result.Success;
-                item.Updated = result.Updated;
-                item.ErrorMessage = result.ErrorMessage;
-                item.Contact = result.Contact == null ? null : await ToExternalContactAsync(result.Contact);
-            }
-            catch (Exception ex)
-            {
-                hadException = true;
-                itemFailedWithException = true;
-                _logger.LogError(ex, "[ExternalContactTrace] Error upserting contact {Email}", email);
                 item.Success = false;
-                item.ErrorMessage = "An error occurred while saving the contact";
+                item.ErrorMessage = intakeItem.ErrorMessage ?? "Invalid contact data";
+            }
+            else
+            {
+                try
+                {
+                    var result = await _externalPropertyOwnerContactResolver.UpsertContactAsync(contact, context.OrganizationId, context.OfficeId, SystemUserId, $"Contacts[{intakeItem.Index}]");
+                    item.Success = result.Success;
+                    item.Updated = result.Updated;
+                    item.ErrorMessage = result.ErrorMessage;
+                    item.ContactCode = result.Contact?.ContactCode;
+                    if (!string.IsNullOrWhiteSpace(result.Contact?.ExternalRefNo))
+                        item.ExternalRefNo = result.Contact.ExternalRefNo.Trim();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "[ExternalContactTrace] Error upserting contact {Email}", item.Email);
+                    item.Success = false;
+                    item.ErrorMessage = "An error occurred while saving the contact";
+                }
             }
 
             await _externalPropertyUploadLogService.LogExternalApiAttemptAsync(
@@ -64,10 +76,10 @@ public partial class ContactController
                     EventType = PropertyUploadLogEvents.ContactUpsert,
                     Operation = PropertyUploadLogOperations.UpsertContact,
                     Detail = item.Success
-                        ? $"{(item.Updated ? "Updated" : "Created")} contact {item.Contact?.ContactCode} {email}."
+                        ? $"{(item.Updated ? "Updated" : "Created")} contact {item.ContactCode} {item.Email}."
                         : item.ErrorMessage
                 },
-                item.Success ? StatusCodes.Status200OK : itemFailedWithException ? StatusCodes.Status500InternalServerError : StatusCodes.Status400BadRequest,
+                item.Success ? StatusCodes.Status200OK : StatusCodes.Status400BadRequest,
                 item.ErrorMessage);
 
             response.Results.Add(item);
@@ -75,10 +87,7 @@ public partial class ContactController
 
         response.SuccessCount = response.Results.Count(result => result.Success);
         response.FailureCount = response.Results.Count - response.SuccessCount;
-        if (response.FailureCount == 0)
-            return Ok(response);
-
-        return StatusCode(hadException ? StatusCodes.Status500InternalServerError : StatusCodes.Status400BadRequest, response);
+        return Ok(response);
     }
 
     [AllowAnonymous]
@@ -99,7 +108,7 @@ public partial class ContactController
         try
         {
             var contacts = await LoadExternalContactsAsync(query.OrganizationId, query.OfficeId);
-            return Ok(await ToExternalContactBatchResponse(contacts));
+            return Ok(ToExternalContactListResponse(query, contacts));
         }
         catch (Exception ex)
         {
@@ -109,6 +118,7 @@ public partial class ContactController
     }
 
     [AllowAnonymous]
+    // .../external/{externalRefNo}: lookup by the client's externalRefNo only.
     [HttpGet("external/{externalRefNo}")]
     public async Task<IActionResult> GetExternalContactByRefNoAsync(string externalRefNo, [FromQuery] ExternalContactExportQueryDto query)
     {
@@ -128,18 +138,54 @@ public partial class ContactController
 
         try
         {
-            var externalRef = externalRefNo.Trim();
+            var lookup = externalRefNo.Trim();
             var contacts = await LoadExternalContactsAsync(query.OrganizationId, query.OfficeId);
             var matches = contacts.Where(contact =>
-                string.Equals(contact.ExternalRefNo?.Trim(), externalRef, StringComparison.OrdinalIgnoreCase)).ToList();
+                string.Equals(contact.ExternalRefNo?.Trim(), lookup, StringComparison.OrdinalIgnoreCase)).ToList();
             if (matches.Count == 0)
                 return NotFound("Contact not found");
 
-            return Ok(await ToExternalContactBatchResponse(matches));
+            return Ok(ToExternalContactListResponse(query, matches));
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error getting external contact. OrganizationId={OrganizationId}, OfficeId={OfficeId}, ExternalRefNo={ExternalRefNo}", query.OrganizationId, query.OfficeId, externalRefNo);
+            _logger.LogError(ex, "Error getting external contact. OrganizationId={OrganizationId}, OfficeId={OfficeId}, Lookup={Lookup}", query.OrganizationId, query.OfficeId, externalRefNo);
+            return ServerError("An error occurred while retrieving the contact");
+        }
+    }
+
+    // .../code/{contactCode}: lookup by RentAll's contactCode.
+    [AllowAnonymous]
+    [HttpGet("code/{contactCode}")]
+    public async Task<IActionResult> GetExternalContactByCodeAsync(string contactCode, [FromQuery] ExternalContactExportQueryDto query)
+    {
+        if (query == null)
+            return BadRequest("Query parameters are required");
+
+        var (isValid, errorMessage) = query.Validate();
+        if (!isValid)
+            return BadRequest(errorMessage ?? "Invalid request data");
+
+        if (string.IsNullOrWhiteSpace(contactCode))
+            return BadRequest("ContactCode is required");
+
+        var accessError = await ValidateExternalContactAccessAsync(query.OrganizationId, query.OfficeId);
+        if (accessError != null)
+            return accessError;
+
+        try
+        {
+            var lookup = contactCode.Trim();
+            var contacts = await LoadExternalContactsAsync(query.OrganizationId, query.OfficeId);
+            var matches = contacts.Where(contact => string.Equals(contact.ContactCode?.Trim(), lookup, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (matches.Count == 0)
+                return NotFound("Contact not found");
+
+            return Ok(ToExternalContactListResponse(query, matches));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting external contact by code. OrganizationId={OrganizationId}, OfficeId={OfficeId}, ContactCode={ContactCode}", query.OrganizationId, query.OfficeId, contactCode);
             return ServerError("An error occurred while retrieving the contact");
         }
     }
@@ -150,48 +196,20 @@ public partial class ContactController
         return contacts.Where(ExternalContactResponseDto.IsExportable).ToList();
     }
 
-    private async Task<ExternalContactResponseDto> ToExternalContactAsync(Contact contact)
+    private static ExternalContactListResponseDto ToExternalContactListResponse(ExternalContactExportQueryDto query, IEnumerable<Contact> contacts)
     {
-        var response = ExternalContactResponseDto.FromContact(contact);
-        if (contact.ContactBankId is > 0)
+        return new ExternalContactListResponseDto
         {
-            var bank = await _contactRepository.GetContactBankByIdAsync(contact.ContactBankId.Value, contact.OrganizationId, contact.OfficeId);
-            if (bank != null)
-                response.ApplyBank(bank);
-        }
-
-        if (contact.ContactCardId is not > 0)
-            return response;
-
-        var card = await _contactRepository.GetContactCardByIdAsync(contact.ContactCardId.Value, contact.OrganizationId, contact.OfficeId);
-        if (card != null)
-            response.ApplyCard(card.CardTypeId, card.CardName, card.LastFour);
-
-        return response;
-    }
-
-    private async Task<ExternalContactBatchResponseDto> ToExternalContactBatchResponse(IEnumerable<Contact> contacts)
-    {
-        var results = new List<ExternalContactBatchItemResultDto>();
-        foreach (var contact in contacts)
-        {
-            results.Add(new ExternalContactBatchItemResultDto
-            {
-                Success = true,
-                Updated = false,
-                Contact = await ToExternalContactAsync(contact)
-            });
-        }
-
-        return new ExternalContactBatchResponseDto
-        {
-            SuccessCount = results.Count,
-            FailureCount = 0,
-            Results = results
+            OrganizationId = query.OrganizationId,
+            OfficeId = query.OfficeId,
+            Contacts = contacts.Select(ExternalContactResponseDto.FromContact).ToList()
         };
     }
 
-    private static (bool Success, ExternalPropertyIntakeContext? Context, List<ExternalPropertyContactDto>? Contacts, string? ErrorMessage) TryParseExternalContacts(JsonElement body)
+    private sealed record ExternalContactIntakeItem(int Index, string Email, string? ExternalRefNo, ExternalPropertyContactDto? Contact, string? ErrorMessage);
+
+    // Request-level problems fail the request; a bad contact becomes a failed item and the rest still load.
+    private static (bool Success, ExternalPropertyIntakeContext? Context, List<ExternalContactIntakeItem>? Contacts, string? ErrorMessage) TryParseExternalContacts(JsonElement body)
     {
         if (body.ValueKind != JsonValueKind.Object)
             return (false, null, null, "Contact data is required");
@@ -199,44 +217,23 @@ public partial class ContactController
         var errors = new List<string>();
         ExternalPropertyIntakeJson.CollectIntakeContextErrors(body, errors, out var context);
 
-        var contacts = new List<ExternalPropertyContactDto>();
+        var contacts = new List<ExternalContactIntakeItem>();
         if (!ExternalPropertyIntakeJson.TryGetProperty(body, "contacts", out var contactsElement))
             errors.Add("Contacts must contain at least one item");
         else if (contactsElement.ValueKind != JsonValueKind.Array)
             errors.Add(contactsElement.ValueKind == JsonValueKind.Object
                 ? "Contacts must be a JSON array. Received a single object; wrap the contact in an array."
                 : $"Contacts must be a JSON array. Received {ExternalPropertyIntakeErrors.Describe(contactsElement)}.");
+        else if (contactsElement.GetArrayLength() == 0)
+            errors.Add("Contacts must contain at least one item");
+        else if (contactsElement.GetArrayLength() > MaxExternalContactsPerRequest)
+            errors.Add($"Contacts cannot exceed {MaxExternalContactsPerRequest} items per request");
         else
         {
-            if (contactsElement.GetArrayLength() == 0)
-                errors.Add("Contacts must contain at least one item");
-            if (contactsElement.GetArrayLength() > MaxExternalContactsPerRequest)
-                errors.Add($"Contacts cannot exceed {MaxExternalContactsPerRequest} items per request");
-
             var index = 0;
             foreach (var contactElement in contactsElement.EnumerateArray())
             {
-                var prefix = $"Contacts[{index}]";
-                var itemErrors = new List<string>();
-                ExternalPropertyIntakeErrors.CollectContactElement(contactElement, prefix, itemErrors, ownerOnly: true);
-                if (itemErrors.Count == 0)
-                {
-                    try
-                    {
-                        var contact = ExternalPropertyIntakeJson.DeserializeContact(contactElement);
-                        contact.EntityTypeId = (int)EntityType.Owner;
-                        contact.VendorTypeId = null;
-                        itemErrors.AddRange(contact.CollectErrors(prefix));
-                        if (itemErrors.Count == 0)
-                            contacts.Add(contact);
-                    }
-                    catch (JsonException ex)
-                    {
-                        itemErrors.Add(ExternalPropertyIntakeErrors.FromJsonException(ex, contactElement, prefix));
-                    }
-                }
-
-                errors.AddRange(itemErrors);
+                contacts.Add(ParseExternalContactItem(contactElement, index));
                 index++;
             }
         }
@@ -245,6 +242,37 @@ public partial class ContactController
             return (false, context, null, errors.Count > 0 ? ExternalPropertyIntakeErrors.Join(errors) : "Invalid request data");
 
         return (true, context, contacts, null);
+    }
+
+    private static ExternalContactIntakeItem ParseExternalContactItem(JsonElement contactElement, int index)
+    {
+        var prefix = $"Contacts[{index}]";
+        var email = ReadContactString(contactElement, "email") ?? string.Empty;
+        var externalRefNo = ReadContactString(contactElement, "externalRefNo");
+        var itemErrors = new List<string>();
+        ExternalPropertyIntakeErrors.CollectContactElement(contactElement, prefix, itemErrors, namesByEntityType: true);
+        if (itemErrors.Count > 0)
+            return new ExternalContactIntakeItem(index, email, externalRefNo, null, ExternalPropertyIntakeErrors.Join(itemErrors));
+
+        try
+        {
+            var contact = ExternalPropertyIntakeJson.DeserializeContact(contactElement);
+            itemErrors.AddRange(contact.CollectErrors(prefix, byEntityType: true));
+            return new ExternalContactIntakeItem(index, email, externalRefNo, contact, itemErrors.Count > 0 ? ExternalPropertyIntakeErrors.Join(itemErrors) : null);
+        }
+        catch (JsonException ex)
+        {
+            return new ExternalContactIntakeItem(index, email, externalRefNo, null, ExternalPropertyIntakeErrors.FromJsonException(ex, contactElement, prefix));
+        }
+    }
+
+    private static string? ReadContactString(JsonElement contactElement, string name)
+    {
+        if (contactElement.ValueKind != JsonValueKind.Object || !ExternalPropertyIntakeJson.TryGetProperty(contactElement, name, out var value) || value.ValueKind != JsonValueKind.String)
+            return null;
+
+        var text = value.GetString()?.Trim();
+        return string.IsNullOrWhiteSpace(text) ? null : text;
     }
 
     private async Task<IActionResult?> ValidateExternalContactOrganizationAccessAsync(Guid organizationId)

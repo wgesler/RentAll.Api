@@ -27,17 +27,26 @@ public partial class ReservationController
             return partnerError;
 
         var response = new ExternalReservationBatchResponseDto();
-        var hadException = false;
-        for (var index = 0; index < reservations.Count; index++)
+        foreach (var intakeItem in reservations)
         {
-            var dto = reservations[index];
+            var dto = intakeItem.Reservation;
             var item = new ExternalReservationBatchItemResultDto
             {
-                Index = index,
-                PropertyCode = dto.PropertyCode.Trim(),
-                ReferenceNo = string.IsNullOrWhiteSpace(dto.ReferenceNo) ? null : dto.ReferenceNo.Trim(),
-                ExternalRefNo = dto.ExternalRefNo.Trim()
+                Index = intakeItem.Index,
+                PropertyCode = intakeItem.PropertyCode,
+                ReferenceNo = intakeItem.ReferenceNo,
+                ExternalRefNo = intakeItem.ExternalRefNo
             };
+
+            // One bad reservation does not fail the batch: it comes back as a failed item.
+            if (dto == null || intakeItem.ErrorMessage != null)
+            {
+                item.Success = false;
+                item.ErrorMessage = intakeItem.ErrorMessage ?? "Invalid reservation data";
+                await TryLogExternalReservationSaveFailureAsync(context, item, StatusCodes.Status400BadRequest);
+                response.Results.Add(item);
+                continue;
+            }
 
             try
             {
@@ -45,12 +54,11 @@ public partial class ReservationController
                 item.Success = success;
                 item.Updated = updated;
                 item.ErrorMessage = errorMessage;
-                item.Reservation = reservation;
+                item.Reservation = reservation == null ? null : ExternalReservationExportItemDto.FromReservation(reservation);
                 item.ReservationCode = reservation?.ReservationCode;
             }
             catch (Exception ex)
             {
-                hadException = true;
                 _logger.LogError(ex, "[ExternalReservationTrace] Error upserting external reservation {PropertyCode} {ExternalRefNo}", item.PropertyCode, item.ExternalRefNo);
                 item.Success = false;
                 item.ErrorMessage = GetExternalReservationSaveErrorMessage(ex);
@@ -69,10 +77,7 @@ public partial class ReservationController
 
         response.SuccessCount = response.Results.Count(result => result.Success);
         response.FailureCount = response.Results.Count - response.SuccessCount;
-        if (response.FailureCount == 0)
-            return Ok(response);
-
-        return StatusCode(hadException ? StatusCodes.Status500InternalServerError : StatusCodes.Status400BadRequest, response);
+        return Ok(response);
     }
 
     [AllowAnonymous]
@@ -93,7 +98,7 @@ public partial class ReservationController
         try
         {
             var reservations = await _reservationRepository.GetExternalReservationsByOfficeAsync(query.OrganizationId, query.OfficeId);
-            return Ok(ToExternalReservationBatchResponse(reservations));
+            return Ok(ToExternalReservationListResponse(query, reservations));
         }
         catch (Exception ex)
         {
@@ -102,6 +107,44 @@ public partial class ReservationController
         }
     }
 
+    // .../code/{reservationCode}: lookup by RentAll's reservationCode.
+    [AllowAnonymous]
+    [HttpGet("code/{reservationCode}")]
+    public async Task<IActionResult> GetExternalReservationByCodeAsync(string reservationCode, [FromQuery] ExternalReservationExportQueryDto query)
+    {
+        if (query == null)
+            return BadRequest("Query parameters are required");
+
+        var (isValid, errorMessage) = query.Validate();
+        if (!isValid)
+            return BadRequest(errorMessage ?? "Invalid request data");
+
+        if (string.IsNullOrWhiteSpace(reservationCode))
+            return BadRequest("ReservationCode is required");
+
+        var accessError = await ValidateExternalReservationAccessAsync(query.OrganizationId, query.OfficeId);
+        if (accessError != null)
+            return accessError;
+
+        try
+        {
+            var lookup = reservationCode.Trim();
+            var reservations = await _reservationRepository.GetExternalReservationsByOfficeAsync(query.OrganizationId, query.OfficeId);
+            var matches = reservations.Where(reservation =>
+                string.Equals(reservation.ReservationCode?.Trim(), lookup, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (matches.Count == 0)
+                return NotFound("Reservation not found");
+
+            return Ok(ToExternalReservationListResponse(query, matches));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting external reservation by code. OrganizationId={OrganizationId}, OfficeId={OfficeId}, ReservationCode={ReservationCode}", query.OrganizationId, query.OfficeId, reservationCode);
+            return ServerError("An error occurred while retrieving the reservation");
+        }
+    }
+
+    // .../external/{externalRefNo}: lookup by the client's externalRefNo only.
     [AllowAnonymous]
     [HttpGet("external/{externalRefNo}")]
     public async Task<IActionResult> GetExternalReservationByRefNoAsync(string externalRefNo, [FromQuery] ExternalReservationExportQueryDto query)
@@ -129,7 +172,7 @@ public partial class ReservationController
             if (matches.Count == 0)
                 return NotFound("Reservation not found");
 
-            return Ok(ToExternalReservationBatchResponse(matches));
+            return Ok(ToExternalReservationListResponse(query, matches));
         }
         catch (Exception ex)
         {
@@ -138,29 +181,17 @@ public partial class ReservationController
         }
     }
 
-    private static ExternalReservationBatchResponseDto ToExternalReservationBatchResponse(IEnumerable<Reservation> reservations)
+    private static ExternalReservationListResponseDto ToExternalReservationListResponse(ExternalReservationExportQueryDto query, IEnumerable<Reservation> reservations)
     {
-        var results = reservations.Select((reservation, index) => new ExternalReservationBatchItemResultDto
+        return new ExternalReservationListResponseDto
         {
-            Index = index,
-            PropertyCode = reservation.PropertyCode,
-            ReferenceNo = string.IsNullOrWhiteSpace(reservation.ReferenceNo) ? null : reservation.ReferenceNo.Trim(),
-            ExternalRefNo = string.IsNullOrWhiteSpace(reservation.ExternalRefNo) ? null : reservation.ExternalRefNo.Trim(),
-            ReservationCode = reservation.ReservationCode,
-            Success = true,
-            Updated = false,
-            Reservation = new ReservationResponseDto(reservation)
-        }).ToList();
-
-        return new ExternalReservationBatchResponseDto
-        {
-            SuccessCount = results.Count,
-            FailureCount = 0,
-            Results = results
+            OrganizationId = query.OrganizationId,
+            OfficeId = query.OfficeId,
+            Reservations = reservations.Select(ExternalReservationExportItemDto.FromReservation).ToList()
         };
     }
 
-    private async Task<(bool Success, bool Updated, ReservationResponseDto? Reservation, string? ErrorMessage)> UpsertExternalReservationAsync(CreateExternalReservationDto dto, ExternalPropertyIntakeContext context)
+    private async Task<(bool Success, bool Updated, Reservation? Reservation, string? ErrorMessage)> UpsertExternalReservationAsync(CreateExternalReservationDto dto, ExternalPropertyIntakeContext context)
     {
         var property = await _propertyRepository.GetPropertyByCodeAsync(dto.PropertyCode.Trim(), context.OrganizationId);
         if (property == null)
@@ -183,7 +214,7 @@ public partial class ReservationController
         Guid? companyId = null;
         if (dto.Company != null)
         {
-            var (companyOk, resolvedCompanyId, companyError) = await ResolveExternalContactAsync(dto.Company, EntityType.Company, "company", context, SystemUserId);
+            var (companyOk, resolvedCompanyId, companyError) = await ResolveExternalContactAsync(dto.Company, EntityType.Company, "companyContact", context, SystemUserId);
             if (!companyOk)
                 return (false, false, null, companyError);
             companyId = resolvedCompanyId;
@@ -198,7 +229,7 @@ public partial class ReservationController
             dto.ApplyToExisting(existing, property, contactIds, companyId, agentId);
             existing.ModifiedBy = SystemUserId;
             var updated = await _reservationRepository.UpdateByIdAsync(existing);
-            return (true, true, new ReservationResponseDto(updated), null);
+            return (true, true, updated, null);
         }
 
         var createDto = dto.ToCreateReservationDto(context.OrganizationId, property.OfficeId, property.PropertyId, property, contactIds, companyId, agentId);
@@ -212,7 +243,7 @@ public partial class ReservationController
         model.ExternalRefNo = dto.ExternalRefNo.Trim();
         model.ExtraFeeLines = dto.ToExtraFeeLines();
         var created = await _reservationRepository.CreateAsync(model);
-        return (true, false, new ReservationResponseDto(created), null);
+        return (true, false, created, null);
     }
 
     private async Task<string?> ValidateExternalReservationStayAsync(Property property, DateOnly arrival, DateOnly departure, Guid? excludeReservationId)

@@ -7,7 +7,7 @@ namespace RentAll.Api.Controllers;
 public partial class PropertyController
 {
     [AllowAnonymous]
-    [HttpGet("external/{propertyCode}/photos/import/{importId:guid}")]
+    [HttpGet("code/{propertyCode}/photos/import/{importId:guid}")]
     public async Task<IActionResult> GetExternalPropertyPhotoImportStatusAsync(
         string propertyCode,
         Guid importId,
@@ -72,7 +72,6 @@ public partial class PropertyController
             {
                 ImportId = import.ImportId,
                 PropertyCode = import.PropertyCode,
-                PropertyId = import.PropertyId,
                 Status = import.Status.ToString(),
                 CreatedOn = import.CreatedOn,
                 CompletedOn = import.CompletedOn,
@@ -86,7 +85,6 @@ public partial class PropertyController
                     Url = item.Url,
                     SortOrder = item.SortOrder,
                     Status = item.Status.ToString(),
-                    PhotoId = item.PhotoId,
                     ErrorMessage = item.ErrorMessage
                 }).ToList()
             };
