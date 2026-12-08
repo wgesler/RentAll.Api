@@ -106,6 +106,10 @@ public partial class AccountingManager
         incoming.OrganizationId = existing.OrganizationId;
         incoming.InvoiceCode = existing.InvoiceCode;
         incoming.ReservationId = existing.ReservationId;
+        incoming.CurrencyId = existing.CurrencyId;
+        incoming.ExchangeRate = existing.ExchangeRate;
+        incoming.ExchangeRateDate = existing.ExchangeRateDate;
+        incoming.ExchangeRateRetrievedOn = existing.ExchangeRateRetrievedOn;
         incoming.PostingStatusId = existing.PostingStatusId;
         incoming.CreatedBy = existing.CreatedBy;
         incoming.CreatedOn = existing.CreatedOn;

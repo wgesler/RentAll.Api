@@ -23,6 +23,10 @@ public class InvoiceEntity
     public int? PostingStatusId { get; set; }
     public decimal TotalAmount { get; set; }
     public decimal PaidAmount { get; set; }
+    public int CurrencyId { get; set; }
+    public decimal? ExchangeRate { get; set; }
+    public DateOnly? ExchangeRateDate { get; set; }
+    public DateTimeOffset? ExchangeRateRetrievedOn { get; set; }
     public string? Notes { get; set; }
     public bool IsActive { get; set; }
     public string? LedgerLines { get; set; }

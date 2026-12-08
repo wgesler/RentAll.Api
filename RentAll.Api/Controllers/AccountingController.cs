@@ -22,6 +22,7 @@ namespace RentAll.Api.Controllers
         private readonly IOrganizationRepository _organizationRepository;
         private readonly IOrganizationManager _organizationManager;
         private readonly IAccountingManager _accountingManager;
+        private readonly IExchangeRateService _exchangeRateService;
         private readonly IFileService _fileService;
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
         private readonly AuthManager _authManager;
@@ -36,6 +37,7 @@ namespace RentAll.Api.Controllers
             IOrganizationRepository organizationRepository,
             IOrganizationManager organizationManager,
             IAccountingManager accountingManager,
+            IExchangeRateService exchangeRateService,
             IFileService fileService,
             IFileAttachmentHelper fileAttachmentHelper,
             AuthManager authManager,
@@ -49,6 +51,7 @@ namespace RentAll.Api.Controllers
             _organizationRepository = organizationRepository;
             _organizationManager = organizationManager;
             _accountingManager = accountingManager;
+            _exchangeRateService = exchangeRateService;
             _fileService = fileService;
             _fileAttachmentHelper = fileAttachmentHelper;
             _authManager = authManager;

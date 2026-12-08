@@ -26,6 +26,10 @@ public class InvoiceResponseDto
     public int? PostingStatusId { get; set; }
     public decimal TotalAmount { get; set; }
     public decimal PaidAmount { get; set; }
+    public int CurrencyId { get; set; }
+    public decimal? ExchangeRate { get; set; }
+    public DateOnly? ExchangeRateDate { get; set; }
+    public DateTimeOffset? ExchangeRateRetrievedOn { get; set; }
     public string? Notes { get; set; }
     public bool IsActive { get; set; }
     public List<LedgerLineResponseDto> LedgerLines { get; set; } = new List<LedgerLineResponseDto>();
@@ -71,6 +75,10 @@ public class InvoiceResponseDto
         PostingStatusId = invoice.PostingStatusId;
         TotalAmount = invoice.TotalAmount;
         PaidAmount = invoice.PaidAmount;
+        CurrencyId = invoice.CurrencyId;
+        ExchangeRate = invoice.ExchangeRate;
+        ExchangeRateDate = invoice.ExchangeRateDate;
+        ExchangeRateRetrievedOn = invoice.ExchangeRateRetrievedOn;
         Notes = invoice.Notes;
         LedgerLines = (invoice.LedgerLines ?? []).Select(l => new LedgerLineResponseDto(l)).ToList();
         BilledId = invoice.BilledId;

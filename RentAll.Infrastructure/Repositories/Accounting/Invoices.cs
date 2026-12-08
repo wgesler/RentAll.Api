@@ -80,6 +80,10 @@ public partial class AccountingRepository
                 PostingStatusId = invoice.PostingStatusId ?? 0,
                 TotalAmount = invoice.TotalAmount,
                 PaidAmount = invoice.PaidAmount,
+                CurrencyId = invoice.CurrencyId,
+                ExchangeRate = invoice.ExchangeRate,
+                ExchangeRateDate = invoice.ExchangeRateDate,
+                ExchangeRateRetrievedOn = invoice.ExchangeRateRetrievedOn,
                 Notes = invoice.Notes,
                 IsActive = invoice.IsActive,
                 CreatedBy = invoice.CreatedBy

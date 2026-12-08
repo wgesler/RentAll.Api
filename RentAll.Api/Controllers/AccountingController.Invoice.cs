@@ -142,6 +142,10 @@ namespace RentAll.Api.Controllers
             {
                 var invoice = dto.ToModel(CurrentUser);
                 invoice.OrganizationId = CurrentOrganizationId;
+                var conversionResult = await ConvertInvoiceToUsdAsync(invoice);
+                if (conversionResult != null)
+                    return conversionResult;
+
                 var createdInvoice = await _accountingManager.CreateInvoiceAsync(invoice, CurrentUser);
 
                 var response = new InvoiceResponseDto(createdInvoice);
@@ -157,6 +161,48 @@ namespace RentAll.Api.Controllers
                 return ServerError("An error occurred while creating the invoice");
             }
         }
+
+        private async Task<IActionResult?> ConvertInvoiceToUsdAsync(Invoice invoice)
+        {
+            invoice.CurrencyId = (int)Currency.Usd;
+            if (!invoice.ReservationId.HasValue || invoice.ReservationId.Value == Guid.Empty)
+                return null;
+
+            var reservation = await _reservationRepository.GetReservationByIdAsync(invoice.ReservationId.Value, invoice.OrganizationId);
+            if (reservation == null || reservation.Currency == Currency.Usd)
+                return null;
+
+            var currencyCode = reservation.Currency.ToString().ToUpperInvariant();
+            ExchangeRateQuote quote;
+            try
+            {
+                quote = await _exchangeRateService.GetRateToUsdAsync(currencyCode);
+            }
+            catch (Exception ex)
+            {
+                LogApplicationError(ex, "ExchangeRate", invoice.OfficeId);
+                return BadRequest($"Invoice was not saved. The {currencyCode} to USD exchange rate could not be retrieved: {ex.Message}");
+            }
+
+            var originalLineTotal = invoice.LedgerLines.Sum(line => line.Amount);
+            var totalMatchesLines = invoice.LedgerLines.Count > 0 && Math.Abs(originalLineTotal - invoice.TotalAmount) < 0.005m;
+            foreach (var line in invoice.LedgerLines)
+            {
+                line.Amount = ConvertToUsd(line.Amount, quote.Rate);
+                if (line.Rate.HasValue)
+                    line.Rate = ConvertToUsd(line.Rate.Value, quote.Rate);
+            }
+
+            invoice.TotalAmount = totalMatchesLines ? invoice.LedgerLines.Sum(line => line.Amount) : ConvertToUsd(invoice.TotalAmount, quote.Rate);
+            invoice.PaidAmount = ConvertToUsd(invoice.PaidAmount, quote.Rate);
+            invoice.CurrencyId = (int)reservation.Currency;
+            invoice.ExchangeRate = quote.Rate;
+            invoice.ExchangeRateDate = quote.RateDate;
+            invoice.ExchangeRateRetrievedOn = quote.RetrievedOn;
+            return null;
+        }
+
+        private static decimal ConvertToUsd(decimal amount, decimal exchangeRate) => Math.Round(amount * exchangeRate, 2, MidpointRounding.AwayFromZero);
 
         [HttpPost("invoice/ledger-line/reservation")]
         public async Task<IActionResult> CreateLedgerLinesByReservationId([FromBody] CreateInvoiceMonthlyDataDto dto)

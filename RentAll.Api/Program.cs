@@ -65,6 +65,7 @@ builder.Services.AddScoped<StorageSettings>();
 var sendGridSettings = builder.Configuration.GetSection("SendGridSettings");
 builder.Services.Configure<SendGridSettings>(sendGridSettings);
 builder.Services.Configure<NumberSettings>(builder.Configuration.GetSection("NumberSettings"));
+builder.Services.Configure<ExchangeRateSettings>(builder.Configuration.GetSection("ExchangeRateSettings"));
 
 // Configure DocuSign settings
 var docuSignSettings = builder.Configuration.GetSection("DocuSignSettings");
@@ -163,6 +164,8 @@ builder.Services.AddScoped<ContactBankStore>();
 builder.Services.AddScoped<NumberSessionStore>();
 builder.Services.AddHttpClient(nameof(DocuSignService));
 builder.Services.AddScoped<IDocuSignService, DocuSignService>();
+builder.Services.AddHttpClient(nameof(ExchangeRateService), client => client.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddScoped<IExchangeRateService, ExchangeRateService>();
 builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 
 // Configure File Storage Service (FileSystem or AzureBlob)
