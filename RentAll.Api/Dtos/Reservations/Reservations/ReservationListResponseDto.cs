@@ -21,6 +21,7 @@ public class ReservationListResponseDto
     public decimal BillingRate { get; set; }
     public int BillingTypeId { get; set; }
     public int BillingMethodId { get; set; }
+    public int CurrencyId { get; set; }
     public DateOnly ArrivalDate { get; set; }
     public DateOnly DepartureDate { get; set; }
     public int ReservationTypeId { get; set; }
@@ -74,6 +75,7 @@ public class ReservationListResponseDto
         BillingRate = reservationList.BillingRate;
         BillingTypeId = reservationList.BillingTypeId;
         BillingMethodId = reservationList.BillingMethodId;
+        CurrencyId = reservationList.CurrencyId;
         ArrivalDate = reservationList.ArrivalDate;
         DepartureDate = reservationList.DepartureDate;
         ReservationTypeId = (int)reservationList.ReservationType;

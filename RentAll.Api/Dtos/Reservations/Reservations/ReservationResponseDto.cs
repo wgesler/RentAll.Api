@@ -67,6 +67,7 @@ public class ReservationResponseDto
     public bool BilledToEmployer { get; set; }
     public bool CollapseCharges { get; set; }
     public int InvoiceMethodId { get; set; }
+    public int CurrencyId { get; set; }
     public bool OverrideOwnerPayout { get; set; }
     public int? ManagementFeeTypeId { get; set; }
     public decimal? FlatRateAmount { get; set; }
@@ -163,6 +164,7 @@ public class ReservationResponseDto
         BilledToEmployer = reservation.BilledToEmployer;
         CollapseCharges = reservation.CollapseCharges;
         InvoiceMethodId = (int)reservation.InvoiceMethod;
+        CurrencyId = (int)reservation.Currency;
         OverrideOwnerPayout = reservation.OverrideOwnerPayout;
         ManagementFeeTypeId = reservation.ManagementFeeType.HasValue ? (int)reservation.ManagementFeeType.Value : null;
         FlatRateAmount = reservation.FlatRateAmount;

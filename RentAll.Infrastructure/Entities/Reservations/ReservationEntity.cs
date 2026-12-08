@@ -73,6 +73,7 @@ public class ReservationEntity
     public bool BilledToEmployer { get; set; }
     public bool CollapseCharges { get; set; }
     public int InvoiceMethodId { get; set; }
+    public int CurrencyId { get; set; }
     public int CurrentInvoiceNo { get; set; }
     public bool OverrideOwnerPayout { get; set; }
     public int? ManagementFeeTypeId { get; set; }

@@ -76,6 +76,7 @@ public class Reservation
     public bool BilledToEmployer { get; set; }
     public bool CollapseCharges { get; set; }
     public InvoiceMethod InvoiceMethod { get; set; } = InvoiceMethod.Create;
+    public Currency Currency { get; set; } = Currency.Usd;
     public bool OverrideOwnerPayout { get; set; }
     public ManagementFeeType? ManagementFeeType { get; set; }
     public decimal? FlatRateAmount { get; set; }

@@ -62,6 +62,7 @@ public class UpdateReservationDto
     public bool BilledToEmployer { get; set; }
     public bool CollapseCharges { get; set; }
     public int? InvoiceMethodId { get; set; }
+    public int CurrencyId { get; set; } = (int)Currency.Usd;
     public bool OverrideOwnerPayout { get; set; }
     public int? ManagementFeeTypeId { get; set; }
     public decimal? FlatRateAmount { get; set; }
@@ -148,6 +149,9 @@ public class UpdateReservationDto
 
         if (InvoiceMethodId.HasValue && !Enum.IsDefined(typeof(InvoiceMethod), InvoiceMethodId.Value))
             return (false, $"Invalid InvoiceMethodId value: {InvoiceMethodId}");
+
+        if (!Enum.IsDefined(typeof(Currency), CurrencyId))
+            return (false, $"Invalid CurrencyId value: {CurrencyId}");
 
         if (!Enum.IsDefined(typeof(DepositType), DepositTypeId))
             return (false, $"Invalid DepositTypeId value: {DepositTypeId}");
@@ -272,6 +276,7 @@ public class UpdateReservationDto
             InvoiceMethod = InvoiceMethodId.HasValue
                 ? (InvoiceMethod)InvoiceMethodId.Value
                 : existingReservation?.InvoiceMethod ?? InvoiceMethod.Create,
+            Currency = (Currency)CurrencyId,
             OverrideOwnerPayout = ownerPayout.Override,
             ManagementFeeType = ownerPayout.FeeType,
             FlatRateAmount = ownerPayout.FlatRateAmount,
