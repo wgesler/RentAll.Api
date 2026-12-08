@@ -1,3 +1,5 @@
+using RentAll.Domain.Enums;
+
 namespace RentAll.Domain.Models;
 
 public class AgreementLine
