@@ -16,6 +16,7 @@ public class CreatePropertyAgreementLineDto
     public decimal? Daily { get; set; }
     public int? ChartOfAccountId { get; set; }
     public bool? IsRent { get; set; }
+    public int ReceiptTypeId { get; set; } = (int)ReceiptType.Company;
     public string? Notes { get; set; }
 
     public (bool IsValid, string? ErrorMessage) IsValid()
@@ -41,6 +42,9 @@ public class CreatePropertyAgreementLineDto
         if (Deposit.Value < 0 || OneTime.Value < 0 || Monthly.Value < 0 || Daily.Value < 0)
             return (false, "Deposit, OneTime, Monthly, and Daily must be zero or greater");
 
+        if (ReceiptTypeId != (int)ReceiptType.Tenant && ReceiptTypeId != (int)ReceiptType.Owner && ReceiptTypeId != (int)ReceiptType.Company)
+            return (false, $"ReceiptTypeId must be Tenant, Owner, or Company. Received {ReceiptTypeId}");
+
         return (true, null);
     }
 
@@ -63,6 +67,7 @@ public class CreatePropertyAgreementLineDto
             Daily = Daily!.Value,
             ChartOfAccountId = ChartOfAccountId,
             IsRent = IsRent ?? false,
+            ReceiptTypeId = ReceiptTypeId,
             Notes = string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim()
         };
     }

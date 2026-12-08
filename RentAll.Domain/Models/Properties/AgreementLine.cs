@@ -20,5 +20,6 @@ public class AgreementLine
     public decimal Daily { get; set; }
     public int? ChartOfAccountId { get; set; }
     public bool IsRent { get; set; }
+    public int ReceiptTypeId { get; set; } = (int)ReceiptType.Company;
     public string? Notes { get; set; }
 }

@@ -93,6 +93,7 @@ public partial class PropertyRepository
                     Daily = item.Daily,
                     ChartOfAccountId = item.ChartOfAccountId,
                     IsRent = item.IsRent,
+                    ReceiptTypeId = item.ReceiptTypeId,
                     Notes = item.Notes
                 }).ToList()
             })
@@ -131,6 +132,7 @@ public partial class PropertyRepository
             Daily = line.Daily,
             ChartOfAccountId = line.ChartOfAccountId,
             IsRent = line.IsRent,
+            ReceiptTypeId = line.ReceiptTypeId,
             Notes = line.Notes
         };
     }
@@ -197,6 +199,7 @@ public partial class PropertyRepository
                         Daily = line.Daily,
                         ChartOfAccountId = line.ChartOfAccountId,
                         IsRent = line.IsRent,
+                        ReceiptTypeId = line.ReceiptTypeId,
                         Notes = line.Notes
                     }, transaction: transaction);
                 }
@@ -242,6 +245,7 @@ public partial class PropertyRepository
             Daily = line.Daily,
             ChartOfAccountId = line.ChartOfAccountId,
             IsRent = line.IsRent,
+            ReceiptTypeId = line.ReceiptTypeId,
             Notes = line.Notes
         });
 
@@ -327,6 +331,7 @@ public partial class PropertyRepository
                         Daily = line.Daily,
                         ChartOfAccountId = line.ChartOfAccountId,
                         IsRent = line.IsRent,
+                        ReceiptTypeId = line.ReceiptTypeId,
                         Notes = line.Notes
                     }, transaction: transaction);
                 }
@@ -350,6 +355,7 @@ public partial class PropertyRepository
                         Daily = line.Daily,
                         ChartOfAccountId = line.ChartOfAccountId,
                         IsRent = line.IsRent,
+                        ReceiptTypeId = line.ReceiptTypeId,
                         Notes = line.Notes
                     }, transaction: transaction);
                 }
@@ -405,6 +411,7 @@ public partial class PropertyRepository
             Daily = line.Daily,
             ChartOfAccountId = line.ChartOfAccountId,
             IsRent = line.IsRent,
+            ReceiptTypeId = line.ReceiptTypeId,
             Notes = line.Notes
         });
 
@@ -478,6 +485,7 @@ public partial class PropertyRepository
             Daily = line.Daily,
             ChartOfAccountId = line.ChartOfAccountId,
             IsRent = line.IsRent,
+            ReceiptTypeId = line.ReceiptTypeId,
             Notes = line.Notes
         }).ToList();
     }

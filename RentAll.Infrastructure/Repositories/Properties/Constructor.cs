@@ -276,6 +276,7 @@ namespace RentAll.Infrastructure.Repositories.Properties
                 Daily = e.Daily,
                 ChartOfAccountId = e.ChartOfAccountId,
                 IsRent = e.IsRent,
+                ReceiptTypeId = e.ReceiptTypeId,
                 Notes = e.Notes
             };
         }
