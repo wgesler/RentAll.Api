@@ -11,6 +11,7 @@ public class ReceiptSplitDto
     public string? WorkOrderCode { get; set; }
     public int ReceiptTypeId { get; set; }
     public int? ChartOfAccountId { get; set; }
+    public int? AgreementLineId { get; set; }
     public string? ChartOfAccountDisplayName { get; set; }
 
     public ReceiptSplitDto()
@@ -28,6 +29,7 @@ public class ReceiptSplitDto
         WorkOrderCode = split.WorkOrderCode;
         ReceiptTypeId = split.ReceiptTypeId;
         ChartOfAccountId = split.ChartOfAccountId;
+        AgreementLineId = split.AgreementLineId;
         ChartOfAccountDisplayName = split.ChartOfAccountDisplayName;
     }
 
@@ -55,7 +57,8 @@ public class ReceiptSplitDto
             WorkOrderId = WorkOrderId,
             WorkOrderCode = WorkOrderCode,
             ReceiptType = (ReceiptType)ReceiptTypeId,
-            ChartOfAccountId = !isNonExpense && ChartOfAccountId is > 0 ? ChartOfAccountId : null
+            ChartOfAccountId = !isNonExpense && ChartOfAccountId is > 0 ? ChartOfAccountId : null,
+            AgreementLineId = AgreementLineId is > 0 ? AgreementLineId : null
         };
     }
 }

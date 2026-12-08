@@ -14,6 +14,7 @@ public class ReceiptSplit
     public string? WorkOrderCode { get; set; }
     public int ReceiptTypeId { get; set; } = (int)ReceiptType.Tenant;
     public int? ChartOfAccountId { get; set; }
+    public int? AgreementLineId { get; set; }
     public string ChartOfAccountDisplayName { get; set; } = string.Empty;
 
     [JsonIgnore]

@@ -242,6 +242,7 @@ public partial class MaintenanceRepository : IMaintenanceRepository
                 WorkOrderId = split.WorkOrderId,
                 ReceiptTypeId = split.ReceiptTypeId ?? (int)ReceiptType.Tenant,
                 ChartOfAccountId = split.ChartOfAccountId is > 0 ? split.ChartOfAccountId : null,
+                AgreementLineId = split.AgreementLineId is > 0 ? split.AgreementLineId : null,
             }).ToList();
         }
         catch
@@ -263,6 +264,7 @@ public partial class MaintenanceRepository : IMaintenanceRepository
             WorkOrderCode = e.WorkOrderCode,
             WorkOrder = e.WorkOrderCode,
             ChartOfAccountId = e.ChartOfAccountId,
+            AgreementLineId = e.AgreementLineId,
             ChartOfAccountDisplayName = e.ChartOfAccountDisplayName
         };
     }
@@ -278,7 +280,8 @@ public partial class MaintenanceRepository : IMaintenanceRepository
             PropertyId = split.PropertyId == Guid.Empty ? null : split.PropertyId,
             WorkOrderId = split.WorkOrderId,
             ReceiptTypeId = split.ReceiptTypeId,
-            ChartOfAccountId = split.ChartOfAccountId is > 0 ? split.ChartOfAccountId : null
+            ChartOfAccountId = split.ChartOfAccountId is > 0 ? split.ChartOfAccountId : null,
+            AgreementLineId = split.AgreementLineId is > 0 ? split.AgreementLineId : null
         }).ToList();
 
         return JsonSerializer.Serialize(rows, JsonOptions);
@@ -312,6 +315,7 @@ public partial class MaintenanceRepository : IMaintenanceRepository
         public Guid? WorkOrderId { get; set; }
         public int? ReceiptTypeId { get; set; }
         public int? ChartOfAccountId { get; set; }
+        public int? AgreementLineId { get; set; }
     }
 
     private static WorkOrder ConvertEntityToModel(WorkOrderEntity e)

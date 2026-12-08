@@ -306,6 +306,7 @@ public partial class MaintenanceRepository
                 PropertyId = propertyId,
                 WorkOrderId = workOrderId,
                 ChartOfAccountId = chartOfAccountId is > 0 ? chartOfAccountId : null,
+                AgreementLineId = split.AgreementLineId is > 0 ? split.AgreementLineId : null,
                 CreatedBy = auditUser
             }, transaction: transaction);
         }
@@ -356,6 +357,7 @@ public partial class MaintenanceRepository
                     PropertyId = propertyId,
                     WorkOrderId = workOrderId,
                     ChartOfAccountId = chartOfAccountId,
+                    AgreementLineId = split.AgreementLineId is > 0 ? split.AgreementLineId : null,
                     ModifiedBy = auditUser
                 }, transaction: transaction);
             }
@@ -370,6 +372,7 @@ public partial class MaintenanceRepository
                     PropertyId = propertyId,
                     WorkOrderId = workOrderId,
                     ChartOfAccountId = chartOfAccountId,
+                    AgreementLineId = split.AgreementLineId is > 0 ? split.AgreementLineId : null,
                     CreatedBy = auditUser
                 }, transaction: transaction);
             }
