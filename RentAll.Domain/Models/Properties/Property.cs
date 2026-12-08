@@ -64,6 +64,7 @@ public class Property
     public string City { get; set; } = string.Empty;
     public string State { get; set; } = string.Empty;
     public string Zip { get; set; } = string.Empty;
+    public bool IsInternational { get; set; }
     public string? Phone { get; set; }
     public string? CommunityAddress { get; set; }
     public string? Neighborhood { get; set; }

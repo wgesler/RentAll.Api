@@ -61,6 +61,7 @@ public class UpdatePropertyDto
     public string City { get; set; } = string.Empty;
     public string State { get; set; } = string.Empty;
     public string Zip { get; set; } = string.Empty;
+    public bool IsInternational { get; set; }
     public string? Phone { get; set; }
     public string? CommunityAddress { get; set; }
     public string? Neighborhood { get; set; }
@@ -206,6 +207,7 @@ public class UpdatePropertyDto
             City = property.City,
             State = property.State,
             Zip = property.Zip,
+            IsInternational = property.IsInternational,
             Phone = property.Phone,
             CommunityAddress = property.CommunityAddress,
             Neighborhood = property.Neighborhood,
@@ -300,13 +302,13 @@ public class UpdatePropertyDto
         if (string.IsNullOrWhiteSpace(Address1))
             return (false, "Address1 is required");
 
-        if (string.IsNullOrWhiteSpace(City))
+        if (!IsInternational && string.IsNullOrWhiteSpace(City))
             return (false, "City is required");
 
-        if (string.IsNullOrWhiteSpace(State))
+        if (!IsInternational && string.IsNullOrWhiteSpace(State))
             return (false, "State is required");
 
-        if (string.IsNullOrWhiteSpace(Zip))
+        if (!IsInternational && string.IsNullOrWhiteSpace(Zip))
             return (false, "Zip is required");
 
         // Validate enum values
@@ -392,6 +394,7 @@ public class UpdatePropertyDto
             City = City,
             State = State,
             Zip = Zip,
+            IsInternational = IsInternational,
             Phone = Phone,
             CommunityAddress = CommunityAddress,
             Neighborhood = Neighborhood,

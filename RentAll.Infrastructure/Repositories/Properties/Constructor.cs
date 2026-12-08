@@ -76,6 +76,7 @@ namespace RentAll.Infrastructure.Repositories.Properties
                 City = e.City,
                 State = e.State,
                 Zip = e.Zip,
+                IsInternational = e.IsInternational,
                 Phone = e.Phone,
                 CommunityAddress = e.CommunityAddress,
                 Neighborhood = e.Neighborhood,
