@@ -9,10 +9,12 @@ public class LedgerLineResponseDto
     public int CostCodeId { get; set; }
     public int TransactionTypeId { get; set; }
     public decimal Amount { get; set; }
+    public decimal? ForeignAmount { get; set; }
     public string Description { get; set; } = string.Empty;
     public decimal Quantity { get; set; }
     public int UnitId { get; set; }
     public decimal? Rate { get; set; }
+    public decimal? ForeignRate { get; set; }
     public DateOnly LedgerLineDate { get; set; }
     public Guid? PaymentId { get; set; }
     public DateTimeOffset CreatedOn { get; set; }
@@ -29,10 +31,12 @@ public class LedgerLineResponseDto
         CostCodeId = ledgerLine.CostCodeId;
         TransactionTypeId = (int)ledgerLine.TransactionType;
         Amount = ledgerLine.Amount;
+        ForeignAmount = ledgerLine.ForeignAmount;
         Description = ledgerLine.Description;
         Quantity = ledgerLine.Quantity;
         UnitId = (int)ledgerLine.Unit;
         Rate = ledgerLine.Rate;
+        ForeignRate = ledgerLine.ForeignRate;
         LedgerLineDate = ledgerLine.LedgerLineDate;
         PaymentId = ledgerLine.PaymentId;
         CreatedOn = ledgerLine.CreatedOn;

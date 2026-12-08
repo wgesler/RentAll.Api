@@ -102,10 +102,12 @@ public partial class AccountingRepository
                     ReservationId = line.ReservationId,
                     CostCodeId = line.CostCodeId,
                     Amount = line.Amount,
+                    ForeignAmount = line.ForeignAmount,
                     Description = line.Description,
                     Quantity = line.Quantity,
                     UnitId = (int)line.Unit,
                     Rate = line.Rate,
+                    ForeignRate = line.ForeignRate,
                     LedgerLineDate = line.LedgerLineDate,
                     CreatedBy = invoice.CreatedBy
                 }, transaction: transaction);

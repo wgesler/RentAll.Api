@@ -188,6 +188,8 @@ namespace RentAll.Api.Controllers
             var totalMatchesLines = invoice.LedgerLines.Count > 0 && Math.Abs(originalLineTotal - invoice.TotalAmount) < 0.005m;
             foreach (var line in invoice.LedgerLines)
             {
+                line.ForeignAmount = line.Amount;
+                line.ForeignRate = line.Rate;
                 line.Amount = ConvertToUsd(line.Amount, quote.Rate);
                 if (line.Rate.HasValue)
                     line.Rate = ConvertToUsd(line.Rate.Value, quote.Rate);
