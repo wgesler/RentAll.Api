@@ -14,6 +14,7 @@ public class CreatePropertyAgreementLineDto
     public decimal? OneTime { get; set; }
     public decimal? Monthly { get; set; }
     public decimal? Daily { get; set; }
+    public int CurrencyId { get; set; }
     public int? ChartOfAccountId { get; set; }
     public bool? IsRent { get; set; }
     public int ReceiptTypeId { get; set; } = (int)ReceiptType.Company;
@@ -42,6 +43,9 @@ public class CreatePropertyAgreementLineDto
         if (Deposit.Value < 0 || OneTime.Value < 0 || Monthly.Value < 0 || Daily.Value < 0)
             return (false, "Deposit, OneTime, Monthly, and Daily must be zero or greater");
 
+        if (!Enum.IsDefined(typeof(Currency), CurrencyId))
+            return (false, $"Invalid Currency value: {CurrencyId}");
+
         if (ReceiptTypeId != (int)ReceiptType.Tenant && ReceiptTypeId != (int)ReceiptType.Owner && ReceiptTypeId != (int)ReceiptType.Company)
             return (false, $"ReceiptTypeId must be Tenant, Owner, or Company. Received {ReceiptTypeId}");
 
@@ -65,6 +69,7 @@ public class CreatePropertyAgreementLineDto
             OneTime = OneTime!.Value,
             Monthly = Monthly!.Value,
             Daily = Daily!.Value,
+            CurrencyId = CurrencyId,
             ChartOfAccountId = ChartOfAccountId,
             IsRent = IsRent ?? false,
             ReceiptTypeId = ReceiptTypeId,

@@ -275,6 +275,7 @@ namespace RentAll.Infrastructure.Repositories.Properties
                 OneTime = e.OneTime,
                 Monthly = e.Monthly,
                 Daily = e.Daily,
+                CurrencyId = e.CurrencyId,
                 ChartOfAccountId = e.ChartOfAccountId,
                 IsRent = e.IsRent,
                 ReceiptTypeId = e.ReceiptTypeId,

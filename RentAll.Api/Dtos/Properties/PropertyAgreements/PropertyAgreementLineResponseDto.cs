@@ -18,6 +18,7 @@ public class PropertyAgreementLineResponseDto
     public decimal OneTime { get; set; }
     public decimal Monthly { get; set; }
     public decimal Daily { get; set; }
+    public int CurrencyId { get; set; }
     public int? ChartOfAccountId { get; set; }
     public bool IsRent { get; set; }
     public int ReceiptTypeId { get; set; }
@@ -41,6 +42,7 @@ public class PropertyAgreementLineResponseDto
         OneTime = model.OneTime;
         Monthly = model.Monthly;
         Daily = model.Daily;
+        CurrencyId = model.CurrencyId;
         ChartOfAccountId = model.ChartOfAccountId;
         IsRent = model.IsRent;
         ReceiptTypeId = model.ReceiptTypeId;
