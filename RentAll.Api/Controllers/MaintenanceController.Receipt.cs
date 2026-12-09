@@ -269,7 +269,7 @@ public partial class MaintenanceController
                 return ServerError("Unable to generate receipt code");
 
             var receipt = dto.ToModel(receiptCode, CurrentUser);
-            var conversionResult = await ConvertReceiptToUsdAsync(receipt);
+            var conversionResult = await ConvertReceiptToUsdAsync(receipt, new ReceiptRateEntry(dto.ExchangeRate, dto.UsdAmount));
             if (conversionResult != null)
                 return conversionResult;
 
@@ -326,7 +326,7 @@ public partial class MaintenanceController
             var receipt = dto.ToModel(CurrentUser);
             receipt.PaymentTypeId = existing.PaymentTypeId;
             receipt.CheckPrinted = existing.CheckPrinted;
-            var conversionResult = await RecalculateReceiptCurrencyAsync(receipt, existing, dto.RefreshExchangeRate, dto.CurrencyId);
+            var conversionResult = await RecalculateReceiptCurrencyAsync(receipt, existing, dto.RefreshExchangeRate, dto.CurrencyId, new ReceiptRateEntry(dto.ExchangeRate, dto.UsdAmount));
             if (conversionResult != null)
                 return conversionResult;
             var receiptOffice = await _organizationRepository.GetOfficeByIdAsync(existing.OfficeId, existing.OrganizationId);

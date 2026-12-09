@@ -14,6 +14,8 @@ public class CreateReceiptDto
     public string BillNumber { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public int? CurrencyId { get; set; }
+    public decimal? ExchangeRate { get; set; }
+    public decimal? UsdAmount { get; set; }
     public string Description { get; set; } = string.Empty;
     public int? BankCardId { get; set; }
     public Guid? VendorId { get; set; }
@@ -68,6 +70,12 @@ public class CreateReceiptDto
 
         if (!Enum.IsDefined(typeof(Currency), CurrencyId.Value))
             return (false, $"Invalid Currency value: {CurrencyId}");
+
+        if (ExchangeRate is <= 0)
+            return (false, "ExchangeRate must be greater than zero");
+
+        if (UsdAmount is <= 0)
+            return (false, "UsdAmount must be greater than zero");
 
         return (true, null);
     }

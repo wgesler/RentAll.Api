@@ -16,6 +16,8 @@ public class UpdateReceiptDto
     public decimal Amount { get; set; }
     public decimal? ForeignAmount { get; set; }
     public int? CurrencyId { get; set; }
+    public decimal? ExchangeRate { get; set; }
+    public decimal? UsdAmount { get; set; }
     public bool RefreshExchangeRate { get; set; }
     public string Description { get; set; } = string.Empty;
     public int? BankCardId { get; set; }
@@ -45,6 +47,12 @@ public class UpdateReceiptDto
 
         if (!Enum.IsDefined(typeof(Currency), CurrencyId.Value))
             return (false, $"Invalid Currency value: {CurrencyId}");
+
+        if (ExchangeRate is <= 0)
+            return (false, "ExchangeRate must be greater than zero");
+
+        if (UsdAmount is <= 0)
+            return (false, "UsdAmount must be greater than zero");
 
         if (OrganizationId == Guid.Empty)
             return (false, "OrganizationId is required");
