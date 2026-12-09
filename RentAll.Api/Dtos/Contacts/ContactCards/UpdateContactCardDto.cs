@@ -7,10 +7,13 @@ public class UpdateContactCardDto
     public string CardName { get; set; } = string.Empty;
     public string CardNumber { get; set; } = string.Empty;
 
-    public (bool IsValid, string? ErrorMessage) IsValid()
+    public (bool IsValid, string? ErrorMessage) IsValid(int? routeContactCardId = null)
     {
         if (ContactCardId <= 0)
             return (false, "ContactCardId is required");
+
+        if (routeContactCardId.HasValue && ContactCardId != routeContactCardId.Value)
+            return (false, "ContactCardId does not match route");
 
         if (!Enum.IsDefined(typeof(CardType), CardTypeId))
             return (false, $"Invalid CardTypeId value: {CardTypeId}");

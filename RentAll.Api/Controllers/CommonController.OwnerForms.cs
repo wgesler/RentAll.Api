@@ -599,6 +599,9 @@ namespace RentAll.Api.Controllers
             try
             {
                 var request = dto ?? new UpsertPublicOwnerContactDto();
+                var (isValid, errorMessage) = request.IsValid();
+                if (!isValid)
+                    return BadRequest(errorMessage ?? "Invalid owner contact data");
                 var contact = await GetOwnerContactAsync(owner);
                 var resolvedOfficeId = request.OfficeId.HasValue && request.OfficeId.Value > 0
                     ? request.OfficeId.Value
@@ -637,6 +640,9 @@ namespace RentAll.Api.Controllers
             try
             {
                 var request = dto ?? new UpsertPublicOwnerPropertyDto();
+                var (isRequestValid, requestError) = request.IsValid();
+                if (!isRequestValid)
+                    return BadRequest(requestError ?? "Invalid owner property data");
                 var requestOrganizationId = Guid.TryParse((request.OrganizationId ?? string.Empty).Trim(), out var parsedOrganizationId)
                     ? parsedOrganizationId
                     : (Guid?)null;

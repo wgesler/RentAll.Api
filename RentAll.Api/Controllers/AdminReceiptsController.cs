@@ -136,8 +136,12 @@ public class AdminReceiptsController : BaseController
     {
         if (!IsSuperAdmin())
             return Unauthorized("Only SuperAdmin can match receipts.");
-        if (dto == null || dto.ReceiptId == Guid.Empty || string.IsNullOrWhiteSpace(dto.SourcePath))
+        if (dto == null)
             return BadRequest("Receipt and file are required.");
+
+        var (isValid, errorMessage) = dto.IsValid();
+        if (!isValid)
+            return BadRequest(errorMessage ?? "Receipt and file are required.");
 
         var organization = dto.OrganizationId != Guid.Empty ? dto.OrganizationId : CurrentOrganizationId;
         var receipt = await _maintenanceRepository.GetReceiptByIdAsync(dto.ReceiptId, organization);
@@ -195,5 +199,13 @@ public class AdminReceiptsController : BaseController
         public Guid OrganizationId { get; set; }
         public Guid ReceiptId { get; set; }
         public string SourcePath { get; set; } = string.Empty;
+
+        public (bool IsValid, string? ErrorMessage) IsValid()
+        {
+            if (ReceiptId == Guid.Empty || string.IsNullOrWhiteSpace(SourcePath))
+                return (false, "Receipt and file are required.");
+
+            return (true, null);
+        }
     }
 }

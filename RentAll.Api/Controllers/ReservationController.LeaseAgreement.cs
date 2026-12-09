@@ -42,6 +42,10 @@ namespace RentAll.Api.Controllers
             if (dto == null)
                 return BadRequest("Lease agreement data is required");
 
+            var (isValid, errorMessage) = dto.IsValid();
+            if (!isValid)
+                return BadRequest(errorMessage ?? "Invalid lease agreement data");
+
             try
             {
                 var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);

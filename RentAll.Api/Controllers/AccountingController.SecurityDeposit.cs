@@ -98,6 +98,10 @@ public partial class AccountingController
         if (dto == null)
             return BadRequest("Payment processed data is required");
 
+        var (isValid, errorMessage) = dto.IsValid();
+        if (!isValid)
+            return BadRequest(errorMessage ?? "Invalid payment processed data");
+
         if (!HasAnyUserGroup(RoleType.SuperAdmin, RoleType.Admin, RoleType.OfficeAdmin, RoleType.Accounting, RoleType.AccountingAdmin))
             return Unauthorized("You are not authorized to update payment processed.");
 

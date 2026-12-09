@@ -15,7 +15,6 @@ public class UpdateReceiptDto
     public string BillNumber { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public decimal? ForeignAmount { get; set; }
-    /// <summary>Required: every screen saves the whole bill, currency included (a missing currency is refused, never defaulted).</summary>
     public int? CurrencyId { get; set; }
     public bool RefreshExchangeRate { get; set; }
     public string Description { get; set; } = string.Empty;

@@ -185,10 +185,7 @@ public partial class PropertyController
         if (dto == null)
             return BadRequest("Agreement line data is required");
 
-        if (!dto.AgreementLineId.HasValue || dto.AgreementLineId.Value <= 0)
-            return BadRequest("AgreementLineId is required");
-
-        var (isValid, errorMessage) = dto.IsValid();
+        var (isValid, errorMessage) = dto.IsValid(agreementLineIdRequired: true);
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
 

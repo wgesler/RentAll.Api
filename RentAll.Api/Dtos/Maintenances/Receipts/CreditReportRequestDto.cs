@@ -31,6 +31,13 @@ public class CreditReportCreateDraftsRequestDto
         if (OrganizationId == Guid.Empty)
             return (false, "OrganizationId is required");
 
+        foreach (var line in Lines ?? new List<CreditReportLineDto>())
+        {
+            var (isValid, errorMessage) = line.IsValid();
+            if (!isValid)
+                return (false, errorMessage);
+        }
+
         return (true, null);
     }
 }

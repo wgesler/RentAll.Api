@@ -4,6 +4,7 @@ using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Managers;
 using RentAll.Domain.Models;
 using System.Globalization;
+using static System.FormattableString;
 
 namespace RentAll.Test;
 
@@ -29,7 +30,7 @@ public class AccountingManagerLedgerLineTests
     private static void AssertLedgerLineScenario(string matrixName, string caseId, ProrateType prorateType, BillingType billingType, DateOnly arrival, DateOnly departure, DateOnly startDate, DateOnly endDate, string expectedDescription, int expectedDays, decimal expectedAmount, int expectedCostCodeId)
     {
         Console.WriteLine(
-            $"{matrixName} Case {caseId}: {prorateType},{billingType},{arrival:MM/dd/yyyy},{departure:MM/dd/yyyy},{startDate:MM/dd/yyyy},{endDate:MM/dd/yyyy}");
+            Invariant($"{matrixName} Case {caseId}: {prorateType},{billingType},{arrival:MM/dd/yyyy},{departure:MM/dd/yyyy},{startDate:MM/dd/yyyy},{endDate:MM/dd/yyyy}"));
         Console.WriteLine(
             $"{expectedDescription},{expectedDays},{expectedAmount:0.##},{expectedCostCodeId}");
 
@@ -463,7 +464,7 @@ public class AccountingManagerLedgerLineTests
             var rental = Assert.Single(lines, x => x.Description.StartsWith("Rental Fee"));
 
             rows.Add(
-                $"| {caseId} | {prorateType} | {billingType} | {arrival:MM/dd/yyyy} | {departure:MM/dd/yyyy} | {startDate:MM/dd/yyyy} | {endDate:MM/dd/yyyy} | {rental.Description} | {expectedDays} | {rental.Amount:0.##} | {rental.CostCodeId} |");
+                Invariant($"| {caseId} | {prorateType} | {billingType} | {arrival:MM/dd/yyyy} | {departure:MM/dd/yyyy} | {startDate:MM/dd/yyyy} | {endDate:MM/dd/yyyy} | {rental.Description} | {expectedDays} | {rental.Amount:0.##} | {rental.CostCodeId} |"));
         }
 
         Assert.NotEmpty(rows);
@@ -504,7 +505,7 @@ public class AccountingManagerLedgerLineTests
             var rental = Assert.Single(lines, x => x.Description.StartsWith("Rental Fee"));
 
             Console.WriteLine(
-                $"{caseId},{prorateType},{billingType},{arrival:MM/dd/yyyy},{departure:MM/dd/yyyy},{startDate:MM/dd/yyyy},{endDate:MM/dd/yyyy},\"{rental.Description}\",{expectedDays},{rental.Amount:0.##},{rental.CostCodeId}");
+                Invariant($"{caseId},{prorateType},{billingType},{arrival:MM/dd/yyyy},{departure:MM/dd/yyyy},{startDate:MM/dd/yyyy},{endDate:MM/dd/yyyy},\"{rental.Description}\",{expectedDays},{rental.Amount:0.##},{rental.CostCodeId}"));
         }
 
         Console.WriteLine("CSV_END");

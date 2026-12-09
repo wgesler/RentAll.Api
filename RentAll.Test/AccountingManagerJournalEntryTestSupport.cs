@@ -7,6 +7,7 @@ using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Managers;
 using RentAll.Domain.Models;
+using static System.FormattableString;
 
 namespace RentAll.Test;
 
@@ -92,7 +93,7 @@ internal static class AccountingManagerJournalEntryTestSupport
             PropertyId = reservation.PropertyId,
             AccountingPeriod = new DateOnly(periodStart.Year, periodStart.Month, 1),
             InvoiceDate = periodStart,
-            InvoicePeriod = $"{periodStart:MM/dd/yyyy} - {periodEnd:MM/dd/yyyy}",
+            InvoicePeriod = Invariant($"{periodStart:MM/dd/yyyy} - {periodEnd:MM/dd/yyyy}"),
             TotalAmount = ledgerLines.Sum(l => l.Amount),
             IsActive = true,
             LedgerLines = ledgerLines

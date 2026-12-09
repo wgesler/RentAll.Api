@@ -265,6 +265,10 @@ namespace RentAll.Api.Controllers
             if (dto == null)
                 return BadRequest("Lead owner data is required");
 
+            var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
+            if (!isValid)
+                return BadRequest(errorMessage ?? "Invalid lead owner data");
+
             try
             {
                 var contact = await _contactRepository.GetContactByLeadAsync(CurrentOrganizationId, CurrentOfficeAccess, dto.OwnerId, dto.FirstName, dto.LastName, dto.Address);

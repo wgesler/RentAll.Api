@@ -93,4 +93,12 @@ public class UpsertPublicOwnerContactDto
             return fallbackWhenExistingEmpty.Trim();
         return existing;
     }
+
+    public (bool IsValid, string? ErrorMessage) IsValid()
+    {
+        if (!string.IsNullOrWhiteSpace(Email) && !RentAll.Api.Dtos.Leads.LeadDtoValidation.IsValidEmail(Email))
+            return (false, "Email format is invalid.");
+
+        return (true, null);
+    }
 }

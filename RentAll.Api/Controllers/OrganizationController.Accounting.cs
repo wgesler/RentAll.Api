@@ -205,6 +205,10 @@ namespace RentAll.Api.Controllers
             if (dto == null)
                 return BadRequest("Check stock data is required");
 
+            var (isValid, errorMessage) = dto.IsValid();
+            if (!isValid)
+                return BadRequest(errorMessage ?? "Invalid check stock data");
+
             try
             {
                 var existing = await _organizationRepository.GetAccountingOfficeByIdAsync(CurrentOrganizationId, officeId);

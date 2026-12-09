@@ -116,12 +116,9 @@ public partial class ContactController
         if (dto == null)
             return BadRequest("Contact card data is required");
 
-        var (isValid, errorMessage) = dto.IsValid();
+        var (isValid, errorMessage) = dto.IsValid(contactCardId);
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid contact card data");
-
-        if (dto.ContactCardId != contactCardId)
-            return BadRequest("ContactCardId does not match route");
 
         try
         {

@@ -9,4 +9,15 @@ public class CreateInvoiceMonthlyDataDto
     public DateOnly EndDate { get; set; }
     /// <summary>True: Get Charges for the tenant's invoice (Corporate reservation with Tenant Incidentals).</summary>
     public bool BillTenant { get; set; }
+
+    public (bool IsValid, string? ErrorMessage) IsValid()
+    {
+        if (ReservationId == Guid.Empty)
+            return (false, "ReservationId is required");
+
+        if (EndDate < StartDate)
+            return (false, "EndDate must be on or after StartDate");
+
+        return (true, null);
+    }
 }

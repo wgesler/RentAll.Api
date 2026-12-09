@@ -21,8 +21,11 @@ public class UpdatePropertyAgreementLineDto
     public int ReceiptTypeId { get; set; } = (int)ReceiptType.Company;
     public string? Notes { get; set; }
 
-    public (bool IsValid, string? ErrorMessage) IsValid()
+    public (bool IsValid, string? ErrorMessage) IsValid(bool agreementLineIdRequired = false)
     {
+        if (agreementLineIdRequired && (!AgreementLineId.HasValue || AgreementLineId.Value <= 0))
+            return (false, "AgreementLineId is required");
+
         if (!StartDate.HasValue)
             return (false, "StartDate is required");
 

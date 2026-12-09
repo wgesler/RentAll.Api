@@ -6,6 +6,7 @@ using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Managers;
 using RentAll.Domain.Models;
+using static System.FormattableString;
 
 namespace RentAll.Test;
 
@@ -586,12 +587,12 @@ public class AccountingManagerReservationInvoicePreviewTests
         reservation.CurrentInvoiceNo = 1;
         reservation.OfficeName = "Test Office";
         var existingInvoice = CreateExistingInvoice(reservation, "R-YEAR-001", priorMonth);
-        existingInvoice.InvoicePeriod = $"{arrival:MM/dd/yyyy} - {priorMonthEnd:MM/dd/yyyy}";
+        existingInvoice.InvoicePeriod = Invariant($"{arrival:MM/dd/yyyy} - {priorMonthEnd:MM/dd/yyyy}");
         existingInvoice.LedgerLines =
         [
             new LedgerLine
             {
-                Description = $"Rental Fee ({arrival:MM/dd}-{priorMonthEnd:MM/dd})",
+                Description = Invariant($"Rental Fee ({arrival:MM/dd}-{priorMonthEnd:MM/dd})"),
                 Amount = 1700m
             }
         ];
@@ -612,8 +613,8 @@ public class AccountingManagerReservationInvoicePreviewTests
             AccountingManagerJournalEntryTestSupport.CurrentUser);
 
         var current = Assert.Single(previews, preview => preview.AccountingPeriod == currentMonth);
-        Assert.Equal($"{currentMonth:MM/dd/yyyy} - {currentMonthEnd:MM/dd/yyyy}", current.InvoicePeriod);
-        Assert.Contains(current.LedgerLines, line => line.Description == $"Rental Fee ({currentMonth:MM/dd}-{currentMonthEnd:MM/dd})");
+        Assert.Equal(Invariant($"{currentMonth:MM/dd/yyyy} - {currentMonthEnd:MM/dd/yyyy}"), current.InvoicePeriod);
+        Assert.Contains(current.LedgerLines, line => line.Description == Invariant($"Rental Fee ({currentMonth:MM/dd}-{currentMonthEnd:MM/dd})"));
     }
 
     [Fact]
@@ -719,12 +720,12 @@ public class AccountingManagerReservationInvoicePreviewTests
         reservation.CurrentInvoiceNo = 1;
         reservation.OfficeName = "Test Office";
         var existingInvoice = CreateExistingInvoice(reservation, "R-EXTEND-MISSING-001", monthStart);
-        existingInvoice.InvoicePeriod = $"{monthStart:MM/dd/yyyy} - {coveredThrough:MM/dd/yyyy}";
+        existingInvoice.InvoicePeriod = Invariant($"{monthStart:MM/dd/yyyy} - {coveredThrough:MM/dd/yyyy}");
         existingInvoice.LedgerLines =
         [
             new LedgerLine
             {
-                Description = $"Rental Fee ({monthStart:MM/dd}-{coveredThrough:MM/dd})",
+                Description = Invariant($"Rental Fee ({monthStart:MM/dd}-{coveredThrough:MM/dd})"),
                 Amount = 2300m
             }
         ];
@@ -764,7 +765,7 @@ public class AccountingManagerReservationInvoicePreviewTests
 
         Assert.Single(previews);
         Assert.Equal(monthStart, previews[0].AccountingPeriod);
-        Assert.Equal($"{coveredThrough.AddDays(1):MM/dd/yyyy} - {departure:MM/dd/yyyy}", previews[0].InvoicePeriod);
+        Assert.Equal(Invariant($"{coveredThrough.AddDays(1):MM/dd/yyyy} - {departure:MM/dd/yyyy}"), previews[0].InvoicePeriod);
         Assert.Equal(700m, previews[0].TotalAmount);
     }
 
@@ -788,12 +789,12 @@ public class AccountingManagerReservationInvoicePreviewTests
         reservation.HasPets = true;
         reservation.PetFee = 75m;
         var existingInvoice = CreateExistingInvoice(reservation, "R-EXTEND-31-001", monthStart);
-        existingInvoice.InvoicePeriod = $"{monthStart:MM/dd/yyyy} - {coveredThrough:MM/dd/yyyy}";
+        existingInvoice.InvoicePeriod = Invariant($"{monthStart:MM/dd/yyyy} - {coveredThrough:MM/dd/yyyy}");
         existingInvoice.LedgerLines =
         [
             new LedgerLine
             {
-                Description = $"Rental Fee ({monthStart:MM/dd}-{coveredThrough:MM/dd})",
+                Description = Invariant($"Rental Fee ({monthStart:MM/dd}-{coveredThrough:MM/dd})"),
                 Amount = 1500m
             },
             new LedgerLine { Description = "Security Deposit", Amount = 500m },
@@ -839,8 +840,8 @@ public class AccountingManagerReservationInvoicePreviewTests
             AccountingManagerJournalEntryTestSupport.CurrentUser);
 
         Assert.Single(previews);
-        Assert.Equal($"{gapStart:MM/dd/yyyy} - {departure:MM/dd/yyyy}", previews[0].InvoicePeriod);
-        Assert.Contains(previews[0].LedgerLines, line => line.Description == $"Rental Fee ({gapStart:MM/dd}-{departure:MM/dd})" && line.Amount == expectedRent);
+        Assert.Equal(Invariant($"{gapStart:MM/dd/yyyy} - {departure:MM/dd/yyyy}"), previews[0].InvoicePeriod);
+        Assert.Contains(previews[0].LedgerLines, line => line.Description == Invariant($"Rental Fee ({gapStart:MM/dd}-{departure:MM/dd})") && line.Amount == expectedRent);
         Assert.DoesNotContain(previews[0].LedgerLines, line => line.Description == "Security Deposit");
         Assert.DoesNotContain(previews[0].LedgerLines, line => line.Description == "Pet Fee");
         Assert.Equal(expectedRent, previews[0].TotalAmount);
@@ -862,12 +863,12 @@ public class AccountingManagerReservationInvoicePreviewTests
         reservation.CurrentInvoiceNo = 1;
         reservation.OfficeName = "Test Office";
         var existingInvoice = CreateExistingInvoice(reservation, "STL-000411-001", new DateOnly(2026, 7, 1));
-        existingInvoice.InvoicePeriod = $"{arrival:MM/dd/yyyy} - {firstThirtyEnd:MM/dd/yyyy}";
+        existingInvoice.InvoicePeriod = Invariant($"{arrival:MM/dd/yyyy} - {firstThirtyEnd:MM/dd/yyyy}");
         existingInvoice.LedgerLines =
         [
             new LedgerLine
             {
-                Description = $"Rental Fee ({arrival:MM/dd}-{firstThirtyEnd:MM/dd})",
+                Description = Invariant($"Rental Fee ({arrival:MM/dd}-{firstThirtyEnd:MM/dd})"),
                 Amount = 3000m
             }
         ];
@@ -960,12 +961,12 @@ public class AccountingManagerReservationInvoicePreviewTests
         DateOnly coveredEnd)
     {
         var invoice = CreateExistingInvoice(reservation, invoiceCode, accountingPeriod);
-        invoice.InvoicePeriod = $"{coveredStart:MM/dd/yyyy} - {coveredEnd:MM/dd/yyyy}";
+        invoice.InvoicePeriod = Invariant($"{coveredStart:MM/dd/yyyy} - {coveredEnd:MM/dd/yyyy}");
         invoice.LedgerLines =
         [
             new LedgerLine
             {
-                Description = $"Rental Fee ({coveredStart:MM/dd}-{coveredEnd:MM/dd})",
+                Description = Invariant($"Rental Fee ({coveredStart:MM/dd}-{coveredEnd:MM/dd})"),
                 Amount = 1m
             }
         ];

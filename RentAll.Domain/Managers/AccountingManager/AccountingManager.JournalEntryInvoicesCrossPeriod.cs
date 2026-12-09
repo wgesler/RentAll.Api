@@ -1,6 +1,7 @@
 using RentAll.Domain.Enums;
 using RentAll.Domain.Helpers;
 using RentAll.Domain.Models;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace RentAll.Domain.Managers;
@@ -1049,7 +1050,8 @@ public partial class AccountingManager
         if (parts.Length != 2)
             return false;
 
-        if (!DateOnly.TryParse(parts[0], out periodStart) || !DateOnly.TryParse(parts[1], out periodEnd))
+        if (!DateOnly.TryParse(parts[0], CultureInfo.InvariantCulture, DateTimeStyles.None, out periodStart)
+            || !DateOnly.TryParse(parts[1], CultureInfo.InvariantCulture, DateTimeStyles.None, out periodEnd))
             return false;
 
         return periodEnd >= periodStart;

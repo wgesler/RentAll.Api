@@ -31,6 +31,11 @@ public class UpdateAccountingOfficeCheckStockDto
 {
     public string? CheckStockPath { get; set; }
     public FileDetails? CheckStockFileDetails { get; set; }
+
+    public (bool IsValid, string? ErrorMessage) IsValid()
+    {
+        return (true, null);
+    }
 }
 
 public class AccountingOfficeCheckStockResponseDto

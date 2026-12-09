@@ -13,7 +13,6 @@ public class CreateReceiptDto
     public DateOnly AccountingPeriod { get; set; }
     public string BillNumber { get; set; } = string.Empty;
     public decimal Amount { get; set; }
-    /// <summary>Required: a missing currency is refused, never defaulted.</summary>
     public int? CurrencyId { get; set; }
     public string Description { get; set; } = string.Empty;
     public int? BankCardId { get; set; }

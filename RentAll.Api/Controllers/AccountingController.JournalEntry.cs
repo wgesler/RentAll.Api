@@ -304,6 +304,13 @@ namespace RentAll.Api.Controllers
             if (journalEntryId == Guid.Empty)
                 return BadRequest("Journal entry ID is required");
 
+            if (dto != null)
+            {
+                var (isValid, errorMessage) = dto.IsValid();
+                if (!isValid)
+                    return BadRequest(errorMessage ?? "Invalid journal entry data");
+            }
+
             try
             {
                 var journalEntry = await _accountingManager.PostJournalEntryAsync(

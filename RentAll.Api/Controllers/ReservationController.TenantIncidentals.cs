@@ -60,8 +60,10 @@ namespace RentAll.Api.Controllers
                 return BadRequest("ReservationId is required");
             if (dto == null)
                 return BadRequest("Tenant incidentals data is required");
-            if (dto.TenantContactId == Guid.Empty)
-                return BadRequest("A tenant contact is required");
+
+            var (isValid, errorMessage) = dto.IsValid();
+            if (!isValid)
+                return BadRequest(errorMessage ?? "Invalid tenant incidentals data");
 
             try
             {

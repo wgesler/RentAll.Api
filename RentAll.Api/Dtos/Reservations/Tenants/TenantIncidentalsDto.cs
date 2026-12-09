@@ -21,4 +21,24 @@ public class TenantIncidentalsDto
             InvoiceMethod = (InvoiceMethod)InvoiceMethodId
         };
     }
+
+    public (bool IsValid, string? ErrorMessage) IsValid()
+    {
+        if (TenantContactId == Guid.Empty)
+            return (false, "A tenant contact is required");
+
+        if (!Enum.IsDefined(typeof(BillingMethod), BillingMethodId))
+            return (false, $"Invalid BillingMethodId value: {BillingMethodId}");
+
+        if (!Enum.IsDefined(typeof(BillingType), BillingTypeId))
+            return (false, $"Invalid BillingTypeId value: {BillingTypeId}");
+
+        if (!Enum.IsDefined(typeof(InvoiceMethod), InvoiceMethodId))
+            return (false, $"Invalid InvoiceMethodId value: {InvoiceMethodId}");
+
+        if (BillingRate < 0)
+            return (false, "BillingRate cannot be negative");
+
+        return (true, null);
+    }
 }

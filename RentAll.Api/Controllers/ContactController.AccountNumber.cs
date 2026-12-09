@@ -5,8 +5,12 @@ public partial class ContactController
     [HttpPost("account-numbers/encrypt-stored")]
     public async Task<IActionResult> EncryptStoredAccountNumbersAsync([FromBody] EncryptStoredAccountNumbersRequestDto? dto)
     {
-        if (dto == null || dto.OrganizationId == Guid.Empty)
+        if (dto == null)
             return BadRequest("Organization ID is required");
+
+        var (isValid, errorMessage) = dto.IsValid();
+        if (!isValid)
+            return BadRequest(errorMessage ?? "Organization ID is required");
 
         if (!CanViewStoredAccountNumber())
             return Forbid();
@@ -110,6 +114,14 @@ public partial class ContactController
 public sealed class EncryptStoredAccountNumbersRequestDto
 {
     public Guid OrganizationId { get; set; }
+
+    public (bool IsValid, string? ErrorMessage) IsValid()
+    {
+        if (OrganizationId == Guid.Empty)
+            return (false, "Organization ID is required");
+
+        return (true, null);
+    }
 }
 
 public sealed class EncryptStoredAccountNumbersResponseDto

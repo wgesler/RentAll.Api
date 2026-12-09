@@ -297,6 +297,10 @@ namespace RentAll.Api.Controllers
             if (dto == null)
                 return BadRequest("Invoice data is required");
 
+            var (isValid, errorMessage) = dto.IsValid();
+            if (!isValid)
+                return BadRequest(errorMessage ?? "Invalid invoice data");
+
             try
             {
                 var reservation = await _reservationRepository.GetReservationByIdAsync(dto.ReservationId, CurrentOrganizationId);
@@ -340,6 +344,10 @@ namespace RentAll.Api.Controllers
         {
             if (dto == null)
                 return BadRequest("Invoice data is required");
+
+            var (isValid, errorMessage) = dto.IsValid();
+            if (!isValid)
+                return BadRequest(errorMessage ?? "Invalid billing data");
 
             try
             {

@@ -5,7 +5,7 @@ public class ExternalContactExportQueryDto
     public Guid OrganizationId { get; set; }
     public int OfficeId { get; set; }
 
-    public (bool IsValid, string? ErrorMessage) Validate()
+    public (bool IsValid, string? ErrorMessage) IsValid()
     {
         var errors = new List<string>();
         if (OrganizationId == Guid.Empty)

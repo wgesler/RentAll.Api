@@ -11,8 +11,12 @@ public partial class AuthController
     [AllowAnonymous]
     public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
     {
-        if (string.IsNullOrWhiteSpace(loginDto.Username) || string.IsNullOrWhiteSpace(loginDto.Password))
-            return BadRequest("Username and password are required");
+        if (loginDto == null)
+            return BadRequest("Login data is required");
+
+        var (isValid, errorMessage) = loginDto.IsValid();
+        if (!isValid)
+            return BadRequest(errorMessage ?? "Username and password are required");
 
         var (success, user, accessToken, refreshToken) = await _authManager.LoginAsync(loginDto.Username, loginDto.Password);
 
@@ -28,9 +32,12 @@ public partial class AuthController
     [AllowAnonymous]
     public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
     {
-        if (string.IsNullOrWhiteSpace(registerDto.FirstName) || string.IsNullOrWhiteSpace(registerDto.LastName) ||
-            string.IsNullOrWhiteSpace(registerDto.Email) || string.IsNullOrWhiteSpace(registerDto.Password))
-            return BadRequest("First, last, email, and password are required");
+        if (registerDto == null)
+            return BadRequest("Registration data is required");
+
+        var (isValid, validationError) = registerDto.IsValid();
+        if (!isValid)
+            return BadRequest(validationError ?? "First, last, email, and password are required");
 
         var (success, user, accessToken, refreshToken, errorMessage) = await _authManager.RegisterAsync(
             registerDto.OrganizationId, registerDto.FirstName, registerDto.LastName, registerDto.Email, registerDto.Password);
@@ -47,8 +54,12 @@ public partial class AuthController
     [AllowAnonymous]
     public async Task<IActionResult> Refresh([FromBody] RefreshTokenDto refreshTokenDto)
     {
-        if (string.IsNullOrWhiteSpace(refreshTokenDto.RefreshToken))
+        if (refreshTokenDto == null)
             return BadRequest("Refresh token is required");
+
+        var (isValid, validationError) = refreshTokenDto.IsValid();
+        if (!isValid)
+            return BadRequest(validationError ?? "Refresh token is required");
 
         var (success, user, accessToken, refreshToken, errorMessage) = await _authManager.RefreshTokenAsync(refreshTokenDto.RefreshToken);
 
@@ -64,8 +75,12 @@ public partial class AuthController
     [AllowAnonymous]
     public async Task<IActionResult> Logout([FromBody] RefreshTokenDto refreshTokenDto)
     {
-        if (string.IsNullOrWhiteSpace(refreshTokenDto.RefreshToken))
+        if (refreshTokenDto == null)
             return BadRequest("Refresh token is required");
+
+        var (isValid, errorMessage) = refreshTokenDto.IsValid();
+        if (!isValid)
+            return BadRequest(errorMessage ?? "Refresh token is required");
 
         var success = await _authManager.LogoutAsync(refreshTokenDto.RefreshToken);
 

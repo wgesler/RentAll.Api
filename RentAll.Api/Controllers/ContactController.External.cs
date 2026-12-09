@@ -97,7 +97,7 @@ public partial class ContactController
         if (query == null)
             return BadRequest("Query parameters are required");
 
-        var (isValid, errorMessage) = query.Validate();
+        var (isValid, errorMessage) = query.IsValid();
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
 
@@ -125,7 +125,7 @@ public partial class ContactController
         if (query == null)
             return BadRequest("Query parameters are required");
 
-        var (isValid, errorMessage) = query.Validate();
+        var (isValid, errorMessage) = query.IsValid();
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
 
@@ -162,7 +162,7 @@ public partial class ContactController
         if (query == null)
             return BadRequest("Query parameters are required");
 
-        var (isValid, errorMessage) = query.Validate();
+        var (isValid, errorMessage) = query.IsValid();
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
 

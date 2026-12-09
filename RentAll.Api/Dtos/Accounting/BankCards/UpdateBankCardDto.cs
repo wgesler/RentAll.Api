@@ -8,10 +8,13 @@ public class UpdateBankCardDto
     public string CardNumber { get; set; } = string.Empty;
     public int? ChartOfAccountId { get; set; }
 
-    public (bool IsValid, string? ErrorMessage) IsValid()
+    public (bool IsValid, string? ErrorMessage) IsValid(int? routeBankCardId = null)
     {
         if (BankCardId <= 0)
             return (false, "BankCardId is required");
+
+        if (routeBankCardId.HasValue && BankCardId != routeBankCardId.Value)
+            return (false, "BankCardId does not match route");
 
         if (!Enum.IsDefined(typeof(CardType), CardTypeId))
             return (false, $"Invalid CardTypeId value: {CardTypeId}");

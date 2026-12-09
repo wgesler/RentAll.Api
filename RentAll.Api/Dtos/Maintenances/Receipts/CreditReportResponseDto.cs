@@ -8,6 +8,14 @@ public class CreditReportSplitDto
     public Guid? WorkOrderId { get; set; }
     public string? WorkOrderCode { get; set; }
     public int ReceiptTypeId { get; set; }
+
+    public (bool IsValid, string? ErrorMessage) IsValid()
+    {
+        if (!Enum.IsDefined(typeof(ReceiptType), ReceiptTypeId))
+            return (false, $"Invalid ReceiptTypeId value: {ReceiptTypeId}");
+
+        return (true, null);
+    }
 }
 
 public class CreditReportLineDto
@@ -33,6 +41,21 @@ public class CreditReportLineDto
     public string? BillCodes { get; set; }
     public bool IsUtility { get; set; }
     public List<CreditReportSplitDto> Splits { get; set; } = new();
+
+    public (bool IsValid, string? ErrorMessage) IsValid()
+    {
+        if (CardTypeId.HasValue && !Enum.IsDefined(typeof(CardType), CardTypeId.Value))
+            return (false, $"Invalid CardTypeId value: {CardTypeId.Value}");
+
+        foreach (var split in Splits ?? new List<CreditReportSplitDto>())
+        {
+            var (isValid, errorMessage) = split.IsValid();
+            if (!isValid)
+                return (false, errorMessage);
+        }
+
+        return (true, null);
+    }
 }
 
 public class CreditReportResponseDto

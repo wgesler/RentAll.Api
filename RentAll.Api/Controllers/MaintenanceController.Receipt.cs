@@ -136,9 +136,6 @@ public partial class MaintenanceController
 
         try
         {
-            if (ReceiptFileRules.IsWordDocument(dto.FileDetails!.FileName, dto.FileDetails.ContentType))
-                return BadRequest(ReceiptFileRules.ConvertWordToPdfMessage);
-
             var fileBytes = ReceiptDocumentExtractionHelper.GetFileBytes(dto.FileDetails!);
             var contentType = string.IsNullOrWhiteSpace(dto.FileDetails!.ContentType)
                 ? "application/octet-stream"

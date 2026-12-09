@@ -35,13 +35,7 @@ public partial class PropertyController
             PropertyCode = (query.PropertyCode ?? string.Empty).Trim()
         };
 
-        var (keysAreValid, keysError) = new ExternalPropertyKeyRequest
-        {
-            OrganizationId = keys.OrganizationId,
-            OfficeId = keys.OfficeId,
-            VendorId = keys.VendorId,
-            PropertyCode = keys.PropertyCode
-        }.ValidateRequiredKeys();
+        var (keysAreValid, keysError) = query.IsValid();
 
         if (!keysAreValid)
             return await CompleteExternalPropertyAttemptAsync(BadRequest(keysError ?? "Invalid request data"), attempt, keysError);

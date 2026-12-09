@@ -18,6 +18,10 @@ public partial class CommonController
         if (dto == null)
             return BadRequest("Feature flag data is required");
 
+        var (isValid, errorMessage) = dto.IsValid();
+        if (!isValid)
+            return BadRequest(errorMessage ?? "Invalid feature flag data");
+
         if (!IsSuperAdmin())
             return Unauthorized();
 

@@ -83,12 +83,9 @@ namespace RentAll.Api.Controllers
             if (dto == null)
                 return BadRequest("Bank card data is required");
 
-            var (isValid, errorMessage) = dto.IsValid();
+            var (isValid, errorMessage) = dto.IsValid(bankCardId);
             if (!isValid)
                 return BadRequest(errorMessage ?? "Invalid bank card data");
-
-            if (dto.BankCardId != bankCardId)
-                return BadRequest("BankCardId does not match route");
 
             try
             {
