@@ -15,7 +15,8 @@ public class UpdateReceiptDto
     public string BillNumber { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public decimal? ForeignAmount { get; set; }
-    public int CurrencyId { get; set; }
+    /// <summary>Required: every screen saves the whole bill, currency included (a missing currency is refused, never defaulted).</summary>
+    public int? CurrencyId { get; set; }
     public bool RefreshExchangeRate { get; set; }
     public string Description { get; set; } = string.Empty;
     public int? BankCardId { get; set; }
@@ -40,7 +41,10 @@ public class UpdateReceiptDto
         if (ReceiptId == Guid.Empty)
             return (false, "ReceiptId is required");
 
-        if (!Enum.IsDefined(typeof(Currency), CurrencyId))
+        if (!CurrencyId.HasValue)
+            return (false, "CurrencyId is required");
+
+        if (!Enum.IsDefined(typeof(Currency), CurrencyId.Value))
             return (false, $"Invalid Currency value: {CurrencyId}");
 
         if (OrganizationId == Guid.Empty)
@@ -92,7 +96,7 @@ public class UpdateReceiptDto
             BillNumber = BillNumber,
             Amount = Amount,
             ForeignAmount = ForeignAmount,
-            CurrencyId = CurrencyId,
+            CurrencyId = CurrencyId!.Value,
             Description = Description,
             BankCardId = BankCardId is > 0 ? BankCardId : null,
             VendorId = VendorId,

@@ -28,15 +28,41 @@ public partial class MaintenanceController
 
     // Edits to a converted bill or receipt are made in its own currency: USD is recalculated at the saved rate or (when asked)
     // today's rate. Once paid the rate can't change. A USD one switched to another currency is converted like a new one.
-    private async Task<IActionResult?> RecalculateReceiptCurrencyAsync(Receipt receipt, Receipt existing, bool refreshExchangeRate)
+    // An unpaid converted one can change currency: its amounts are taken as being in the new currency, at today's rate.
+    // (A bill counts as converted when it has a rate and a currency other than USD.)
+    private async Task<IActionResult?> RecalculateReceiptCurrencyAsync(Receipt receipt, Receipt existing, bool refreshExchangeRate, int? requestedCurrencyId)
     {
         var hasPayment = existing.PaidAmount != 0;
-        if (!existing.ExchangeRate.HasValue || existing.ExchangeRate.Value <= 0)
+        if (!existing.ExchangeRate.HasValue || existing.ExchangeRate.Value <= 0 || existing.CurrencyId == (int)Currency.Usd)
         {
             if (receipt.CurrencyId == (int)Currency.Usd)
                 return null;
             if (hasPayment)
                 return BadRequest("This bill has a payment applied, so its currency can't be changed.");
+            return await ConvertReceiptToUsdAsync(receipt);
+        }
+
+        if (requestedCurrencyId.HasValue && requestedCurrencyId.Value != existing.CurrencyId)
+        {
+            if (hasPayment)
+                return BadRequest("This bill has a payment applied, so its currency can't be changed.");
+            // A wrong currency: the amounts entered are in the new currency.
+            foreach (var split in receipt.Splits)
+            {
+                if (split.ForeignAmount.HasValue)
+                    split.Amount = split.ForeignAmount.Value;
+                split.ForeignAmount = null;
+            }
+            if (receipt.ForeignAmount.HasValue)
+                receipt.Amount = receipt.ForeignAmount.Value;
+            receipt.ForeignAmount = null;
+            receipt.CurrencyId = requestedCurrencyId.Value;
+            // Switched to USD: no conversion, and the save clears the bill's rate.
+            receipt.ExchangeRate = null;
+            receipt.ExchangeRateDate = null;
+            receipt.ExchangeRateRetrievedOn = null;
+            if (receipt.CurrencyId == (int)Currency.Usd)
+                return null;
             return await ConvertReceiptToUsdAsync(receipt);
         }
 

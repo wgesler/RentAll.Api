@@ -23,6 +23,8 @@ public class CreateInvoiceDto
     public decimal PaidAmount { get; set; }
     public string? Notes { get; set; }
     public bool IsActive { get; set; }
+    /// <summary>The amounts are USD (e.g. work orders, from bills): kept as sent, with the reservation-currency amounts worked out at the invoice's rate.</summary>
+    public bool AmountsInUsd { get; set; }
     public List<CreateLedgerLineDto> LedgerLines { get; set; } = new List<CreateLedgerLineDto>();
 
     public (bool IsValid, string? ErrorMessage) IsValid()

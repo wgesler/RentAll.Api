@@ -26,6 +26,8 @@ public class UpdateInvoiceDto
     public bool IsActive { get; set; }
     public List<UpdateLedgerLineDto> LedgerLines { get; set; } = new List<UpdateLedgerLineDto>();
     public bool RefreshExchangeRate { get; set; }
+    /// <summary>The amounts are USD (e.g. work orders, from bills): kept as sent, with the reservation-currency amounts worked out at the invoice's rate.</summary>
+    public bool AmountsInUsd { get; set; }
 
     public (bool IsValid, string? ErrorMessage) IsValid()
     {

@@ -142,7 +142,7 @@ namespace RentAll.Api.Controllers
             {
                 var invoice = dto.ToModel(CurrentUser);
                 invoice.OrganizationId = CurrentOrganizationId;
-                var conversionResult = await ConvertInvoiceToUsdAsync(invoice);
+                var conversionResult = await ConvertInvoiceToUsdAsync(invoice, dto.AmountsInUsd);
                 if (conversionResult != null)
                     return conversionResult;
 
@@ -162,7 +162,7 @@ namespace RentAll.Api.Controllers
             }
         }
 
-        private async Task<IActionResult?> ConvertInvoiceToUsdAsync(Invoice invoice)
+        private async Task<IActionResult?> ConvertInvoiceToUsdAsync(Invoice invoice, bool amountsInUsd = false)
         {
             invoice.CurrencyId = (int)Currency.Usd;
             if (!invoice.ReservationId.HasValue || invoice.ReservationId.Value == Guid.Empty)
@@ -184,6 +184,16 @@ namespace RentAll.Api.Controllers
                 return BadRequest($"Invoice was not saved. The {currencyCode} to USD exchange rate could not be retrieved: {ex.Message}");
             }
 
+            invoice.CurrencyId = (int)reservation.Currency;
+            invoice.ExchangeRate = quote.Rate;
+            invoice.ExchangeRateDate = quote.RateDate;
+            invoice.ExchangeRateRetrievedOn = quote.RetrievedOn;
+            if (amountsInUsd)
+            {
+                SetForeignAmountsFromUsd(invoice, quote.Rate);
+                return null;
+            }
+
             var originalLineTotal = invoice.LedgerLines.Sum(line => line.Amount);
             var totalMatchesLines = invoice.LedgerLines.Count > 0 && Math.Abs(originalLineTotal - invoice.TotalAmount) < 0.005m;
             foreach (var line in invoice.LedgerLines)
@@ -197,21 +207,32 @@ namespace RentAll.Api.Controllers
 
             invoice.TotalAmount = totalMatchesLines ? invoice.LedgerLines.Sum(line => line.Amount) : ConvertToUsd(invoice.TotalAmount, quote.Rate);
             invoice.PaidAmount = ConvertToUsd(invoice.PaidAmount, quote.Rate);
-            invoice.CurrencyId = (int)reservation.Currency;
-            invoice.ExchangeRate = quote.Rate;
-            invoice.ExchangeRateDate = quote.RateDate;
-            invoice.ExchangeRateRetrievedOn = quote.RetrievedOn;
             return null;
         }
 
         private static decimal ConvertToUsd(decimal amount, decimal exchangeRate) => Math.Round(amount * exchangeRate, 2, MidpointRounding.AwayFromZero);
 
+        /// <summary>USD amounts stay as sent; each line's reservation-currency amount is worked out at the rate.</summary>
+        private static void SetForeignAmountsFromUsd(Invoice invoice, decimal exchangeRate)
+        {
+            foreach (var line in invoice.LedgerLines)
+            {
+                line.ForeignAmount = Math.Round(line.Amount / exchangeRate, 2, MidpointRounding.AwayFromZero);
+                line.ForeignRate = line.Rate.HasValue ? Math.Round(line.Rate.Value / exchangeRate, 2, MidpointRounding.AwayFromZero) : null;
+            }
+        }
+
         // A converted invoice is edited in its own currency: USD is recalculated from each line's original amount, at the saved
         // rate or (when asked) today's rate. With a payment applied the rate can't change.
-        private async Task<IActionResult?> RecalculateConvertedInvoiceAsync(Invoice invoice, Invoice existingInvoice, bool refreshExchangeRate)
+        private async Task<IActionResult?> RecalculateConvertedInvoiceAsync(Invoice invoice, Invoice existingInvoice, bool refreshExchangeRate, bool amountsInUsd = false)
         {
             if (!existingInvoice.ExchangeRate.HasValue || existingInvoice.ExchangeRate.Value <= 0)
+            {
+                // A USD-amount invoice (work order) on a foreign reservation that was saved in USD: converted like a new one while unpaid.
+                if (amountsInUsd && existingInvoice.PaidAmount == 0)
+                    return await ConvertInvoiceToUsdAsync(invoice, true);
                 return null;
+            }
 
             var hasPayment = existingInvoice.PaidAmount != 0;
             if (hasPayment && refreshExchangeRate)
@@ -235,6 +256,13 @@ namespace RentAll.Api.Controllers
                 invoice.ExchangeRate = quote.Rate;
                 invoice.ExchangeRateDate = quote.RateDate;
                 invoice.ExchangeRateRetrievedOn = quote.RetrievedOn;
+            }
+
+            if (amountsInUsd)
+            {
+                SetForeignAmountsFromUsd(invoice, exchangeRate);
+                invoice.CurrencyId = existingInvoice.CurrencyId;
+                return null;
             }
 
             // Screens that don't send the original amounts keep them on lines whose USD amount is unchanged.
@@ -356,7 +384,7 @@ namespace RentAll.Api.Controllers
                     return postingStatusCheck;
 
                 var invoice = dto.ToModel(CurrentUser);
-                var conversionResult = await RecalculateConvertedInvoiceAsync(invoice, existingInvoice, dto.RefreshExchangeRate);
+                var conversionResult = await RecalculateConvertedInvoiceAsync(invoice, existingInvoice, dto.RefreshExchangeRate, dto.AmountsInUsd);
                 if (conversionResult != null)
                     return conversionResult;
 

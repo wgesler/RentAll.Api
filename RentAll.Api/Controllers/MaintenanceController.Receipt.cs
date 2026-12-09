@@ -329,7 +329,7 @@ public partial class MaintenanceController
             var receipt = dto.ToModel(CurrentUser);
             receipt.PaymentTypeId = existing.PaymentTypeId;
             receipt.CheckPrinted = existing.CheckPrinted;
-            var conversionResult = await RecalculateReceiptCurrencyAsync(receipt, existing, dto.RefreshExchangeRate);
+            var conversionResult = await RecalculateReceiptCurrencyAsync(receipt, existing, dto.RefreshExchangeRate, dto.CurrencyId);
             if (conversionResult != null)
                 return conversionResult;
             var receiptOffice = await _organizationRepository.GetOfficeByIdAsync(existing.OfficeId, existing.OrganizationId);

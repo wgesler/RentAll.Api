@@ -43,6 +43,8 @@ public static class ReceiptDraftPromotionMapper
             AccountingPeriod = draft.AccountingPeriod.Value,
             BillNumber = draft.BillNumber ?? string.Empty,
             Amount = draft.Amount,
+            // Drafts are scanned receipts: USD only.
+            CurrencyId = (int)Currency.Usd,
             Description = draft.Description.Trim(),
             BankCardId = hasCard ? draft.BankCardId : null,
             VendorId = hasCard ? null : draft.VendorId,
