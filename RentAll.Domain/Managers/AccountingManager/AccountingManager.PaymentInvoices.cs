@@ -1767,7 +1767,7 @@ public partial class AccountingManager
 
         var costCodeById = await LoadCostCodeByOfficeIdAsync(invoice.OrganizationId, invoice.OfficeId);
         var amountBefore = invoice.LedgerLines.Sum(line => line.Amount);
-        await TryAddCompanyMarkupOrReferralLedgerLineAsync(reservation, invoice.LedgerLines, costCodeById);
+        await ApplyInInvoiceCurrencyAsync(invoice, () => TryAddCompanyMarkupOrReferralLedgerLineAsync(reservation, invoice.LedgerLines, costCodeById));
         var delta = invoice.LedgerLines.Sum(line => line.Amount) - amountBefore;
         if (delta != 0)
             invoice.TotalAmount += delta;
@@ -2125,18 +2125,20 @@ public partial class AccountingManager
             return;
         }
 
-        var referralLines = BuildReferralSeparateInvoiceLedgerLines(reservation, rentLines, costCodeById);
+        var referralLines = BuildReferralSeparateInvoiceLedgerLines(reservation, ToInvoiceCurrencyLines(mainInvoice, rentLines), costCodeById);
         if (referralLines.Count == 0)
         {
             await TryDeleteReferralSeparateInvoiceForMainAsync(mainInvoice, currentUser);
             return;
         }
+        ConvertNewLinesToUsd(mainInvoice, referralLines);
 
         var existingCompanion = await FindReferralSeparateInvoiceForMainAsync(mainInvoice);
         if (existingCompanion != null)
         {
             existingCompanion.LedgerLines = referralLines;
             existingCompanion.TotalAmount = referralLines.Sum(line => line.Amount);
+            CopyInvoiceCurrency(mainInvoice, existingCompanion);
             existingCompanion.InvoiceDate = mainInvoice.InvoiceDate;
             existingCompanion.DueDate = mainInvoice.DueDate;
             existingCompanion.AccountingPeriod = mainInvoice.AccountingPeriod;
@@ -2148,6 +2150,7 @@ public partial class AccountingManager
 
         var invoiceCode = await ResolveNextReservationInvoiceCodeAsync(mainInvoice.OrganizationId, reservation);
         var companion = BuildReferralSeparateInvoiceFromMain(mainInvoice, reservation, referralLines, invoiceCode, currentUser);
+        CopyInvoiceCurrency(mainInvoice, companion);
         await CreateInvoiceAsync(companion, currentUser);
     }
 
@@ -2280,6 +2283,42 @@ public partial class AccountingManager
         return Task.CompletedTask;
     }
 
+    /// <summary>A converted invoice's referral bill is in the reservation's currency at the invoice's rate (a paid bill keeps its own rate).</summary>
+    private static void ApplyReferralBillCurrency(Receipt bill, Invoice mainInvoice, decimal nativeAmount)
+    {
+        if (mainInvoice.ExchangeRate is not > 0)
+        {
+            if (bill.ExchangeRate is not > 0)
+                return;
+            bill.CurrencyId = (int)Currency.Usd;
+            bill.ForeignAmount = null;
+            bill.ExchangeRate = null;
+            bill.ExchangeRateDate = null;
+            bill.ExchangeRateRetrievedOn = null;
+            foreach (var split in bill.Splits)
+                split.ForeignAmount = null;
+            return;
+        }
+
+        var keepBillRate = bill.PaidAmount != 0 && bill.ExchangeRate is > 0;
+        if (!keepBillRate)
+        {
+            bill.CurrencyId = mainInvoice.CurrencyId;
+            bill.ExchangeRate = mainInvoice.ExchangeRate;
+            bill.ExchangeRateDate = mainInvoice.ExchangeRateDate;
+            bill.ExchangeRateRetrievedOn = mainInvoice.ExchangeRateRetrievedOn;
+        }
+
+        var exchangeRate = bill.ExchangeRate!.Value;
+        bill.ForeignAmount = nativeAmount;
+        bill.Amount = ConvertToUsd(nativeAmount, exchangeRate);
+        foreach (var split in bill.Splits)
+        {
+            split.ForeignAmount = nativeAmount;
+            split.Amount = bill.Amount;
+        }
+    }
+
     private static string BuildReferralBillDescription(Reservation reservation)
     {
         var reservationCode = (reservation.ReservationCode ?? string.Empty).Trim();
@@ -2396,7 +2435,10 @@ public partial class AccountingManager
             return (false, false);
         }
 
-        var referralAmount = CalculateReferralBillAmountForRentLines(reservation, rentLines);
+        // Worked out in the reservation's currency; a converted invoice's bill is entered in that currency and converted at the invoice's rate.
+        var nativeReferralAmount = CalculateReferralBillAmountForRentLines(reservation, ToInvoiceCurrencyLines(mainInvoice, rentLines));
+        var isConvertedInvoice = mainInvoice.ExchangeRate is > 0;
+        var referralAmount = isConvertedInvoice ? ConvertToUsd(nativeReferralAmount, mainInvoice.ExchangeRate!.Value) : nativeReferralAmount;
         if (referralAmount <= 0)
         {
             await TryDeleteReferralBillForMainAsync(mainInvoice, reservation, currentUser);
@@ -2446,6 +2488,7 @@ public partial class AccountingManager
             existingBill.BillNumber = mainInvoice.InvoiceCode?.Trim() ?? string.Empty;
             existingBill.PropertyIds = ResolveReferralBillPropertyIds(mainInvoice, reservation);
             existingBill.Splits = splits;
+            ApplyReferralBillCurrency(existingBill, mainInvoice, nativeReferralAmount);
             existingBill.ModifiedBy = currentUser;
             await UpdateBillAsync(existingBill, currentUser);
             return (true, false);
@@ -2478,6 +2521,7 @@ public partial class AccountingManager
             CreatedBy = currentUser,
             ModifiedBy = currentUser
         };
+        ApplyReferralBillCurrency(bill, mainInvoice, nativeReferralAmount);
 
         await CreateReceiptAsync(bill, currentUser);
         return (true, vendorCreated);
