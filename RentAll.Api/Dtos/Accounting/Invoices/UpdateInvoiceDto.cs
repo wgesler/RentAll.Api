@@ -25,6 +25,7 @@ public class UpdateInvoiceDto
     public string? Notes { get; set; }
     public bool IsActive { get; set; }
     public List<UpdateLedgerLineDto> LedgerLines { get; set; } = new List<UpdateLedgerLineDto>();
+    public bool RefreshExchangeRate { get; set; }
 
     public (bool IsValid, string? ErrorMessage) IsValid()
     {

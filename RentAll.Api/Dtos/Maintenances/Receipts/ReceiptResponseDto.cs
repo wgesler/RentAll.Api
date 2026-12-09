@@ -15,12 +15,17 @@ public class ReceiptResponseDto
     public DateOnly AccountingPeriod { get; set; }
     public string? BillNumber { get; set; }
     public decimal Amount { get; set; }
+    public decimal? ForeignAmount { get; set; }
     public string Description { get; set; } = string.Empty;
     public int? BankCardId { get; set; }
     public string BankCardDisplayName { get; set; } = string.Empty;
     public Guid? VendorId { get; set; }
     public string? VendorName { get; set; }
     public decimal PaidAmount { get; set; }
+    public int CurrencyId { get; set; }
+    public decimal? ExchangeRate { get; set; }
+    public DateOnly? ExchangeRateDate { get; set; }
+    public DateTimeOffset? ExchangeRateRetrievedOn { get; set; }
     public DateOnly? PaidDate { get; set; }
     public string? PaymentDescription { get; set; }
     public List<ReceiptSplitDto> Splits { get; set; } = new List<ReceiptSplitDto>();
@@ -53,12 +58,17 @@ public class ReceiptResponseDto
         AccountingPeriod = receipt.AccountingPeriod;
         BillNumber = receipt.BillNumber;
         Amount = receipt.Amount;
+        ForeignAmount = receipt.ForeignAmount;
         Description = receipt.Description;
         BankCardId = receipt.BankCardId;
         BankCardDisplayName = receipt.BankCardDisplayName;
         VendorId = receipt.VendorId;
         VendorName = receipt.VendorName;
         PaidAmount = receipt.PaidAmount;
+        CurrencyId = receipt.CurrencyId;
+        ExchangeRate = receipt.ExchangeRate;
+        ExchangeRateDate = receipt.ExchangeRateDate;
+        ExchangeRateRetrievedOn = receipt.ExchangeRateRetrievedOn;
         PaidDate = receipt.PaidDate;
         PaymentDescription = receipt.PaymentDescription;
         Splits = (receipt.Splits ?? new List<ReceiptSplit>()).Select(split => new ReceiptSplitDto(split)).ToList();

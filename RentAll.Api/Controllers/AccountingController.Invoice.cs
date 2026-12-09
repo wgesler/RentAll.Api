@@ -206,6 +206,63 @@ namespace RentAll.Api.Controllers
 
         private static decimal ConvertToUsd(decimal amount, decimal exchangeRate) => Math.Round(amount * exchangeRate, 2, MidpointRounding.AwayFromZero);
 
+        // A converted invoice is edited in its own currency: USD is recalculated from each line's original amount, at the saved
+        // rate or (when asked) today's rate. With a payment applied the rate can't change.
+        private async Task<IActionResult?> RecalculateConvertedInvoiceAsync(Invoice invoice, Invoice existingInvoice, bool refreshExchangeRate)
+        {
+            if (!existingInvoice.ExchangeRate.HasValue || existingInvoice.ExchangeRate.Value <= 0)
+                return null;
+
+            var hasPayment = existingInvoice.PaidAmount != 0;
+            if (hasPayment && refreshExchangeRate)
+                return BadRequest("This invoice has a payment applied, so its exchange rate can't be changed.");
+
+            var exchangeRate = existingInvoice.ExchangeRate.Value;
+            if (refreshExchangeRate)
+            {
+                var currencyCode = ((Currency)existingInvoice.CurrencyId).ToString().ToUpperInvariant();
+                ExchangeRateQuote quote;
+                try
+                {
+                    quote = await _exchangeRateService.GetRateToUsdAsync(currencyCode);
+                }
+                catch (Exception ex)
+                {
+                    LogApplicationError(ex, "ExchangeRate", invoice.OfficeId);
+                    return BadRequest($"Invoice was not saved. The {currencyCode} to USD exchange rate could not be retrieved: {ex.Message}");
+                }
+                exchangeRate = quote.Rate;
+                invoice.ExchangeRate = quote.Rate;
+                invoice.ExchangeRateDate = quote.RateDate;
+                invoice.ExchangeRateRetrievedOn = quote.RetrievedOn;
+            }
+
+            // Screens that don't send the original amounts keep them on lines whose USD amount is unchanged.
+            var existingLinesById = existingInvoice.LedgerLines.Where(line => line.LedgerLineId != Guid.Empty).ToDictionary(line => line.LedgerLineId);
+            foreach (var line in invoice.LedgerLines.Where(line => !line.ForeignAmount.HasValue && existingLinesById.ContainsKey(line.LedgerLineId)))
+            {
+                var existingLine = existingLinesById[line.LedgerLineId];
+                if (existingLine.Amount == line.Amount)
+                {
+                    line.ForeignAmount = existingLine.ForeignAmount;
+                    line.ForeignRate = existingLine.ForeignRate;
+                }
+            }
+
+            var sentLineTotal = invoice.LedgerLines.Sum(line => line.Amount);
+            foreach (var line in invoice.LedgerLines)
+            {
+                if (line.ForeignAmount.HasValue)
+                    line.Amount = ConvertToUsd(line.ForeignAmount.Value, exchangeRate);
+                if (line.ForeignRate.HasValue)
+                    line.Rate = ConvertToUsd(line.ForeignRate.Value, exchangeRate);
+            }
+            var recalculatedLineTotal = invoice.LedgerLines.Sum(line => line.Amount);
+            invoice.TotalAmount += recalculatedLineTotal - sentLineTotal;
+            invoice.CurrencyId = existingInvoice.CurrencyId;
+            return null;
+        }
+
         [HttpPost("invoice/ledger-line/reservation")]
         public async Task<IActionResult> CreateLedgerLinesByReservationId([FromBody] CreateInvoiceMonthlyDataDto dto)
         {
@@ -299,6 +356,10 @@ namespace RentAll.Api.Controllers
                     return postingStatusCheck;
 
                 var invoice = dto.ToModel(CurrentUser);
+                var conversionResult = await RecalculateConvertedInvoiceAsync(invoice, existingInvoice, dto.RefreshExchangeRate);
+                if (conversionResult != null)
+                    return conversionResult;
+
                 var updatedInvoice = await _accountingManager.UpdateInvoiceAsync(invoice);
 
                 var response = new InvoiceResponseDto(updatedInvoice);

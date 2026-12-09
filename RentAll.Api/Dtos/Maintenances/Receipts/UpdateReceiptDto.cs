@@ -14,6 +14,9 @@ public class UpdateReceiptDto
     public DateOnly AccountingPeriod { get; set; }
     public string BillNumber { get; set; } = string.Empty;
     public decimal Amount { get; set; }
+    public decimal? ForeignAmount { get; set; }
+    public int CurrencyId { get; set; }
+    public bool RefreshExchangeRate { get; set; }
     public string Description { get; set; } = string.Empty;
     public int? BankCardId { get; set; }
     public Guid? VendorId { get; set; }
@@ -36,6 +39,9 @@ public class UpdateReceiptDto
     {
         if (ReceiptId == Guid.Empty)
             return (false, "ReceiptId is required");
+
+        if (!Enum.IsDefined(typeof(Currency), CurrencyId))
+            return (false, $"Invalid Currency value: {CurrencyId}");
 
         if (OrganizationId == Guid.Empty)
             return (false, "OrganizationId is required");
@@ -85,6 +91,8 @@ public class UpdateReceiptDto
             AccountingPeriod = AccountingPeriod,
             BillNumber = BillNumber,
             Amount = Amount,
+            ForeignAmount = ForeignAmount,
+            CurrencyId = CurrencyId,
             Description = Description,
             BankCardId = BankCardId is > 0 ? BankCardId : null,
             VendorId = VendorId,

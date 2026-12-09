@@ -7,6 +7,7 @@ public class ReceiptSplit
 {
     public int ReceiptSplitId { get; set; }
     public decimal Amount { get; set; }
+    public decimal? ForeignAmount { get; set; }
     public string? Description { get; set; }
     public string? WorkOrder { get; set; }
     public Guid? PropertyId { get; set; }

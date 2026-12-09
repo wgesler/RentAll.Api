@@ -8,10 +8,12 @@ public class UpdateLedgerLineDto
     public Guid? ReservationId { get; set; }
     public int CostCodeId { get; set; }
     public decimal Amount { get; set; }
+    public decimal? ForeignAmount { get; set; }
     public string Description { get; set; } = string.Empty;
     public decimal? Quantity { get; set; }
     public int? UnitId { get; set; }
     public decimal? Rate { get; set; }
+    public decimal? ForeignRate { get; set; }
     public DateOnly LedgerLineDate { get; set; }
     public Guid? PaymentId { get; set; }
 
@@ -48,6 +50,8 @@ public class UpdateLedgerLineDto
             Quantity = Quantity ?? 1,
             Unit = (LedgerLineUnit)(UnitId ?? 0),
             Rate = Rate,
+            ForeignAmount = ForeignAmount,
+            ForeignRate = ForeignRate,
             LedgerLineDate = LedgerLineDate,
             PaymentId = PaymentId,
             ModifiedBy = currentUser

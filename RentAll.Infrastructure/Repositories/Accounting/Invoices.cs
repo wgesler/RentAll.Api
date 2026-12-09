@@ -275,6 +275,9 @@ public partial class AccountingRepository
             PostingStatusId = invoice.PostingStatusId ?? 0,
             TotalAmount = invoice.TotalAmount,
             PaidAmount = invoice.PaidAmount,
+            ExchangeRate = invoice.ExchangeRate,
+            ExchangeRateDate = invoice.ExchangeRateDate,
+            ExchangeRateRetrievedOn = invoice.ExchangeRateRetrievedOn,
             Notes = invoice.Notes,
             IsActive = invoice.IsActive,
             ModifiedBy = invoice.ModifiedBy
@@ -323,10 +326,12 @@ public partial class AccountingRepository
                 ReservationId = existingLine.ReservationId,
                 CostCodeId = existingLine.CostCodeId,
                 Amount = existingLine.Amount,
+                ForeignAmount = existingLine.ForeignAmount,
                 Description = existingLine.Description,
                 Quantity = existingLine.Quantity,
                 UnitId = (int)existingLine.Unit,
                 Rate = existingLine.Rate,
+                ForeignRate = existingLine.ForeignRate,
                 LedgerLineDate = existingLine.LedgerLineDate,
                 PaymentId = existingLine.PaymentId,
                 ModifiedBy = invoice.ModifiedBy
@@ -347,10 +352,12 @@ public partial class AccountingRepository
                     ReservationId = line.ReservationId,
                     CostCodeId = line.CostCodeId,
                     Amount = line.Amount,
+                    ForeignAmount = line.ForeignAmount,
                     Description = line.Description,
                     Quantity = line.Quantity,
                     UnitId = (int)line.Unit,
                     Rate = line.Rate,
+                    ForeignRate = line.ForeignRate,
                     LedgerLineDate = line.LedgerLineDate,
                     CreatedBy = invoice.CreatedBy
                 }, transaction: transaction);
@@ -367,10 +374,12 @@ public partial class AccountingRepository
                     ReservationId = line.ReservationId,
                     CostCodeId = line.CostCodeId,
                     Amount = line.Amount,
+                    ForeignAmount = line.ForeignAmount,
                     Description = line.Description,
                     Quantity = line.Quantity,
                     UnitId = (int)line.Unit,
                     Rate = line.Rate,
+                    ForeignRate = line.ForeignRate,
                     LedgerLineDate = line.LedgerLineDate,
                     PaymentId = ResolvePaymentId(line.PaymentId, existingLine.PaymentId),
                     ModifiedBy = invoice.ModifiedBy

@@ -163,11 +163,16 @@ public partial class MaintenanceRepository : IMaintenanceRepository
             AccountingPeriod = e.AccountingPeriod,
             BillNumber = e.BillNumber,
             Amount = e.Amount,
+            ForeignAmount = e.ForeignAmount,
             Description = e.Description,
             BankCardId = e.BankCardId,
             VendorId = e.VendorId,
             VendorName = e.VendorName,
             PaidAmount = e.PaidAmount,
+            CurrencyId = e.CurrencyId,
+            ExchangeRate = e.ExchangeRate,
+            ExchangeRateDate = e.ExchangeRateDate,
+            ExchangeRateRetrievedOn = e.ExchangeRateRetrievedOn,
             PaidDate = e.PaidDate,
             PaymentDescription = e.PaymentDescription,
             Splits = splits,
@@ -236,6 +241,7 @@ public partial class MaintenanceRepository : IMaintenanceRepository
             {
                 ReceiptSplitId = split.ReceiptSplitId ?? 0,
                 Amount = split.Amount,
+                ForeignAmount = split.ForeignAmount,
                 Description = split.Description,
                 WorkOrder = split.WorkOrder,
                 PropertyId = split.PropertyId == Guid.Empty ? null : split.PropertyId,
@@ -257,6 +263,7 @@ public partial class MaintenanceRepository : IMaintenanceRepository
         {
             ReceiptSplitId = e.ReceiptSplitId,
             Amount = e.Amount,
+            ForeignAmount = e.ForeignAmount,
             Description = e.Description,
             ReceiptTypeId = e.ReceiptTypeId,
             PropertyId = e.PropertyId == Guid.Empty ? null : e.PropertyId,
@@ -275,6 +282,7 @@ public partial class MaintenanceRepository : IMaintenanceRepository
         {
             ReceiptSplitId = split.ReceiptSplitId > 0 ? split.ReceiptSplitId : null,
             Amount = split.Amount,
+            ForeignAmount = split.ForeignAmount,
             Description = split.Description,
             WorkOrder = split.WorkOrderCode ?? split.WorkOrder,
             PropertyId = split.PropertyId == Guid.Empty ? null : split.PropertyId,
@@ -309,6 +317,7 @@ public partial class MaintenanceRepository : IMaintenanceRepository
     {
         public int? ReceiptSplitId { get; set; }
         public decimal Amount { get; set; }
+        public decimal? ForeignAmount { get; set; }
         public string? Description { get; set; }
         public string? WorkOrder { get; set; }
         public Guid? PropertyId { get; set; }

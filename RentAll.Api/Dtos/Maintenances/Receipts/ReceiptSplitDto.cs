@@ -4,6 +4,7 @@ public class ReceiptSplitDto
 {
     public int? ReceiptSplitId { get; set; }
     public decimal Amount { get; set; }
+    public decimal? ForeignAmount { get; set; }
     public string? Description { get; set; }
     public string? WorkOrder { get; set; }
     public Guid? PropertyId { get; set; }
@@ -22,6 +23,7 @@ public class ReceiptSplitDto
     {
         ReceiptSplitId = split.ReceiptSplitId;
         Amount = split.Amount;
+        ForeignAmount = split.ForeignAmount;
         Description = split.Description;
         WorkOrder = split.WorkOrderCode ?? split.WorkOrder;
         PropertyId = split.PropertyId;
@@ -51,6 +53,7 @@ public class ReceiptSplitDto
         {
             ReceiptSplitId = ReceiptSplitId ?? 0,
             Amount = Amount,
+            ForeignAmount = ForeignAmount,
             Description = Description,
             WorkOrder = WorkOrder,
             PropertyId = PropertyId == Guid.Empty ? null : PropertyId,

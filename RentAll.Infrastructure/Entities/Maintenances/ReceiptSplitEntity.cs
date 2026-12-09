@@ -5,6 +5,7 @@ namespace RentAll.Infrastructure.Entities.Maintenances
         public int ReceiptSplitId { get; set; }
         public Guid ReceiptId { get; set; }
         public decimal Amount { get; set; }
+        public decimal? ForeignAmount { get; set; }
         public string? Description { get; set; }
         public int ReceiptTypeId { get; set; }
         public Guid? PropertyId { get; set; }
