@@ -57,7 +57,7 @@ public partial class MaintenanceController
         }
 
         // Screens that don't send the original amounts keep them where the USD amount is unchanged.
-        var existingSplitsById = existing.Splits.Where(split => split.ReceiptSplitId > 0).ToDictionary(split => split.ReceiptSplitId);
+        var existingSplitsById = existing.Splits.Where(split => split.ReceiptSplitId > 0).GroupBy(split => split.ReceiptSplitId).ToDictionary(group => group.Key, group => group.First());
         foreach (var split in receipt.Splits.Where(split => !split.ForeignAmount.HasValue && existingSplitsById.ContainsKey(split.ReceiptSplitId)))
         {
             var existingSplit = existingSplitsById[split.ReceiptSplitId];
