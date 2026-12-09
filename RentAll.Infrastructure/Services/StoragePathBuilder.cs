@@ -47,6 +47,16 @@ public static class StoragePathBuilder
         return string.IsNullOrWhiteSpace(trimmed) ? "global" : trimmed;
     }
 
+    // Key Vault secret names allow only letters, numbers and hyphens: the office folder name with spaces as hyphens.
+    // No "global" fallback: a blank office name has no secret.
+    public static string? OfficeKeyVaultName(string? officeName)
+    {
+        if (string.IsNullOrWhiteSpace(officeName))
+            return null;
+
+        return OfficeFolderName(officeName).Replace(' ', '-');
+    }
+
     public static string SanitizeSegment(string? value, string fallback, int maxLength)
     {
         if (string.IsNullOrWhiteSpace(value))

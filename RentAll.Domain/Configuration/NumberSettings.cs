@@ -14,8 +14,8 @@ public class NumberSettings
     public string? EIndex { get; set; }
 
     /// <summary>
-    /// Optional Key Vault secret names that override the per-organization ones (number-acct-code--{suffix},
-    /// number-token--{suffix}). Set only for local development; leave blank in production.
+    /// Optional Key Vault secret names that override the per-organization and office ones (number-acct-code--{suffix}--{office},
+    /// number-token--{suffix}--{office}). Set only for local development; leave blank in production.
     /// </summary>
     public string? AcctCodeSecretName { get; set; }
     public string? TokenSecretName { get; set; }

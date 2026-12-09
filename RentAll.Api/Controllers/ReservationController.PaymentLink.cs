@@ -379,7 +379,9 @@ public partial class ReservationController
         var credential = await _accountingRepository.GetNumberCredentialByOfficeIdAsync(organization.OrganizationId, officeId);
         if (credential == null || forceRefresh)
         {
-            var created = await _numberService.CreateSessionAsync(organization.GetNumberAcctCodeKeyVaultSecretName(), organization.GetNumberTokenKeyVaultSecretName(), cancellationToken);
+            var office = await _organizationRepository.GetOfficeByIdAsync(officeId, organization.OrganizationId);
+            var officeKeyVaultName = StoragePathBuilder.OfficeKeyVaultName(office?.Name);
+            var created = await _numberService.CreateSessionAsync(organization.GetNumberAcctCodeKeyVaultSecretName(officeKeyVaultName), organization.GetNumberTokenKeyVaultSecretName(officeKeyVaultName), cancellationToken);
             var fresh = new NumberCredential
             {
                 OrganizationId = organization.OrganizationId,

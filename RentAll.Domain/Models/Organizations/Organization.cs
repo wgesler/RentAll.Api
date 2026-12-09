@@ -49,10 +49,19 @@ public class Organization
 
     public string? GetSendGridKeyVaultSecretName() => GetKeyVaultSecretName("sendgrid-api-key--");
 
-    // Number credentials are per organization (number-acct-code--{suffix}); the Merchant ID is per office.
-    public string? GetNumberAcctCodeKeyVaultSecretName() => GetKeyVaultSecretName("number-acct-code--");
+    // Number credentials are per organization and office (number-acct-code--{suffix}--{StoragePathBuilder.OfficeKeyVaultName}); the Merchant ID is per office.
+    public string? GetNumberAcctCodeKeyVaultSecretName(string? officeKeyVaultName) => GetNumberKeyVaultSecretName("number-acct-code--", officeKeyVaultName);
 
-    public string? GetNumberTokenKeyVaultSecretName() => GetKeyVaultSecretName("number-token--");
+    public string? GetNumberTokenKeyVaultSecretName(string? officeKeyVaultName) => GetNumberKeyVaultSecretName("number-token--", officeKeyVaultName);
+
+    private string? GetNumberKeyVaultSecretName(string prefix, string? officeKeyVaultName)
+    {
+        var secretName = GetKeyVaultSecretName(prefix);
+        if (secretName == null || string.IsNullOrWhiteSpace(officeKeyVaultName))
+            return null;
+
+        return secretName + "--" + officeKeyVaultName;
+    }
 
     public string? GetExternalPropertyKeyVaultSecretName() => GetKeyVaultSecretName("external-property-api-key--");
 
