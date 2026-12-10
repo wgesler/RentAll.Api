@@ -1,9 +1,5 @@
 # Deposit
 
-The owner's deposit and working capital.
+Builds the owner's **direct deposit** authorization form, so owner payments can be paid by ACH to their bank. View, edit, print, email, download or send it with DocuSign, the same way as the Agreement.
 
-> **Screenshot to add:** Deposit tab.
-
-## Still to write
-
-- What the owner deposit is for.
+> **Screenshot to add:** The Deposit tab.

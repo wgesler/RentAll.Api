@@ -1,10 +1,7 @@
 # Invoices
 
-Invoices for this reservation, with their totals, paid and due amounts.
+The invoices for this reservation, with each one's period, dates, total, paid and due amounts. Open an invoice to see its lines or to print or email it.
 
-> **Screenshot to add:** Reservation Invoices tab.
+Invoices are created from the reservation's billing settings; see **Accounting → Invoices**.
 
-## Still to write
-
-- How invoices are generated for a reservation.
-- Tenant incidentals and charging a card on file.
+> **Screenshot to add:** The Invoices tab on a reservation.

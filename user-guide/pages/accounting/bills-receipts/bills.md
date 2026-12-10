@@ -1,9 +1,13 @@
 # Bills
 
-Vendor bills to be paid. **Apply Payments** pays them; **Bill Report** prints a summary.
+Receipts entered as bills: things you owe a vendor and pay later.
 
-> **Screenshot to add:** Bills screen.
+**Columns:** Code, Property, Work Order, Type, Receipt, Vendor, Period, Bill Date, Due Date, Amount, Paid, Due, Apply, IsUtility and IsActive. Tick **ShowPaid** to include paid bills.
 
-## Still to write
+- **Apply Payments:** pay the checked bills. This records a **Bill** payment.
+- **Bill Report:** a printable summary of bills.
+- **Match Receipts** and **Email** are also available here.
 
-- Paying bills and printing checks.
+Bills are entered like receipts (see Maintenance → Receipts), with a bill number and due date. Each split's type decides who is charged.
+
+> **Screenshot to add:** The bills list with Apply Payments.

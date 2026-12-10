@@ -1,5 +1,3 @@
 # Invoices
 
-Invoicing tenants and companies and recording what they pay.
-
-Pick a page from the menu.
+Billing tenants and companies, and recording and collecting what they pay: **Invoices**, **Payments**, the **Missing Invoice Report** and the **Pre-Billing Report**.

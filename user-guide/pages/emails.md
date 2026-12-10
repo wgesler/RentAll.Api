@@ -1,5 +1,5 @@
 # Emails
 
-Emails sent from RentAll and scheduled alerts. Pick a date range at the top.
+Every email RentAll has sent, and scheduled **alerts**. The **Start Date** and **End Date** at the top limit the lists.
 
-> **Screenshot to add:** Emails list.
+> **Screenshot to add:** Emails.

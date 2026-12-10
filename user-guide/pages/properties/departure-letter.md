@@ -1,5 +1,9 @@
 # Departure Letter
 
-Builds the departure letter for a reservation at this property. Choose the reservation, then **Print**, **Email** or **Save**.
+Builds the departure letter (checkout instructions) for a reservation at this property.
 
-> **Screenshot to add:** Departure Letter tab.
+1. Choose the **Reservation**.
+2. Tick **Branded** and **Include Departure Date** as needed.
+3. Edit and **Save**, or **Print** or **Email** it.
+
+> **Screenshot to add:** The Departure Letter tab.

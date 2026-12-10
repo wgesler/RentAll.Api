@@ -1,10 +1,9 @@
 # Departures
 
-Lists reservations departing soon so cleaning, inspection and the departure letter can be scheduled.
+Reservations whose **Departure** date falls between the first day of the current month and the last day of next month.
 
-> **Screenshot to add:** Departures tab.
+**Columns:** Property, Ref No, Reservation, Agent, Occupant, Contact, Company, Departure and Status, followed by any departure tracking columns from **Settings → Trackers**.
 
-## Still to write
+Under each reservation are its departure cleaning, carpet cleaning and inspection. Assign the person and date for each so the property is turned over for the next arrival.
 
-- Date range shown.
-- Departure checklist.
+> **Screenshot to add:** The Departures tab.

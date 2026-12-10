@@ -1,9 +1,7 @@
 # Transfer Reports
 
-Transfer breakdown: Date, Property, Reservation, Description, Escrow Deposits, Business, Owner Escrow, Sec Dep, SDW Escrow, Total, Out of Balance.
+How each transfer was split: **Date, Property, Reservation, Description, Escrow Deposits, Business, Owner Escrow, Sec Dep, SDW Escrow, Total** and **Out of Balance**.
 
-> **Screenshot to add:** Transfer Reports screen.
+**Out of Balance** is any difference between what was deposited and what was transferred out. It should be zero. If it isn't, check the payment's actual amounts and the transfer's splits.
 
-## Still to write
-
-- What Out of Balance means and how to fix it.
+> **Screenshot to add:** The Transfer Report.

@@ -1,5 +1,3 @@
 # Vendors
 
-Vendor bills and receipts, and the rent roll.
-
-Pick a page from the menu.
+What you owe and pay to vendors: **Bills**, **Receipts** and the **Rent Roll**.

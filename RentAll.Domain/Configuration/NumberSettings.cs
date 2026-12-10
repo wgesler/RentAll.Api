@@ -5,8 +5,8 @@ public class NumberSettings
     public string? KeyVaultUri { get; set; }
 
     /// <summary>
-    /// Number REST API base address, e.g. https://easypay1.com/APIcardProcNumber/v1.0.0/ (production) or
-    /// https://easypay5.com/APIcardProcNumber/v1.0.0/ (sandbox). Required: Number calls stop when it is blank.
+    /// Number REST API base address (same server for sandbox and production), e.g. https://easypay5.com/APIcardProcNumber/v1.0.0/.
+    /// Required: Number calls stop when it is blank.
     /// </summary>
     public string? ApiBaseUrl { get; set; }
     public string? PostUrl { get; set; }

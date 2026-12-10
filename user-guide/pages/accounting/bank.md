@@ -1,5 +1,3 @@
 # Bank
 
-Moving cash: payments are deposited into an escrow bank, then transferred to owner, security deposit and business accounts.
-
-Pick a page from the menu.
+Moving the cash: **Undeposited Funds → Deposits → Untransferred Funds → Transfers**, plus check printing, security deposits and reconciliation. See [Accounting](../accounting.md) for how the money moves.

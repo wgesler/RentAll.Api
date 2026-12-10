@@ -1,10 +1,29 @@
 # Maintenance
 
-Maintenance items (with last serviced date, interval in months and status), appliances (manufacturer, model, serial and decal) and utilities (provider and account) for the property.
+Three lists for the property, plus general **Notes**.
 
-> **Screenshot to add:** Maintenance tab.
+## Maintenance items
 
-## Still to write
+Things that need servicing on a schedule: **Name**, **Last Serviced**, **Months** between services, **Status** and **Notes**.
 
-- How due dates are calculated.
-- Appliance decals.
+The next due date is **Last Serviced + Months**. The status is:
+
+| Status | Meaning |
+|--------|---------|
+| Red | The due date has passed. |
+| Yellow | Due within the next month. |
+| Green | Due later than a month from now. |
+
+Red and yellow items appear on the Dashboard's **Maintenance** tab and are counted in its title bar tile (tick **Include Green** there to see green ones too). After servicing an item, update **Last Serviced**.
+
+## Appliances
+
+Appliance Name, Manufacturer, Model No., Serial No. and a **Decal** photo of the appliance's label.
+
+## Utilities
+
+Utility Name, Phone, Account Name, Account Number and Notes for each utility at the property.
+
+Click **Add** to add a row and **Save** to keep changes.
+
+> **Screenshot to add:** The Maintenance tab with red, yellow and green items.

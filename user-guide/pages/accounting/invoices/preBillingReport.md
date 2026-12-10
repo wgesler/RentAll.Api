@@ -1,9 +1,9 @@
 # Pre-Billing Report
 
-Invoices that will be created for the next period, so you can check them before billing.
+The invoices that will be needed for a chosen **billing month**, so you can check them and create them in advance.
 
-> **Screenshot to add:** Pre-Billing Report screen.
+**Columns:** Reservation, Invoice, Property, Recipient, Period, Invoice Date and Total; expand a row to see its lines. Check the rows you want and create them together. If nothing needs billing, the report says so.
 
-## Still to write
+Note: like the Missing Invoice Report, this creates the reservation invoice only, not a separate tenant invoice.
 
-- When to run it.
+> **Screenshot to add:** The Pre-Billing Report.

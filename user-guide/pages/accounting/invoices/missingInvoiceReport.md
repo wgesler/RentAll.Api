@@ -1,9 +1,11 @@
 # Missing Invoice Report
 
-Reservations that should have an invoice but do not. Tick **Ignore** for ones that do not need one.
+Reservations with a billing month, **through the current month**, that has no invoice yet. Each row shows the invoice RentAll would create, with its lines.
 
-> **Screenshot to add:** Missing Invoice Report screen.
+- **Create** an invoice for one row, or check several rows and create them together.
+- Tick **Ignore** for a reservation month that should not be invoiced, so it stops appearing.
+- Click the reservation to open it.
 
-## Still to write
+Note: this report creates the reservation invoice only; it doesn't create a separate tenant invoice.
 
-- How the report decides an invoice is missing.
+> **Screenshot to add:** The Missing Invoice Report with one row expanded.

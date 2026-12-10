@@ -15,7 +15,7 @@ namespace RentAll.Infrastructure.Services;
 
 public class NumberService : INumberService
 {
-    // Number API routes, under NumberSettings:ApiBaseUrl (easypay5 = sandbox, easypay1 = production).
+    // Number API routes, under NumberSettings:ApiBaseUrl.
     private string AuthenticateUrl => NumberApiUrl("Authenticate");
     private string PayFormInitUrl => NumberApiUrl("CardSale/InitForm");
     private string ConsentDetailUrl => NumberApiUrl("Query/ConsentAnnual_FullDetail");

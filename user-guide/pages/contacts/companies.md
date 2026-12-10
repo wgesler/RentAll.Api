@@ -1,9 +1,10 @@
 # Companies
 
-Companies that book or pay for stays, with payment terms and invoice settings.
+Companies that book or pay for stays.
 
-> **Screenshot to add:** A company contact.
+- **Payment Terms:** Due on Receipt, Net 10, Net 15, Net 30 or Net 60 (sets invoice due dates).
+- **Invoice Method:** how invoices reach the company.
+- **Charge Grouping:** how **Process Payment** groups this company's card or ACH charges: one charge per **Invoice**, per **Reservation**, or per **Client**.
+- **Include Terms on Invoice Lines** prints the terms on each invoice line.
 
-## Still to write
-
-- Invoice Method and Charge Grouping.
+> **Screenshot to add:** A company contact with its invoice settings.

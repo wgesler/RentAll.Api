@@ -4,10 +4,10 @@ roles: [Admin, OfficeAdmin]
 
 # Information
 
-Lease terms for this reservation: rental payment, security deposit, partial month, holdover, cancellation, checkout, parking, pets, smoking and the other clauses that fill the lease.
+The wording of each lease clause for this reservation. Only admins and office admins see this tab.
 
-> **Screenshot to add:** Reservation Information tab.
+Clauses: Rental Payment, Security Deposit, Partial Month, Departure Notification, Holdover, Departure Service Fee, Cancellation Policy, Checkout Procedure, Rules and Regulations, Key Pick Up / Drop Off, Parking, Occupying Tenants, Property Use, Utility Allowance, Maid Service, Pets, Smoking, Emergencies, Homeowners Association, Indemnification, Default Clause, Attorney Collection Fees, Reserved Rights and Miscellaneous.
 
-## Still to write
+Edit the text and click **Save**. The Lease tab uses this text when it builds the lease.
 
-- Where the default text for each clause comes from.
+> **Screenshot to add:** The Information tab.

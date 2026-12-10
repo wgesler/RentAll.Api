@@ -1,5 +1,5 @@
 # Utilities & Bills
 
-Utility and other bills charged to owners.
+Bills and receipts with **Owner** splits, charged to owners. Utility bills (**IsUtility**) are labelled as utilities on the owner statement.
 
-> **Screenshot to add:** Utilities & Bills screen.
+> **Screenshot to add:** Owner utilities and bills.

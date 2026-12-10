@@ -12,7 +12,7 @@ The in-app User Guide (click the RentAll logo). Signed-in users only; it is not 
 
   The API checks the page and each parent page (`accounting.md`, `accounting/bank.md` ...). SuperAdmin reads everything. A page with no `roles` is open to every signed-in user.
 - Pictures: put them in an `images` folder next to the page and link them relatively, e.g. `![Deposits list](images/deposits-list.png)`. The API embeds them when it serves the page. Pages mark where a picture is still needed with `> **Screenshot to add:** ...`.
-- Each page ends with `## Still to write` listing what is missing. Remove items as they are written.
+- Pages were written from the code. When behaviour changes, update the page in the same change.
 
 Preview locally:
 

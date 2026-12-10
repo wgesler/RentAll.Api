@@ -4,6 +4,4 @@ roles: [Admin]
 
 # Owners
 
-What owners earned and what they are paid.
-
-Pick a page from the menu.
+What owners earned, what was spent on their properties, and paying them. Admins only.

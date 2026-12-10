@@ -1,5 +1,7 @@
 # Untransferred Funds
 
-Deposits not yet transferred out of escrow.
+Deposits still sitting in the escrow bank account that haven't been transferred out yet.
 
-> **Screenshot to add:** Untransferred Funds screen.
+Check the deposits to move and click **Make Transfer**. RentAll splits each deposit by the payment's actual amounts: owner escrow, security deposit, SDW escrow, and business (whatever is left).
+
+> **Screenshot to add:** Untransferred Funds with Make Transfer.

@@ -1,9 +1,13 @@
 # Documents
 
-Files stored against properties and reservations (leases, letters, invoices, uploads). **Columns:** Property, Document Type, Reservation, File Name, Created. **Add** uploads a file.
+Every file stored in RentAll, for a property or reservation.
 
-> **Screenshot to add:** Documents list.
+**Columns:** Property, Document Type, Reservation, File Name and Created. Filter by **Property Code** and dates. **Add** uploads a file; open a document to view, replace or delete it.
 
-## Still to write
+## Document types
 
-- Document types.
+Most documents are saved automatically when you click **Document** on a screen that builds one:
+
+Property Letter, Reservation Lease, Invoice, Attachment, Inspection, Work Order, Owner Agreement, Quote, Owner Statement, Profit & Loss, Balance Sheet, AR Aging, AP Aging, Owner AP Aging, Reconcile Account Summary, Reconcile Account Detail, Security Deposit Report, Escrow, Owner Document and Other.
+
+> **Screenshot to add:** The Documents list.

@@ -1,5 +1,9 @@
 # General
 
-Other enquiries that are not rental or owner leads: name, contact details, message and notes.
+Enquiries that are not about renting or listing a property.
 
-> **Screenshot to add:** General leads list.
+**List columns:** Name, Email, Phone, Modified On, Status, Message and IsActive.
+
+Each lead has a status, name, email, phone, the person's **Message** and your **Notes**.
+
+> **Screenshot to add:** The General list.
