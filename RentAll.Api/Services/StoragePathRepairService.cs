@@ -1,32 +1,26 @@
 using RentAll.Api.Dtos.Admin;
-using RentAll.Domain.Constants;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Models.Common;
 using RentAll.Infrastructure.Services;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 
 namespace RentAll.Api.Services;
 
 public class StoragePathRepairService
 {
     private const int ErrorLimit = 25;
-    private static readonly Regex GuidePathRegex = new("data-rentall-guide-path=\"(?<path>[^\"]+)\"", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private readonly IAdminStorageRepository _adminStorageRepository;
-    private readonly IOrganizationRepository _organizationRepository;
     private readonly IFileService _fileService;
     private readonly ILogger<StoragePathRepairService> _logger;
 
     public StoragePathRepairService(
         IAdminStorageRepository adminStorageRepository,
-        IOrganizationRepository organizationRepository,
         IFileService fileService,
         ILogger<StoragePathRepairService> logger)
     {
         _adminStorageRepository = adminStorageRepository;
-        _organizationRepository = organizationRepository;
         _fileService = fileService;
         _logger = logger;
     }
@@ -245,45 +239,6 @@ public class StoragePathRepairService
         }
         rows = await _adminStorageRepository.GetApplianceDecalsAsync();
         await ReattachEmptyImagesAsync(result, report, rows.Where(row => string.IsNullOrWhiteSpace(row.DecalPath)).Select(row => new EmptyImageSlot("appliance " + row.ApplianceId, row.OrganizationId, row.OfficeName, "appliancedecal", row.PropertyCode, 2500, path => _adminStorageRepository.UpdateApplianceDecalPathAsync(row.ApplianceId, path))).ToList(), rows.Select(row => row.DecalPath));
-        return result;
-    }
-
-    public async Task<StorageRepairResultDto> RepairUserGuideImagesAsync(Guid modifiedBy, Func<StorageRepairEventDto, Task>? report = null)
-    {
-        var result = new StorageRepairResultDto();
-        var guide = await _organizationRepository.GetUserGuideAsync();
-        if (guide?.Sections == null || guide.Sections.Count == 0)
-        {
-            await ReportAsync(report, "start", "", "", "", 0);
-            return result;
-        }
-
-        var sections = new Dictionary<string, string>(guide.Sections, StringComparer.OrdinalIgnoreCase);
-        var paths = CollectGuidePaths(sections.Values);
-        await ReportAsync(report, "start", "", "", "", paths.Count);
-        foreach (var path in paths)
-        {
-            await MoveOneAsync(result, "user guide image", SystemConstants.SystemOrganizationId, null, "userguide", null, path, 2048, ImageType.UserGuide, report, async newPath =>
-            {
-                var snapshot = new Dictionary<string, string>(sections, StringComparer.OrdinalIgnoreCase);
-                try
-                {
-                    foreach (var key in sections.Keys.ToList())
-                        sections[key] = newPath == null ? RemoveGuideImage(sections[key], path) : sections[key].Replace(path, newPath, StringComparison.Ordinal);
-                    guide.Sections = sections;
-                    await _organizationRepository.UpsertUserGuideAsync(guide, modifiedBy);
-                    return 1;
-                }
-                catch
-                {
-                    foreach (var pair in snapshot)
-                        sections[pair.Key] = pair.Value;
-                    guide.Sections = sections;
-                    throw;
-                }
-            });
-        }
-
         return result;
     }
 
@@ -523,14 +478,6 @@ public class StoragePathRepairService
         }
     }
 
-    private static string RemoveGuideImage(string html, string path)
-    {
-        if (string.IsNullOrEmpty(html) || string.IsNullOrEmpty(path))
-            return html;
-
-        return Regex.Replace(html, "<img\\b[^>]*" + Regex.Escape(path) + "[^>]*>", "", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    }
-
     private static string FileNameOf(string? path)
     {
         if (string.IsNullOrWhiteSpace(path))
@@ -552,23 +499,5 @@ public class StoragePathRepairService
         result.Failed++;
         if (result.Errors.Count < ErrorLimit)
             result.Errors.Add(message);
-    }
-
-    private static List<string> CollectGuidePaths(IEnumerable<string> htmlSections)
-    {
-        var paths = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var html in htmlSections)
-        {
-            if (string.IsNullOrWhiteSpace(html))
-                continue;
-
-            foreach (Match match in GuidePathRegex.Matches(html))
-            {
-                var path = match.Groups["path"].Value;
-                if (!string.IsNullOrWhiteSpace(path))
-                    paths.Add(path);
-            }
-        }
-        return paths.ToList();
     }
 }

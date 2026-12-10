@@ -51,10 +51,6 @@ public class AdminController : BaseController
     public Task RepairStateForms(CancellationToken cancellationToken)
         => RepairStreamAsync(report => _storagePathRepairService.RepairStateFormsAsync(report), cancellationToken);
 
-    [HttpPost("user-guide")]
-    public Task RepairUserGuideImages(CancellationToken cancellationToken)
-        => RepairStreamAsync(report => _storagePathRepairService.RepairUserGuideImagesAsync(CurrentUser, report), cancellationToken);
-
     [HttpPost("receipts")]
     public Task RepairReceiptImages(CancellationToken cancellationToken)
         => RepairStreamAsync(report => _storagePathRepairService.RepairReceiptImagesAsync(report), cancellationToken);

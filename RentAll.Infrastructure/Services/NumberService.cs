@@ -15,17 +15,16 @@ namespace RentAll.Infrastructure.Services;
 
 public class NumberService : INumberService
 {
-    // Number API routes.
-    private const string NumberApiBaseUrl = "https://easypay5.com/APIcardProcNumber/v1.0.0/";
-    private const string AuthenticateUrl = NumberApiBaseUrl + "Authenticate";
-    private const string PayFormInitUrl = NumberApiBaseUrl + "CardSale/InitForm";
-    private const string ConsentDetailUrl = NumberApiBaseUrl + "Query/ConsentAnnual_FullDetail";
-    private const string ChargeStoredCardUrl = NumberApiBaseUrl + "ConsentAnnual/ChargeStoredCard";
-    private const string AchComboUrl = NumberApiBaseUrl + "ACH/Combo";
-    private const string AchProcPaymentUrl = NumberApiBaseUrl + "ACH/ProcPayment";
-    private const string CardTransactionQueryUrl = NumberApiBaseUrl + "Query/Transaction";
-    private const string AchTransactionQueryUrl = NumberApiBaseUrl + "Query/ACHTransaction";
-    private const string BatchLogQueryUrl = NumberApiBaseUrl + "Query/BatchLog";
+    // Number API routes, under NumberSettings:ApiBaseUrl (easypay5 = sandbox, easypay1 = production).
+    private string AuthenticateUrl => NumberApiUrl("Authenticate");
+    private string PayFormInitUrl => NumberApiUrl("CardSale/InitForm");
+    private string ConsentDetailUrl => NumberApiUrl("Query/ConsentAnnual_FullDetail");
+    private string ChargeStoredCardUrl => NumberApiUrl("ConsentAnnual/ChargeStoredCard");
+    private string AchComboUrl => NumberApiUrl("ACH/Combo");
+    private string AchProcPaymentUrl => NumberApiUrl("ACH/ProcPayment");
+    private string CardTransactionQueryUrl => NumberApiUrl("Query/Transaction");
+    private string AchTransactionQueryUrl => NumberApiUrl("Query/ACHTransaction");
+    private string BatchLogQueryUrl => NumberApiUrl("Query/BatchLog");
 
     // Form types: PF is the standard PayForm; PFS is the custom PayForm that Number says creates a consent (saved card).
     private const string PayFormType = "PF";
@@ -42,6 +41,14 @@ public class NumberService : INumberService
         _settings = settings?.Value ?? throw new ArgumentNullException(nameof(settings));
         _httpClientFactory = httpClientFactory;
         _logger = logger;
+    }
+
+    // No default host: a blank ApiBaseUrl stops every Number call.
+    private string NumberApiUrl(string route)
+    {
+        if (string.IsNullOrWhiteSpace(_settings.ApiBaseUrl))
+            throw new InvalidOperationException("NumberSettings:ApiBaseUrl is not set.");
+        return _settings.ApiBaseUrl.TrimEnd('/') + "/" + route;
     }
 
     public async Task<NumberSession> CreateSessionAsync(string? acctCodeSecretName, string? tokenSecretName, CancellationToken cancellationToken = default)

@@ -224,6 +224,8 @@ public class NumberSandboxTests(ITestOutputHelper output)
                 NumberSettings = new NumberSettings
                 {
                     KeyVaultUri = Setting("KeyVaultUri"),
+                    // Always the sandbox host, whatever the app is pointed at.
+                    ApiBaseUrl = "https://easypay5.com/APIcardProcNumber/v1.0.0/",
                     EIndex = Setting("EIndex"),
                     PostUrl = Setting("PostUrl"),
                     RedirectUrl = Setting("RedirectUrl"),

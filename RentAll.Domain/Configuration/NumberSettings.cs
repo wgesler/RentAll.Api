@@ -3,6 +3,12 @@ namespace RentAll.Domain.Configuration;
 public class NumberSettings
 {
     public string? KeyVaultUri { get; set; }
+
+    /// <summary>
+    /// Number REST API base address, e.g. https://easypay1.com/APIcardProcNumber/v1.0.0/ (production) or
+    /// https://easypay5.com/APIcardProcNumber/v1.0.0/ (sandbox). Required: Number calls stop when it is blank.
+    /// </summary>
+    public string? ApiBaseUrl { get; set; }
     public string? PostUrl { get; set; }
     public string? RedirectUrl { get; set; }
 

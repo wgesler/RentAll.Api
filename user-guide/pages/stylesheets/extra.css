@@ -1,0 +1,10 @@
+:root {
+  --md-primary-fg-color: #1F4E79;
+  --md-primary-fg-color--light: #2E6AA3;
+  --md-primary-fg-color--dark: #163A5A;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: #1F4E79;
+  color: #FFFFFF;
+}

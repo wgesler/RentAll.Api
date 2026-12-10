@@ -1,0 +1,153 @@
+# RentAll User Guide (shown in the app behind login, from the RentAll logo).
+# The API serves each page from pages/; the app's menu decides which pages a user sees.
+# Preview while editing: pip install -r requirements.txt && mkdocs serve   (http://127.0.0.1:8000)
+site_name: RentAll User Guide
+docs_dir: pages
+site_dir: site
+
+theme:
+  name: material
+  palette:
+    primary: custom
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - toc.follow
+    - toc.integrate
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+nav:
+- Welcome: welcome.md
+- Dashboard:
+  - Overview: dashboard.md
+  - Arrivals: dashboard/arrivals.md
+  - Departures: dashboard/departures.md
+  - Online: dashboard/online.md
+  - Offline: dashboard/offline.md
+  - Occupied: dashboard/occupied.md
+  - Vacant: dashboard/vacant.md
+  - Maid Service: dashboard/maid-service.md
+  - Schedules: dashboard/schedules.md
+  - Commissions: dashboard/commissions.md
+- Leads:
+  - Overview: leads.md
+  - Rental: leads/rental.md
+  - Owner: leads/owner.md
+  - General: leads/general.md
+  - Reports: leads/reports.md
+- Boards: boards.md
+- Reservations:
+  - Overview: reservations.md
+  - Reservation: reservations/reservation.md
+  - Information: reservations/information.md
+  - Lease: reservations/lease.md
+  - Invoices: reservations/invoices.md
+- Properties:
+  - Overview: properties.md
+  - Property: properties/property.md
+  - Information: properties/information.md
+  - Welcome Letter: properties/welcome-letter.md
+  - Departure Letter: properties/departure-letter.md
+  - Listing: properties/listing.md
+  - History: properties/history.md
+- Tickets:
+  - Overview: tickets.md
+  - My Tickets: tickets/my-tickets.md
+  - Others: tickets/others.md
+  - Closed: tickets/closed.md
+- Maintenance:
+  - Overview: maintenance.md
+  - Inspection: maintenance/inspection.md
+  - Maintenance: maintenance/maintenance.md
+  - Receipts: maintenance/receipts.md
+  - Work Orders: maintenance/work-orders.md
+- Accounting:
+  - Overview: accounting.md
+  - Invoices:
+    - Overview: accounting/invoices.md
+    - Invoices: accounting/invoices/invoices.md
+    - Payments: accounting/invoices/payments.md
+    - Missing Invoice Report: accounting/invoices/missingInvoiceReport.md
+    - Pre-Billing Report: accounting/invoices/preBillingReport.md
+  - Vendors:
+    - Overview: accounting/bills-receipts.md
+    - Bills: accounting/bills-receipts/bills.md
+    - Receipts: accounting/bills-receipts/receipts.md
+    - Rent Roll: accounting/bills-receipts/rentRoll.md
+  - Bank:
+    - Overview: accounting/bank.md
+    - Undeposited Funds: accounting/bank/undepositedFunds.md
+    - Deposits: accounting/bank/deposits.md
+    - Untransferred Funds: accounting/bank/untransferredFunds.md
+    - Transfers: accounting/bank/transfers.md
+    - Transfer Reports: accounting/bank/transferReport.md
+    - Print Checks: accounting/bank/printChecks.md
+    - Security Deposits: accounting/bank/securityDeposits.md
+    - Reconcile: accounting/bank/reconcile.md
+  - Owners:
+    - Overview: accounting/owners.md
+    - Work Orders: accounting/owners/workOrders.md
+    - Utilities & Bills: accounting/owners/utilities.md
+    - Accrual & Cash: accounting/owners/statements.md
+    - AP Aging: accounting/owners/apAging.md
+    - Escrow (E2): accounting/owners/escrow.md
+    - Owner Statements: accounting/owners/ownerStatements.md
+  - Reports:
+    - Overview: accounting/reports.md
+    - Profit & Loss: accounting/reports/profitLoss.md
+    - Balance Sheet: accounting/reports/balanceSheet.md
+    - AR Aging: accounting/reports/arAging.md
+    - AP Aging: accounting/reports/apAging.md
+    - Reconcile: accounting/reports/reconcileAccountSummary.md
+  - General Ledger:
+    - Overview: accounting/general-ledger.md
+    - General Ledger: accounting/general-ledger/ledger.md
+    - Journal Entry Recap: accounting/general-ledger/recap.md
+- Owners:
+  - Overview: owner.md
+  - Owners: owner/owners.md
+  - Properties: owner/properties.md
+  - Information: owner/information.md
+  - Agreement: owner/agreement.md
+  - Deposit: owner/deposit.md
+- Emails:
+  - Overview: emails.md
+  - Emails: emails/emails.md
+  - Alerts: emails/alerts.md
+- Documents: documents.md
+- Contacts:
+  - Overview: contacts.md
+  - Tenants: contacts/tenants.md
+  - Companies: contacts/companies.md
+  - Owners: contacts/owners.md
+  - Vendors: contacts/vendors.md
+- Users:
+  - Overview: users.md
+  - User Management: users/user-management.md
+  - Features & Permissions: users/features-permissions.md
+  - User Roles: users/user-roles.md
+  - Special User Types: users/special-user-types.md
+- Settings: settings.md
+- Logs:
+  - Overview: logs.md
+  - Application Log: logs/application-log.md
+  - Accounting Log: logs/accounting-log.md
+  - Accounting Error: logs/accounting-error.md
+  - Database Error: logs/database-error.md
+  - General Error: logs/general-error.md
+- Organizations: organizations.md
+- Billing: billing.md
+- Admin: admin.md
