@@ -12,6 +12,8 @@ public class AccountingErrorLogEntity
     public DateOnly? AccountingPeriod { get; set; }
     public decimal? Amount { get; set; }
     public string Message { get; set; } = string.Empty;
+    public string? Request { get; set; }
+    public string? Response { get; set; }
     public DateTimeOffset CreatedOn { get; set; }
     public Guid CreatedBy { get; set; }
 }

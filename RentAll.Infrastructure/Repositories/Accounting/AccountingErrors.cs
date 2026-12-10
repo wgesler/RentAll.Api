@@ -29,6 +29,8 @@ public partial class AccountingRepository
             AccountingPeriod = error.AccountingPeriod,
             Amount = error.Amount,
             Message = error.Message,
+            Request = error.Request,
+            Response = error.Response,
             CreatedBy = error.CreatedBy
         });
     }

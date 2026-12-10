@@ -1,7 +1,11 @@
-# RentAll User Guide (shown in the app behind login, from the RentAll logo).
-# The API serves each page from pages/; the app's menu decides which pages a user sees.
+# RentAll User Guide.
+# In the app: the API serves each page from pages/ (behind login, filtered by role).
+# Public site: https://docs.rentallexchange.com/guide/ , built by .github/workflows/deploy-docs.yml.
+# The public site leaves out the pages listed under exclude_docs (logs and super-admin pages).
 # Preview while editing: pip install -r requirements.txt && mkdocs serve   (http://127.0.0.1:8000)
 site_name: RentAll User Guide
+site_url: https://docs.rentallexchange.com/guide/
+site_description: How to use RentAll.
 docs_dir: pages
 site_dir: site
 
@@ -19,8 +23,24 @@ theme:
 extra_css:
   - stylesheets/extra.css
 
+exclude_docs: |
+  logs.md
+  logs/
+  organizations.md
+  billing.md
+  admin.md
+
+# Search, plus one PDF of the whole guide, rebuilt on each deploy.
+# The PDF is only built when ENABLE_PDF_EXPORT is set (the deploy workflow sets it), so `mkdocs serve` stays fast.
 plugins:
   - search
+  - to-pdf:
+      enabled_if_env: ENABLE_PDF_EXPORT
+      output_path: pdf/RentAll-User-Guide.pdf
+      cover_title: RentAll
+      cover_subtitle: User Guide
+      toc_title: Contents
+      toc_level: 2
 
 markdown_extensions:
   - tables
@@ -141,13 +161,5 @@ nav:
   - User Roles: users/user-roles.md
   - Special User Types: users/special-user-types.md
 - Settings: settings.md
-- Logs:
-  - Overview: logs.md
-  - Application Log: logs/application-log.md
-  - Accounting Log: logs/accounting-log.md
-  - Accounting Error: logs/accounting-error.md
-  - Database Error: logs/database-error.md
-  - General Error: logs/general-error.md
-- Organizations: organizations.md
-- Billing: billing.md
-- Admin: admin.md
+- Download PDF: https://docs.rentallexchange.com/guide/pdf/RentAll-User-Guide.pdf
+- API reference: https://docs.rentallexchange.com/api/

@@ -101,7 +101,7 @@ public class ApplicationLogLogger : ILogger
         return JsonSerializer.Serialize(properties);
     }
 
-    private static Guid? ResolveOrganizationId(HttpContext? context)
+    internal static Guid? ResolveOrganizationId(HttpContext? context)
     {
         if (TryGetGuidFromItems(context, ApplicationLogContext.OrganizationIdKey, out var organizationIdFromItems))
             return organizationIdFromItems;
@@ -177,7 +177,7 @@ public class ApplicationLogLogger : ILogger
         return null;
     }
 
-    private static int? ResolveInt(HttpContext? context, string key)
+    internal static int? ResolveInt(HttpContext? context, string key)
     {
         if (string.Equals(key, "officeId", StringComparison.OrdinalIgnoreCase)
             && TryGetIntFromItems(context, ApplicationLogContext.OfficeIdKey, out var officeIdFromItems))

@@ -145,7 +145,7 @@ builder.Services.AddScoped<IAuthTokenService, AuthTokenService>();
 builder.Services.AddScoped<IDailyQuoteService, DailyQuoteService>();
 builder.Services.AddScoped<ICalendarService, CalendarService>();
 builder.Services.AddScoped<IEmailService, SendGridEmailService>();
-// Every Number request/response is logged in full (see NumberHttpLoggingHandler).
+// Every Number request/response is logged in full: NumberMessageLog when it works, Accounting Error log when it fails (see NumberHttpLoggingHandler).
 builder.Services.AddTransient<NumberHttpLoggingHandler>();
 builder.Services.AddHttpClient(nameof(NumberService)).AddHttpMessageHandler<NumberHttpLoggingHandler>();
 builder.Services.AddScoped<INumberService, NumberService>();

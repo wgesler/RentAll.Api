@@ -67,7 +67,6 @@ public class NumberService : INumberService
         }
         catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            _logger.LogError(ex, "[Number AuthenticateNoResponse]");
             throw new InvalidOperationException("Number could not be reached.", ex);
         }
 
@@ -77,13 +76,11 @@ public class NumberService : INumberService
 
         if (!result.FunctionOk)
         {
-            _logger.LogError("[Number AuthenticateRejected] ErrCode={ErrCode} ErrMsg={ErrMsg}", result.ErrCode, result.ErrMsg);
             throw new InvalidOperationException(string.IsNullOrWhiteSpace(result.ErrMsg) ? $"Number Authenticate failed ({result.ErrCode})." : result.ErrMsg);
         }
 
         if (!result.AuthSuccess || string.IsNullOrWhiteSpace(result.SessKey))
         {
-            _logger.LogError("[Number AuthenticateDeclined] RespMsg={RespMsg}", result.RespMsg);
             throw new InvalidOperationException(string.IsNullOrWhiteSpace(result.RespMsg) ? "Number Authenticate was declined." : result.RespMsg);
         }
 
@@ -127,24 +124,20 @@ public class NumberService : INumberService
         }
         catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            _logger.LogError(ex, "[Number CreateCardFormNoResponse] Body={Body}", requestJson);
             throw new InvalidOperationException("Number could not be reached.", ex);
         }
 
         var result = body?.PaymentInitResult;
         if (result == null)
         {
-            _logger.LogError("[Number CreateCardFormEmptyResponse] Body={Body}", requestJson);
             throw new InvalidOperationException("Number PayForm Init returned an empty response.");
         }
         if (NumberSessionExpiredException.IsSessionError(result.ErrCode))
         {
-            _logger.LogError("[Number CreateCardFormSessionRejected] ErrCode={ErrCode} ErrMsg={ErrMsg}", result.ErrCode, result.ErrMsg);
             throw new NumberSessionExpiredException(result.ErrCode, result.ErrMsg);
         }
         if (!result.FunctionOk || string.IsNullOrWhiteSpace(result.PaymentUrl))
         {
-            _logger.LogError("[Number CreateCardFormRejected] FunctionOk={FunctionOk} ErrCode={ErrCode} ErrMsg={ErrMsg} RespMsg={RespMsg} Body={Body}", result.FunctionOk, result.ErrCode, result.ErrMsg, result.RespMsg, requestJson);
             var message = string.IsNullOrWhiteSpace(result.ErrMsg) ? result.RespMsg : result.ErrMsg;
             throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? $"Number PayForm Init failed ({result.ErrCode})." : message);
         }
@@ -197,7 +190,6 @@ public class NumberService : INumberService
             throw new NumberSessionExpiredException(result.ErrCode, result.ErrMsg);
         if (result == null || !result.FunctionOk || result.ConsentAnnual == null)
         {
-            _logger.LogError("[Number GetConsentNotFound] ConsentID={ConsentId} ErrCode={ErrCode} ErrMsg={ErrMsg}", consentId, result?.ErrCode, result?.ErrMsg);
             return null;
         }
 
@@ -471,7 +463,6 @@ public class NumberService : INumberService
         var functionOk = result.TryGetProperty("FunctionOk", out var ok) && JsonBool(ok);
         if (!functionOk && errCode != 0)
         {
-            _logger.LogError("[Number {Call}] ErrCode={ErrCode} ErrMsg={ErrMsg} Query={Query}", callName, errCode, ReadText(result, "ErrMsg"), query);
             throw new InvalidOperationException(ReadText(result, "ErrMsg") ?? $"Number {callName} failed ({errCode}).");
         }
 
@@ -541,7 +532,6 @@ public class NumberService : INumberService
         }
         catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            _logger.LogError(ex, "Number {Call} failed before a response.", callName);
             throw new InvalidOperationException("Number could not be reached.", ex);
         }
     }

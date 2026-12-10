@@ -11,6 +11,6 @@ Lead counts for leads **created** in the chosen date range and office.
 - **Closed leads:** the same, for leads in a closed status.
 - **Agent breakdown:** by office and agent, the number of each lead type and how many are open and closed.
 
-See [Leads](../leads.md) for which statuses count as open and closed.
+See the Leads overview for which statuses count as open and closed.
 
 > **Screenshot to add:** The Reports tab.

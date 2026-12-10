@@ -30,6 +30,11 @@ public interface ILoggingRepository
     Task DeleteAllPropertyUploadLogsByOrganizationIdAsync(Guid? organizationId);
     Task<PropertyUploadLog?> GetPropertyUploadLogByIdAsync(int id, Guid? organizationId);
 
+    Task AddNumberMessageLogAsync(NumberMessageLog log);
+    Task<List<NumberMessageLog>> GetAllNumberMessageLogsByOrganizationIdAsync(Guid? organizationId);
+    Task DeleteAllNumberMessageLogsByOrganizationIdAsync(Guid? organizationId);
+    Task<NumberMessageLog?> GetNumberMessageLogByIdAsync(int id, Guid? organizationId);
+
     Task ApplyLogRetentionAsync(int retainDays);
 
     Task<SchedulerJobRun?> GetSchedulerJobRunByJobNameAsync(string jobName);

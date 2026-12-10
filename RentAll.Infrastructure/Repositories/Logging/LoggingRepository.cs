@@ -64,6 +64,8 @@ public class LoggingRepository : ILoggingRepository
             AccountingPeriod = entity.AccountingPeriod,
             Amount = entity.Amount,
             Message = entity.Message,
+            Request = entity.Request,
+            Response = entity.Response,
             CreatedOn = entity.CreatedOn,
             CreatedBy = entity.CreatedBy
         };
@@ -357,6 +359,74 @@ public class LoggingRepository : ILoggingRepository
             PhotoId = entity.PhotoId,
             Url = entity.Url,
             Message = entity.Message,
+            CreatedOn = entity.CreatedOn
+        };
+    }
+    #endregion
+
+    #region Number Message Log
+    public async Task AddNumberMessageLogAsync(NumberMessageLog log)
+    {
+        await using var db = new SqlConnection(_dbConnectionString);
+        await db.DapperProcExecuteAsync("Logging.NumberMessageLog_Add", new
+        {
+            OrganizationId = log.OrganizationId,
+            OfficeId = log.OfficeId,
+            Action = log.Action,
+            Method = log.Method,
+            Url = log.Url,
+            StatusCode = log.StatusCode,
+            ElapsedMs = log.ElapsedMs,
+            Request = log.Request,
+            Response = log.Response
+        });
+    }
+
+    public async Task<List<NumberMessageLog>> GetAllNumberMessageLogsByOrganizationIdAsync(Guid? organizationId)
+    {
+        await using var db = new SqlConnection(_dbConnectionString);
+        var rows = await db.DapperProcQueryAsync<NumberMessageLogEntity>("Logging.NumberMessageLog_GetAllByOrganizationId", new
+        {
+            OrganizationId = organizationId
+        });
+        return rows?.Select(ConvertEntityToNumberMessageLogModel).ToList() ?? [];
+    }
+
+    public async Task DeleteAllNumberMessageLogsByOrganizationIdAsync(Guid? organizationId)
+    {
+        await using var db = new SqlConnection(_dbConnectionString);
+        await db.DapperProcExecuteAsync("Logging.NumberMessageLog_DeleteAllByOrganizationId", new
+        {
+            OrganizationId = organizationId
+        }, commandTimeout: BulkDeleteCommandTimeoutSeconds);
+    }
+
+    public async Task<NumberMessageLog?> GetNumberMessageLogByIdAsync(int id, Guid? organizationId)
+    {
+        await using var db = new SqlConnection(_dbConnectionString);
+        var rows = await db.DapperProcQueryAsync<NumberMessageLogEntity>("Logging.NumberMessageLog_GetById", new
+        {
+            Id = id,
+            OrganizationId = organizationId
+        });
+        var row = rows?.FirstOrDefault();
+        return row == null ? null : ConvertEntityToNumberMessageLogModel(row);
+    }
+
+    private static NumberMessageLog ConvertEntityToNumberMessageLogModel(NumberMessageLogEntity entity)
+    {
+        return new NumberMessageLog
+        {
+            Id = entity.Id,
+            OrganizationId = entity.OrganizationId,
+            OfficeId = entity.OfficeId,
+            Action = entity.Action,
+            Method = entity.Method,
+            Url = entity.Url,
+            StatusCode = entity.StatusCode,
+            ElapsedMs = entity.ElapsedMs,
+            Request = entity.Request,
+            Response = entity.Response,
             CreatedOn = entity.CreatedOn
         };
     }

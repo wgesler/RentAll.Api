@@ -232,6 +232,42 @@ namespace RentAll.Api.Controllers
         }
         #endregion
 
+        #region Number Message Log
+        [HttpGet("number-message")]
+        public async Task<IActionResult> GetAllNumberMessageLog()
+        {
+            if (!HasAdminAccess())
+                return Unauthorized("Only Admin or SuperAdmin can access logs.");
+
+            var rows = await _loggingRepository.GetAllNumberMessageLogsByOrganizationIdAsync(LogQueryOrganizationId());
+            var response = rows.Select(row => new NumberMessageLogResponseDto(row)).ToList();
+            return Ok(response);
+        }
+
+        [HttpGet("number-message/{id:int}")]
+        public async Task<IActionResult> GetNumberMessageLogById(int id)
+        {
+            if (!HasAdminAccess())
+                return Unauthorized("Only Admin or SuperAdmin can access logs.");
+
+            var row = await _loggingRepository.GetNumberMessageLogByIdAsync(id, LogQueryOrganizationId());
+            if (row == null)
+                return NotFound("NumberMessageLog record was not found.");
+
+            return Ok(new NumberMessageLogResponseDto(row));
+        }
+
+        [HttpDelete("number-message")]
+        public async Task<IActionResult> DeleteAllNumberMessageLog()
+        {
+            if (!HasAdminAccess())
+                return Unauthorized("Only Admin or SuperAdmin can access logs.");
+
+            await _loggingRepository.DeleteAllNumberMessageLogsByOrganizationIdAsync(LogQueryOrganizationId());
+            return Ok();
+        }
+        #endregion
+
         #region Utility
         private bool HasAdminAccess()
         {
