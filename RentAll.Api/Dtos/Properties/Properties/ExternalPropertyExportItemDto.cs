@@ -29,6 +29,7 @@ public class ExternalPropertyExportItemDto
     public decimal? DepartureFee { get; set; }
     public decimal? MaidServiceFee { get; set; }
     public decimal? PetFee { get; set; }
+    public decimal? MonthlyUtilityAllowance { get; set; }
 
     // The owner agreement's terms, as POST/PUT take them (agreementType: 0 = FlatRate, 1 = Percentage, 2 = Minimum).
     public int? AgreementType { get; set; }
@@ -116,6 +117,7 @@ public class ExternalPropertyExportItemDto
             DepartureFee = property.DepartureFee,
             MaidServiceFee = property.MaidServiceFee,
             PetFee = property.PetFee,
+            MonthlyUtilityAllowance = property.MonthlyUtilityAllowance,
             ExternalCalendars = PropertyICalDto.Normalize(property.ExternalCalendars),
             Description = property.Description ?? string.Empty,
             Unfurnished = property.Unfurnished
@@ -163,6 +165,7 @@ public class ExternalPropertyExportItemDto
             DepartureFee = property.DepartureFee,
             MaidServiceFee = property.MaidServiceFee,
             PetFee = property.PetFee,
+            MonthlyUtilityAllowance = property.MonthlyUtilityAllowance,
             ExternalCalendars = PropertyICalDto.Normalize(property.ExternalCalendars),
             Description = property.Description ?? string.Empty,
             IsActive = property.IsActive,

@@ -29,6 +29,7 @@ public class ExternalExportPropertyList
     public decimal DailyRate { get; set; }
     public decimal DepartureFee { get; set; }
     public decimal PetFee { get; set; }
+    public decimal MonthlyUtilityAllowance { get; set; }
     public decimal MaidServiceFee { get; set; }
     public int PropertyStatusId { get; set; }
     public decimal? Latitude { get; set; }

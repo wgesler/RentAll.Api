@@ -26,6 +26,7 @@ public class PropertyListResponseDto
     public decimal DailyRate { get; set; }
     public decimal DepartureFee { get; set; }
     public decimal PetFee { get; set; }
+    public decimal MonthlyUtilityAllowance { get; set; }
     public decimal MaidServiceFee { get; set; }
     public int PropertyStatusId { get; set; }
     public int NoticeStatusId { get; set; }
@@ -79,6 +80,7 @@ public class PropertyListResponseDto
         DailyRate = propertyList.DailyRate;
         DepartureFee = propertyList.DepartureFee;
         PetFee = propertyList.PetFee;
+        MonthlyUtilityAllowance = propertyList.MonthlyUtilityAllowance;
         MaidServiceFee = propertyList.MaidServiceFee;
         PropertyStatusId = (int)propertyList.PropertyStatus;
         NoticeStatusId = (int)propertyList.NoticeStatus;

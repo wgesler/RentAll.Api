@@ -55,6 +55,7 @@ The external fields propertyCode, contact, agentCode, hasPets, and depositTypeId
 | propertyProtectionFee | No | Decimal \| null | Property protection fee. Must be 0 or higher. Defaults to 0. |
 | administrativeFee | No | Decimal \| null | Administrative fee. Must be 0 or higher. Defaults to 0. |
 | applicationFee | No | Decimal \| null | Application fee. Must be 0 or higher. Defaults to 0. |
+| monthlyUtilityAllowance | No | Decimal \| null | Monthly utility allowance. Must be 0 or higher. If omitted on a new reservation, defaults to the property's monthlyUtilityAllowance. If omitted when updating an existing reservation, the current value is kept. |
 | referenceNo | No | String \| null | Optional external reference number. |
 | lockBoxCode | No | String \| null | Optional lock-box access code. |
 | unitTenantCode | No | String \| null | Optional unit access code for the tenant. |
@@ -355,6 +356,7 @@ Returned by GET and in each POST result. Field names match the request. Contacts
 | billingTypeId, billingRate, billingMethodId, prorateTypeId | Integer / Decimal | See the request fields. |
 | depositTypeId, deposit | Integer / Decimal | See the request fields. |
 | departureFee, propertyProtectionFee, administrativeFee, applicationFee, taxes | Decimal | Fees. |
+| monthlyUtilityAllowance | Decimal | Monthly utility allowance. |
 | hasPets, petFee, petSecurityDeposit, numberOfPets, petDescription | Mixed | Pet details. |
 | maidService, maidServiceFee, frequencyId, maidStartDate | Mixed | Maid service details. maidStartDate is null when maidService is false. |
 | allowExtensions, billedToEmployer, collapseCharges | Boolean | See the request fields. |

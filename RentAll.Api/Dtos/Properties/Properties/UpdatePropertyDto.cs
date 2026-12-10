@@ -42,6 +42,7 @@ public class UpdatePropertyDto
     public decimal DepartureFee { get; set; }
     public decimal MaidServiceFee { get; set; }
     public decimal PetFee { get; set; }
+    public decimal MonthlyUtilityAllowance { get; set; }
     public string? BldgNo { get; set; }
     public int UnitLevel { get; set; }
     public int Bedrooms { get; set; }
@@ -190,6 +191,7 @@ public class UpdatePropertyDto
             DepartureFee = property.DepartureFee,
             MaidServiceFee = property.MaidServiceFee,
             PetFee = property.PetFee,
+            MonthlyUtilityAllowance = property.MonthlyUtilityAllowance,
             BldgNo = property.BldgNo,
             UnitLevel = property.UnitLevel,
             Bedrooms = property.Bedrooms,
@@ -377,6 +379,7 @@ public class UpdatePropertyDto
             DepartureFee = DepartureFee,
             MaidServiceFee = MaidServiceFee,
             PetFee = PetFee,
+            MonthlyUtilityAllowance = MonthlyUtilityAllowance,
             BldgNo = BldgNo,
             UnitLevel = UnitLevel,
             Bedrooms = Bedrooms,

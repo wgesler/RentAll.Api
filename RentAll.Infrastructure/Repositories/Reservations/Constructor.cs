@@ -100,6 +100,7 @@ namespace RentAll.Infrastructure.Repositories.Reservations
                 PropertyProtectionFee = e.PropertyProtectionFee,
                 AdministrativeFee = e.AdministrativeFee,
                 ApplicationFee = e.ApplicationFee,
+                MonthlyUtilityAllowance = e.MonthlyUtilityAllowance,
                 HasPets = e.HasPets,
                 PetFee = e.PetFee,
                 PetSecurityDeposit = e.PetSecurityDeposit,

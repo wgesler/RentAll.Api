@@ -37,6 +37,7 @@ public class CreateExternalPropertyDto
     public decimal? DepartureFee { get; set; }
     public decimal? MaidServiceFee { get; set; }
     public decimal? PetFee { get; set; }
+    public decimal? MonthlyUtilityAllowance { get; set; }
 
     [JsonConverter(typeof(FlexibleManagementFeeTypeJsonConverter))]
     public int? AgreementType { get; set; }
@@ -189,6 +190,8 @@ public class CreateExternalPropertyDto
             errors.Add($"maidServiceFee must be >= 0. Received {MaidServiceFee}.");
         if (PetFee is < 0)
             errors.Add($"petFee must be >= 0. Received {PetFee}.");
+        if (MonthlyUtilityAllowance is < 0)
+            errors.Add($"monthlyUtilityAllowance must be >= 0. Received {MonthlyUtilityAllowance}.");
 
         ExternalPropertyAgreementIntake.AddRangeErrors(errors, AgreementType, AgreementOwnerFlatRate, AgreementOwnerSplit, AgreementOfficeSplit);
         if (!string.IsNullOrWhiteSpace(OwnerAgreement)
@@ -269,6 +272,7 @@ public class CreateExternalPropertyDto
             DepartureFee = DepartureFee ?? 0m,
             MaidServiceFee = MaidServiceFee ?? 0m,
             PetFee = PetFee ?? 0m,
+            MonthlyUtilityAllowance = MonthlyUtilityAllowance ?? 0m,
             UnitLevel = 1,
             Bedrooms = Bedrooms,
             Bathrooms = Bathrooms,
@@ -366,6 +370,7 @@ public class CreateExternalPropertyDto
         updateDto.DepartureFee = DepartureFee ?? updateDto.DepartureFee;
         updateDto.MaidServiceFee = MaidServiceFee ?? updateDto.MaidServiceFee;
         updateDto.PetFee = PetFee ?? updateDto.PetFee;
+        updateDto.MonthlyUtilityAllowance = MonthlyUtilityAllowance ?? updateDto.MonthlyUtilityAllowance;
         updateDto.Bedrooms = Bedrooms;
         updateDto.Bathrooms = Bathrooms;
         updateDto.Accommodates = Accommodates;

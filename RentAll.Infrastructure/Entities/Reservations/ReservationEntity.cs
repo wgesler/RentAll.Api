@@ -46,6 +46,7 @@ public class ReservationEntity
     public decimal PropertyProtectionFee { get; set; }
     public decimal AdministrativeFee { get; set; }
     public decimal ApplicationFee { get; set; }
+    public decimal MonthlyUtilityAllowance { get; set; }
 
     // Pets and Maids
     public bool HasPets { get; set; }

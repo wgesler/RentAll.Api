@@ -1,6 +1,7 @@
 using RentAll.Api.Dtos.Contacts;
 using RentAll.Api.Dtos.Organizations.StateForms;
 using RentAll.Api.Dtos.Properties.PropertyAgreements;
+using RentAll.Domain.Helpers;
 using RentAll.Domain.Models.Leads;
 using System.Security.Cryptography;
 using System.Text;
@@ -664,6 +665,9 @@ namespace RentAll.Api.Controllers
                     existingProperty = null;
                 if (existingProperty == null)
                 {
+                    var propertyOffice = await _organizationRepository.GetOfficeByIdAsync(createDto.OfficeId, owner.OrganizationId);
+                    if (propertyOffice != null)
+                        createDto.MonthlyUtilityAllowance = UtilityAllowanceDefault.ForProperty(propertyOffice, (PropertyType)createDto.PropertyTypeId, createDto.Bedrooms);
                     var created = await _propertyRepository.CreateAsync(createDto.ToModel(Guid.Empty));
                     var normalizedCreatedCode = (created.PropertyCode ?? string.Empty).Trim();
                     var ownerChanged = false;
@@ -715,6 +719,7 @@ namespace RentAll.Api.Controllers
                 }
 
                 var updateDto = createDto.ToUpdateDto(existingProperty.PropertyId);
+                updateDto.MonthlyUtilityAllowance = existingProperty.MonthlyUtilityAllowance;
                 var property = updateDto.ToModel(Guid.Empty);
                 property.IsDeleted = existingProperty.IsDeleted;
                 if (existingProperty.OfficeId != updateDto.OfficeId)

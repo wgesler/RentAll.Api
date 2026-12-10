@@ -259,6 +259,7 @@ Use the endpoint-specific API key in the `X-Api-Key` header.
 - `latitude`, `longitude` (number | null)
 - `externalCalendars` (array of `{ propertyICalId, iCalUrl }`; `externalCalendar` string is still accepted as one URL)
 - `monthlyRate`, `dailyRate`, `departureFee`, `maidServiceFee`, `petFee` (number | null)
+- `monthlyUtilityAllowance` (number | null, 0 or higher) — if omitted on create, defaults to the office's utility allowance for the property's bedrooms; if omitted on update, the current value is kept
 - `ownerAgreement` (https URL | null) — downloaded and stored on that property’s agreement, just below the owner/company splits. Images are compressed; a PDF is stored as a PDF. Omit it to leave the existing file.
 - `bldgNo` (string | null)
 - `unitLevel`, `bedrooms`, `Accommodates`, `squareFeet` (integer | null)
@@ -436,6 +437,7 @@ Send the same `propertyCode` with changed fields inside `properties`:
 - Dates/times: `billingStartDate`, `billingEndDate`, `checkInTimeId` (optional, default `5` = 4PM; `0` = 11AM through `6` = 5PM), `checkOutTimeId` (optional, default `4` = 11AM; `1` = 8AM through `8` = 3PM)
 - Access: `lockBoxCode`, `unitTenantCode`, `garageCode`
 - Billing: `billingMethodId` (0 Invoice, 1 AchDebit, 2 Realtime, 3 CreditCard), `prorateTypeId` (optional, default `0` FirstMonth), `taxes`, `invoiceMethodId` (optional, default `0` Create), `collapseCharges`, `billedToEmployer` (Corporate only)
+- Utility: `monthlyUtilityAllowance` (0 or higher). If omitted on a new reservation, defaults to the property's value; if omitted on an update, the current value is kept
 - Pets: `hasPets` (optional, default `false`). If `true`, `petFee`, `numberOfPets`, and `petDescription` are required
 - Maid: `maidService` (optional, default `false`). If `true`, `maidServiceFee`, `frequencyId`, and `maidStartDate` are required. Partners do not assign a maid user.
 - Extra fees: `extraFeeLines[]` with `feeDescription` and `costCodeId` required; `feeFrequencyId` defaults to `0` NA

@@ -60,6 +60,7 @@ public class ExternalReservationExportItemDto
     public decimal PropertyProtectionFee { get; set; }
     public decimal AdministrativeFee { get; set; }
     public decimal ApplicationFee { get; set; }
+    public decimal MonthlyUtilityAllowance { get; set; }
     public decimal Taxes { get; set; }
     public bool HasPets { get; set; }
     public decimal PetFee { get; set; }
@@ -116,6 +117,7 @@ public class ExternalReservationExportItemDto
         PropertyProtectionFee = reservation.PropertyProtectionFee,
         AdministrativeFee = reservation.AdministrativeFee,
         ApplicationFee = reservation.ApplicationFee,
+        MonthlyUtilityAllowance = reservation.MonthlyUtilityAllowance,
         Taxes = reservation.Taxes,
         HasPets = reservation.HasPets,
         PetFee = reservation.PetFee,

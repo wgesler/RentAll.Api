@@ -34,6 +34,7 @@ public class CreateExternalReservationDto
     public decimal? PropertyProtectionFee { get; set; }
     public decimal? AdministrativeFee { get; set; }
     public decimal? ApplicationFee { get; set; }
+    public decimal? MonthlyUtilityAllowance { get; set; }
     public bool? HasPets { get; set; }
     public decimal? PetFee { get; set; }
     public decimal? PetSecurityDeposit { get; set; }
@@ -150,6 +151,8 @@ public class CreateExternalReservationDto
             errors.Add("administrativeFee must be zero or greater.");
         if (ApplicationFee is < 0)
             errors.Add("applicationFee must be zero or greater.");
+        if (MonthlyUtilityAllowance is < 0)
+            errors.Add("monthlyUtilityAllowance must be zero or greater.");
         if (PetSecurityDeposit is < 0)
             errors.Add("petSecurityDeposit must be zero or greater.");
         if (CheckInTimeId.HasValue && !Enum.IsDefined(typeof(CheckInTime), CheckInTimeId.Value))
@@ -231,6 +234,7 @@ public class CreateExternalReservationDto
         ExternalIntakeErrors.CollectOptionalNonNegativeDecimal(body, "propertyProtectionFee", errors);
         ExternalIntakeErrors.CollectOptionalNonNegativeDecimal(body, "administrativeFee", errors);
         ExternalIntakeErrors.CollectOptionalNonNegativeDecimal(body, "applicationFee", errors);
+        ExternalIntakeErrors.CollectOptionalNonNegativeDecimal(body, "monthlyUtilityAllowance", errors);
         ExternalIntakeErrors.CollectOptionalNonNegativeDecimal(body, "petSecurityDeposit", errors);
         ExternalIntakeErrors.CollectOptionalDateOnly(body, "billingStartDate", errors);
         ExternalIntakeErrors.CollectOptionalDateOnly(body, "billingEndDate", errors);
@@ -304,6 +308,7 @@ public class CreateExternalReservationDto
             PropertyProtectionFee = PropertyProtectionFee ?? 0,
             AdministrativeFee = AdministrativeFee ?? 0,
             ApplicationFee = ApplicationFee ?? 0,
+            MonthlyUtilityAllowance = MonthlyUtilityAllowance ?? property.MonthlyUtilityAllowance,
             HasPets = hasPets,
             PetFee = hasPets ? PetFee!.Value : 0,
             PetSecurityDeposit = PetSecurityDeposit ?? 0,
@@ -373,6 +378,7 @@ public class CreateExternalReservationDto
         reservation.PropertyProtectionFee = create.PropertyProtectionFee;
         reservation.AdministrativeFee = create.AdministrativeFee;
         reservation.ApplicationFee = create.ApplicationFee;
+        reservation.MonthlyUtilityAllowance = MonthlyUtilityAllowance ?? reservation.MonthlyUtilityAllowance;
         reservation.HasPets = create.HasPets;
         reservation.PetFee = create.PetFee;
         reservation.PetSecurityDeposit = create.PetSecurityDeposit;

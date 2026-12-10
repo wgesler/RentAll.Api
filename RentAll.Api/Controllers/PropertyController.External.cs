@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Dtos.Properties.PropertyPhotos;
 using RentAll.Api.Services;
+using RentAll.Domain.Helpers;
 using System.Text.Json;
 
 namespace RentAll.Api.Controllers;
@@ -609,6 +610,12 @@ public partial class PropertyController
             }
 
             var createDto = dto.ToCreatePropertyDto(propertyCode, context, owner1Id, owner2Id, owner3Id, propertyVendorContactId);
+            if (dto.MonthlyUtilityAllowance == null)
+            {
+                var propertyOffice = await _organizationRepository.GetOfficeByIdAsync(createDto.OfficeId, createDto.OrganizationId);
+                if (propertyOffice != null)
+                    createDto.MonthlyUtilityAllowance = UtilityAllowanceDefault.ForProperty(propertyOffice, (PropertyType)createDto.PropertyTypeId, createDto.Bedrooms);
+            }
             var (createIsValid, createErrorMessage) = createDto.IsValid();
             if (!createIsValid)
             {

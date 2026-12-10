@@ -162,6 +162,14 @@ public static class ExternalPropertyPatchMerger
             updateDto.PetFee = petFee;
         }
 
+        if (presentFields.Contains("monthlyUtilityAllowance"))
+        {
+            if (!TryGetDecimal(body, "monthlyUtilityAllowance", out var monthlyUtilityAllowance) || monthlyUtilityAllowance < 0)
+                errors.Add($"monthlyUtilityAllowance must be a number >= 0. Received {ExternalPropertyIntakeErrors.DescribeField(body, "monthlyUtilityAllowance")}.");
+
+            updateDto.MonthlyUtilityAllowance = monthlyUtilityAllowance;
+        }
+
         if (presentFields.Contains("iCalUrls") || presentFields.Contains("externalCalendar"))
         {
             if (!TryGetExternalCalendars(body, out var calendars, out var calendarError))
