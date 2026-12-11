@@ -16,6 +16,8 @@ The features available to you depend on your organization's configuration, your 
 
 Select the RentAll logo at the top of any screen to open this guide in a new browser tab. Administrators can also download the complete guide as a single PDF (**Download PDF** in the menu).
 
+To use RentAll on a phone, see [Install RentAll on Your Phone](phone-install.md).
+
 ## Getting around RentAll
 
 - **Navigation:** the main menu provides access to the functional areas available to your user account.

@@ -55,6 +55,7 @@ markdown_extensions:
 nav:
 - Welcome:
   - Introduction: welcome.md
+  - Install on Your Phone: phone-install.md
 - Dashboard:
   - Overview: dashboard.md
   - Arrivals: dashboard/arrivals.md
