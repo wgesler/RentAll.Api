@@ -1,3 +1,8 @@
+---
+roles: [Accounting, AccountingAdmin, OfficeAdmin, Admin]
+features: [Accounting]
+---
+
 # Record Deposits and Transfer Funds
 
 **Purpose:** record bank deposits of collected payments and allocate deposited funds to owner, security deposit, and business accounts.

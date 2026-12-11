@@ -1,19 +1,19 @@
 /* Same look as the Word docs: dark-blue header, blue striping, yellow for what's new. */
 :root {
-  --md-primary-fg-color: #1F4E79;
-  --md-primary-fg-color--light: #2E6AA3;
-  --md-primary-fg-color--dark: #163A5A;
+  --md-primary-fg-color: #3F51B5;
+  --md-primary-fg-color--light: #5C6BC0;
+  --md-primary-fg-color--dark: #303F9F;
 }
 
 .md-typeset table:not([class]) th {
-  background-color: #1F4E79;
+  background-color: #3F51B5;
   color: #FFFFFF;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .md-typeset table:not([class]) tbody tr:nth-child(even) td {
-  background-color: #D9EAF7;
+  background-color: #E8EAF6;
 }
 
 /* New or changed items: a row containing <span class="new"></span>, or text wrapped in it. */

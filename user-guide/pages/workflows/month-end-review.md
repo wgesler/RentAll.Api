@@ -1,3 +1,8 @@
+---
+roles: [Admin]
+features: [Accounting]
+---
+
 # Month-End Accounting Review
 
 **Purpose:** close the month with complete and accurate records.

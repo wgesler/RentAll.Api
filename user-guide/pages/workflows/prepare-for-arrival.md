@@ -1,3 +1,7 @@
+---
+features: [Management]
+---
+
 # Prepare a Property for Arrival
 
 **Purpose:** ensure the property is ready and the tenant informed before arrival.

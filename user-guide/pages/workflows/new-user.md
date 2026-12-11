@@ -1,3 +1,7 @@
+---
+roles: [SuperAdmin, Admin, OfficeAdmin]
+---
+
 # Set Up a New User
 
 **Purpose:** give a person access appropriate to their responsibilities.

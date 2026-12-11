@@ -14,7 +14,7 @@ This guide is organized around the primary functional areas of RentAll. Each sec
 
 The features available to you depend on your organization's configuration, your assigned user roles, and your office access. Some screens and options described here may not appear in your account; the guide's menu shows only the areas available to you.
 
-Select the RentAll logo at the top of any screen to open this guide in a new browser tab. **Download PDF** provides the complete guide as a single document.
+Select the RentAll logo at the top of any screen to open this guide in a new browser tab. Administrators can also download the complete guide as a single PDF (**Download PDF** in the menu).
 
 ## Getting around RentAll
 

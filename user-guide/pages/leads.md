@@ -1,5 +1,6 @@
 ---
 roles: [SuperAdmin, Admin, Agent, AgentAdmin]
+features: [Leads]
 ---
 
 # Leads

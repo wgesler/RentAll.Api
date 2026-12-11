@@ -1,3 +1,7 @@
+---
+features: [Owners]
+---
+
 # Onboard a Managed Property
 
 **Purpose:** add a property your organization will manage for its owner, so it can be quoted, reserved, operated, and accounted for.

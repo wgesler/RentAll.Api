@@ -1,3 +1,7 @@
+---
+features: [Management]
+---
+
 # Record a Property Receipt
 
 **Purpose:** record an expenditure for a property with its documentation and allocation.

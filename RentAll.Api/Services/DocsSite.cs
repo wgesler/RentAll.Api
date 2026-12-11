@@ -1,7 +1,10 @@
 using System.Security.Claims;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.FileProviders;
+using RentAll.Domain.Enums;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Managers;
 
@@ -10,12 +13,20 @@ namespace RentAll.Api.Services;
 /// <summary>
 /// The User Guide and API reference at /docs. The User Guide is behind the RentAll login; the API reference and the docs home page are open to everyone.
 /// The deploy builds the sites into the DocsSite folder; /docs/login checks a RentAll email and password and sets a docs-only cookie.
+/// Like the app's menus, each User Guide page is shown only to the roles and organization features its front matter allows
+/// (guide-access.json, written by user-guide/build_access.py); hidden pages are blocked, left out of search and removed from the menu.
 /// </summary>
 public static class DocsSite
 {
     public const string Scheme = "DocsCookie";
     public const string BasePath = "/docs";
     private static readonly TimeSpan LoginRateWindow = TimeSpan.FromMinutes(15);
+    private const string GuidePrefix = "/guide/";
+    private const string GroupsClaim = "docs_groups";
+    private const string FeaturesClaim = "docs_features";
+    private const string PartnerClaim = "docs_partner";
+    private static readonly string SiteRoot = Path.Combine(AppContext.BaseDirectory, "DocsSite");
+    private static readonly Lazy<Dictionary<string, List<GuidePageRule>>> GuideAccess = new(LoadGuideAccess);
 
     public static AuthenticationBuilder AddDocsSiteCookie(this AuthenticationBuilder builder)
     {
@@ -33,7 +44,7 @@ public static class DocsSite
 
     public static void UseDocsSite(this WebApplication app)
     {
-        var siteRoot = Path.Combine(AppContext.BaseDirectory, "DocsSite");
+        var siteRoot = SiteRoot;
 
         app.Map(BasePath, docs =>
         {
@@ -59,6 +70,17 @@ public static class DocsSite
                         context.Response.Redirect($"{BasePath}/login?returnUrl={Uri.EscapeDataString(returnUrl)}");
                         return;
                     }
+
+                    var access = DocsUserAccess.FromPrincipal(result.Principal!);
+                    if (path.Equals("/guide-hidden.json", StringComparison.OrdinalIgnoreCase))
+                    {
+                        context.Response.Headers.CacheControl = "private, no-cache";
+                        await context.Response.WriteAsJsonAsync(GetHiddenGuidePages(access));
+                        return;
+                    }
+
+                    if (path.StartsWith(GuidePrefix, StringComparison.OrdinalIgnoreCase) && !await AuthorizeGuideRequestAsync(context, path, access))
+                        return;
                 }
 
                 // Folders need a trailing slash so the pages' relative links work.
@@ -81,6 +103,152 @@ public static class DocsSite
         });
     }
 
+    #region User Guide Access
+    private sealed class GuidePageRule
+    {
+        public List<string>? Roles { get; set; }
+        public List<string>? Features { get; set; }
+        public List<string>? FeatureExemptRoles { get; set; }
+        public bool HideForPartner { get; set; }
+    }
+
+    private sealed class DocsUserAccess
+    {
+        public HashSet<string> Groups { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+        public HashSet<string> Features { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+        public bool IsPartner { get; init; }
+        public bool IsSuperAdmin => Groups.Contains("SuperAdmin");
+        // The full PDF holds every page, so only users who can see every page can download it.
+        public bool CanDownloadGuidePdf => IsSuperAdmin || Groups.Contains("Admin");
+
+        public static DocsUserAccess FromPrincipal(ClaimsPrincipal principal)
+        {
+            return new DocsUserAccess
+            {
+                Groups = SplitClaim(principal.FindFirst(GroupsClaim)?.Value),
+                Features = SplitClaim(principal.FindFirst(FeaturesClaim)?.Value),
+                IsPartner = principal.FindFirst(PartnerClaim)?.Value == "true"
+            };
+        }
+
+        private static HashSet<string> SplitClaim(string? value)
+        {
+            return new HashSet<string>((value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.OrdinalIgnoreCase);
+        }
+    }
+
+    private static Dictionary<string, List<GuidePageRule>> LoadGuideAccess()
+    {
+        var accessFile = Path.Combine(SiteRoot, "guide-access.json");
+        if (!File.Exists(accessFile))
+            return new Dictionary<string, List<GuidePageRule>>(StringComparer.OrdinalIgnoreCase);
+
+        using var stream = File.OpenRead(accessFile);
+        using var document = JsonDocument.Parse(stream);
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var pages = new Dictionary<string, List<GuidePageRule>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var page in document.RootElement.GetProperty("pages").EnumerateObject())
+            pages[page.Name] = page.Value.Deserialize<List<GuidePageRule>>(options) ?? [];
+        return pages;
+    }
+
+    private static bool CanViewGuidePage(string pageKey, DocsUserAccess access)
+    {
+        if (access.IsSuperAdmin || !GuideAccess.Value.TryGetValue(pageKey, out var rules))
+            return true;
+
+        foreach (var rule in rules)
+        {
+            if (rule.Roles is { Count: > 0 } && !rule.Roles.Any(access.Groups.Contains))
+                return false;
+            var featureExempt = rule.FeatureExemptRoles?.Any(access.Groups.Contains) ?? false;
+            if (rule.Features is { Count: > 0 } && !featureExempt && !rule.Features.All(access.Features.Contains))
+                return false;
+            if (rule.HideForPartner && access.IsPartner)
+                return false;
+        }
+
+        return true;
+    }
+
+    // Page paths relative to /docs/guide/ (for example "accounting/bank/deposits/") that this user cannot see.
+    private static List<string> GetHiddenGuidePages(DocsUserAccess access)
+    {
+        var hidden = GuideAccess.Value.Keys.Where(pageKey => !CanViewGuidePage(pageKey, access)).ToList();
+        if (!access.CanDownloadGuidePdf)
+            hidden.Add("pdf/");
+        return hidden;
+    }
+
+    private static async Task<bool> AuthorizeGuideRequestAsync(HttpContext context, string path, DocsUserAccess access)
+    {
+        var relative = path[GuidePrefix.Length..];
+
+        if (relative.StartsWith("pdf/", StringComparison.OrdinalIgnoreCase) && !access.CanDownloadGuidePdf)
+        {
+            await WriteNotAvailableAsync(context, "The full User Guide PDF is available to administrators.");
+            return false;
+        }
+
+        if (relative.Equals("search/search_index.json", StringComparison.OrdinalIgnoreCase))
+        {
+            await WriteFilteredSearchIndexAsync(context, access);
+            return false;
+        }
+
+        var pageKey = relative.EndsWith("index.html", StringComparison.OrdinalIgnoreCase) ? relative[..^"index.html".Length] : relative;
+        if (pageKey.Length > 0 && !pageKey.EndsWith('/'))
+            pageKey += "/";
+
+        if (!CanViewGuidePage(pageKey, access))
+        {
+            await WriteNotAvailableAsync(context, "This page isn't available for your role or your organization's features.");
+            return false;
+        }
+
+        return true;
+    }
+
+    // Search only finds pages this user can see.
+    private static async Task WriteFilteredSearchIndexAsync(HttpContext context, DocsUserAccess access)
+    {
+        var indexFile = Path.Combine(SiteRoot, "guide", "search", "search_index.json");
+        if (!File.Exists(indexFile))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        var index = JsonNode.Parse(await File.ReadAllTextAsync(indexFile))!;
+        if (index["docs"] is JsonArray docs)
+        {
+            foreach (var doc in docs.ToList())
+            {
+                var location = doc?["location"]?.GetValue<string>() ?? string.Empty;
+                var pageKey = location.Split('#')[0];
+                if (pageKey.Length > 0 && !CanViewGuidePage(pageKey, access))
+                    docs.Remove(doc);
+            }
+        }
+
+        context.Response.ContentType = "application/json";
+        context.Response.Headers.CacheControl = "private, no-cache";
+        await context.Response.WriteAsync(index.ToJsonString());
+    }
+
+    private static async Task WriteNotAvailableAsync(HttpContext context, string message)
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        context.Response.ContentType = "text/html; charset=utf-8";
+        await context.Response.WriteAsync(
+            "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Not available - RentAll User Guide</title>" +
+            "<style>body{font-family:'Segoe UI',Roboto,Arial,sans-serif;background:#F5F7FA;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}" +
+            "main{background:#fff;border-top:6px solid #3F51B5;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.1);padding:28px;max-width:420px;text-align:center}" +
+            "h1{color:#3F51B5;font-size:1.3rem;margin:0 0 8px}a{color:#3F51B5}</style></head><body><main>" +
+            $"<h1>Not available</h1><p>{System.Net.WebUtility.HtmlEncode(message)}</p><p><a href=\"{BasePath}/guide/welcome/\">Go to the User Guide</a></p></main></body></html>");
+    }
+    #endregion
+
     // Open to everyone: the docs home page, the API reference (for integration partners), and the logo and icon the login page shows.
     private static bool IsPublicPath(string path)
     {
@@ -94,7 +262,7 @@ public static class DocsSite
 
     private static async Task HandleLoginAsync(HttpContext context)
     {
-        var siteRoot = Path.Combine(AppContext.BaseDirectory, "DocsSite");
+        var siteRoot = SiteRoot;
         var returnUrl = SafeReturnUrl(context.Request.Query["returnUrl"].ToString());
 
         if (HttpMethods.IsGet(context.Request.Method))
@@ -148,11 +316,23 @@ public static class DocsSite
             return;
         }
 
+        // What the user can see in the User Guide: their roles, their organization's features and whether it is a Partner organization.
+        var organizationRepository = context.RequestServices.GetRequiredService<IOrganizationRepository>();
+        var organization = await organizationRepository.GetOrganizationByIdAsync(user.OrganizationId);
+        var features = (await organizationRepository.GetFeaturesByOrganizationIdAsync(user.OrganizationId))
+            .Where(feature => feature.HasAccess)
+            .Select(feature => feature.FeatureTypeId.ToString());
+        var groups = user.UserGroups ?? [];
+        var isPartner = groups.Contains("PartnerAdmin", StringComparer.OrdinalIgnoreCase) || organization?.OrganizationType == OrganizationType.Partner;
+
         var identity = new ClaimsIdentity(
         [
             new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
             new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}".Trim())
+            new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}".Trim()),
+            new Claim(GroupsClaim, string.Join(",", groups)),
+            new Claim(FeaturesClaim, string.Join(",", features)),
+            new Claim(PartnerClaim, isPartner ? "true" : "false")
         ], Scheme);
         await context.SignInAsync(Scheme, new ClaimsPrincipal(identity));
         context.Response.Redirect(returnUrl);

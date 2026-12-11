@@ -1,3 +1,7 @@
+---
+hideForPartner: true
+---
+
 # Tenants
 
 Tenant contacts are the individuals who occupy rental accommodations or take part in rental arrangements. Tenant records hold contact information and payment methods used for reservations and tenant communications.

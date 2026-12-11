@@ -1,3 +1,8 @@
+---
+roles: [OwnerAdmin]
+features: [Owners]
+---
+
 # Owners
 
 The Owners module supports the establishment and ongoing management of property owner relationships. It consolidates owner objectives, onboarding information, the management agreement, and payment authorization.

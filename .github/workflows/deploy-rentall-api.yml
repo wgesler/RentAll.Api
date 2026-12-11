@@ -44,6 +44,7 @@ jobs:
           mkdocs build --strict -f user-guide/mkdocs.yml -d "$GITHUB_WORKSPACE/docs-build/guide"
           echo '<html><head><meta http-equiv="refresh" content="0;url=welcome/"></head></html>' > docs-build/guide/index.html
           cp -r docs-site/. docs-build/
+          python user-guide/build_access.py user-guide/pages docs-build/guide-access.json
 
       - name: Azure Login
         uses: azure/login@v2

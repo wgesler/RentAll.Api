@@ -1,3 +1,8 @@
+---
+features: [Ticketing]
+featureExemptRoles: [Admin, ITAdmin]
+---
+
 # Tickets
 
 The Tickets module provides a structured process for managing tenant requests, property issues, operational tasks, and other activities that require follow-up. A ticket establishes accountability by identifying the affected property, associated reservation, responsible staff member, current state, and documented progress. Its notes provide a record of communications, actions, and state changes through resolution.

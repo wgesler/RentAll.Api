@@ -1,3 +1,7 @@
+---
+features: [Leads]
+---
+
 # Prepare and Send a Rental Quote
 
 **Purpose:** propose suitable properties to a prospective tenant.

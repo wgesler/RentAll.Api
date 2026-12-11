@@ -1,7 +1,7 @@
 # RentAll User Guide.
-# In the app: the API serves each page from pages/ (behind login, filtered by role).
+# Each page is shown only to the roles and organization features in its front matter (see README.md).
 # Site: https://api.rentallexchange.com/docs/guide/ (behind the RentAll login), built into the API by .github/workflows/deploy-rentall-api.yml.
-# The public site leaves out the pages listed under exclude_docs (logs and super-admin pages).
+# The site leaves out the pages listed under exclude_docs (logs and super-admin pages).
 # Preview while editing: pip install -r requirements.txt && mkdocs serve   (http://127.0.0.1:8000)
 site_name: RentAll Exchange User Guide
 site_url: https://api.rentallexchange.com/docs/guide/

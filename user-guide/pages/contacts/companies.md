@@ -1,3 +1,7 @@
+---
+hideForPartner: true
+---
+
 # Companies
 
 Company contacts are organizations that arrange, sponsor, or pay for accommodations. Company records establish billing preferences, payment terms, invoice delivery, and payment processing arrangements for corporate rentals in which the occupant and the responsible party differ.

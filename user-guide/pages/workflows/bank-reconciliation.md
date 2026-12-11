@@ -1,3 +1,8 @@
+---
+roles: [Accounting, AccountingAdmin, OfficeAdmin, Admin]
+features: [Accounting]
+---
+
 # Complete a Bank Reconciliation
 
 **Purpose:** confirm RentAll's records agree with the bank statement.

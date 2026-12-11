@@ -1,3 +1,8 @@
+---
+roles: [Admin]
+features: [Accounting, Owners]
+---
+
 # Owner Statements and Distributions
 
 **Purpose:** prepare monthly owner statements and record owner payments.

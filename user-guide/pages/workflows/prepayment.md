@@ -1,3 +1,8 @@
+---
+roles: [Accounting, AccountingAdmin, OfficeAdmin, Admin]
+features: [Accounting]
+---
+
 # Receive and Apply a Prepayment
 
 **Purpose:** record funds received before the period they pay for, without reporting them as income early.

@@ -224,7 +224,6 @@ else
 builder.Services.AddScoped<IFileAttachmentHelper, FileAttachmentHelper>();
 builder.Services.AddScoped<IAdminStorageRepository, AdminStorageRepository>();
 builder.Services.AddScoped<StoragePathRepairService>();
-builder.Services.AddSingleton<UserGuidePageService>();
 builder.Services.AddHttpClient();
 builder.Services.AddSingleton<IPdfGenerationService, PdfGenerationService>();
 

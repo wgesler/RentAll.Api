@@ -1,3 +1,8 @@
+---
+roles: [Accounting, AccountingAdmin, OfficeAdmin, Admin]
+features: [Accounting]
+---
+
 # Record a Payment Received Outside RentAll
 
 **Purpose:** record a check, wire, or other payment already received.

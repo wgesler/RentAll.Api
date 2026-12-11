@@ -1,3 +1,7 @@
+---
+features: [PartnerIntegration]
+---
+
 # Partner
 
 Partner leads represent businesses interested in partnering with your organization, such as companies that offer furnished properties in other markets.

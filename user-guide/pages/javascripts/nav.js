@@ -15,3 +15,41 @@ document.addEventListener("click", function (event) {
     window.location.href = link.href;
   }
 });
+
+// Menu: remove the pages this user can't see (their roles and their organization's features), as in the app's menus.
+(function () {
+  var guideRoot = "/docs/guide/";
+  if (window.location.pathname.indexOf(guideRoot) !== 0) {
+    return;
+  }
+
+  fetch("/docs/guide-hidden.json", { credentials: "same-origin" })
+    .then(function (response) { return response.ok ? response.json() : []; })
+    .then(function (hiddenPages) {
+      if (!hiddenPages || !hiddenPages.length) {
+        return;
+      }
+      var hidden = new Set(hiddenPages);
+      document.querySelectorAll(".md-nav--primary a.md-nav__link[href]").forEach(function (link) {
+        var path = new URL(link.href, window.location.href).pathname;
+        if (path.indexOf(guideRoot) !== 0) {
+          return;
+        }
+        var page = path.substring(guideRoot.length).replace(/index\.html$/, "");
+        var isHidden = hidden.has(page) || (page.indexOf("pdf/") === 0 && hidden.has("pdf/"));
+        if (isHidden) {
+          var item = link.closest(".md-nav__item");
+          if (item) {
+            item.remove();
+          }
+        }
+      });
+      // Sections with no pages left are removed too.
+      document.querySelectorAll(".md-nav--primary .md-nav__item--nested").forEach(function (section) {
+        if (!section.querySelector("a.md-nav__link[href]")) {
+          section.remove();
+        }
+      });
+    })
+    .catch(function () { });
+})();

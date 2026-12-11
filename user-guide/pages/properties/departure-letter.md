@@ -1,3 +1,7 @@
+---
+hideForPartner: true
+---
+
 # Departure Letter
 
 The Departure Letter communicates checkout requirements and property-specific departure instructions, establishing clear expectations for departure timing, key return, property condition, and other checkout procedures.

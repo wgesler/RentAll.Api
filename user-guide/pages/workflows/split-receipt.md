@@ -1,3 +1,7 @@
+---
+features: [Management]
+---
+
 # Allocate a Receipt Across Parties
 
 **Purpose:** divide one vendor transaction among properties or responsible parties.

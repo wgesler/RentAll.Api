@@ -1,3 +1,7 @@
+---
+hideForPartner: true
+---
+
 # Welcome Letter
 
 The Welcome Letter provides reservation-specific arrival instructions using the information maintained on the property's [Information](information.md) tab.

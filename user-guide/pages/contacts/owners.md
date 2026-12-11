@@ -1,3 +1,7 @@
+---
+hideForPartner: true
+---
+
 # Owners
 
 Owner contacts are the individuals or legal entities with ownership interests in managed properties. Owner records hold contact information, property associations, tax classification, identification, and payment arrangements.

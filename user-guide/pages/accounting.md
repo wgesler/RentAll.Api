@@ -1,5 +1,6 @@
 ---
 roles: [Accounting, AccountingAdmin, OfficeAdmin, Admin]
+features: [Accounting]
 ---
 
 # Accounting

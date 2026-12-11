@@ -1,3 +1,8 @@
+---
+features: [Management]
+hideForPartner: true
+---
+
 # Trackers
 
 Trackers are configurable operational checkpoints shown as columns on the Dashboard. Each tracker has an **Office**, **Context**, **Sort** order, **Display Name**, **Description**, and active state, and is either a checkbox or a drop-down list of **Label** values.

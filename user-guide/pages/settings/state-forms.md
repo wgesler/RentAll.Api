@@ -1,5 +1,7 @@
 ---
 roles: [Admin, SuperAdmin, OfficeAdmin, PartnerAdmin]
+features: [Owners]
+hideForPartner: true
 ---
 
 # State Forms

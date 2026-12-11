@@ -1,3 +1,7 @@
+---
+features: [Management]
+---
+
 # Maintenance
 
 The Maintenance module supports the ongoing condition and financial management of rental properties. It provides tools to document inspections, schedule preventive maintenance, maintain appliance and utility information, record expenditures, and manage work orders.

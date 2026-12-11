@@ -1,5 +1,6 @@
 ---
 roles: [Admin, SuperAdmin]
+hideForPartner: true
 ---
 
 # Colors

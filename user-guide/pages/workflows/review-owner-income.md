@@ -1,3 +1,8 @@
+---
+roles: [Admin]
+features: [Accounting, Owners]
+---
+
 # Review Owner Income and Expenses
 
 **Purpose:** understand an owner's position for a period.

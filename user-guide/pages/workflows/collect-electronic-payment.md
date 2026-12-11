@@ -1,3 +1,8 @@
+---
+roles: [Accounting, AccountingAdmin, OfficeAdmin, Admin]
+features: [Accounting]
+---
+
 # Collect an Electronic Payment
 
 **Purpose:** charge a payer's authorized card or bank account through the payment integration.

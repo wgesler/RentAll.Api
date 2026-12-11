@@ -1,3 +1,8 @@
+---
+roles: [Accounting, AccountingAdmin, OfficeAdmin, Admin]
+features: [Accounting]
+---
+
 # Generate Monthly Invoices
 
 **Purpose:** invoice all recurring reservation charges for a month.

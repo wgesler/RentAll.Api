@@ -1,5 +1,6 @@
 ---
 roles: [Admin, SuperAdmin, OfficeAdmin, PartnerAdmin]
+hideForPartner: true
 ---
 
 # Accounting

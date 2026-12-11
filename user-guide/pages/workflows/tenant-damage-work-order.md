@@ -1,3 +1,7 @@
+---
+features: [Management]
+---
+
 # Create a Tenant Damage Work Order
 
 **Purpose:** charge a tenant for damage repairs.

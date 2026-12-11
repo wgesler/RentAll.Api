@@ -1,3 +1,8 @@
+---
+roles: [Accounting, AccountingAdmin, OfficeAdmin, Admin]
+features: [Accounting]
+---
+
 # Settle and Return a Security Deposit
 
 **Purpose:** return the refundable deposit, less amounts applied to obligations, by the deadline.
