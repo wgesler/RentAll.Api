@@ -4,7 +4,7 @@ roles: [SuperAdmin]
 
 # Admin
 
-Maintenance tasks for super admins:
+Admin provides maintenance tasks for super administrators:
 
 - **Receipts:** receipt tools for a date range.
-- **Azure Storage:** repair tasks that move stored files into the right office folders (office folders, office and organization logos, profile pictures, state forms, receipt images, appliance decals, listing and inspection photos). Each task shows its progress as it runs.
+- **Azure Storage:** tasks that move stored files into the correct office folders (office folders, office and organization logos, profile pictures, state forms, receipt images, appliance decals, and listing and inspection photographs). Each task reports its progress as it runs.

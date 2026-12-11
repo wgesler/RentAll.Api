@@ -1,11 +1,13 @@
 # Missing Invoice Report
 
-Reservations with a billing month, **through the current month**, that has no invoice yet. Each row shows the invoice RentAll would create, with its lines.
+The Missing Invoice Report is a billing control that identifies reservation billing periods, **through the current month**, for which no invoice exists. Review it regularly to catch omissions in recurring billing and prevent gaps in receivables.
 
-- **Create** an invoice for one row, or check several rows and create them together.
-- Tick **Ignore** for a reservation month that should not be invoiced, so it stops appearing.
-- Click the reservation to open it.
+Each row shows the invoice RentAll would create, with its lines. Before creating invoices, review the reservation's billing dates, rates, fees, and billing arrangements.
 
-Note: this report creates the reservation invoice only; it doesn't create a separate tenant invoice.
+- **Create** an invoice for one row, or select several rows and create them together.
+- Select **Ignore** only when a billing period has been intentionally excluded from invoicing. Do not use Ignore to hide an unresolved billing problem.
+- Select the reservation to open it.
 
-> **Screenshot to add:** The Missing Invoice Report with one row expanded.
+This report creates the reservation (client) invoice only; it does not create a separate tenant invoice for Tenant Incidentals.
+
+<!-- Screenshot: The Missing Invoice Report with a row expanded. -->

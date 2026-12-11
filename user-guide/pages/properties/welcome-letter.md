@@ -1,9 +1,11 @@
 # Welcome Letter
 
-Builds the welcome letter for a reservation at this property, using the Information tab.
+The Welcome Letter provides reservation-specific arrival instructions using the information maintained on the property's [Information](information.md) tab.
 
-1. Choose the **Reservation**.
-2. Tick **Branded** to include your organization's branding, and **Include Departure Date** to show the departure date.
-3. Edit the letter if needed and **Save**, or **Print** or **Email** it to the tenant.
+1. Select the **Reservation**.
+2. Select **Branded** to include your organization's branding, and **Include Departure Date** to state the departure date.
+3. Review the letter, edit it if necessary, and **Save**, **Print**, or **Email** it to the tenant.
 
-> **Screenshot to add:** The Welcome Letter tab with a reservation selected.
+Before distributing the letter, verify that the correct reservation is selected and that access instructions are current.
+
+<!-- Screenshot: The Welcome Letter tab. -->

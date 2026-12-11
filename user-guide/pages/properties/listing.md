@@ -1,8 +1,10 @@
 # Listing
 
-Photos and the public listing for the property.
+The Listing tab manages the property's photographs and shareable listing. Photographs help prospective tenants evaluate the accommodation and support quoting and leasing.
 
-- **Add Photo(s)** uploads pictures. Drag photos to change their order.
-- **Copy Link** copies a public link to the listing to your clipboard, to send to a prospective tenant. Anyone with the link can view it without signing in.
+- **Add Photo(s)** uploads photographs. Drag photographs to change their order.
+- **Copy Link** copies the property's public listing link. Anyone with the link can view the listing without signing in to RentAll.
 
-> **Screenshot to add:** The Listing tab with several photos.
+Before sharing the link, confirm that the public listing does not include private access instructions or sensitive owner information.
+
+<!-- Screenshot: The Listing tab with photographs. -->

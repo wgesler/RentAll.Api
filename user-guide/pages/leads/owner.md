@@ -4,25 +4,25 @@ roles: [Admin, OwnerAdmin, OfficeAdmin]
 
 # Owner
 
-Owners who may want you to manage their property. Only owner admins, admins and office admins see this tab.
+Owner leads represent prospective property management relationships. Use this tab to document an owner's objectives, property characteristics, anticipated availability, furnishing requirements, and management expectations before establishing a formal relationship. It is available to owner administrators, administrators, and office administrators.
 
-**List columns:** Name, Email, Phone, Modified On, Status and IsActive.
-
-## The lead
+## Lead information
 
 - **Timing:** time frame and target rent-ready date.
-- **Property:** location, address, beds, baths, approximate square footage, type of property, property code and office.
-- **Goals:** program interest, what is prompting them to call, experience with rentals, property goals, what they like and any drawbacks.
-- **Contact:** preferred contact method and time.
+- **Property:** location, address, bedrooms, bathrooms, approximate square footage, property type, property code, and office.
+- **Objectives:** program interest, reason for inquiring, rental experience, property goals, strengths, and drawbacks.
+- **Communication:** preferred contact method and time.
 
 ## Convert
 
-**Convert** turns the lead into an owner:
+When an owner is ready to proceed, **Convert** moves the prospect into the owner management workflow:
 
-1. RentAll looks for an existing contact that matches the lead. If none is found, it creates an **Owner** contact (individual) in the lead's office with the lead's name, email and phone.
-2. The lead is set **inactive**.
-3. RentAll opens the **Owners** area for the new owner so you can finish setting them up.
+1. RentAll searches for an existing contact matching the lead, to prevent duplicates. If none is found, it creates an **Owner** contact (individual) in the lead's office with the lead's name, email, and phone.
+2. The lead is set to inactive.
+3. RentAll opens the [Owners](../owner.md) area for the new owner.
 
-After converting, complete the owner's address, tax details and bank details on the contact, and add their property.
+After conversion, complete the owner's contact information, tax information, and banking arrangements on the [owner contact](../contacts/owners.md), set up the property and its management agreement, and generate the agreement.
 
-> **Screenshot to add:** An owner lead with the Convert button.
+Related: [Convert an Owner Lead](../workflows/convert-owner-lead.md).
+
+<!-- Screenshot: An owner lead with Convert. -->

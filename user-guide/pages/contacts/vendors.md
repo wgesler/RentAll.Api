@@ -1,12 +1,14 @@
 # Vendors
 
-Suppliers, service providers and landlords you lease from.
+Vendor contacts are suppliers, service providers, landlords, and other parties from whom the organization obtains goods, services, or accommodations. Vendor information supports expense recording, bill processing, payment terms, property associations, and financial arrangements.
 
 - **Vendor Type:** Individual or Company.
-- **Property Codes:** properties the vendor is linked to (a Direct or Third Party property's vendor).
-- **Markup:** the default markup for this vendor.
-- **Payment Terms:** Due on Receipt, Net 10, Net 15, Net 30 or Net 60 (sets bill due dates).
-- **Prorate Type:** how partial months are prorated.
-- Tax details and bank account for paying them.
+- **Property Codes:** properties the vendor is associated with, such as the landlord of a Direct or Third Party property.
+- **Payment Terms:** Due on Receipt, Net 10, Net 15, Net 30, or Net 60.
+- **Markup:** the vendor's markup.
+- **Prorate Type:** the proration method (First Month or Second Month) used for the vendor.
+- Tax information and bank account for paying the vendor.
 
-> **Screenshot to add:** A vendor contact.
+The vendor's markup is separate from the property agreement's **Markup**, which is the percentage applied to materials on owner work orders.
+
+<!-- Screenshot: A vendor contact. -->

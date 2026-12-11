@@ -1,5 +1,7 @@
 # AP Aging
 
-What you owe vendors, from the **Accounts Payable** account, grouped by vendor and property and aged by due date. A property-less line shows as **Company**. **Ref No** opens the receipt, bill or work order.
+Accounts Payable Aging lists outstanding vendor obligations from the Accounts Payable account, grouped by vendor and property and organized by due date. Use it to prioritize payments, monitor upcoming obligations, and identify overdue balances. A line without a property is shown as **Company**; **Ref No** opens the receipt, bill, or work order.
 
-> **Screenshot to add:** AP Aging.
+This report covers vendors. Obligations to owners are reported in [Owner AP Aging](../owners/apAging.md).
+
+<!-- Screenshot: AP Aging. -->

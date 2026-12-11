@@ -1,26 +1,34 @@
 # Boards
 
-The reservation board shows **properties down the side and days across the top**, so you can see at a glance which properties are booked and which are free.
+The Boards provide a visual representation of property inventory, reservation activity, and rental availability across a selected date range. Properties are listed vertically and calendar days horizontally, and reservation status colors identify occupancy, upcoming arrivals and departures, availability restrictions, and open dates.
 
-## Using the board
+The Boards are particularly useful when evaluating a prospective tenant's requirements, preparing quotes, reviewing reservation extensions, and coordinating property turnover.
 
-- Choose an **Office**, a **Start Date** and an **End Date** at the top.
-- **Selection** opens the property filter (beds, rent, location, amenities and more). Your choices are saved and applied each time you open the board.
-- **Create a Quote** builds a quote from properties you pick.
-- Click a **property code** to open the property, or a **reservation** on the board to open that reservation.
-- Each property row has a **status** drop-down, so you can change the property status (Vacant, Cleaned, Inspected, Ready, Occupied, Maintenance, Offline) right from the board.
+## Using the Boards
 
-Columns at the left: **Code**, **Address**, **RENT**, **B/B** (beds/baths) and **ST** (status).
+- Select an **Office**, **Start Date**, and **End Date**.
+- **Selection** filters the properties shown by bedrooms, rent, location, amenities, and other criteria. Your selection is saved and applied each time you open the Boards; the same selection also applies to the property list.
+- **Create a Quote** builds a quote from the properties you select.
+- Select a property code to open the property, or a reservation to open the reservation.
+- Each property row includes a **status** drop-down, so property status (Vacant, Cleaned, Inspected, Ready, Occupied, Maintenance, Offline) can be updated directly from the Boards.
 
-## What the colours mean
+The columns at the left identify the property code, address, rent, bedrooms and bathrooms (**B/B**), and status (**ST**).
 
-Each day is coloured by the reservation on that day. The colours come from **Settings → Colors**, one per reservation status.
+When evaluating a property for a prospective reservation, review the entire requested occupancy period rather than relying on the property's current status. A vacant property may have a future reservation, and an occupied property may become available during the requested period.
 
-- **Arrival and departure days** use the **Arrival/Departure** colour. A departure day for a reservation with pets uses brown instead, so the extra cleaning stands out.
-- **Checked-In** reservations use the Checked-In colour, or a notice colour if the reservation has a notice period (14, 15, 30 or 60 days) with its own colour in Settings → Colors.
-- Every other day uses the colour of the reservation's status.
-- A day marked **B** (in the Offline colour) is blocked: it is before the property's **Avail-From** date or after its **Avail-Until** date.
+## External calendars
 
-Text on each coloured day is shown in black or white, whichever is easier to read on that colour.
+When a property has external calendar feeds (see [Property](properties/property.md)), RentAll reads them each time the Boards load and displays their bookings alongside RentAll reservations. External bookings are displayed only; they are not saved as reservations.
 
-> **Screenshot to add:** The board for a month, with an arrival day, a checked-in stay and a blocked (B) day visible.
+## Reservation Status and Availability Indicators
+
+Each day is colored according to the reservation on that day. Colors are configured by each organization in [Settings → Colors](settings/colors.md), one per reservation status, so your colors may differ from other organizations'.
+
+- **Arrival and departure days** use the **Arrival/Departure** color. A departure day for a reservation with pets is shown in brown, to highlight the additional cleaning required.
+- **Checked-In** reservations use the Checked-In color, or a notice color when the reservation has a 14-, 15-, 30-, or 60-day notice period configured with its own color.
+- **All other days** use the color of the reservation's status.
+- **B** (in the Offline color) marks a blocked day: before the property's **Avail-From** date or after its **Avail-Until** date.
+
+Text is displayed in black or white, whichever is more legible on the background color.
+
+<!-- Screenshot: The Boards for one month, with a legend of a demonstration color configuration, showing an arrival, a checked-in stay, and a blocked day. -->

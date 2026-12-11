@@ -1,7 +1,7 @@
 # Transfer Reports
 
-How each transfer was split: **Date, Property, Reservation, Description, Escrow Deposits, Business, Owner Escrow, Sec Dep, SDW Escrow, Total** and **Out of Balance**.
+Transfer Reports are a control for reviewing the allocation of deposited funds. For each transfer line, the report shows the escrow deposit amount and its allocation to **Business**, **Owner Escrow**, **Sec Dep** (security deposit), and **SDW Escrow** (security deposit waiver), with the total.
 
-**Out of Balance** is any difference between what was deposited and what was transferred out. It should be zero. If it isn't, check the payment's actual amounts and the transfer's splits.
+**Out of Balance** is the difference between the funds deposited and the amounts allocated. It should be zero; investigate any out-of-balance amount, beginning with the payment's actual amounts and the transfer's splits, before treating the activity as complete.
 
-> **Screenshot to add:** The Transfer Report.
+<!-- Screenshot: The Transfer Report. -->

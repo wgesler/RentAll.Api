@@ -6,7 +6,7 @@ Newest first. Items marked **Breaking** need a change on your side.
 
 **Property API**
 
-- New optional field `monthlyUtilityAllowance` (number, 0 or higher) on POST/PUT, returned by GET. If omitted when a property is created, it defaults to the office's utility allowance for the property's bedrooms (House or 5+ bedrooms use the house rate). If omitted on an update, the current value is kept.
+- New optional field `monthlyUtilityAllowance` (number, 0 or higher) on POST/PUT, returned by GET. If omitted when a property is created, it defaults to the office's utility allowance for the property's bedrooms (0 or 1 bedroom uses the 1-bedroom rate; House or 5+ bedrooms use the house rate). If omitted on an update, the current value is kept.
 
 **Reservation API**
 

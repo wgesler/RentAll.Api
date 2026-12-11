@@ -1,7 +1,7 @@
 # Information
 
-What the tenant needs to know, kept per property: arrival instructions, access, mailbox instructions, package instructions, parking, laundry, housekeeping, provided furnishings, television source, internet service, key return instructions, concierge, maintenance email, after-hours phone and additional notes.
+The Information tab maintains property-specific instructions used to communicate essential information to tenants: arrival instructions, access, mailbox, packages, parking, laundry, housekeeping, furnishings, television, internet, key return, concierge, maintenance email, after-hours phone, and additional notes.
 
-This text fills the **Welcome Letter**. Edit it and click **Save**.
+This information supports a consistent arrival experience and is used to generate the [Welcome Letter](welcome-letter.md). Keeping it current reduces repetitive communications and helps prevent avoidable service requests. Select **Save** to retain changes.
 
-> **Screenshot to add:** The Information tab.
+<!-- Screenshot: The Information tab. -->

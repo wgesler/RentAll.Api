@@ -1,7 +1,9 @@
 # Untransferred Funds
 
-Deposits still sitting in the escrow bank account that haven't been transferred out yet.
+Untransferred Funds lists recorded deposits awaiting allocation to their destination accounts. Collected rent can contain owner proceeds, security deposits, waiver charges, and business compensation, and the transfer separates them.
 
-Check the deposits to move and click **Make Transfer**. RentAll splits each deposit by the payment's actual amounts: owner escrow, security deposit, SDW escrow, and business (whatever is left).
+Select the deposits and choose **Make Transfer**. RentAll allocates each deposit using the actual amounts recorded with its payments: owner escrow, security deposit, SDW escrow, and business (the remainder).
 
-> **Screenshot to add:** Untransferred Funds with Make Transfer.
+The amount transferred is based on collected funds and their allocation, not on the amount originally invoiced.
+
+<!-- Screenshot: Untransferred Funds with Make Transfer. -->

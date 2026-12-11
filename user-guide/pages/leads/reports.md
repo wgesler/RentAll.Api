@@ -1,16 +1,20 @@
 # Reports
 
-Lead counts for leads **created** in the chosen date range and office.
+Lead Reports provide management visibility into inquiry volume, opportunity status, and agent activity. Use them to evaluate open opportunities, review closed inquiries, identify follow-up requirements, and assess activity across offices and agents.
 
-- If you clear both dates, RentAll fills in a default range.
-- If you enter only a start date, the end is set 6 months later; if you enter only an end date, the start is set 6 months earlier.
+## Date range
+
+The reports include leads **created** within the selected date range and office.
+
+- When both dates are cleared, RentAll applies a default range.
+- When only a start date is entered, the end date is set six months later; when only an end date is entered, the start date is set six months earlier.
 
 ## Sections
 
-- **Open leads:** by office, the statuses present and the number of Rental, Owner, General and Partner leads in an open status.
-- **Closed leads:** the same, for leads in a closed status.
+- **Open leads:** by office, the statuses present and the number of rental, owner, general, and partner leads in an open status.
+- **Closed leads:** the same breakdown for leads in a closed status.
 - **Agent breakdown:** by office and agent, the number of each lead type and how many are open and closed.
 
-See the Leads overview for which statuses count as open and closed.
+See [Leads](../leads.md) for the open and closed classification.
 
-> **Screenshot to add:** The Reports tab.
+<!-- Screenshot: The Reports tab. -->

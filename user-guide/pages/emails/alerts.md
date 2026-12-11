@@ -1,18 +1,18 @@
 # Alerts
 
-Reminder emails that RentAll sends on a schedule.
+Alerts are scheduled email reminders for properties and reservations, supporting recurring responsibilities and date-sensitive activity such as upcoming departures and follow-up.
 
-**Columns:** Property, Reservation, Subject, To Email, Start Date, End Date, Next Alert, Frequency, Last Notified, Created and IsActive.
+The list shows each alert's property, reservation, subject, recipient, date range, next alert, frequency, last notification, and active state.
 
-## Setting up an alert
+## Configuring an alert
 
-- Choose the **Property Code** and, optionally, a **Reservation**.
-- Set the **Start Date**, **End Date** and **Frequency**, the **Subject** and the **Alert Message**.
-- When a reservation is chosen you can also:
-  - set **Days Before Departure** to send the alert that many days before the reservation departs, or
-  - tick **Match Departure Date** so the alert follows the reservation's departure date if it changes.
-- Untick **IsActive** to stop an alert without deleting it.
+- Select the **Property Code** and, optionally, a **Reservation**.
+- Enter the **Start Date**, **End Date**, **Frequency**, **Subject**, and **Alert Message**.
+- When a reservation is selected:
+  - **Days Before Departure** sends the alert that many days before the reservation departs, or
+  - **Match Departure Date** keeps the alert aligned with the reservation's departure date when it changes.
+- Clear **IsActive** to suspend an alert without deleting it.
 
-**Next Alert** shows when it will next be sent and **Last Notified** when it last went out.
+**Next Alert** shows when it will next be sent; **Last Notified** shows when it was last sent.
 
-> **Screenshot to add:** An alert being set up.
+<!-- Screenshot: An alert being configured. -->

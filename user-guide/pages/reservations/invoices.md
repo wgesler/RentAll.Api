@@ -1,7 +1,7 @@
 # Invoices
 
-The invoices for this reservation, with each one's period, dates, total, paid and due amounts. Open an invoice to see its lines or to print or email it.
+The Invoices tab provides a reservation-specific view of billing activity. Review generated invoices, billing periods, invoice dates, and outstanding balances without leaving the reservation, and open an invoice to view, print, or email it.
 
-Invoices are created from the reservation's billing settings; see **Accounting → Invoices**.
+The reservation's billing configuration establishes the basis for invoice generation. The [Accounting → Invoices](../accounting/invoices.md) area provides the broader tools to generate invoices, collect payments, and manage receivables across reservations.
 
-> **Screenshot to add:** The Invoices tab on a reservation.
+<!-- Screenshot: The reservation Invoices tab. -->

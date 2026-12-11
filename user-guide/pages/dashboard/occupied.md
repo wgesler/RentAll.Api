@@ -1,7 +1,9 @@
 # Occupied
 
-Properties whose **status is Occupied**. The number also appears as **Occupied** in the Properties tile in the title bar.
+The Occupied tab lists properties whose status is **Occupied**. The same count appears as **Occupied** in the operational summary.
 
-**Columns:** Property, Address, Contact, Status, Beds and Baths.
+Use this view to identify properties that require ongoing tenant support, maintenance coordination, recurring services, or other activities associated with active occupancy.
 
-> **Screenshot to add:** The Occupied tab.
+Property status is an operational classification maintained by your staff. Interpret it alongside the property's reservations and availability: the status does not by itself confirm that a reservation is in progress.
+
+<!-- Screenshot: The Occupied tab. -->

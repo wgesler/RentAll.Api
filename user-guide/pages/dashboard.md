@@ -1,52 +1,64 @@
 # Dashboard
 
-The Dashboard is the daily work list for the office. It looks at the **current month and the next month** (for example, on August 11 it covers August 1 to September 30) and shows what is happening to reservations and properties in that window.
+The Dashboard is the central operational workspace for managing upcoming reservations, property availability, service assignments, and other time-sensitive activities. It consolidates current and upcoming responsibilities so staff can identify priorities, coordinate property preparation, and monitor activities that require attention.
 
-## Title bar
+The Dashboard displays activity for the **current calendar month and the following calendar month**. For example, on August 11 it covers August 1 through September 30.
 
-- **Office:** filters the Dashboard to one office, or **All Offices**. This only changes the Dashboard; it does not change your working office for the rest of RentAll.
-- **Arrive/Depart Today** and **Tomorrow:** how many reservations arrive or depart on that day.
-- **On/Offline Today** and **Tomorrow:** how many properties come online or go offline on that day.
-- **Properties:** how many properties are **Occupied** and how many are **Vacant** right now (see those tabs below).
-- **Maintenance:** how many maintenance items are **Red** (overdue) and **Yellow** (due within a month).
-- **Commissions:** your commission for the current month. Press and hold the amount to show it. Accounting users and admins see the total for all agents, and holding it shows the amount for each agent.
+## Operational Summary
+
+The summary indicators at the top provide an immediate overview of upcoming arrivals, departures, availability changes, occupancy, maintenance requirements, and commissions. Use them to identify priorities before reviewing the detailed tabs.
+
+- **Office:** limits the Dashboard to one office or **All Offices**. This selection applies only to the Dashboard and does not change your working office elsewhere in RentAll.
+- **Arrive/Depart Today** and **Tomorrow:** the number of reservations arriving or departing on that day.
+- **On/Offline Today** and **Tomorrow:** the number of properties whose availability begins (Avail-From) or ends (Avail-Until) on that day.
+- **Properties:** the number of properties currently **Occupied** and **Vacant**, as defined on those tabs.
+- **Maintenance:** the number of preventive maintenance items that are **Red** (overdue) and **Yellow** (due within one month).
+- **Commissions:** your commission for the current month. Press and hold the amount to display it. Accounting users and administrators see the total for all agents, and holding the amount displays each agent's share.
 
 ## Tabs
 
-| Tab | What it lists |
-|-----|---------------|
-| Arrivals | Reservations whose **Arrival** date is in the current or next month. |
-| Departures | Reservations whose **Departure** date is in the current or next month. |
-| Online | Properties whose **Avail-From** date is in the current or next month (they are coming online). |
-| Offline | Properties with the status **Offline**, plus properties whose **Avail-Until** date is in the current or next month (they are going offline). |
-| Occupied | Properties with the status **Occupied**. |
-| Vacant | Properties with the status Vacant, Cleaned, Inspected, Ready or Maintenance. |
-| Maintenance | Property maintenance items that are overdue or due soon. |
-| Maid Service | Maid service visits scheduled in the window. |
-| Schedules | Cleanings, carpet cleanings and inspections, by date. |
-| Commissions | Each reservation's commission for the current month. |
+| Tab | Purpose |
+|-----|---------|
+| [Arrivals](dashboard/arrivals.md) | Reservations arriving in the current or next month. |
+| [Departures](dashboard/departures.md) | Reservations departing in the current or next month. |
+| [Online](dashboard/online.md) | Properties whose availability begins in the current or next month. |
+| [Offline](dashboard/offline.md) | Properties with the Offline status, or whose availability ends in the current or next month. |
+| [Occupied](dashboard/occupied.md) | Properties with the Occupied status. |
+| [Vacant](dashboard/vacant.md) | Properties that are unoccupied, by stage of preparation. |
+| [Maintenance](dashboard/maintenance.md) | Preventive maintenance that is overdue or due soon. |
+| [Maid Service](dashboard/maid-service.md) | Recurring housekeeping visits scheduled on reservations. |
+| [Schedules](dashboard/schedules.md) | All cleaning, carpet cleaning, and inspection assignments by service date. |
+| [Commissions](dashboard/commissions.md) | Agent commissions for the current month. |
 
-## Who sees which tabs
+### Availability by user
 
-- **Online, Offline, Occupied and Vacant** need your organization's **Management** feature.
-- **Maintenance, Maid Service and Schedules** also need Management, and are hidden from agents who are not also property managers.
-- **Commissions** shows for super admins, admins, agents and agent admins. It is hidden from property managers who are not also agents.
+- **Online, Offline, Occupied, and Vacant** require your organization's **Management** feature.
+- **Maintenance, Maid Service, and Schedules** also require Management and are not shown to agents who are not also property managers.
+- **Commissions** is available to super administrators, administrators, agents, and agent administrators, except property managers who are not also agents.
 
-## Cleaners, carpet cleaners and inspectors
+## Service assignments
 
-Under each arrival, departure, online and offline row are the cleaning, carpet cleaning and inspection for that event. Pick the person from the drop-down and set the date in the row. The choices are the users in that property's office with the matching user type. What you set here shows on the Schedules tab and on that person's own dashboard.
+Service assignments connect reservation and property events with the staff responsible for preparing and inspecting properties.
 
-## Tracking columns
+Beneath each arrival, departure, online, and offline record are its cleaning, carpet cleaning, and inspection. Select the service provider and enter the scheduled service date directly on the record. The available providers are the users in the property's office who have the corresponding user type (housekeeping, carpet cleaning, or inspector).
 
-Arrivals, Departures, Online and Offline can show extra checkbox and drop-down columns set up in **Settings → Trackers** (for example "Keys ready" or "Welcome letter sent"). Tick them as you go. Each row also has options to tick every tracker at once or clear them.
+These assignments appear on the [Schedules](dashboard/schedules.md) tab and on the assigned user's own Dashboard, providing a coordinated view of operational responsibilities.
 
-## The calendar
+## Trackers
 
-Clicking a day or an event on the dashboard calendar opens the matching tab and highlights that row.
+Trackers are configurable operational checkpoints that let an organization monitor completion of its internal procedures, such as preparing keys, sending arrival instructions, confirming property readiness, or completing departure procedures.
 
-## Other dashboards
+Each organization establishes its own trackers in [Settings → Trackers](settings/trackers.md); they appear as additional checkbox or drop-down columns on Arrivals, Departures, Online, and Offline. Each record also offers options to complete or clear all of its trackers at once. This lets RentAll accommodate different operational procedures without changes to the application.
 
-- **Cleaners, carpet cleaners and inspectors** sign in to their own dashboard showing only the work assigned to them.
-- **Owners** see their properties, their current reservations and their past reservations.
+## Calendar
 
-> **Screenshot to add:** The Dashboard with the title bar tiles and the Arrivals tab open.
+Selecting a day or an event on the Dashboard calendar opens the corresponding tab and highlights the related record.
+
+## Specialized Dashboards
+
+RentAll provides specialized Dashboard views based on the responsibilities of the signed-in user:
+
+- **Housekeeping personnel, carpet cleaners, and inspectors** see only the services assigned to them, without navigating the full application.
+- **Owners** see a dedicated view of their properties, current reservations, and past reservations.
+
+<!-- Screenshot: The Dashboard with the operational summary and the Arrivals tab. -->

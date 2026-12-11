@@ -1,9 +1,11 @@
 # Departure Letter
 
-Builds the departure letter (checkout instructions) for a reservation at this property.
+The Departure Letter communicates checkout requirements and property-specific departure instructions, establishing clear expectations for departure timing, key return, property condition, and other checkout procedures.
 
-1. Choose the **Reservation**.
-2. Tick **Branded** and **Include Departure Date** as needed.
-3. Edit and **Save**, or **Print** or **Email** it.
+1. Select the **Reservation**.
+2. Select **Branded** and **Include Departure Date** as needed.
+3. Review, edit if necessary, and **Save**, **Print**, or **Email** the letter.
 
-> **Screenshot to add:** The Departure Letter tab.
+Review the selected reservation and departure information before distributing the letter.
+
+<!-- Screenshot: The Departure Letter tab. -->

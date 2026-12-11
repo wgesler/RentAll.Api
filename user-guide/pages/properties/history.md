@@ -1,5 +1,7 @@
 # History
 
-Every reservation at this property, with Reservation, Agent, Occupant, Contact, Company, Arrival, Departure, Rate Start, Rate End and Rate. Expand a reservation to see its invoices (Invoice, Period, Invoice Date, Due Date, Total, Paid and Due).
+The History tab provides a historical view of reservation and billing activity for the property: previous occupants, agents, companies, rental periods, and rental rates, with each reservation's invoices, periods, totals, and balances.
 
-> **Screenshot to add:** The History tab with one reservation expanded.
+Use this view for operational research, billing inquiries, and review of the property's rental history.
+
+<!-- Screenshot: The History tab with a reservation expanded. -->

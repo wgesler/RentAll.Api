@@ -1,11 +1,11 @@
 # Owners
 
-The owner's goals and preferences for the property selected at the top:
+The Owners tab lists owners who are **not yet fully set up** (their contact's **Owner Fully Setup** is not selected) and documents each owner's objectives, preferences, furnishing requirements, and communication arrangements.
 
-- **Budget decisions:** whether to buy kitchen items on the owner's behalf (with a budget), and whether to furnish the whole unit (with an estimate).
-- **Goals:** property goals, more about their goals and the property, what they like most, and any drawbacks.
-- **Contact:** preferred contact method and time, and email/phone and SMS consent.
+- **Furnishing decisions:** whether to purchase kitchen items on the owner's behalf (with a budget), and whether to furnish the entire unit (with an estimate).
+- **Objectives:** property goals, further detail on goals and the property, strengths, and drawbacks.
+- **Communication:** preferred contact method and time, and email/phone and SMS consent.
 
-Click **Save** to keep changes. These answers start out from the owner lead when one was converted.
+Select **Save** to retain changes. These answers are carried over from the owner lead when it is converted. When onboarding is complete, select **Owner Fully Setup** on the [owner contact](../contacts/owners.md); the owner then no longer appears in this list.
 
-> **Screenshot to add:** The Owners tab.
+<!-- Screenshot: The Owners tab. -->

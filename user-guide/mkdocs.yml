@@ -3,7 +3,7 @@
 # Public site: https://docs.rentallexchange.com/guide/ , built by .github/workflows/deploy-docs.yml.
 # The public site leaves out the pages listed under exclude_docs (logs and super-admin pages).
 # Preview while editing: pip install -r requirements.txt && mkdocs serve   (http://127.0.0.1:8000)
-site_name: RentAll User Guide
+site_name: RentAll Exchange User Guide
 site_url: https://docs.rentallexchange.com/guide/
 site_description: How to use RentAll.
 docs_dir: pages
@@ -37,8 +37,8 @@ plugins:
   - to-pdf:
       enabled_if_env: ENABLE_PDF_EXPORT
       output_path: pdf/RentAll-User-Guide.pdf
-      cover_title: RentAll
-      cover_subtitle: User Guide
+      cover_title: RentAll Exchange
+      cover_subtitle: "User Guide — Property Management • Reservations • Operations • Accounting"
       toc_title: Contents
       toc_level: 2
 
@@ -60,6 +60,7 @@ nav:
   - Occupied: dashboard/occupied.md
   - Vacant: dashboard/vacant.md
   - Maid Service: dashboard/maid-service.md
+  - Maintenance: dashboard/maintenance.md
   - Schedules: dashboard/schedules.md
   - Commissions: dashboard/commissions.md
 - Leads:
@@ -67,6 +68,7 @@ nav:
   - Rental: leads/rental.md
   - Owner: leads/owner.md
   - General: leads/general.md
+  - Partner: leads/partner.md
   - Reports: leads/reports.md
 - Boards: boards.md
 - Reservations:
@@ -75,6 +77,8 @@ nav:
   - Information: reservations/information.md
   - Lease: reservations/lease.md
   - Invoices: reservations/invoices.md
+  - Emails: reservations/emails.md
+  - Documents: reservations/documents.md
 - Properties:
   - Overview: properties.md
   - Property: properties/property.md
@@ -94,6 +98,7 @@ nav:
   - Maintenance: maintenance/maintenance.md
   - Receipts: maintenance/receipts.md
   - Work Orders: maintenance/work-orders.md
+  - Rent Roll: maintenance/rent-roll.md
 - Accounting:
   - Overview: accounting.md
   - Invoices:
@@ -131,7 +136,7 @@ nav:
     - Balance Sheet: accounting/reports/balanceSheet.md
     - AR Aging: accounting/reports/arAging.md
     - AP Aging: accounting/reports/apAging.md
-    - Reconcile: accounting/reports/reconcileAccountSummary.md
+    - Reconciliation History: accounting/reports/reconcileAccountSummary.md
   - General Ledger:
     - Overview: accounting/general-ledger.md
     - General Ledger: accounting/general-ledger/ledger.md
@@ -142,7 +147,7 @@ nav:
   - Properties: owner/properties.md
   - Information: owner/information.md
   - Agreement: owner/agreement.md
-  - Deposit: owner/deposit.md
+  - Owner Direct Deposit Authorization: owner/deposit.md
 - Emails:
   - Overview: emails.md
   - Emails: emails/emails.md
@@ -160,6 +165,46 @@ nav:
   - Features & Permissions: users/features-permissions.md
   - User Roles: users/user-roles.md
   - Special User Types: users/special-user-types.md
-- Settings: settings.md
+- Settings:
+  - Overview: settings.md
+  - Offices: settings/offices.md
+  - Accounting: settings/accounting.md
+  - Chart of Accounts: settings/chart-of-accounts.md
+  - Cost Codes: settings/cost-codes.md
+  - Agents: settings/agents.md
+  - Regions, Areas & Buildings: settings/regions-areas-buildings.md
+  - Colors: settings/colors.md
+  - Email: settings/email.md
+  - State Forms: settings/state-forms.md
+  - Terminology: settings/terminology.md
+  - Trackers: settings/trackers.md
+  - Partners: settings/partners.md
+- Common Workflows:
+  - Overview: workflows.md
+  - Onboard a Managed Property: workflows/onboard-managed-property.md
+  - Convert an Owner Lead: workflows/convert-owner-lead.md
+  - Prepare and Send a Rental Quote: workflows/send-rental-quote.md
+  - Create a Corporate Reservation: workflows/corporate-reservation.md
+  - Prepare a Lease and Obtain Signatures: workflows/lease-and-signatures.md
+  - Prepare a Property for Arrival: workflows/prepare-for-arrival.md
+  - Extend a Reservation: workflows/extend-reservation.md
+  - Change the Rental Rate During a Stay: workflows/change-rental-rate.md
+  - Generate Monthly Invoices: workflows/monthly-invoices.md
+  - Record a Payment Received Outside RentAll: workflows/record-outside-payment.md
+  - Collect an Electronic Payment: workflows/collect-electronic-payment.md
+  - Receive and Apply a Prepayment: workflows/prepayment.md
+  - Record Deposits and Transfer Funds: workflows/deposit-and-transfer.md
+  - Record a Property Receipt: workflows/record-receipt.md
+  - Allocate a Receipt Across Parties: workflows/split-receipt.md
+  - Create a Tenant Damage Work Order: workflows/tenant-damage-work-order.md
+  - Create an Owner Maintenance Work Order: workflows/owner-work-order.md
+  - Coordinate a Tenant Departure: workflows/tenant-departure.md
+  - Settle and Return a Security Deposit: workflows/return-security-deposit.md
+  - Review Owner Income and Expenses: workflows/review-owner-income.md
+  - Owner Statements and Distributions: workflows/owner-statements-and-payments.md
+  - Complete a Bank Reconciliation: workflows/bank-reconciliation.md
+  - Month-End Accounting Review: workflows/month-end-review.md
+  - Set Up a New User: workflows/new-user.md
+- Glossary: glossary.md
 - Download PDF: https://docs.rentallexchange.com/guide/pdf/RentAll-User-Guide.pdf
 - API reference: https://docs.rentallexchange.com/api/

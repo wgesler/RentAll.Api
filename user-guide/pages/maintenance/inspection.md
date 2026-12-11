@@ -1,22 +1,24 @@
 # Inspection
 
-A room-by-room checklist for inspecting the property.
+Property inspections provide a structured record of the property's condition at significant stages of its rental lifecycle. They help identify maintenance requirements, document existing conditions, evaluate readiness, and support the review of potential tenant damages.
 
 ## Inspection types
 
-- **Move-In:** at the start of a stay. A **reservation is required** before you can submit it.
-- **Move-Out:** at the end of a stay. A **reservation is required** before you can submit it.
-- **Online:** before the property comes online; no reservation needed.
+- **Move-In:** documents the property's condition at the beginning of a reservation. A reservation must be selected before it can be submitted.
+- **Move-Out:** documents the condition at the end of a reservation and supports the review of damages or other departure issues. A reservation must be selected before it can be submitted.
+- **Online:** establishes the property's condition and readiness before it enters available inventory. No reservation is required.
 
-## Doing an inspection
+## Recording an inspection
 
-1. Choose the property, the inspection type and (for Move-In and Move-Out) the reservation.
-2. Work through each section. Mark items, use **+** and **-** to adjust counts, add **Comments**, and **+ Add row** for anything not on the list. **Issues** shows the items flagged as problems.
-3. **Save** keeps your progress as a draft so you can come back to it.
-4. **Submit** finishes the inspection; it is saved as a document for the property. **Email** sends it.
+1. Select the property, the inspection type, and (for Move-In and Move-Out) the reservation.
+2. Work through each section: mark each item, adjust counts with **+** and **-**, add **Comments**, and use **+ Add row** for items not on the checklist. **Issues** lists the items marked as problems.
+3. **Save** retains progress as a draft.
+4. **Submit** completes the inspection and stores it as a document for the property. **Email** sends it.
 
 ## Templates
 
-Tick **Template** to edit the property's checklist itself (sections and rows) instead of answering it. **Save** stores the template; **Reset** and **Clear** start the checklist over. Every new inspection for the property starts from its template.
+An inspection template establishes the standard checklist used for a property. Customize it to reflect the property's rooms, furnishings, equipment, and inspection requirements.
 
-> **Screenshot to add:** An inspection in progress, and the same property in Template mode.
+Select **Template** to edit the checklist itself (its sections and rows) rather than record results. **Save** stores the template; **Reset** and **Clear** restart the checklist. Every new inspection for the property begins from its template. Editing the template does not change inspections already recorded.
+
+<!-- Screenshot: An inspection in progress, and the same property in Template mode. -->

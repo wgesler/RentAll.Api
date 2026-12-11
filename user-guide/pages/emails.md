@@ -1,5 +1,6 @@
 # Emails
 
-Every email RentAll has sent, and scheduled **alerts**. The **Start Date** and **End Date** at the top limit the lists.
+The Emails module provides central visibility into communications sent from RentAll and the management of scheduled reminders. Use the **Start Date** and **End Date** to limit the lists.
 
-> **Screenshot to add:** Emails.
+- [Emails](emails/emails.md): the history of emails sent.
+- [Alerts](emails/alerts.md): scheduled reminder emails.

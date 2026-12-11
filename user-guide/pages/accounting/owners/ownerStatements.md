@@ -1,13 +1,22 @@
 # Owner Statements
 
-Monthly statements for each owner and property: **Owner, Property, Period, Starting, Income, Expenses, Owed, Paid** and **Balance**. Tick **ShowPaid** to include statements already paid.
+Owner Statements summarize, for each owner and property and each month, the owner's starting balance, income received, expenses, the amount owed, amounts paid, and the ending balance. They support the organization's responsibility to account for funds it manages for owners.
+
+Statements are based on the cash view: **Income** is the owner's share of rent collected, and **Owed** is the starting balance plus income, less expenses and the property's working capital balance (never less than zero). The ending balance carries forward as the next month's starting balance. Select **ShowPaid** to include statements already paid.
+
+Invoiced owner rent is not necessarily available to distribute. Review collected funds, expenses, previous distributions, prepayments, and the [Escrow](escrow.md) position before determining a payment.
 
 ## Paying owners
 
-1. Check the statements to pay. Adjust **To Be Paid** on any row if you're not paying the full amount.
-2. Click **Pay Owners**. Choose the payment type (ACH or check), the account to pay from (defaults to the office's **owner escrow** bank account) and the date.
-3. **Submit** records an **Owner Outbound** payment. Checks can then be printed from Bank → Print Checks.
+1. Review the period, owner balance, expenses, and available funds.
+2. Select the statements to pay. Adjust **To Be Paid** for a partial distribution.
+3. Select **Pay Owners**. Confirm the payment type (ACH or Check), the account paid from (defaults to the office's owner escrow account), and the date.
+4. **Submit** records an **Owner Outbound** payment.
 
-You can also view, print or download a statement, or download several at once.
+Selecting ACH records the distribution; it does not send the ACH transfer, which must be initiated at your bank. Check payments can then be printed from [Print Checks](../bank/printChecks.md).
 
-> **Screenshot to add:** Owner statements with To Be Paid filled in and the payment form open.
+Statements can be viewed, printed, or downloaded individually or together.
+
+Related: [Owner Statements and Distributions](../../workflows/owner-statements-and-payments.md).
+
+<!-- Screenshot: Owner statements with To Be Paid entered and the payment form open. -->

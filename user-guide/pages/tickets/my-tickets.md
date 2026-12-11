@@ -1,7 +1,7 @@
 # My Tickets
 
-Open tickets (any state except Closed) that are **yours**: assigned to you, or whose agent is your agent.
+My Tickets provides a focused view of open requests associated with your responsibilities: tickets in any state except Closed that are assigned to you, or whose agent is your agent record. Use it to prioritize assigned work, review pending activity, and document progress.
 
-The **●** on the tab means you have a ticket that needs action: a **Created** ticket you opened, or an **Assigned** ticket assigned to you, in the selected office.
+The **●** indicator appears when, in the selected office, you have a **Created** ticket that you opened or an **Assigned** ticket assigned to you.
 
-> **Screenshot to add:** My Tickets.
+<!-- Screenshot: My Tickets. -->

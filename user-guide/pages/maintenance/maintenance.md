@@ -1,29 +1,27 @@
 # Maintenance
 
-Three lists for the property, plus general **Notes**.
+The Maintenance tab maintains the property's preventive maintenance schedule, appliance inventory, utility account information, and operational notes. Select **Add** to add a row and **Save** to retain changes.
 
 ## Maintenance items
 
-Things that need servicing on a schedule: **Name**, **Last Serviced**, **Months** between services, **Status** and **Notes**.
+Preventive maintenance schedules help identify service requirements before they become operational problems. Each item has a name, **Last Serviced** date, service interval in **Months**, status, and notes.
 
-The next due date is **Last Serviced + Months**. The status is:
+The next due date is **Last Serviced + Months**:
 
 | Status | Meaning |
 |--------|---------|
 | Red | The due date has passed. |
 | Yellow | Due within the next month. |
-| Green | Due later than a month from now. |
+| Green | Due later than one month from today. |
 
-Red and yellow items appear on the Dashboard's **Maintenance** tab and are counted in its title bar tile (tick **Include Green** there to see green ones too). After servicing an item, update **Last Serviced**.
+Red and yellow items appear on the Dashboard's [Maintenance](../dashboard/maintenance.md) tab. After completing a service, update **Last Serviced** so RentAll calculates the next requirement.
 
 ## Appliances
 
-Appliance Name, Manufacturer, Model No., Serial No. and a **Decal** photo of the appliance's label.
+Manufacturer, model number, serial number, and a **Decal** photograph of the equipment label help staff coordinate repairs, identify replacement parts, and communicate accurately with service providers.
 
 ## Utilities
 
-Utility Name, Phone, Account Name, Account Number and Notes for each utility at the property.
+A central reference for the property's utility providers: name, phone, account name, account number, and notes.
 
-Click **Add** to add a row and **Save** to keep changes.
-
-> **Screenshot to add:** The Maintenance tab with red, yellow and green items.
+<!-- Screenshot: The Maintenance tab with red, yellow, and green items. -->

@@ -1,9 +1,15 @@
 # Departures
 
-Reservations whose **Departure** date falls between the first day of the current month and the last day of next month.
+The Departures tab supports coordination of upcoming tenant checkouts and property turnover.
 
-**Columns:** Property, Ref No, Reservation, Agent, Occupant, Contact, Company, Departure and Status, followed by any departure tracking columns from **Settings → Trackers**.
+Use this tab to schedule departure cleaning and inspections, monitor checkout procedures, and prepare the property for its next reservation. Departures often require coordination with accounting staff to review outstanding tenant charges, property damages, and security deposit settlement.
 
-Under each reservation are its departure cleaning, carpet cleaning and inspection. Assign the person and date for each so the property is turned over for the next arrival.
+## What is listed
 
-> **Screenshot to add:** The Departures tab.
+Reservations whose **Departure** date falls between the first day of the current month and the last day of the next month. The list identifies the property, reservation, agent, occupant, contact, company, departure date, and status, followed by any departure trackers.
+
+Beneath each reservation are its departure cleaning, carpet cleaning, and inspection. Assign the provider and date for each.
+
+Related: [Coordinate a Tenant Departure](../workflows/tenant-departure.md) and [Settle and Return a Security Deposit](../workflows/return-security-deposit.md).
+
+<!-- Screenshot: The Departures tab. -->

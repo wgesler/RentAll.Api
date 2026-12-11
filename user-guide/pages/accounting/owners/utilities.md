@@ -1,5 +1,7 @@
 # Utilities & Bills
 
-Bills and receipts with **Owner** splits, charged to owners. Utility bills (**IsUtility**) are labelled as utilities on the owner statement.
+The Utilities & Bills tab consolidates bills and receipts with **Owner** splits. For a utility bill (**IsUtility**), the owner's split is charged to Owner Payable when the bill is recorded and is labeled as a utility on the owner statement. Other owner expenses are charged to the owner through an owner work order.
 
-> **Screenshot to add:** Owner utilities and bills.
+Accurate allocation ensures each charge is associated with the correct owner and property.
+
+<!-- Screenshot: Owner utilities and bills. -->

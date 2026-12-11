@@ -1,21 +1,21 @@
 # Journal Entry Recap
 
-One row per document per accounting period, summing its journal entries.
+The Journal Entry Recap summarizes the accounting activity for each source document and accounting period, so accounting staff can evaluate how invoiced amounts, collections, prepayments, owner proceeds, and expenses relate. Rows are grouped by source document and accounting period.
 
-| Column | Meaning |
-|--------|---------|
+| Column | Definition |
+|--------|-----------|
 | Invoiced | Amount invoiced. |
-| Payment | Amount paid. |
+| Payment | Amount collected. |
 | PrePay | Prepayment received or applied. |
-| UnPaid | Still owed. |
-| Rent | Rent. |
-| OwnRent | The owner's share of rent. |
+| UnPaid | Amount still owed. |
+| Rent | Rent charged. |
+| OwnRent | The owner's share of rent for the period (Owner Expected). |
 | SecDep | Security deposit. |
-| SDW | Security deposit waiver. |
+| SDW | Security Deposit Waiver. |
 | Fees | Fees. |
-| UnRec | The owner's share of next period's rent held as a prepayment (not yet recognized). |
-| OwnAct | Owner actual: cash actually due to the owner. |
-| OwnExp | Owner expenses. |
-| OwnPay | A forecast: OwnAct − OwnExp. |
+| UnRec | The owner's share of the next period's rent held as a prepayment and not yet recognized. It is calculated, not an accounting balance. |
+| OwnAct | The owner's share of rent actually collected (Owner Actual). |
+| OwnExp | Expenses charged to the owner. |
+| OwnPay | OwnAct − OwnExp. A forecast for the row only; it is not the amount payable to the owner, which is determined on [Owner Statements](../owners/ownerStatements.md). |
 
-> **Screenshot to add:** The Journal Entry Recap.
+<!-- Screenshot: The Journal Entry Recap. -->

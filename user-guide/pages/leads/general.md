@@ -1,9 +1,7 @@
 # General
 
-Enquiries that are not about renting or listing a property.
+General leads provide a central location for inquiries that do not fall within the rental, owner, or partner workflows. Use this tab to document the inquiry, record follow-up, and maintain each inquiry's final disposition.
 
-**List columns:** Name, Email, Phone, Modified On, Status, Message and IsActive.
+Each lead records the status, name, email, phone, the person's message, and internal notes. The list shows the message alongside contact details and status.
 
-Each lead has a status, name, email, phone, the person's **Message** and your **Notes**.
-
-> **Screenshot to add:** The General list.
+<!-- Screenshot: The General list. -->

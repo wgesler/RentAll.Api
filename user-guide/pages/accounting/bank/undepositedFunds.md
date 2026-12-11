@@ -1,7 +1,9 @@
 # Undeposited Funds
 
-Payments received that haven't been deposited yet: the lines sitting in **Undeposited Funds** (1499).
+Undeposited Funds lists invoice payments recorded in RentAll but not yet included in a recorded bank deposit. This intermediate stage lets you group payments into a deposit that matches the actual bank deposit.
 
-Check the payments that went to the bank together and click **Make Deposit**. Choose the escrow bank account and date; RentAll creates the deposit, links each payment to it, and they leave this list.
+Select the payments included in the bank deposit and choose **Make Deposit**. Confirm the escrow bank account and deposit date; RentAll records the deposit, links each payment to it, and removes them from this list.
 
-> **Screenshot to add:** Undeposited Funds with payments checked and Make Deposit.
+Recording a deposit should correspond to an actual deposit at the bank; it does not initiate one.
+
+<!-- Screenshot: Undeposited Funds with payments selected and Make Deposit. -->

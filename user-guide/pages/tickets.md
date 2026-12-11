@@ -1,33 +1,44 @@
 # Tickets
 
-Tickets track a problem or request at a property, such as a tenant's repair request, from the first call to the work being done.
+The Tickets module provides a structured process for managing tenant requests, property issues, operational tasks, and other activities that require follow-up. A ticket establishes accountability by identifying the affected property, associated reservation, responsible staff member, current state, and documented progress. Its notes provide a record of communications, actions, and state changes through resolution.
 
-**List columns:** Ticket, Property, Reservation, Created, Modified, State, Assignee, Agent, Title and IsActive. You can change a ticket's **State** and **Assignee** straight from the list.
+The list identifies each ticket's property, reservation, dates, state, assignee, agent, and title. **State** and **Assignee** can be changed directly from the list.
 
 ## Ticket states
 
-Created, Assigned, Scheduled, In Progress, In Review, On Hold, Complete and Closed.
+| State | Meaning |
+|-------|---------|
+| Created | The request has been recorded and needs evaluation or assignment. A Created ticket has no assignee. |
+| Assigned | Responsibility has been established. |
+| Scheduled | The work has been scheduled. |
+| In Progress | Work is under way. |
+| In Review | Completed or proposed work requires review. |
+| On Hold | Progress is temporarily suspended. |
+| Complete | The requested work is done. The ticket remains open. |
+| Closed | The ticket has reached its final disposition and moves to the Closed tab. |
 
-- Choosing an **Assignee** sets the state to **Assigned**. Clearing the assignee sets it back to **Created**.
-- A ticket in **Created** has no assignee.
+Selecting an assignee sets the state to **Assigned**; clearing the assignee returns it to **Created**.
 
 ## The ticket
 
-- **Office, Property Code, Reservation, Ticket Status, Assignee** and **Title**.
-- **Checklist:** Need Permission to Enter, Permission Granted, Owner Contacted, Confirmed with Tenant, Followed Up with Owner and Work Order Completed.
-- **Notes:** add a note each time something happens. RentAll also adds a note automatically when the assignee, state, property or reservation changes.
-- **Receipt** and **Work Order** create a receipt or a work order for the ticket's property.
-- **Print** prints the ticket (save it first).
+- Office, property, reservation, state, assignee, and title.
+- **Checklist:** Need Permission to Enter, Permission Granted, Owner Contacted, Confirmed with Tenant, Followed Up with Owner, and Work Order Completed. The checklist supports consistent handling of property access, owner communication, tenant coordination, and work completion.
+- **Notes:** add a note for each development. RentAll also records a note automatically when the assignee, state, property, or reservation changes.
+- **Print** produces the ticket (save it first).
 
 ## Closing a ticket
 
-If the office has **Use Strict Checkboxes on Permission to Enter** switched on (Settings → Offices), a ticket that is linked to a reservation can't be closed until **every checklist box is ticked**. RentAll shows a message and keeps the previous state.
+When the office has **Use Strict Checkboxes on Permission to Enter** enabled ([Settings → Offices](settings/offices.md)), a ticket linked to a reservation cannot be closed until every checklist item is selected. RentAll displays a message and retains the previous state.
+
+## Receipts and work orders
+
+A ticket documents the request and its resolution. **Receipt** records a related expenditure, and **Work Order** establishes the work performed and who is financially responsible for it. These records serve different purposes and are not interchangeable: closing a ticket does not charge anyone, and a work order is required to charge a tenant or owner. See [Receipts](maintenance/receipts.md) and [Work Orders](maintenance/work-orders.md).
 
 ## Tabs
 
-- **My Tickets, Others** and **Closed** (see their pages).
-- Admins also see **RentAll**, **Review** and **Complete**: tickets raised **For RentAll** (requests to the RentAll team). RentAll shows new requests, Review shows those In Review, and Complete shows those Complete or Closed. The checklist isn't needed for these.
+- [My Tickets](tickets/my-tickets.md), [Others](tickets/others.md), and [Closed](tickets/closed.md).
+- Administrators also see **RentAll**, **Review**, and **Complete**, which hold tickets raised **For RentAll** (requests to the RentAll support team): new requests, those In Review, and those Complete or Closed. The checklist rule does not apply to them.
 
-A **●** on My Tickets, RentAll or Review means something there needs your attention.
+A **●** indicator on My Tickets, RentAll, or Review identifies tickets requiring your attention.
 
-> **Screenshot to add:** A ticket open, showing the checklist and notes.
+<!-- Screenshot: A ticket showing the checklist and notes. -->

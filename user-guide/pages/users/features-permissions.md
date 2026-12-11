@@ -1,22 +1,25 @@
 # Features & Permissions
 
-What a user sees depends on two things: the **features** switched on for your organization, and the user's **roles**. A user needs both.
+Access to RentAll is determined by four layers:
+
+1. **Organization features:** which capabilities are enabled for the organization.
+2. **User roles:** what each user may do within those capabilities.
+3. **Office access:** which offices' records the user can see.
+4. **Property associations:** for owners and similar users, which properties they can see.
 
 ## Organization features
 
-| Feature | What it turns on |
-|---------|------------------|
+| Feature | Enables |
+|---------|---------|
 | Main Program | RentAll itself. |
-| Management | Property management: Maintenance, the Dashboard's Online, Offline, Occupied, Vacant, Maintenance, Maid Service and Schedules tabs, and management documents. |
+| Management | Property management: Maintenance, the Dashboard's inventory and service tabs, Trackers, and management documents. |
 | Accounting | Accounting. |
-| Leads | Leads (for admins, agents and agent admins) and the new-lead badges. |
-| Owners | The Owners area (for owner admins). |
-| Ticketing | Tickets and the assigned-ticket badge. Admins can still see the RentAll ticket tabs without it. |
-| Leasing | Leases on reservations and lease documents. |
-| DocuSign | Sending documents for signature, and the DocuSign user ID on users. |
+| Leads | Leads, and new-lead indicators. |
+| Owners | The Owners area and State Forms. |
+| Ticketing | Tickets and assigned-ticket indicators. Administrators can view the RentAll ticket tabs without it. |
+| Leasing | The reservation Information and Lease tabs and lease documents. |
+| DocuSign | Electronic signature, and the DocuSign User Id on users. |
 | QuickBooks | QuickBooks settings on offices and invoice export. |
-| Partner Integration | Sharing properties with partner organizations. |
+| Partner Integration | Property sharing with partner organizations. |
 
-Super admins can see everything regardless of features.
-
-> **Screenshot to add:** The organization's feature list.
+Super administrators have access to every area regardless of features.

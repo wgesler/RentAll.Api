@@ -1,16 +1,20 @@
 # Owners
 
-Setting up an owner relationship: the owner's goals, their property details, the management agreement and the direct deposit form. Pick the **Office** and **Property Code** at the top; the tabs work on that property's owner.
+The Owners module supports the establishment and ongoing management of property owner relationships. It consolidates owner objectives, onboarding information, the management agreement, and payment authorization.
+
+This module covers the contractual and operational relationship. The financial side (owner proceeds, expenses, statements, and distributions) is in [Accounting → Owners](accounting/owners.md).
+
+Select the **Office** and **Property Code**; the tabs work on that property's owner. Owners is available to owner administrators, administrators, and office administrators when the organization has the **Owners** feature.
 
 ## Tabs
 
-- **Owners:** the owner's goals and preferences.
-- **Properties:** owner-side property details (keys, utilities, emergency contacts).
-- **Information:** the wording of the management agreement (admins only).
-- **Agreement:** builds and sends the management agreement.
-- **Deposit:** builds and sends the direct deposit form.
-- One more tab for each **state form** set up in **Settings → State Forms**, filled in and sent the same way.
+- [Owners](owner/owners.md): owners still being onboarded, and their objectives.
+- [Properties](owner/properties.md): owner-supplied property information.
+- [Information](owner/information.md): the management agreement language (administrators).
+- [Agreement](owner/agreement.md): generate and send the management agreement.
+- [Deposit](owner/deposit.md): the direct deposit authorization.
+- One tab for each form configured in [Settings → State Forms](settings/state-forms.md), generated and sent the same way.
 
-Converting an **Owner lead** (Leads → Owner → Convert) opens this area for the new owner.
+Converting an owner lead opens this area for the new owner. Related: [Convert an Owner Lead](workflows/convert-owner-lead.md).
 
-> **Screenshot to add:** Owners with a property selected.
+<!-- Screenshot: Owners with a property selected. -->

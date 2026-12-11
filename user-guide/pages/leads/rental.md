@@ -1,22 +1,26 @@
 # Rental
 
-Prospective tenants looking for a place to stay.
+Rental leads represent prospective tenants or organizations seeking accommodations. The lead captures occupancy requirements, anticipated rental dates, location preferences, budget, household requirements, and other information needed to identify suitable properties.
 
-**List columns:** Name, Email, Phone, Modified On, Quote, Status, ASAP and IsActive.
+## Lead information
 
-## The lead
+- **Requirements:** estimated arrival and departure, desired location, maximum monthly budget, minimum bedrooms, number of occupants, pet requirements, decision date, and **I Need a Place ASAP**.
+- **Background:** reason for coming to town, how the prospect found you, organization name, and additional information.
+- **Property Code:** the property proposed to the prospect, if any.
 
-- **What they need:** estimated arrival and departure, desired location, maximum monthly budget, minimum bedrooms, number of occupants, pet friendly, decision date, and **I Need a Place ASAP**.
-- **About them:** what brings them to town, how they found you, organization name, additional information.
-- **Property Code:** the property you are offering them, if any.
+The list shows each lead's contact details, last modification, quote, status, and whether the request is ASAP.
 
 ## Sending a quote
 
-1. Open the lead and click **Quote**.
-2. Pick one or more active properties.
-3. RentAll builds a quote prepared for the lead's name and email, prepared by you, and **valid for one week** from today.
-4. Print it or email it from the quote screen.
+Before preparing a quote, review the requested dates against property availability on the [Boards](../boards.md), along with rental rates and any restrictions such as pet policies.
 
-The quote's link is kept on the lead and shows in the **Quote** column.
+1. Open the lead and select **Quote**.
+2. Select one or more active properties.
+3. RentAll generates a quote prepared for the lead's name and email, prepared by you, and **valid for one week** from today.
+4. Print or email the quote from the quote screen.
 
-> **Screenshot to add:** A rental lead with the Quote button, and the property picker that opens.
+The quote's link is retained on the lead and shown in the **Quote** column. A quote communicates a proposed rental opportunity; it is not a reservation and does not hold or guarantee the property.
+
+Related: [Prepare and Send a Rental Quote](../workflows/send-rental-quote.md).
+
+<!-- Screenshot: A rental lead with Quote and the property selection dialog. -->

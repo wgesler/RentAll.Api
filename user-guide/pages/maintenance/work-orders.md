@@ -1,24 +1,31 @@
 # Work Orders
 
-A work order records work done at a property, with its materials and labour, and decides who pays for it.
+Work orders document the labor, materials, and other costs of work performed at a property. Beyond recording the work, a work order establishes who is financially responsible and generates the corresponding tenant charge or owner expense.
 
-**List columns:** Code, Title, Property, Type, Reservation, Description, Amount, Work Order Date, Created By, QB and IsActive. Tick **OwnersOnly** to show only owner work orders.
+The list identifies each work order's code, title, property, type, reservation, description, amount, date, creator, and QuickBooks status. Select **OwnersOnly** to show owner work orders only.
 
 ## Work order types
 
-| Type | What happens on save |
-|------|---------------------|
-| Tenant | A **reservation is required**. RentAll creates an **invoice** to the tenant for the total (tenant damages), unless **Use Departure Fee** is on. |
-| Owner | The total is charged to the **owner** (owner accounts payable) and appears on owner statements. **Apply Markup** is on by default. |
-| Company | Your company pays. |
+Selecting the correct type is essential because it determines how the cost is recorded.
+
+| Type | Effect when saved |
+|------|-------------------|
+| Tenant | A **reservation is required**. RentAll generates an invoice to the tenant for the total (tenant damages), unless **Use Departure Fee** applies. |
+| Owner | The total is charged to the **owner** (owner accounts payable) and appears on owner statements. **Apply Markup** is selected by default. |
+| Company | The company bears the cost; no one is charged. |
 
 ## Lines
 
-Each line has a description, an optional receipt, the amount, hours and labour cost. The **labour cost per hour** defaults from the property agreement's **Hourly Labor Cost**. **Add Item** adds a line.
+Each line has a description, an optional receipt split, an amount, hours, and a labor cost.
 
-- **Apply Markup** (owner work orders only) adds the property's markup to receipt amounts.
-- **Use Departure Fee** (tenant work orders) is ticked automatically when a line's receipt split is a **Departure** split. The cost is then covered by the departure fee and no tenant invoice is created.
-- **Entered in QB** marks the work order as entered in QuickBooks (the **QB** column).
-- **Print** and **Email** produce the work order document.
+- Attach the receipt split for materials so the work order is supported by documentation. A Tenant work order lists only Tenant splits and an Owner work order only Owner splits, and each split can be used once.
+- Labor is **hours × labor cost**. The labor cost defaults to the property agreement's **Hourly Labor Cost**.
+- **Apply Markup** (owner work orders) adds the property agreement's **Markup** percentage to receipt amounts. Labor is not marked up.
+- **Use Departure Fee** (tenant work orders) is selected automatically when a line uses a **Departure** split; the cost is then covered by the departure fee and no tenant invoice is generated.
+- **Entered in QB** records that the work order was entered in QuickBooks.
 
-> **Screenshot to add:** An owner work order with lines and Apply Markup ticked.
+**Example:** an owner work order has a $100 materials receipt, two hours of labor at $40 per hour, and a 10% property markup. The materials line is $110 ($100 + 10%), labor is $80, and the owner is charged $190.
+
+**Print** and **Email** produce the work order document.
+
+<!-- Screenshot: An owner work order with a materials line and a labor line. -->

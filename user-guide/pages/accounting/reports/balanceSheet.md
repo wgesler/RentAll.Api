@@ -1,5 +1,7 @@
 # Balance Sheet
 
-The balance of every asset, liability and equity account at the chosen date, with drill-down to the journal entry lines.
+The Balance Sheet presents the organization's financial position as of a selected date: assets, liabilities, and equity, including bank balances, customer receivables, vendor obligations, owner payable, prepayment liability, and security deposit liabilities.
 
-> **Screenshot to add:** Balance Sheet.
+Unlike the Profit & Loss report, which measures activity over a period, the Balance Sheet shows balances at a point in time. Amounts drill down to the journal entry lines.
+
+<!-- Screenshot: Balance Sheet. -->

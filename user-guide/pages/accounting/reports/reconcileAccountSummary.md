@@ -1,5 +1,7 @@
-# Reconcile
+# Reconciliation History
 
-Past reconciliations for an account: Type, Date, Num, Name, Clr, Amount and Balance. Tick **Detail** to list every transaction.
+The Reconciliation report provides access to completed bank and credit card reconciliations. Use it to review past reconciliation activity, investigate transactions included in prior statements, and retain documentation for financial review.
 
-> **Screenshot to add:** The reconciliation report.
+Each reconciliation lists the transactions it cleared (type, date, number, name, cleared status, amount, and balance). Select **Detail** to list every transaction.
+
+<!-- Screenshot: The reconciliation report. -->

@@ -1,13 +1,13 @@
 # Special User Types
 
-Users outside the office staff sign in with a limited view.
+Specialized accounts give participants who do not need the full employee application access tailored to their responsibilities. The screens and records available depend on the user's roles and property associations.
 
-| User type | What they see |
-|-----------|--------------|
-| Cleaners (Housekeeping) and carpet cleaners | Their own dashboard, listing only the cleanings assigned to them. |
-| Inspectors | Their own dashboard, Maintenance, work orders and receipts. Inspector-only users don't see the Work Orders tab in Maintenance. |
-| Owners | The owner dashboard: their properties, current reservations and past reservations. |
+| User type | Access |
+|-----------|--------|
+| Housekeeping and carpet cleaners | Their own Dashboard, listing only the services assigned to them. |
+| Inspectors | Their own Dashboard, Maintenance (inspections and receipts), and the ability to create and open individual work orders. Inspector-only users do not see the Maintenance **Work Orders** list tab. |
+| Owners | The owner Dashboard: their properties, current reservations, and past reservations. |
 | Realtors | The Dashboard and the Boards. |
-| Partner organizations | Boards, Properties, Contacts and Settings; partner admins also get Users, and organization admins Logs. |
+| Partner organizations | Boards, Properties, Contacts, and Settings. Partner administrators also have Users, and organization administrators have Logs. |
 
-Give a contact a sign-in by ticking **AddAsUser** on the contact.
+To give a contact a sign-in, select **AddAsUser** on the contact.

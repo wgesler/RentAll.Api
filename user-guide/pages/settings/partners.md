@@ -1,0 +1,14 @@
+---
+roles: [Admin, SuperAdmin, OfficeAdmin, PartnerAdmin]
+---
+
+# Partners
+
+Partner settings establish property sharing between participating organizations.
+
+- **Share My Properties With:** the partner organizations that can see your properties.
+- **Share Properties From:** the partner organizations whose properties you see.
+
+Shared properties appear in the receiving organization's property inventory and Boards, where they can be evaluated and quoted. Available when the organization has the **Partner Integration** feature.
+
+<!-- Screenshot: Partner sharing settings. -->

@@ -1,13 +1,14 @@
 # Receipts
 
-Receipts that are not bills (paid at the time, usually by a company card), seen from the accounting side.
+The Receipts tab is an accounting view of expenditures already incurred and paid, including company card transactions. A receipt paid with a **bank card** records the expense against that card's account (configured on the accounting office), and each split is recorded to its selected account or to the default expense account for its type. **Business Private** identifies company expenses not associated with a property.
 
-**Columns:** Code, Property, Work Order, Type, Receipt, Vendor, Period, Receipt Date, Due Date, Amount, Paid, Due, Apply, IsUtility and IsActive.
+## Credit Card Statement Matching
 
-A receipt paid with a **bank card** credits that card's account (set on the accounting office). Each split goes to the account chosen on the split, or to the default expense account for its type. **Business Private** can be set here for company expenses not tied to a property.
+Credit card statement matching associates imported card transactions with existing receipts. Each card line shows its date, card, cardholder, vendor, amount, and description, and whether it matches a receipt.
 
-## Card statements
+- **Save Matches** links matched transactions to their receipts.
+- **Create Drafts** creates draft receipts for unmatched transactions, to be completed in [Maintenance → Receipts](../../maintenance/receipts.md).
 
-The card statement screen (**Credit Report**) lists each card line (date, card, owner, vendor, amount, description) and whether it matches a receipt. **Save Matches** links matched lines; **Create Drafts** creates draft receipts for unmatched lines, to be finished in Maintenance → Receipts.
+Review the date, vendor, amount, and existing documentation before creating a draft, to avoid duplicate expenses.
 
-> **Screenshot to add:** The receipts list.
+<!-- Screenshot: Credit card statement matching. -->

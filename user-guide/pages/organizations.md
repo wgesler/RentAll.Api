@@ -4,4 +4,4 @@ roles: [SuperAdmin]
 
 # Organizations
 
-Every organization using RentAll, for super admins: add an organization, edit its details and logo, and switch its features on or off (see Users → Features & Permissions).
+Organizations lists every organization using RentAll, for super administrators. Use it to add an organization, maintain its details and logo, and enable or disable its features (see [Features & Permissions](users/features-permissions.md)).

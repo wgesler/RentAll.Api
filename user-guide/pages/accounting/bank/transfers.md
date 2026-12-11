@@ -1,9 +1,9 @@
 # Transfers
 
-Transfers out of the escrow bank account, each made of one or more deposits.
+The Transfers tab is the history of recorded fund movements out of the escrow account. Each transfer records the originating account, destination allocations, related deposits, and date, providing traceability for owner funds, security deposits, and business proceeds.
 
-**Columns:** Transfer Date, Code, Property, Reservation, Contact, Period, Bank Account, Description, Amount, Created By and IsActive. Expand a transfer to see its splits.
+A transfer's journal entry credits the escrow bank and debits each destination account, and each deposit in it is stamped with the transfer's code. Deleting a transfer returns its deposits to Untransferred Funds. A soft-closed or hard-closed transfer cannot be posted.
 
-A transfer's journal entry credits the escrow bank and debits each destination account. Each deposit in it is stamped with the transfer's code. Deleting or clearing a transfer puts its deposits back in Untransferred Funds.
+Recording a transfer in RentAll should correspond to the transfer made at the bank; it does not initiate one.
 
-> **Screenshot to add:** A transfer with its splits.
+<!-- Screenshot: A transfer with its splits expanded. -->

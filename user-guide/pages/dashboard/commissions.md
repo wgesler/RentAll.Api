@@ -1,20 +1,22 @@
 # Commissions
 
-Commission earned for the **current month** on each reservation.
+The Commissions tab shows agent commissions calculated on reservation activity for the current month.
 
-## Who sees it
+These amounts are calculated from reservation dates and each agent's commission rate. They are not based on collected rent, and they do not indicate that a commission has been paid.
 
-Super admins, admins, agents and agent admins, except property managers who are not also agents.
+## Who can view commissions
 
-- **Agents** see only reservations where they are the agent.
-- **Accounting users and admins** see all agents. The title bar tile then shows the total, and pressing and holding it shows each agent's amount.
+Super administrators, administrators, agents, and agent administrators, except property managers who are not also agents.
 
-## How it is calculated
+- **Agents** see only the reservations on which they are the agent.
+- **Accounting users and administrators** see all agents. The summary indicator then shows the total, and pressing and holding it displays each agent's amount.
 
-- The agent's monthly rate is the **Commission Rate** on that agent's user record (Users). A user is linked to an agent in Settings → Agents.
-- **Days Rented** is the number of days of the reservation that fall in the current month (for nightly reservations the departure day is not counted).
-- If the reservation covers 30 days or more of the month, or the whole month, the commission is the full rate. Otherwise it is **rate ÷ 30 × days rented**.
+## How commissions are calculated
 
-**Columns:** Property, Reservation, Agent, Arrival, Departure, Days Rented and Comm.
+- The rate is the monthly **Commission Rate** on the agent's user record. A user is associated with an agent in [Settings → Agents](../settings/agents.md).
+- **Days Rented** is the number of reservation days that fall in the current month. For nightly reservations the departure day is not counted.
+- When the reservation covers 30 or more days of the month, or the entire month, the commission is the full monthly rate. Otherwise it is the **rate ÷ 30 × days rented**.
 
-> **Screenshot to add:** The Commissions tab.
+**Example:** an agent with a monthly commission rate of $300 earns $150 for a reservation with 15 days in the current month ($300 ÷ 30 × 15).
+
+<!-- Screenshot: The Commissions tab. -->

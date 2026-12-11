@@ -4,27 +4,25 @@ roles: [Admin, SuperAdmin, OfficeAdmin, Agent, AgentAdmin, PropertyManager, Prop
 
 # Settings
 
-How your organization is set up. Choose the organization and office at the top.
+Settings establish the organizational configuration that governs operational procedures, financial processing, document generation, terminology, and application behavior throughout RentAll. They let each organization configure RentAll to its business structure, accounting requirements, property arrangements, and internal procedures.
 
-| Section | What it controls |
-|---------|-----------------|
-| Offices | Each office's address and phone; defaults for new properties and reservations (deposit, days to refund the deposit, key fee, undisclosed pet fee, smoking fee, markup, revenue split, working capital, hourly labour cost, linen fee, online/offline fees); the cost codes used for rent, maid, parking, departure, pet, application, administrative, security deposit and card surcharge charges; maintenance email and after-hours contact; and office options (see below). |
-| Accounting | Accounting offices: company and bank details, fiscal year end, **soft and hard closed** months, the next check number and check layout, bank cards, merchant settings and card types accepted. |
-| Chart of Accounts | The accounts: number, type, name, parent account, description and balances. |
-| Cost Codes | The charge and expense codes on invoices and bills, each with a transaction type and chart of account. **Copy** copies codes to other offices. |
-| Agents | Agent codes, linked to users for commissions. |
-| Regions, Areas, Buildings | Groupings of properties, used by the property **Selection** filter. |
-| Colors | The colour for each reservation status on the Boards, notice colours for checked-in stays (14, 15, 30, 60 days), and which statuses can be chosen. |
-| Email | Email templates. |
-| State Forms | Extra owner forms; each becomes a tab in Owners. |
-| Terminology | Rename words shown in RentAll (for example call "Agent" something else). |
-| Trackers | Checkbox and drop-down columns on the Dashboard for Arrivals, Departures, and Online and Offline properties (separately for Property Management, Direct and Third Party properties). |
-| Partners | Share your properties with partner organizations, and see properties shared with you. |
+Configuration changes can affect many users, properties, reservations, and financial transactions. Review the implications before changing an established setting. Select the organization (super administrators) and office at the top.
 
-## Office options
+| Section | Controls | Available to |
+|---------|----------|--------------|
+| [Offices](settings/offices.md) | Office details, defaults, fees, cost codes, and options | Administrators, office administrators, partner administrators |
+| [Accounting](settings/accounting.md) | Accounting offices, bank accounts and cards, periods, checks, payment integration, default accounts | Administrators and office administrators |
+| [Chart of Accounts](settings/chart-of-accounts.md) | The account structure | Administrators and office administrators |
+| [Cost Codes](settings/cost-codes.md) | Charge and expense codes and their accounts | Administrators and office administrators |
+| [Agents](settings/agents.md) | Agents for reservations and commissions | Administrators and office administrators |
+| [Regions, Areas & Buildings](settings/regions-areas-buildings.md) | Property groupings | All Settings users |
+| [Colors](settings/colors.md) | Reservation status colors and availability | Organization administrators |
+| [Email](settings/email.md) | Email templates | Administrators and office administrators |
+| [State Forms](settings/state-forms.md) | Additional owner forms | Administrators and office administrators (Owners feature) |
+| [Terminology](settings/terminology.md) | Custom labels | All Settings users |
+| [Trackers](settings/trackers.md) | Dashboard checkpoints | All Settings users (Management feature) |
+| [Partners](settings/partners.md) | Property sharing | Administrators (Partner Integration feature) |
 
-- **Use Strict Checkboxes on Permission to Enter:** tickets linked to a reservation can't be closed until every checklist box is ticked.
-- **Use External Reference Number:** shows Ref No columns.
-- **Invoice Pet Fee for Each Pet**, **Sort Properties Numerically**, **Exclude Invoice from Subject** and **Use Daily Amount on Reservation Board**.
+Partner organizations see a limited set of sections.
 
-> **Screenshot to add:** Settings with an office open.
+<!-- Screenshot: Settings with the sections listed. -->

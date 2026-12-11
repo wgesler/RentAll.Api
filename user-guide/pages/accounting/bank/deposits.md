@@ -1,11 +1,9 @@
 # Deposits
 
-Deposits into a bank account, each made of one or more payments.
+The Deposits tab is the history of recorded bank deposits. Each deposit links the funds collected from customers to the account they were deposited into; expand a deposit to see its payments.
 
-**Columns:** Deposit Date, Code, Property, Reservation, Contact, Period, Bank Account, Description, Amount, Created By and IsActive. Expand a deposit to see its splits (one per payment).
+A deposit's journal entry debits the bank account and credits Undeposited Funds for each payment, and each payment is stamped with the deposit's code. **Add** creates a deposit with its splits manually.
 
-A deposit's journal entry debits the bank and credits Undeposited Funds for each split. Each payment in it is stamped with the deposit's code. Deleting or clearing a deposit puts its payments back in Undeposited Funds.
+Before changing or deleting a deposit, review its transfer and reconciliation: deleting a deposit returns its payments to Undeposited Funds, editing a reconciled deposit removes it from its reconciliation, and a deposit whose entry is hard-closed cannot be changed.
 
-**Add** creates a deposit by hand, with **Add Split** for each line.
-
-> **Screenshot to add:** A deposit with its splits.
+<!-- Screenshot: A deposit with its payments expanded. -->

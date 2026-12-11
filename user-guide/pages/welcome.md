@@ -1,30 +1,43 @@
 # Welcome
 
-RentAll runs a furnished-rental business: properties, reservations, leases, maintenance, owners and the accounting behind them.
+RentAll Exchange is a property management platform for property managers and rental agencies. It supports booking rentals, managing properties, preparing leasing documents, invoicing, and the full range of accounting tasks behind these businesses.
+
+RentAll supports both furnished and unfurnished rentals, including the [Rent Roll](accounting/bills-receipts/rentRoll.md) of recurring monthly payments associated with leased properties.
+
+Because operational activity and accounting are connected, the work your staff records (a reservation, a receipt, a work order) produces the corresponding financial records. Organizations can manage their properties, coordinate staff, keep accurate financial records, and oversee the performance of their rental portfolio.
+
+RentAll supports multiple offices, configurable business processes, role-based access, and three property arrangements: property management for owners, direct leases, and third-party arrangements.
 
 ## Using this guide
 
-- The menu on the left matches the RentAll menu, and only shows the areas you have access to.
-- Pick an area to read what it is for, then one of its tabs for the detail.
-- Click the RentAll logo at the top of any screen to open this guide in a new browser tab.
+This guide is organized around the primary functional areas of RentAll. Each section explains the purpose of the area, its functionality, and how it relates to other areas of the application. **Common Workflows** walks through activities that span several areas, and the **Glossary** defines RentAll terminology.
+
+The features available to you depend on your organization's configuration, your assigned user roles, and your office access. Some screens and options described here may not appear in your account; the guide's menu shows only the areas available to you.
+
+Select the RentAll logo at the top of any screen to open this guide in a new browser tab. **Download PDF** provides the complete guide as a single document.
 
 ## Getting around RentAll
 
-- **Left menu:** opens each area. What you see depends on your roles and your organization's features (see Users → Features & Permissions).
-- **Startup page:** the page you land on after signing in (Dashboard, Boards, Reservations, Properties, Accounting or Organizations) is set on your user record.
-- **Office:** most screens have an Office selector. Choose an office to work in it, or **All Offices** to see everything you have access to.
-- **Lists and forms:** most areas open on a list. Click a row to open it, or **Add** to create a new record. **Save** keeps your changes and **Back** returns to the list. RentAll warns you if you try to leave with unsaved changes.
-- **InActive:** lists hide inactive records. Tick **InActive** to show them.
-- **Badges:** a **●** on a menu item or tab means something there needs your attention, such as a new lead or a ticket assigned to you.
+- **Navigation:** the main menu provides access to the functional areas available to your user account.
+- **Startup Page:** determines which area opens immediately after you sign in (Dashboard, Boards, Reservations, Properties, Accounting, or Organizations). It is set on your user record.
+- **Office Selection:** office selectors let authorized users view and manage information for a specific office or, with **All Offices**, across every office they can access. The scope of an office selection varies by area; for example, the Dashboard's office selector affects only the Dashboard.
+- **Record Management:** select an existing record to view or modify it. Use **Add** to create a record and **Save** to retain your changes. RentAll warns you before you leave a form with unsaved changes.
+- **Inactive Records:** standard lists show active records. Selecting **InActive** switches the list to show inactive records only; clear it to return to active records.
+- **Notifications:** a **●** indicator on a menu item or tab identifies activity that may require your attention, such as new leads or tickets assigned to you.
 
-## A reservation from start to finish
+## The Rental Management Lifecycle
 
-1. A **lead** comes in and you send a **quote** (Leads).
-2. You create the **reservation** and build and sign the **lease** (Reservations).
-3. The **Dashboard** lists the arrival; cleaners and inspectors are assigned.
-4. **Invoices** are created each month and **payments** recorded (Accounting).
-5. Payments are **deposited** and **transferred** to owner, security deposit and business accounts.
-6. At departure, the move-out **inspection** is done and the **security deposit** is returned.
-7. The owner gets their **statement** and is **paid**.
+1. **Property Setup:** establish the property's availability, rental rates, amenities, operational information, and financial arrangements. See [Properties](properties.md).
+2. **Lead Management and Quoting:** record prospective tenant requirements, identify suitable properties, and prepare rental quotes. See [Leads](leads.md).
+3. **Reservation Management:** create the reservation and establish occupancy dates, billing arrangements, applicable fees, and responsible parties. See [Reservations](reservations.md).
+4. **Lease Preparation:** generate the applicable lease documents and obtain the required signatures.
+5. **Arrival Coordination:** schedule property preparation, cleaning, inspections, and tenant communications. See [Dashboard](dashboard.md).
+6. **Billing and Payment Collection:** generate invoices, collect payments, and monitor outstanding balances. See [Accounting](accounting.md).
+7. **Financial Allocation:** record bank deposits and allocate collected funds to the appropriate operating, owner, and security deposit accounts.
+8. **Ongoing Property Management:** coordinate maintenance, tenant requests, recurring services, and reservation changes.
+9. **Departure and Settlement:** coordinate checkout, inspections, final charges, and security deposit settlement.
+10. **Owner Accounting:** review owner income, expenses, available funds, statements, and distributions.
 
-> **Screenshot to add:** The RentAll home screen with the left menu, the office selector and the logo labelled.
+Owner accounting is an ongoing process throughout the management relationship; it is not limited to the completion of a reservation.
+
+<!-- Screenshot: The RentAll home screen with the main menu, office selector and logo labeled. -->

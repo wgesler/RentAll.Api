@@ -1,7 +1,7 @@
 # Emails
 
-Every email sent from RentAll (leases, invoices, letters, quotes, statements and so on).
+The Emails tab is the history of communications sent from RentAll, including invoices, lease documents, property letters, quotes, and owner statements. Each record shows the property, reservation, email type, attachment, subject, recipient, sender, and date sent. Filter by **Property Code**, and open an email to review it.
 
-**Columns:** Property, Reservation, Email Type, Attachment, Subject, To Email, From Email and Sent. Filter by **Property Code**. Open an email to read it.
+Use this history to confirm what was sent, to whom, and when. A record shows that RentAll sent the email; it does not confirm delivery or that the recipient opened it.
 
-> **Screenshot to add:** The Emails tab.
+<!-- Screenshot: The Emails tab. -->

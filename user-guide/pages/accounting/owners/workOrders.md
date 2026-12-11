@@ -1,5 +1,7 @@
 # Work Orders
 
-Work orders charged to owners (type **Owner**). Their totals, including any markup, are charged to owner accounts payable and appear on the owner's statement. See Maintenance → Work Orders.
+The Owner Work Orders tab is a consolidated view of maintenance for which owners are financially responsible. An owner work order's total, including materials, labor, and markup, is charged to Owner Payable and reduces the owner's balance; it appears on the owner statement as an expense.
 
-> **Screenshot to add:** Owner work orders.
+Use this view to review owner maintenance charges and investigate amounts on owner statements. See [Maintenance → Work Orders](../../maintenance/work-orders.md).
+
+<!-- Screenshot: Owner work orders. -->

@@ -4,11 +4,14 @@ roles: [SuperAdmin, Admin]
 
 # Logs
 
-Technical logs for finding problems, for super admins and admins. Each log has **Refresh**, and **Delete All** to clear it.
+Logs are technical records used to diagnose and resolve problems. They are available to super administrators and administrators. Each log provides **Refresh** and **Delete All**.
 
-Tabs: Application Log, Accounting Log, Accounting Error, Database Error, General Error, Property Uploads and Health.
+- [Application Log](logs/application-log.md): application errors and diagnostics.
+- [Accounting Log](logs/accounting-log.md): accounting process events.
+- [Accounting Error](logs/accounting-error.md): errors creating journal entries.
+- [Database Error](logs/database-error.md): database errors.
+- [General Error](logs/general-error.md): the earlier error log.
+- **Property Uploads:** each property received through the external API, with its event, status, and message.
+- **Health:** checks accounting documents for problems (issue, document, related record, office, amount, date, posting status, and detail). **Check** identifies issues and **Fix** repairs them, individually or with **Check All** and **Fix All**. **Download Transactions** exports the results. Health repairs address historical data; current transactions are recorded correctly when saved.
 
-- **Property Uploads:** each property received through the external API: Property, Event, Status, Message.
-- **Health:** checks accounting documents for problems (Issue, Document, Related, Office, Amount, Date, Posted, Detail). **Check** finds issues and **Fix** repairs them, one at a time or with **Check All** and **Fix All**. **Download Transactions** exports them.
-
-> **Screenshot to add:** Logs.
+<!-- Screenshot: The Logs area. -->
