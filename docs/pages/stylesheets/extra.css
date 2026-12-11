@@ -39,10 +39,6 @@
 }
 
 /* Header: the same height and logo as the login page header (64px bar, 92px logo image in the upper left corner). */
-.md-header {
-  overflow: hidden;
-}
-
 .md-header__inner {
   height: 64px;
   margin-left: max(170px, calc((100% - 61rem) / 2));
@@ -107,4 +103,11 @@ html {
 
 .md-sidebar__scrollwrap {
   scrollbar-gutter: stable;
+}
+
+/* Header: room between the search box and the PDF download icon. */
+@media screen and (min-width: 60em) {
+  .md-search {
+    margin-right: 1.5rem;
+  }
 }
