@@ -25,4 +25,4 @@ After conversion, complete the owner's contact information, tax information, and
 
 Related: [Convert an Owner Lead](../workflows/convert-owner-lead.md).
 
-<!-- Screenshot: An owner lead with Convert. -->
+![The Owner leads list](images/owner.png)

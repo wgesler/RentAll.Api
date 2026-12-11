@@ -8,4 +8,4 @@ Each row identifies the property, address, event type and date, the scheduled se
 
 Changes made to an assignment here update the same service record shown on the Arrivals, Departures, Online, and Offline tabs.
 
-<!-- Screenshot: The Schedules tab. -->
+![The Schedules tab](images/schedules.png)

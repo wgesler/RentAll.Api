@@ -8,4 +8,4 @@ The History tab provides a historical view of reservation and billing activity f
 
 Use this view for operational research, billing inquiries, and review of the property's rental history.
 
-<!-- Screenshot: The History tab with a reservation expanded. -->
+![The History tab](images/history.png)

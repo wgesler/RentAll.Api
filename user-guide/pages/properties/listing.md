@@ -7,4 +7,4 @@ The Listing tab manages the property's photographs and shareable listing. Photog
 
 Before sharing the link, confirm that the public listing does not include private access instructions or sensitive owner information.
 
-<!-- Screenshot: The Listing tab with photographs. -->
+![The Listing tab with photographs](images/listing.jpg)

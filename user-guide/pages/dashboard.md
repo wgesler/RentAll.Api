@@ -61,4 +61,4 @@ RentAll provides specialized Dashboard views based on the responsibilities of th
 - **Housekeeping personnel, carpet cleaners, and inspectors** see only the services assigned to them, without navigating the full application.
 - **Owners** see a dedicated view of their properties, current reservations, and past reservations.
 
-<!-- Screenshot: The Dashboard with the operational summary and the Arrivals tab. -->
+![The Dashboard with the operational summary and calendar](images/dashboard.png)

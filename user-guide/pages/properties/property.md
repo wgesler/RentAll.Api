@@ -53,4 +53,4 @@ RentAll exchanges reservation calendars with external booking sites in both dire
 - **Add iCal** associates an external calendar feed URL (for example from a listing site) with the property. RentAll reads the feed each time the [Boards](../boards.md) load and displays its bookings; they are not saved as RentAll reservations.
 - RentAll also publishes each property's own calendar feed, containing its active reservations, so external sites can subscribe to it. The feed URL is available from the property list.
 
-<!-- Screenshot: The Property tab, availability and Property Agreements sections, with demonstration data. -->
+![The Property tab with the Property Agreements section](images/property.png)

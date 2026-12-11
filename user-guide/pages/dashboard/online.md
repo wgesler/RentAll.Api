@@ -12,4 +12,4 @@ Rental availability and operational readiness are separate considerations. A pro
 
 The list identifies the property, address, owner or vendor, the Avail-From date (shown as **Online**), and the property's size, followed by any online trackers for the property's lease type. Beneath each property are the cleaning, carpet cleaning, and inspection required to prepare it.
 
-<!-- Screenshot: The Online tab. -->
+![The Online tab](images/online.png)

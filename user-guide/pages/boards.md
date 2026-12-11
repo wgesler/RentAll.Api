@@ -31,4 +31,4 @@ Each day is colored according to the reservation on that day. Colors are configu
 
 Text is displayed in black or white, whichever is more legible on the background color.
 
-<!-- Screenshot: The Boards for one month, with a legend of a demonstration color configuration, showing an arrival, a checked-in stay, and a blocked day. -->
+![The Reservation Board](images/boards.png)

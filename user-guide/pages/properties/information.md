@@ -4,4 +4,4 @@ The Information tab maintains property-specific instructions used to communicate
 
 This information supports a consistent arrival experience and is used to generate the [Welcome Letter](welcome-letter.md). Keeping it current reduces repetitive communications and helps prevent avoidable service requests. Select **Save** to retain changes.
 
-<!-- Screenshot: The Information tab. -->
+![The Information tab](images/information.png)

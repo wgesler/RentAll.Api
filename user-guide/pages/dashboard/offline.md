@@ -11,4 +11,4 @@ The Offline status and the Avail-Until date are different controls. Set the stat
 
 Before taking a property offline, review its existing reservations and any outstanding operational or financial obligations.
 
-<!-- Screenshot: The Offline tab. -->
+![The Offline tab](images/offline.png)

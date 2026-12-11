@@ -23,4 +23,4 @@ The quote's link is retained on the lead and shown in the **Quote** column. A qu
 
 Related: [Prepare and Send a Rental Quote](../workflows/send-rental-quote.md).
 
-<!-- Screenshot: A rental lead with Quote and the property selection dialog. -->
+![The Rental leads list](images/rental.png)

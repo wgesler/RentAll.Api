@@ -24,4 +24,4 @@ Manufacturer, model number, serial number, and a **Decal** photograph of the equ
 
 A central reference for the property's utility providers: name, phone, account name, account number, and notes.
 
-<!-- Screenshot: The Maintenance tab with red, yellow, and green items. -->
+![The Maintenance tab](images/maintenance.png)

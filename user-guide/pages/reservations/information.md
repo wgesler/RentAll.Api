@@ -10,4 +10,4 @@ Clauses: Rental Payment, Security Deposit, Partial Month, Departure Notification
 
 Select **Save** to retain changes. The [Lease](lease.md) tab uses this language when it generates the lease.
 
-<!-- Screenshot: The Information tab. -->
+![The reservation Information tab](images/information.png)

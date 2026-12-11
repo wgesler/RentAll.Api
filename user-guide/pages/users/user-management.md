@@ -21,4 +21,6 @@ The user audit shows each user's sign-in status, last sign-in, last activity, an
 
 Related: [Set Up a New User](../workflows/new-user.md).
 
-<!-- Screenshot: A user record. -->
+![A new user on the Employees tab](images/new-user.png)
+
+![An employee's user record](images/employee.png)

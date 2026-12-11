@@ -21,4 +21,6 @@ An inspection template establishes the standard checklist used for a property. C
 
 Select **Template** to edit the checklist itself (its sections and rows) rather than record results. **Save** stores the template; **Reset** and **Clear** restart the checklist. Every new inspection for the property begins from its template. Editing the template does not change inspections already recorded.
 
-<!-- Screenshot: An inspection in progress, and the same property in Template mode. -->
+![An inspection in progress](images/inspection.png)
+
+![The same property in Template mode](images/inspection-template.png)

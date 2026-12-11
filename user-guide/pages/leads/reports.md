@@ -17,4 +17,4 @@ The reports include leads **created** within the selected date range and office.
 
 See [Leads](../leads.md) for the open and closed classification.
 
-<!-- Screenshot: The Reports tab. -->
+![The Leads Reports tab](images/reports.png)

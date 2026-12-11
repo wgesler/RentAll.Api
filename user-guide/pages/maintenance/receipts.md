@@ -39,4 +39,8 @@ Open a draft and review the supporting image, amount, date, vendor, property, an
 
 Related: [Record a Property Receipt](../workflows/record-receipt.md) and [Allocate a Receipt Across Parties](../workflows/split-receipt.md).
 
-<!-- Screenshot: A receipt with splits of two different types. -->
+![The Receipts list](images/receipts-list.png)
+
+![A receipt with splits of two different types](images/receipt-splits.png)
+
+![A receipt split to a work order, with the receipt image](images/receipt-work-order.png)

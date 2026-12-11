@@ -12,4 +12,4 @@ Beneath each reservation are its departure cleaning, carpet cleaning, and inspec
 
 Related: [Coordinate a Tenant Departure](../workflows/tenant-departure.md) and [Settle and Return a Security Deposit](../workflows/return-security-deposit.md).
 
-<!-- Screenshot: The Departures tab. -->
+![The Departures tab](images/departures.png)

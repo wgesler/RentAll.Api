@@ -18,4 +18,4 @@ RentAll sends documents to DocuSign but does not automatically retrieve the comp
 
 Related: [Prepare a Lease and Obtain Signatures](../workflows/lease-and-signatures.md).
 
-<!-- Screenshot: The Lease tab with document options. -->
+![The Lease tab with document options](images/lease.png)

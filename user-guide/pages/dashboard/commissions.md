@@ -19,4 +19,4 @@ Super administrators, administrators, agents, and agent administrators, except p
 
 **Example:** an agent with a monthly commission rate of $300 earns $150 for a reservation with 15 days in the current month ($300 ÷ 30 × 15).
 
-<!-- Screenshot: The Commissions tab. -->
+![The Commissions tab](images/commissions.png)

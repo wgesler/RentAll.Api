@@ -22,4 +22,6 @@ Access to RentAll is determined by four layers:
 | QuickBooks | QuickBooks settings on offices and invoice export. |
 | Partner Integration | Property sharing with partner organizations. |
 
+![Organization features](images/features.png)
+
 Super administrators have access to every area regardless of features.

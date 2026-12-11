@@ -4,4 +4,4 @@ My Tickets provides a focused view of open requests associated with your respons
 
 The **●** indicator appears when, in the selected office, you have a **Created** ticket that you opened or an **Assigned** ticket assigned to you.
 
-<!-- Screenshot: My Tickets. -->
+![My Tickets](images/my-tickets.png)

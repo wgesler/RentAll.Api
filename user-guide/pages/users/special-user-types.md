@@ -11,3 +11,11 @@ Specialized accounts give participants who do not need the full employee applica
 | Partner organizations | Boards, Properties, Contacts, and Settings. Partner administrators also have Users, and organization administrators have Logs. |
 
 To give a contact a sign-in, select **AddAsUser** on the contact.
+
+![A cleaner (Housekeeping) user](images/cleaner.png)
+
+![An inspector user](images/inspector.png)
+
+![A vendor user](images/vendor.png)
+
+![An owner user](images/owner.png)

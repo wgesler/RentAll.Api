@@ -12,4 +12,4 @@ The Departure Letter communicates checkout requirements and property-specific de
 
 Review the selected reservation and departure information before distributing the letter.
 
-<!-- Screenshot: The Departure Letter tab. -->
+![The Departure Letter tab](images/departure-letter.png)

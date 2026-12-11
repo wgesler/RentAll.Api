@@ -18,4 +18,4 @@ The **Arrive/Depart Today** and **Tomorrow** indicators count reservations arriv
 
 Related: [Prepare a Property for Arrival](../workflows/prepare-for-arrival.md).
 
-<!-- Screenshot: The Arrivals tab with a reservation's cleaning assignment expanded. -->
+![The Arrivals tab with a reservation's cleaning assignment expanded](images/arrivals.png)

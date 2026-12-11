@@ -12,4 +12,4 @@ The Welcome Letter provides reservation-specific arrival instructions using the 
 
 Before distributing the letter, verify that the correct reservation is selected and that access instructions are current.
 
-<!-- Screenshot: The Welcome Letter tab. -->
+![The Welcome Letter tab](images/welcome-letter.png)

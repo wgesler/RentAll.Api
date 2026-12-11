@@ -28,4 +28,6 @@ Each line has a description, an optional receipt split, an amount, hours, and a 
 
 **Print** and **Email** produce the work order document.
 
-<!-- Screenshot: An owner work order with a materials line and a labor line. -->
+![The Work Orders list](images/work-orders.png)
+
+![A work order with a labor line](images/work-order.png)
