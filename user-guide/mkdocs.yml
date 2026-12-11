@@ -210,6 +210,6 @@ nav:
   - Month-End Accounting Review: workflows/month-end-review.md
   - Set Up a New User: workflows/new-user.md
 - Glossary: glossary.md
-- Download PDF: /docs/guide/pdf/RentAll-User-Guide.pdf
-- API reference: /docs/api/
-- Log out: /docs/logout
+- Download PDF: https://api.rentallexchange.com/docs/guide/pdf/RentAll-User-Guide.pdf
+- API reference: https://api.rentallexchange.com/docs/api/
+- Log out: https://api.rentallexchange.com/docs/logout

@@ -64,4 +64,4 @@ nav:
   - Leads & Tickets API:
     - Endpoints: leads-tickets.md
   - What's new: changelog.md
-  - Download PDF: /docs/api/pdf/RentAll-API.pdf
+  - Download PDF: https://api.rentallexchange.com/docs/api/pdf/RentAll-API.pdf

@@ -188,10 +188,12 @@ public partial class PropertyController
         var (isValid, errorMessage) = dto.IsValid(agreementLineIdRequired: true);
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
+        if (dto.AgreementLineId is not { } agreementLineId)
+            return BadRequest("AgreementLineId is required");
 
         try
         {
-            var existing = await _propertyRepository.GetAgreementLineByIdAsync(dto.AgreementLineId.Value);
+            var existing = await _propertyRepository.GetAgreementLineByIdAsync(agreementLineId);
             if (existing == null || existing.OrganizationId != CurrentOrganizationId)
                 return NotFound("Agreement line not found");
 
