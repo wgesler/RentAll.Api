@@ -1,5 +1,7 @@
 # Local preview without the PDF plugin (it needs GTK, which Windows lacks).
 # Run: py -m mkdocs serve -f mkdocs.serve.yml -a 127.0.0.1:8001
 INHERIT: mkdocs.yml
+# Served at http://127.0.0.1:8001/guide/ (the app logo opens it when running locally).
+site_url: http://127.0.0.1:8001/guide/
 plugins:
   - search

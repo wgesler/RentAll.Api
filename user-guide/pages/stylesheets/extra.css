@@ -1,6 +1,6 @@
 :root {
-  /* Size of the docs pages, matching the app (0.8 = 80%). */
-  --docs-scale: 0.8;
+  /* Size of the docs pages, matching the app (0.9 = 90%). */
+  --docs-scale: 0.9;
   --md-primary-fg-color: #3F51B5;
   --md-primary-fg-color--light: #5C6BC0;
   --md-primary-fg-color--dark: #303F9F;

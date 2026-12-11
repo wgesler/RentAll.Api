@@ -21,13 +21,15 @@ public partial class AuthController
 
         try
         {
-            // Running without the docs built in (locally): open the local preview (preview-docs.ps1, every page, no login)
-            // when DocsSettings:LocalPreviewBaseUrl is set, otherwise the deployed docs, which ask for a login there.
+            // Running without the docs built in (locally): open the User Guide's live preview (mkdocs serve, every page, no login)
+            // at DocsSettings:LocalPreviewGuideUrl when it is running, otherwise the deployed docs, which ask for a login there.
             if (!DocsSite.IsBuilt)
             {
-                var previewBaseUrl = (_configuration["DocsSettings:LocalPreviewBaseUrl"] ?? string.Empty).Trim().TrimEnd('/');
-                var useLocalPreview = previewBaseUrl.Length > 0 && await IsLocalDocsPreviewRunningAsync(previewBaseUrl);
-                return Ok(new { url = (useLocalPreview ? previewBaseUrl : DocsSite.DeployedDocsBaseUrl) + DocsSite.GuideUrlForTopic(dto?.Topic) });
+                var guideUrl = DocsSite.GuideUrlForTopic(dto?.Topic);
+                var previewGuideUrl = (_configuration["DocsSettings:LocalPreviewGuideUrl"] ?? string.Empty).Trim().TrimEnd('/');
+                if (previewGuideUrl.Length > 0 && await IsLocalDocsPreviewRunningAsync(previewGuideUrl + "/welcome/"))
+                    return Ok(new { url = previewGuideUrl + guideUrl[(DocsSite.BasePath + "/guide").Length..] });
+                return Ok(new { url = DocsSite.DeployedDocsBaseUrl + guideUrl });
             }
 
             var baseUrl = (_appSettings.PublicApiBaseUrl ?? string.Empty).Trim().TrimEnd('/');
@@ -46,19 +48,19 @@ public partial class AuthController
         }
     }
 
-    // The local preview (preview-docs.ps1) only runs while it is started; without it, the deployed docs open instead.
-    private async Task<bool> IsLocalDocsPreviewRunningAsync(string previewBaseUrl)
+    // The local preview only runs while it is started; without it, the deployed docs open instead.
+    private async Task<bool> IsLocalDocsPreviewRunningAsync(string pageUrl)
     {
         try
         {
             using var client = HttpContext.RequestServices.GetRequiredService<IHttpClientFactory>().CreateClient();
             client.Timeout = TimeSpan.FromSeconds(1);
-            using var response = await client.GetAsync(previewBaseUrl + DocsSite.BasePath + "/");
+            using var response = await client.GetAsync(pageUrl);
             return response.IsSuccessStatusCode;
         }
         catch (Exception ex)
         {
-            _logger.LogInformation("Local docs preview not running at {PreviewBaseUrl}: {Message}", previewBaseUrl, ex.Message);
+            _logger.LogInformation("Local docs preview not running at {PageUrl}: {Message}", pageUrl, ex.Message);
             return false;
         }
     }
