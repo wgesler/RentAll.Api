@@ -3,6 +3,8 @@ namespace RentAll.Domain.Configuration
     public class AppSettings
     {
         public string? PublicApiBaseUrl { get; set; }
+        /// <summary>The RentAll web app address, used in emailed links (password reset).</summary>
+        public string? PublicAppBaseUrl { get; set; }
         public string[] AllowedHostNames { get; set; } = Array.Empty<string>();
         public string Environment { get; set; } = string.Empty;
         public string Container { get; set; } = string.Empty;

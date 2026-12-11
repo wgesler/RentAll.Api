@@ -233,6 +233,14 @@ namespace RentAll.Api.Controllers
             return result;
         }
 
+        /// <summary>The caller's IP address (first X-Forwarded-For entry behind the proxy).</summary>
+        protected string GetClientIp()
+        {
+            var forwardedFor = Request.Headers["X-Forwarded-For"].ToString();
+            var client = string.IsNullOrWhiteSpace(forwardedFor) ? HttpContext.Connection.RemoteIpAddress?.ToString() : forwardedFor.Split(',')[0].Trim();
+            return string.IsNullOrWhiteSpace(client) ? "unknown" : client;
+        }
+
         protected bool IsValidEmail(string email)
         {
             if (string.IsNullOrWhiteSpace(email))

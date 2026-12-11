@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
+using RentAll.Domain.Configuration;
 using RentAll.Domain.Interfaces.Auth;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
@@ -19,6 +21,8 @@ public partial class AuthController : BaseController
     protected readonly IFileService _fileService;
     protected readonly IFileAttachmentHelper _fileAttachmentHelper;
     protected readonly IConfiguration _configuration;
+    protected readonly IEmailService _emailService;
+    protected readonly AppSettings _appSettings;
     protected readonly ILogger<AuthController> _logger;
 
     public AuthController(
@@ -30,6 +34,8 @@ public partial class AuthController : BaseController
         IFileService fileService,
         IFileAttachmentHelper fileAttachmentHelper,
         IConfiguration configuration,
+        IEmailService emailService,
+        IOptions<AppSettings> appSettings,
         ILogger<AuthController> logger)
     {
         _authManager = authManager;
@@ -40,6 +46,8 @@ public partial class AuthController : BaseController
         _fileService = fileService;
         _fileAttachmentHelper = fileAttachmentHelper;
         _configuration = configuration;
+        _emailService = emailService;
+        _appSettings = appSettings.Value;
         _logger = logger;
     }
 

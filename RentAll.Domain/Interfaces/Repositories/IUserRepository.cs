@@ -30,5 +30,11 @@ namespace RentAll.Domain.Interfaces.Repositories
         Task DeleteRefreshTokenByIdAsync(Guid refreshTokenId);
         Task DeleteExpiredRefreshTokensAsync();
         #endregion
+
+        #region Password Reset Tokens
+        Task<PasswordResetToken?> GetPasswordResetTokenByTokenHashAsync(string tokenHash);
+        Task<PasswordResetToken> CreatePasswordResetTokenAsync(PasswordResetToken passwordResetToken);
+        Task<bool> MarkPasswordResetTokenUsedAsync(Guid passwordResetTokenId);
+        #endregion
     }
 }

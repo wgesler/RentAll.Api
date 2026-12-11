@@ -1,5 +1,5 @@
-using System.Collections.Concurrent;
 using System.Net;
+using RentAll.Api.Services;
 using RentAll.Domain.Models.Common;
 
 namespace RentAll.Api.Controllers
@@ -8,9 +8,8 @@ namespace RentAll.Api.Controllers
     {
         private const int ContactUsMaxPerWindow = 5;
         private static readonly TimeSpan ContactUsWindow = TimeSpan.FromHours(1);
-        private static readonly ConcurrentDictionary<string, Queue<DateTimeOffset>> ContactUsRequestsByClient = new();
 
-        /// <summary>Sends the public Contact Us form to the RentAll Exchange contact address (SendGridSettings:ContactUsToEmail).</summary>
+        /// <summary>Sends the public Contact Us form to and from the RentAll Exchange contact address (SendGridSettings:ContactUsToEmail).</summary>
         [HttpPost("contact-us")]
         public async Task<IActionResult> SendContactUs([FromBody] ContactUsRequestDto dto)
         {
@@ -27,19 +26,19 @@ namespace RentAll.Api.Controllers
             if (!IsValidEmail(dto.Email.Trim()))
                 return BadRequest("Enter a valid email");
 
-            if (!TryRecordContactUsRequest(GetClientKey()))
+            if (!RequestRateLimiter.TryRecord("contact-us", GetClientIp(), ContactUsMaxPerWindow, ContactUsWindow))
                 return StatusCode(StatusCodes.Status429TooManyRequests, ErrorResponse("Too many messages. Please try again later."));
-
-            var toEmail = _sendGridSettings.ContactUsToEmail?.Trim();
-            var sendGridName = _sendGridSettings.ContactUsSendGridName?.Trim();
-            if (string.IsNullOrWhiteSpace(toEmail) || string.IsNullOrWhiteSpace(sendGridName))
-            {
-                _logger.LogError("Contact Us is not configured. Set SendGridSettings:ContactUsToEmail and SendGridSettings:ContactUsSendGridName.");
-                return ServerError("Your message could not be sent. Please call or email us instead.");
-            }
 
             try
             {
+                var toEmail = _sendGridSettings.ContactUsToEmail?.Trim();
+                var sendGridName = await GetContactUsSendGridNameAsync();
+                if (string.IsNullOrWhiteSpace(toEmail) || string.IsNullOrWhiteSpace(sendGridName))
+                {
+                    _logger.LogError("Contact Us cannot send: SendGridSettings:ContactUsToEmail is empty, or the RentAll Exchange (system) organization has no SendGrid key (SuffixKeyName).");
+                    return ServerError("Your message could not be sent. Please call or email us instead.");
+                }
+
                 await _emailService.SendEmailAsync(sendGridName, BuildContactUsMessage(dto, toEmail));
                 return Ok();
             }
@@ -48,6 +47,13 @@ namespace RentAll.Api.Controllers
                 _logger.LogError(ex, "Error sending Contact Us message");
                 return ServerError("Your message could not be sent. Please call or email us instead.");
             }
+        }
+
+        // The RentAll Exchange (system) organization's SendGrid key, the same key Billing emails are sent with.
+        private async Task<string?> GetContactUsSendGridNameAsync()
+        {
+            var organization = await _organizationRepository.GetOrganizationByIdAsync(SystemOrganizationId);
+            return organization?.GetSendGridKeyVaultSecretName();
         }
 
         private static EmailMessage BuildContactUsMessage(ContactUsRequestDto dto, string toEmail)
@@ -63,33 +69,12 @@ namespace RentAll.Api.Controllers
 
             return new EmailMessage
             {
+                FromRecipient = new EmailAddress { Email = toEmail, Name = "RentAll Exchange Contact Us" },
                 ToRecipients = [new EmailAddress { Email = toEmail }],
                 Subject = $"Contact Us: {name}",
                 PlainTextContent = $"A message was sent from the Contact Us form on rentallexchange.com.\n\nName: {name}\nEmail: {email}\n\nComments:\n{comments}",
                 HtmlContent = html
             };
-        }
-
-        private string GetClientKey()
-        {
-            var forwardedFor = Request.Headers["X-Forwarded-For"].ToString();
-            var client = string.IsNullOrWhiteSpace(forwardedFor) ? HttpContext.Connection.RemoteIpAddress?.ToString() : forwardedFor.Split(',')[0].Trim();
-            return string.IsNullOrWhiteSpace(client) ? "unknown" : client;
-        }
-
-        private static bool TryRecordContactUsRequest(string clientKey)
-        {
-            var now = DateTimeOffset.UtcNow;
-            var requests = ContactUsRequestsByClient.GetOrAdd(clientKey, _ => new Queue<DateTimeOffset>());
-            lock (requests)
-            {
-                while (requests.Count > 0 && now - requests.Peek() > ContactUsWindow)
-                    requests.Dequeue();
-                if (requests.Count >= ContactUsMaxPerWindow)
-                    return false;
-                requests.Enqueue(now);
-                return true;
-            }
         }
     }
 }

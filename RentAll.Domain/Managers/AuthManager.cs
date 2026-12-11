@@ -181,6 +181,68 @@ public class AuthManager
         return (true, null);
     }
 
+    #region Password Reset
+    public const int PasswordResetLinkMinutes = 15;
+
+    /// <summary>Creates a one-time reset link token for an active user; returns no user when the email has no active account.</summary>
+    public async Task<(User? User, string? Token)> CreatePasswordResetAsync(string email, string? requestIp)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return (null, null);
+
+        var user = await _userRepository.GetUserByEmailAsync(email.Trim());
+        if (user == null || !user.IsActive)
+            return (null, null);
+
+        var token = GeneratePasswordResetToken();
+        await _userRepository.CreatePasswordResetTokenAsync(new PasswordResetToken
+        {
+            UserId = user.UserId,
+            TokenHash = HashRefreshToken(token),
+            ExpiresOn = DateTimeOffset.UtcNow.AddMinutes(PasswordResetLinkMinutes),
+            RequestIp = requestIp
+        });
+
+        return (user, token);
+    }
+
+    /// <summary>Sets a new password from a reset link, uses up the link, and signs the user out everywhere.</summary>
+    public async Task<(bool Success, User? User, string? ErrorMessage)> ResetPasswordAsync(string token, string newPassword)
+    {
+        const string invalidLink = "This reset link is invalid or has expired. Request a new one.";
+        if (string.IsNullOrWhiteSpace(token))
+            return (false, null, invalidLink);
+        if (string.IsNullOrWhiteSpace(newPassword))
+            return (false, null, "New password is required");
+
+        var storedToken = await _userRepository.GetPasswordResetTokenByTokenHashAsync(HashRefreshToken(token.Trim()));
+        if (storedToken == null || !storedToken.IsUsable)
+            return (false, null, invalidLink);
+
+        var user = await _userRepository.GetUserByIdAsync(storedToken.UserId);
+        if (user == null || !user.IsActive)
+            return (false, null, invalidLink);
+
+        // Marking the link used first means a second, simultaneous use of the same link fails.
+        if (!await _userRepository.MarkPasswordResetTokenUsedAsync(storedToken.PasswordResetTokenId))
+            return (false, null, invalidLink);
+
+        user.PasswordHash = _passwordHasher.HashPassword(newPassword);
+        user.ModifiedBy = user.UserId;
+        await _userRepository.UpdateByIdAsync(user);
+
+        foreach (var refreshToken in await _userRepository.GetRefreshTokensByUserIdAsync(user.UserId))
+            await _userRepository.DeleteRefreshTokenByIdAsync(refreshToken.RefreshTokenId);
+
+        return (true, user, null);
+    }
+
+    private static string GeneratePasswordResetToken()
+    {
+        return Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+    }
+    #endregion
+
     public async Task<bool> VerifyPasswordAsync(Guid userId, string password)
     {
         if (userId == Guid.Empty || string.IsNullOrWhiteSpace(password))
