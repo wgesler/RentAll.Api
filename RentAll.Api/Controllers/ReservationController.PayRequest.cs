@@ -29,7 +29,10 @@ public partial class ReservationController
             var office = await _organizationRepository.GetOfficeByIdAsync(reservation!.OfficeId, reservation.OrganizationId);
             var logoUrl = StoragePathBuilder.PublicOfficeLogoUrl(_storageSettings.AzureBlobBaseUrl, reservation.OrganizationId, office?.Name);
             var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
-            return Ok(new PayRequestResponseDto(link!, reservation, organization!, office, logoUrl, accountingOffice, IsContactOnlyPayment));
+            // The link's payer (the Tenant Incidentals tenant when the link was sent to them), not always the reservation's contact.
+            var payerName = PayerName(await ResolvePayerContactAsync(reservation), reservation);
+            var tenantName = string.Join(' ', new[] { payerName.First, payerName.Last }.Where(part => !string.IsNullOrWhiteSpace(part))).Trim();
+            return Ok(new PayRequestResponseDto(link!, reservation, organization!, office, logoUrl, accountingOffice, tenantName, IsContactOnlyPayment));
         }
         catch (Exception ex)
         {
