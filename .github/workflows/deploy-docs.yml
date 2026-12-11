@@ -1,12 +1,13 @@
-name: Deploy docs (docs.rentallexchange.com - API reference and User Guide)
+name: Deploy docs redirect (docs.rentallexchange.com to api.rentallexchange.com/docs)
+
+# The User Guide and API reference moved behind the RentAll login, served by the API at
+# https://api.rentallexchange.com/docs/ (see deploy-rentall-api.yml). This site only redirects
+# old links there, keeping the rest of the address (for example /guide/welcome/).
 
 on:
   push:
     branches: [ "main" ]
     paths:
-      - "docs/**"
-      - "user-guide/**"
-      - "docs-site/**"
       - ".github/workflows/deploy-docs.yml"
   workflow_dispatch:
 
@@ -15,29 +16,28 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      # WeasyPrint (used for the PDF) needs Pango.
-      - name: Install PDF libraries
-        run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libfontconfig1
-
-      - name: Install MkDocs
-        run: pip install -r docs/requirements.txt -r user-guide/requirements.txt
-
-      - name: Build site and PDF
-        env:
-          ENABLE_PDF_EXPORT: 1
+      - name: Build redirect site
         run: |
-          mkdocs build --strict -f docs/mkdocs.yml -d "$GITHUB_WORKSPACE/site/api"
-          mkdocs build --strict -f user-guide/mkdocs.yml -d "$GITHUB_WORKSPACE/site/guide"
-          echo '<html><head><meta http-equiv="refresh" content="0;url=/guide/welcome/"></head></html>' > site/guide/index.html
-          cp -r docs-site/. site/
+          mkdir -p site
+          cat > site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>RentAll Exchange Documentation</title>
+            <meta name="robots" content="noindex">
+            <script>window.location.replace("https://api.rentallexchange.com/docs" + window.location.pathname + window.location.search + window.location.hash);</script>
+          </head>
+          <body>
+            <p>The documentation has moved to <a href="https://api.rentallexchange.com/docs/">api.rentallexchange.com/docs</a>.</p>
+          </body>
+          </html>
+          HTML
+          cat > site/staticwebapp.config.json <<'JSON'
+          {
+            "navigationFallback": { "rewrite": "/index.html" }
+          }
+          JSON
 
       - name: Deploy to Azure Static Web App
         uses: Azure/static-web-apps-deploy@v1

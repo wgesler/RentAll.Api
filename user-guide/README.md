@@ -3,7 +3,7 @@
 The User Guide, in two places:
 
 - **In the app** (click the RentAll logo): signed-in users only, filtered by role.
-- **Public site:** https://docs.rentallexchange.com/guide/ (with a PDF), next to the API reference at https://docs.rentallexchange.com/api/. Anyone can read it. Pages listed under `exclude_docs` in `mkdocs.yml` (logs and super-admin pages) are left out. Push to `main` to publish; `.github/workflows/deploy-docs.yml` builds both sites.
+- **Docs site:** https://api.rentallexchange.com/docs/guide/ (with a PDF), next to the API reference at https://api.rentallexchange.com/docs/api/ (which is open to everyone). The guide is behind the RentAll login (any active RentAll user, at `/docs/login`); the API serves it (`Services/DocsSite.cs`). Pages listed under `exclude_docs` in `mkdocs.yml` (logs and super-admin pages) are left out. Push to `main` to publish; `.github/workflows/deploy-rentall-api.yml` builds both sites into the API image. The old address, docs.rentallexchange.com, redirects there.
 
 - `pages/` holds one Markdown page per menu topic. The file path is the topic id from `RentAll.Ui/.../user-guide/user-guide-toc-registry.ts`, e.g. `accounting/bank/deposits.md`. A new menu topic needs a page with the same path.
 - `mkdocs.yml` sets the public site's menu. The app builds its own menu from each user's access.

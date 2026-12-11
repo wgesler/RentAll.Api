@@ -1,10 +1,10 @@
 # RentAll User Guide.
 # In the app: the API serves each page from pages/ (behind login, filtered by role).
-# Public site: https://docs.rentallexchange.com/guide/ , built by .github/workflows/deploy-docs.yml.
+# Site: https://api.rentallexchange.com/docs/guide/ (behind the RentAll login), built into the API by .github/workflows/deploy-rentall-api.yml.
 # The public site leaves out the pages listed under exclude_docs (logs and super-admin pages).
 # Preview while editing: pip install -r requirements.txt && mkdocs serve   (http://127.0.0.1:8000)
 site_name: RentAll Exchange User Guide
-site_url: https://docs.rentallexchange.com/guide/
+site_url: https://api.rentallexchange.com/docs/guide/
 site_description: How to use RentAll.
 docs_dir: pages
 site_dir: site
@@ -210,5 +210,6 @@ nav:
   - Month-End Accounting Review: workflows/month-end-review.md
   - Set Up a New User: workflows/new-user.md
 - Glossary: glossary.md
-- Download PDF: https://docs.rentallexchange.com/guide/pdf/RentAll-User-Guide.pdf
-- API reference: https://docs.rentallexchange.com/api/
+- Download PDF: /docs/guide/pdf/RentAll-User-Guide.pdf
+- API reference: /docs/api/
+- Log out: /docs/logout

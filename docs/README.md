@@ -1,6 +1,6 @@
 # RentAll API docs
 
-Source for https://docs.rentallexchange.com (MkDocs, Material theme).
+Source for https://api.rentallexchange.com/docs/api/ (MkDocs, Material theme), served by the API and open to everyone (the User Guide beside it is behind the RentAll login); docs.rentallexchange.com redirects there.
 
 - `pages/` — the pages (Markdown). `mkdocs.yml` sets the menu (`nav`).
 - New or changed items: wrap text in `<span class="new">…</span>`, or put `<span class="new"></span>` in a table row to highlight the row. Add a line to `pages/changelog.md`.

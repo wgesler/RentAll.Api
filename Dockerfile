@@ -21,6 +21,8 @@ RUN dotnet publish "RentAll.Api.csproj" -c Release -o /app/publish /p:UseAppHost
 FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
+# The User Guide and API reference, served at /docs (the deploy builds them into docs-build).
+COPY docs-build/ ./DocsSite/
 
 ENV ASPNETCORE_URLS=http://0.0.0.0:8080
 

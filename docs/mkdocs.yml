@@ -1,8 +1,8 @@
-# RentAll external API docs (docs.rentallexchange.com).
+# RentAll external API docs (https://api.rentallexchange.com/docs/api/, open to everyone; the User Guide beside it is behind the RentAll login).
 # Build: pip install -r requirements.txt && mkdocs build   (output: site/)
 # Preview while editing: mkdocs serve   (http://127.0.0.1:8000)
 site_name: RentAll API
-site_url: https://docs.rentallexchange.com/api/
+site_url: https://api.rentallexchange.com/docs/api/
 site_description: RentAll external API reference for integration partners.
 docs_dir: pages
 site_dir: site
@@ -64,4 +64,4 @@ nav:
   - Leads & Tickets API:
     - Endpoints: leads-tickets.md
   - What's new: changelog.md
-  - Download PDF: https://docs.rentallexchange.com/api/pdf/RentAll-API.pdf
+  - Download PDF: /docs/api/pdf/RentAll-API.pdf

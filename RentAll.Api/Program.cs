@@ -136,7 +136,9 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtSettings["Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
     };
-});
+})
+// The User Guide and API reference at /docs sign in with a separate cookie (see DocsSite).
+.AddDocsSiteCookie();
 
 // Register services
 builder.Services.AddScoped<AuthManager>();
@@ -275,6 +277,9 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 var app = builder.Build();
+
+// The User Guide and API reference at /docs, behind the RentAll login.
+app.UseDocsSite();
 
 // Configure the HTTP request pipeline.
 //app.UseHttpsRedirection();

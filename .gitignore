@@ -377,3 +377,7 @@ FodyWeavers.xsd
 # Local alternate build output (agent/CI scratch — can be hundreds of MB)
 /.tmpbuild/
 /tmp-build
+
+# Docs built by the deploy into the API image (only the README is kept)
+/docs-build/*
+!/docs-build/README.md
