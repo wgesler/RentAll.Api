@@ -1,8 +1,8 @@
 # Builds the whole docs site the same way the deploy does (landing page, /api/ and /guide/)
 # and serves it at /docs on one local address, like https://api.rentallexchange.com/docs/.
-# Usage (from C:\Source\RentAll\RentAll.Api):  .\preview-docs.ps1   then open http://127.0.0.1:8000/docs/
+# Usage (from C:\Source\RentAll\RentAll.Api):  .\preview-docs.ps1   then open http://127.0.0.1:8010/docs/
 # Re-run after editing pages; for live reload while writing, use mkdocs serve on a single site instead.
-param([int]$Port = 8000)
+param([int]$Port = 8010)
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot

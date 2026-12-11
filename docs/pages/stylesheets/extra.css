@@ -1,5 +1,7 @@
 /* Same look as the Word docs: dark-blue header, blue striping, yellow for what's new. */
 :root {
+  /* Size of the docs pages, matching the app (0.8 = 80%). */
+  --docs-scale: 0.8;
   --md-primary-fg-color: #3F51B5;
   --md-primary-fg-color--light: #5C6BC0;
   --md-primary-fg-color--dark: #303F9F;
@@ -40,29 +42,29 @@
 
 /* Header: the same height and logo as the login page header (64px bar, 92px logo image in the upper left corner). */
 .md-header__inner {
-  height: 64px;
-  margin-left: max(170px, calc((100% - 61rem) / 2));
+  height: calc(64px * var(--docs-scale));
+  margin-left: max(calc(170px * var(--docs-scale)), calc((100% - 61rem) / 2));
   margin-right: auto;
 }
 
 .md-header::before {
   content: "";
   position: absolute;
-  left: 17px;
+  left: calc(17px * var(--docs-scale));
   top: 0;
-  width: 146px;
-  height: 64px;
-  background: url("../images/rentall-header-logo.png") no-repeat left calc(50% - 3px) / auto 92px;
+  width: calc(146px * var(--docs-scale));
+  height: calc(64px * var(--docs-scale));
+  background: url("../images/rentall-header-logo.png") no-repeat left calc(50% - 3px) / auto calc(92px * var(--docs-scale));
   filter: brightness(1.26) saturate(1.16) drop-shadow(0 0 6px rgba(255, 255, 255, 0.32));
 }
 
 /* Keep the menus below the taller header. */
 .md-sidebar {
-  top: 64px;
+  top: calc(64px * var(--docs-scale));
 }
 
 .md-typeset [id] {
-  scroll-margin-top: 80px;
+  scroll-margin-top: calc(80px * var(--docs-scale));
 }
 
 @media screen and (max-width: 30em) {
@@ -109,5 +111,24 @@ html {
 @media screen and (min-width: 60em) {
   .md-search {
     margin-right: 1.5rem;
+  }
+}
+
+/* Page size: Material sizes everything from the root font size; scale it (screen only, so the PDF is unchanged). */
+@media screen {
+  html {
+    font-size: calc(125% * var(--docs-scale));
+  }
+}
+
+@media screen and (min-width: 100em) {
+  html {
+    font-size: calc(137.5% * var(--docs-scale));
+  }
+}
+
+@media screen and (min-width: 125em) {
+  html {
+    font-size: calc(150% * var(--docs-scale));
   }
 }

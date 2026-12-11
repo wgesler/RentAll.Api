@@ -106,6 +106,17 @@ public static class DocsSite
                 docs.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
                 docs.UseStaticFiles(new StaticFileOptions { FileProvider = files });
             }
+
+            // A User Guide page that doesn't exist opens the guide's Welcome page instead of "not found".
+            docs.Run(context =>
+            {
+                var path = context.Request.Path.Value ?? string.Empty;
+                if (path.StartsWith(GuidePrefix, StringComparison.OrdinalIgnoreCase) && !Path.HasExtension(path))
+                    context.Response.Redirect($"{BasePath}/guide/welcome/");
+                else
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                return Task.CompletedTask;
+            });
         });
     }
 

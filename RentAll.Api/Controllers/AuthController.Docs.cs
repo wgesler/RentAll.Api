@@ -13,7 +13,7 @@ public partial class AuthController
     /// (a pass valid for two minutes), so they don't log in again.
     /// </summary>
     [HttpPost("docs-session")]
-    public IActionResult CreateDocsSession([FromBody] DocsSessionRequestDto? dto)
+    public async Task<IActionResult> CreateDocsSession([FromBody] DocsSessionRequestDto? dto)
     {
         var userId = CurrentUser;
         if (userId == Guid.Empty)
@@ -26,7 +26,8 @@ public partial class AuthController
             if (!DocsSite.IsBuilt)
             {
                 var previewBaseUrl = (_configuration["DocsSettings:LocalPreviewBaseUrl"] ?? string.Empty).Trim().TrimEnd('/');
-                return Ok(new { url = (previewBaseUrl.Length > 0 ? previewBaseUrl : DocsSite.DeployedDocsBaseUrl) + DocsSite.GuideUrlForTopic(dto?.Topic) });
+                var useLocalPreview = previewBaseUrl.Length > 0 && await IsLocalDocsPreviewRunningAsync(previewBaseUrl);
+                return Ok(new { url = (useLocalPreview ? previewBaseUrl : DocsSite.DeployedDocsBaseUrl) + DocsSite.GuideUrlForTopic(dto?.Topic) });
             }
 
             var baseUrl = (_appSettings.PublicApiBaseUrl ?? string.Empty).Trim().TrimEnd('/');
@@ -42,6 +43,23 @@ public partial class AuthController
         {
             _logger.LogError(ex, "Error creating docs session");
             return StatusCode(500, new { message = "An error occurred while opening the User Guide" });
+        }
+    }
+
+    // The local preview (preview-docs.ps1) only runs while it is started; without it, the deployed docs open instead.
+    private async Task<bool> IsLocalDocsPreviewRunningAsync(string previewBaseUrl)
+    {
+        try
+        {
+            using var client = HttpContext.RequestServices.GetRequiredService<IHttpClientFactory>().CreateClient();
+            client.Timeout = TimeSpan.FromSeconds(1);
+            using var response = await client.GetAsync(previewBaseUrl + DocsSite.BasePath + "/");
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogInformation("Local docs preview not running at {PreviewBaseUrl}: {Message}", previewBaseUrl, ex.Message);
+            return false;
         }
     }
 

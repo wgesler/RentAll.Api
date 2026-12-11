@@ -53,3 +53,16 @@ document.addEventListener("click", function (event) {
     })
     .catch(function () { });
 })();
+
+// A page that doesn't exist opens the guide's Welcome page instead of "not found".
+(function () {
+  var heading = document.querySelector(".md-content h1");
+  if (!heading || heading.textContent.trim() !== "404 - Not found") {
+    return;
+  }
+  var base = ".";
+  try {
+    base = JSON.parse(document.getElementById("__config").textContent).base || ".";
+  } catch (e) { }
+  window.location.replace(new URL(base.replace(/\/?$/, "/") + "welcome/", window.location.href).href);
+})();
