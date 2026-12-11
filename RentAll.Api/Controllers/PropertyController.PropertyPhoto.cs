@@ -139,6 +139,43 @@ namespace RentAll.Api.Controllers
             }
         }
 
+        /// <summary>Saves the order of all of a property's photos in one request (used when photos are dragged on the Listing tab).</summary>
+        [HttpPut("photo/reorder")]
+        public async Task<IActionResult> ReorderPropertyPhotosAsync([FromBody] ReorderPropertyPhotosDto dto)
+        {
+            if (dto == null)
+                return BadRequest("Photo order data is required");
+
+            var (isValid, errorMessage) = dto.IsValid();
+            if (!isValid)
+                return BadRequest(errorMessage ?? "Invalid request data");
+
+            try
+            {
+                var property = await _propertyRepository.GetPropertyByIdAsync(dto.PropertyId, CurrentOrganizationId);
+                if (property == null)
+                    return NotFound("Property not found");
+
+                var photosById = (await _propertyRepository.GetPropertyPhotosByPropertyIdAsync(dto.PropertyId)).ToDictionary(photo => photo.PhotoId);
+                if (dto.PhotoIds.Any(photoId => !photosById.ContainsKey(photoId)))
+                    return BadRequest("One or more photos do not belong to this property");
+
+                for (var order = 0; order < dto.PhotoIds.Count; order++)
+                {
+                    var photo = photosById[dto.PhotoIds[order]];
+                    if (photo.Order != order)
+                        await _propertyRepository.UpdatePropertyPhotoOrderAsync(photo.PhotoId, order);
+                }
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error reordering property photos: {PropertyId}", dto.PropertyId);
+                return ServerError("An error occurred while reordering the property photos");
+            }
+        }
+
         #endregion
 
         #region Delete
