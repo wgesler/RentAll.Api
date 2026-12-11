@@ -1,6 +1,5 @@
 using RentAll.Api.Dtos.Maintenances.Receipts;
 using RentAll.Api.Services;
-using RentAll.Infrastructure.Services;
 
 namespace RentAll.Api.Controllers;
 

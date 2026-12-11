@@ -1,18 +1,18 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.FileProviders;
+using RentAll.Domain.Interfaces.Repositories;
+using RentAll.Domain.Managers;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.Extensions.FileProviders;
-using RentAll.Domain.Enums;
-using RentAll.Domain.Interfaces.Repositories;
-using RentAll.Domain.Managers;
 
 namespace RentAll.Api.Services;
 
 /// <summary>
 /// The User Guide and API reference at /docs. The User Guide is behind the RentAll login; the API reference and the docs home page are open to everyone.
 /// The deploy builds the sites into the DocsSite folder; /docs/login checks a RentAll email and password and sets a docs-only cookie.
+/// From the app, the logo signs straight in: the app asks api/auth/docs-session (with its login) for a short-lived pass, and /docs/sso turns it into the docs cookie.
 /// Like the app's menus, each User Guide page is shown only to the roles and organization features its front matter allows
 /// (guide-access.json, written by user-guide/build_access.py); hidden pages are blocked, left out of search and removed from the menu.
 /// </summary>
@@ -27,6 +27,11 @@ public static class DocsSite
     private const string PartnerClaim = "docs_partner";
     private static readonly string SiteRoot = Path.Combine(AppContext.BaseDirectory, "DocsSite");
     private static readonly Lazy<Dictionary<string, List<GuidePageRule>>> GuideAccess = new(LoadGuideAccess);
+    private const string SsoPurpose = "RentAll.Docs.Sso";
+    /// <summary>Where the docs are deployed; an API without the docs built in (for example running locally) sends the logo there.</summary>
+    public const string DeployedDocsBaseUrl = "https://api.rentallexchange.com";
+    public static bool IsBuilt => Directory.Exists(SiteRoot);
+    private static readonly TimeSpan SsoLifetime = TimeSpan.FromMinutes(2);
 
     public static AuthenticationBuilder AddDocsSiteCookie(this AuthenticationBuilder builder)
     {
@@ -50,6 +55,7 @@ public static class DocsSite
         {
             docs.Map("/login", login => login.Run(HandleLoginAsync));
             docs.Map("/logout", logout => logout.Run(HandleLogoutAsync));
+            docs.Map("/sso", sso => sso.Run(HandleSsoAsync));
 
             docs.Use(async (context, next) =>
             {
@@ -316,6 +322,64 @@ public static class DocsSite
             return;
         }
 
+        await SignInUserAsync(context, user);
+        context.Response.Redirect(returnUrl);
+    }
+
+    #region Sign In From The App
+    /// <summary>A pass for /docs/sso, valid for two minutes, for a user already signed in to the app.</summary>
+    public static string CreateSsoCode(IDataProtectionProvider dataProtectionProvider, Guid userId)
+    {
+        return dataProtectionProvider.CreateProtector(SsoPurpose).ToTimeLimitedDataProtector()
+            .Protect(userId.ToString(), DateTimeOffset.UtcNow.Add(SsoLifetime));
+    }
+
+    /// <summary>The User Guide address for a topic (for example "welcome" or "accounting/bank/deposits").</summary>
+    public static string GuideUrlForTopic(string? topic)
+    {
+        var clean = new string((topic ?? string.Empty).Where(c => char.IsLetterOrDigit(c) || c == '/' || c == '-').ToArray()).Trim('/');
+        if (clean.Length == 0 || clean.Contains("//"))
+            clean = "welcome";
+        return $"{BasePath}/guide/{clean}/";
+    }
+
+    private static async Task HandleSsoAsync(HttpContext context)
+    {
+        var returnUrl = SafeReturnUrl(context.Request.Query["returnUrl"].ToString());
+        var loginUrl = $"{BasePath}/login?returnUrl={Uri.EscapeDataString(returnUrl)}";
+        var code = context.Request.Query["code"].ToString();
+
+        Guid userId;
+        try
+        {
+            var protector = context.RequestServices.GetRequiredService<IDataProtectionProvider>().CreateProtector(SsoPurpose).ToTimeLimitedDataProtector();
+            if (string.IsNullOrWhiteSpace(code) || !Guid.TryParse(protector.Unprotect(code), out userId))
+            {
+                context.Response.Redirect(loginUrl);
+                return;
+            }
+        }
+        catch (System.Security.Cryptography.CryptographicException)
+        {
+            // Expired or not issued by this API: sign in with the docs login instead.
+            context.Response.Redirect(loginUrl);
+            return;
+        }
+
+        var user = await context.RequestServices.GetRequiredService<IUserRepository>().GetUserByIdAsync(userId);
+        if (user == null || !user.IsActive)
+        {
+            context.Response.Redirect(loginUrl);
+            return;
+        }
+
+        await SignInUserAsync(context, user);
+        context.Response.Redirect(returnUrl);
+    }
+    #endregion
+
+    private static async Task SignInUserAsync(HttpContext context, User user)
+    {
         // What the user can see in the User Guide: their roles, their organization's features and whether it is a Partner organization.
         var organizationRepository = context.RequestServices.GetRequiredService<IOrganizationRepository>();
         var organization = await organizationRepository.GetOrganizationByIdAsync(user.OrganizationId);
@@ -335,7 +399,6 @@ public static class DocsSite
             new Claim(PartnerClaim, isPartner ? "true" : "false")
         ], Scheme);
         await context.SignInAsync(Scheme, new ClaimsPrincipal(identity));
-        context.Response.Redirect(returnUrl);
     }
 
     private static async Task HandleLogoutAsync(HttpContext context)

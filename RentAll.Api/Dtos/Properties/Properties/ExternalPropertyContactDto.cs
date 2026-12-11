@@ -1,4 +1,3 @@
-using RentAll.Api.Dtos.Contacts.ContactCards;
 using RentAll.Domain.Helpers;
 using RentAll.Domain.Models.Common;
 using System.Text.Json;

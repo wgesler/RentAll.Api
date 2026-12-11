@@ -1,6 +1,6 @@
-using System.Net;
 using RentAll.Api.Services;
 using RentAll.Domain.Models.Common;
+using System.Net;
 
 namespace RentAll.Api.Controllers
 {

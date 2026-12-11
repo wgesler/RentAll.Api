@@ -1,5 +1,3 @@
-using RentAll.Api.Dtos.Properties.Properties;
-
 namespace RentAll.Api.Dtos.Contacts;
 
 // A saved contact as GET returns it: no internal ids, bank, card or SSN/EIN data.

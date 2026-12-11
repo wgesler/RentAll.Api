@@ -1,7 +1,5 @@
-using RentAll.Api.Dtos.Contacts.ContactCards;
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
-using RentAll.Domain.Interfaces.Services;
 using System.Text.Json;
 
 namespace RentAll.Api.Services;

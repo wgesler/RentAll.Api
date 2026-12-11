@@ -1,11 +1,10 @@
-using System.Net;
 using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Dtos.Auth;
 using RentAll.Api.Services;
 using RentAll.Domain.Constants;
 using RentAll.Domain.Managers;
-using RentAll.Domain.Models;
 using RentAll.Domain.Models.Common;
+using System.Net;
 
 namespace RentAll.Api.Controllers;
 

@@ -1,5 +1,3 @@
-using RentAll.Api.Dtos.Properties.Properties;
-
 namespace RentAll.Api.Dtos.Contacts;
 
 public class ExternalContactBatchItemResultDto

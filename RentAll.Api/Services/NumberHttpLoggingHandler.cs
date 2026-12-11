@@ -1,7 +1,6 @@
 using RentAll.Api.Logging;
 using RentAll.Domain.Constants;
 using RentAll.Domain.Interfaces.Repositories;
-using RentAll.Domain.Models;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
