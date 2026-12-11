@@ -5,6 +5,7 @@ on:
     branches: [ "main" ]
     paths-ignore:
       - "docs/**"
+      - "docs-site/**"
       - ".github/workflows/deploy-docs.yml"
   workflow_dispatch:
 

@@ -43,6 +43,7 @@ public class CreateAccountingOfficeDto
     public decimal McFeePercentage { get; set; }
     public decimal AmexFeePercentage { get; set; }
     public decimal DiscoverFeePercentage { get; set; }
+    public decimal DinersFeePercentage { get; set; }
     public decimal AchDebitFee { get; set; }
     public int? DefaultTenantIncAccountId { get; set; }
     public int? DefaultTenantExpAccountId { get; set; }
@@ -207,6 +208,7 @@ public class CreateAccountingOfficeDto
             McFeePercentage = McFeePercentage,
             AmexFeePercentage = AmexFeePercentage,
             DiscoverFeePercentage = DiscoverFeePercentage,
+            DinersFeePercentage = DinersFeePercentage,
             AchDebitFee = AchDebitFee,
             DefaultTenantIncAccountId = DefaultTenantIncAccountId,
             DefaultTenantExpAccountId = DefaultTenantExpAccountId,

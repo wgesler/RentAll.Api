@@ -26,6 +26,8 @@ namespace RentAll.Api.Controllers
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
         private readonly IPdfGenerationService _pdfGenerationService;
         private readonly IFeatureFlagService _featureFlagService;
+        private readonly IEmailService _emailService;
+        private readonly SendGridSettings _sendGridSettings;
         private readonly ILogger<CommonController> _logger;
 
         public CommonController(
@@ -43,6 +45,8 @@ namespace RentAll.Api.Controllers
             IFileAttachmentHelper fileAttachmentHelper,
             IPdfGenerationService pdfGenerationService,
             IFeatureFlagService featureFlagService,
+            IEmailService emailService,
+            IOptions<SendGridSettings> sendGridSettings,
             ILogger<CommonController> logger)
         {
             _appSettings = options.Value;
@@ -59,6 +63,8 @@ namespace RentAll.Api.Controllers
             _fileAttachmentHelper = fileAttachmentHelper;
             _pdfGenerationService = pdfGenerationService;
             _featureFlagService = featureFlagService;
+            _emailService = emailService;
+            _sendGridSettings = sendGridSettings.Value;
             _logger = logger;
         }
     }

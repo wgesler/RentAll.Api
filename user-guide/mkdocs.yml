@@ -11,10 +11,10 @@ site_dir: site
 
 theme:
   name: material
+  favicon: images/favicon.svg
   palette:
     primary: custom
   features:
-    - navigation.sections
     - navigation.top
     - search.highlight
     - toc.follow
@@ -22,6 +22,9 @@ theme:
 
 extra_css:
   - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/nav.js
 
 exclude_docs: |
   logs.md
@@ -50,7 +53,8 @@ markdown_extensions:
       permalink: true
 
 nav:
-- Welcome: welcome.md
+- Welcome:
+  - Introduction: welcome.md
 - Dashboard:
   - Overview: dashboard.md
   - Arrivals: dashboard/arrivals.md

@@ -42,6 +42,7 @@ public class AccountingOffice
     public decimal McFeePercentage { get; set; }
     public decimal AmexFeePercentage { get; set; }
     public decimal DiscoverFeePercentage { get; set; }
+    public decimal DinersFeePercentage { get; set; }
     public decimal AchDebitFee { get; set; }
     public int? DefaultTenantIncAccountId { get; set; }
     public int? DefaultTenantExpAccountId { get; set; }
@@ -86,6 +87,7 @@ public class AccountingOffice
             CardType.MasterCard => McFeePercentage,
             CardType.AmericanExpress => AmexFeePercentage,
             CardType.Discover => DiscoverFeePercentage,
+            CardType.Diners => DinersFeePercentage,
             _ => 0
         };
     }

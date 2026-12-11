@@ -364,7 +364,7 @@ public partial class ReservationController
         }
     }
 
-    // Number uses both names (Visa) and codes (VI, MC, DS, AX) depending on the call.
+    // Number uses both names (Visa) and codes (VI, MC, DS, AX, DC) depending on the call.
     private static int? MapNumberCardType(string? cardType)
     {
         var value = new string((cardType ?? string.Empty).Where(char.IsLetter).ToArray()).ToUpperInvariant();
@@ -374,6 +374,7 @@ public partial class ReservationController
             "MC" or "MASTERCARD" or "MASTER" => (int)CardType.MasterCard,
             "DS" or "DI" or "DISC" or "DISCOVER" => (int)CardType.Discover,
             "AMEX" or "AMERICANEXPRESS" or "AX" or "AE" => (int)CardType.AmericanExpress,
+            "DC" or "DINERS" or "DINERSCLUB" => (int)CardType.Diners,
             _ => null
         };
     }

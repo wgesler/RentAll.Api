@@ -37,6 +37,7 @@ public class PayResponseResponseDto
             "MC" or "MASTERCARD" => "Mastercard",
             "DS" or "DI" or "DISC" or "DISCOVER" => "Discover",
             "AX" or "AMEX" or "AMERICANEXPRESS" => "American Express",
+            "DC" or "DINERS" or "DINERSCLUB" => "Diners",
             _ => numberCode
         };
     }

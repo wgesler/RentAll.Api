@@ -27,4 +27,14 @@ public class SendGridSettings
     /// Optional display name for TemplateEmailTestOverrideFrom.
     /// </summary>
     public string? TemplateEmailTestOverrideFromName { get; set; }
+
+    /// <summary>
+    /// Where the public Contact Us form on the home page is sent.
+    /// </summary>
+    public string? ContactUsToEmail { get; set; }
+
+    /// <summary>
+    /// Key Vault secret name of the SendGrid API key used to send the Contact Us form (for example sendgrid-api-key--{suffix}).
+    /// </summary>
+    public string? ContactUsSendGridName { get; set; }
 }

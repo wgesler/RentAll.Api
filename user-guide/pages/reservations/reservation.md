@@ -20,11 +20,18 @@ Billing settings establish how rental charges are calculated and how invoices ar
 
 ### Billing Type
 
-- **Monthly:** rent is charged at the monthly rate. A partial month is prorated at the **monthly rate ÷ 30** per day. **Client Prorate Month** determines where the partial period falls:
-  - **First Month:** the arrival month is billed from arrival to month end, then full months follow from the first of each month.
-  - **Second Month:** the first 30 days from arrival are billed as one period; the following partial month is prorated, and full months follow.
+The billing type sets how rent is charged:
+
+- **Monthly:** rent is charged at the monthly rate.
 - **Daily:** rent is charged at the daily rate for each day.
 - **Nightly:** rent is charged at the nightly rate for each night, excluding the departure day.
+
+### Prorate
+
+The prorate setting (**Client Prorate Month**) is separate from the billing type. It determines where a partial month falls when rent is charged monthly; a partial month is prorated at the **monthly rate ÷ 30** per day.
+
+- **First Month:** the arrival month is billed from arrival to month end, then full months follow from the first of each month.
+- **Second Month:** the first 30 days from arrival are billed as one period; the following partial month is prorated, and full months follow.
 
 ### Billing Method
 

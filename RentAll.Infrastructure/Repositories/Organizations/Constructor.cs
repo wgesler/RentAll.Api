@@ -186,6 +186,7 @@ public partial class OrganizationRepository : IOrganizationRepository
             McFeePercentage = e.McFeePercentage,
             AmexFeePercentage = e.AmexFeePercentage,
             DiscoverFeePercentage = e.DiscoverFeePercentage,
+            DinersFeePercentage = e.DinersFeePercentage,
             AchDebitFee = e.AchDebitFee,
             DefaultTenantIncAccountId = e.DefaultTenantIncAccountId,
             DefaultTenantExpAccountId = e.DefaultTenantExpAccountId,

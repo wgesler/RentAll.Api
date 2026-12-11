@@ -306,6 +306,7 @@ public class ReceiptExtractEnrichmentService
             (int)CardType.MasterCard => "MasterCard",
             (int)CardType.Discover => "Discover",
             (int)CardType.AmericanExpress => "American Express",
+            (int)CardType.Diners => "Diners",
             _ => "card"
         };
 

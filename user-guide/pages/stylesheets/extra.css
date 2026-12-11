@@ -7,4 +7,82 @@
 .md-typeset table:not([class]) th {
   background-color: #1F4E79;
   color: #FFFFFF;
+  white-space: nowrap;
+}
+
+/* Compact tables: only as wide as their content, with thin rows. */
+.md-typeset table:not([class]) th,
+.md-typeset table:not([class]) td {
+  padding: 0.3em 0.75em;
+}
+
+/* Menu: top-level sections (Welcome, Dashboard, Leads, ...) are collapsed; select one to open its pages. */
+.md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link {
+  margin-top: 0.5em;
+  color: var(--md-primary-fg-color);
+  font-weight: 700;
+}
+
+/* Pages inside an open section: indented under their section. */
+.md-nav--primary > .md-nav__list > .md-nav__item--nested > .md-nav > .md-nav__list {
+  padding-left: 0.6em;
+  border-left: 2px solid var(--md-default-fg-color--lightest);
+  margin-left: 0.2em;
+}
+
+/* Header: the same height and logo as the login page header (64px bar, 92px logo image in the upper left corner). */
+.md-header {
+  overflow: hidden;
+}
+
+.md-header__inner {
+  height: 64px;
+  margin-left: max(170px, calc((100% - 61rem) / 2));
+  margin-right: auto;
+}
+
+.md-header::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 0;
+  width: 146px;
+  height: 64px;
+  background: url("../images/rentall-header-logo.png") no-repeat left calc(50% - 3px) / auto 92px;
+  filter: brightness(1.26) saturate(1.16) drop-shadow(0 0 6px rgba(255, 255, 255, 0.32));
+}
+
+/* Keep the menus below the taller header. */
+.md-sidebar {
+  top: 64px;
+}
+
+.md-typeset [id] {
+  scroll-margin-top: 80px;
+}
+
+@media screen and (max-width: 30em) {
+  .md-header::before {
+    display: none;
+  }
+
+  .md-header__inner {
+    margin-left: 0;
+  }
+}
+
+/* Menu: no arrows; selecting a section's name opens or closes it (the phone menu keeps its arrows). */
+@media screen and (min-width: 76.25em) {
+  .md-nav--primary .md-nav__item--nested > .md-nav__link .md-nav__icon {
+    display: none;
+  }
+}
+
+/* Scroll bars: always keep room for them, so pages and the menu don't shift when one appears or hides. */
+html {
+  scrollbar-gutter: stable;
+}
+
+.md-sidebar__scrollwrap {
+  scrollbar-gutter: stable;
 }

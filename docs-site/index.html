@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RentAll Exchange Documentation</title>
+  <meta name="description" content="RentAll Exchange documentation: the User Guide and the external API reference.">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <style>
+    :root {
+      --navy: #1F4E79;
+      --navy-dark: #12304D;
+      --ink: #1F2933;
+      --muted: #52606D;
+      --line: #E4E7EB;
+      --page: #F5F7FA;
+      --green: #6CB91F;
+      --purple: #6B2C91;
+      --red: #E3171C;
+      --orange: #F39C12;
+      --blue: #2E6AA3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--page);
+      line-height: 1.5;
+    }
+
+    a { color: var(--navy); }
+
+    .hero {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 62%, #EEF3F9 100%);
+      text-align: center;
+      padding: 40px 24px 96px;
+    }
+
+    .hero img {
+      display: block;
+      width: min(560px, 88vw);
+      height: auto;
+      margin: 0 auto 4px;
+    }
+
+    .hero h1 {
+      margin: 4px 0 6px;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--navy);
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 620px;
+      font-size: 1.08rem;
+      color: var(--muted);
+    }
+
+    .stripe {
+      display: flex;
+      height: 6px;
+    }
+
+    .stripe span { flex: 1; }
+
+    main {
+      max-width: 1040px;
+      margin: -64px auto 0;
+      padding: 0 24px 48px;
+      position: relative;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(18, 48, 77, 0.12);
+      padding: 28px 28px 24px;
+      border-top: 6px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .card-icon svg { width: 26px; height: 26px; }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .card .audience {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .card > p {
+      margin: 8px 0 16px;
+      color: var(--muted);
+    }
+
+    .links {
+      list-style: none;
+      margin: 0 0 22px;
+      padding: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .links li { border-bottom: 1px solid var(--line); }
+
+    .links a {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 2px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .links a:hover { color: var(--accent); }
+
+    .links a::after {
+      content: "›";
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 2px solid var(--accent);
+    }
+
+    .button.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .button.secondary {
+      background: #fff;
+      color: var(--accent);
+    }
+
+    .button:hover { filter: brightness(1.08); }
+
+    .guide { --accent: var(--green); --accent-soft: #EEF8E3; }
+    .guide .button.primary { background: #4E8F12; border-color: #4E8F12; }
+    .guide .button.secondary { color: #4E8F12; border-color: #4E8F12; }
+    .api { --accent: var(--purple); --accent-soft: #F3EAF8; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding: 8px 24px 40px;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <img src="images/rentall-exchange-logo.png" alt="The RentAll Exchange">
+    <h1>Documentation</h1>
+    <p>Everything you need to use RentAll Exchange, the property management platform for property managers and rental agencies.</p>
+  </header>
+  <div class="stripe" aria-hidden="true">
+    <span style="background: var(--blue)"></span>
+    <span style="background: #F2C300"></span>
+    <span style="background: var(--green)"></span>
+    <span style="background: var(--purple)"></span>
+    <span style="background: var(--orange)"></span>
+    <span style="background: var(--red)"></span>
+  </div>
+
+  <main>
+    <div class="cards">
+      <section class="card guide">
+        <div class="card-head">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div>
+            <h2>User Guide</h2>
+            <p class="audience">For property managers, agents, accounting and operations staff</p>
+          </div>
+        </div>
+        <p>How to use RentAll: properties, reservations, leasing, maintenance, owners and accounting, with step-by-step workflows.</p>
+        <ul class="links">
+          <li><a href="/guide/welcome/">Welcome</a></li>
+          <li><a href="/guide/workflows/">Common Workflows</a></li>
+          <li><a href="/guide/accounting/">Accounting</a></li>
+          <li><a href="/guide/glossary/">Glossary</a></li>
+        </ul>
+        <div class="actions">
+          <a class="button primary" href="/guide/welcome/">Open the User Guide</a>
+          <a class="button secondary" href="/guide/pdf/RentAll-User-Guide.pdf">Download PDF</a>
+        </div>
+      </section>
+
+      <section class="card api">
+        <div class="card-head">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div>
+            <h2>API Reference</h2>
+            <p class="audience">For integration partners and developers</p>
+          </div>
+        </div>
+        <p>The RentAll external API: send properties, reservations, owners, contacts, leads and tickets into RentAll and read them back.</p>
+        <ul class="links">
+          <li><a href="/api/">Overview and authentication</a></li>
+          <li><a href="/api/property/">Property API</a></li>
+          <li><a href="/api/reservation/">Reservation API</a></li>
+          <li><a href="/api/changelog/">What's new</a></li>
+        </ul>
+        <div class="actions">
+          <a class="button primary" href="/api/">Open the API Reference</a>
+          <a class="button secondary" href="/api/pdf/RentAll-API.pdf">Download PDF</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>&copy; RentAll Exchange</footer>
+</body>
+</html>

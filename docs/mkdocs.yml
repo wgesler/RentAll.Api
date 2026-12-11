@@ -9,11 +9,11 @@ site_dir: site
 
 theme:
   name: material
+  favicon: images/favicon.svg
   palette:
     primary: custom
   features:
     - content.code.copy
-    - navigation.sections
     - navigation.top
     - search.highlight
     - toc.follow
@@ -22,6 +22,9 @@ theme:
 
 extra_css:
   - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/nav.js
 
 # Search, plus one PDF of the whole reference (cover, table of contents, every page), rebuilt on each deploy.
 # The PDF is only built when ENABLE_PDF_EXPORT is set (the deploy workflow sets it), so `mkdocs serve` stays fast.
@@ -46,12 +49,19 @@ markdown_extensions:
   - pymdownx.superfences
   - pymdownx.inlinehilite
 
+# Each API is a section (collapsed until selected, like the User Guide); its page's headings nest under it.
 nav:
-  - Overview: index.md
-  - Property API: property.md
-  - Reservation API: reservation.md
-  - Owner API: owner.md
-  - Contact API: contact.md
-  - Leads & Tickets API: leads-tickets.md
+  - Overview:
+    - Introduction: index.md
+  - Property API:
+    - Endpoints: property.md
+  - Reservation API:
+    - Endpoints: reservation.md
+  - Owner API:
+    - Endpoints: owner.md
+  - Contact API:
+    - Endpoints: contact.md
+  - Leads & Tickets API:
+    - Endpoints: leads-tickets.md
   - What's new: changelog.md
   - Download PDF: https://docs.rentallexchange.com/api/pdf/RentAll-API.pdf
