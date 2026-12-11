@@ -158,7 +158,8 @@ public partial class ReservationController
             OfficeName = office?.Name,
             PropertyId = IsContactOnlyPayment ? null : reservation.PropertyId,
             ReservationId = IsContactOnlyPayment ? null : reservation.ReservationId,
-            FromRecipient = EmailAddress.Create(string.Empty, string.Empty),
+            // Sent from the logged-in user, like every other email they send from RentAll.
+            FromRecipient = EmailAddress.Create(sender?.Email?.Trim() ?? string.Empty, senderName),
             ToRecipients = [EmailAddress.Create(toEmail, toName)],
             Subject = "Your Payment Details Are Needed",
             PlainTextContent = string.Empty,
