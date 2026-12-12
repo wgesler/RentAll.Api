@@ -1,0 +1,112 @@
+---
+description: API layer architecture - what goes in controllers, managers, repositories, services and helpers
+globs: **/*.cs
+alwaysApply: true
+---
+
+# API layer architecture (RentAll.Api solution)
+
+The rules the API was cleaned up to. Follow them for every change. If a request would break one, say so before writing code.
+
+## The layers in one line each
+
+- **Controllers** accept every request.
+- **Every DTO** goes through `IsValid()`.
+- **Controllers** call a manager, or call the repository directly for plain CRUD.
+- **Managers** do the thinking (all business rules).
+- **Repositories** call stored procedures only.
+- **Services** handle anything outside RentAll.
+- **Managers** can call each other.
+- **Plain CRUD** that calls the DB directly is fine. Leave it.
+
+## Projects
+
+- `RentAll.Domain`: models, enums, helpers, managers, and the interfaces for repositories, services and managers. It references nothing else in the solution.
+- `RentAll.Infrastructure`: implements the Domain interfaces (repositories and outside services).
+- `RentAll.Api`: controllers, DTOs, and web plumbing. All DI registration is in `Program.cs`.
+
+## Controllers (`RentAll.Api/Controllers`)
+
+A controller action does only this:
+1. Null-check the DTO, then `var (isValid, errorMessage) = dto.IsValid();`. **Every** request DTO has `IsValid()`, and every action that takes one calls it.
+2. Run the access checks that depend on the logged-in user: `CurrentUser`, `CurrentOrganizationId`, `CurrentOfficeAccess`, `IsSuperAdmin()`, roles.
+3. Call **one** manager method, or a repository method for plain CRUD (get, list, save what the UI sent, delete).
+4. Turn the result into a response: map models to DTOs and pick the status code (`Ok`, `BadRequest`, `NotFound`, `Unauthorized`, `ServerError`).
+
+Not in controllers:
+- business rules
+- loops that decide things
+- multi-step sequences such as "move the file, save the path, delete the old file"
+- numbering or counting rules
+- calculations
+- background `Task.Run`, `IServiceScopeFactory` or `HttpClient`
+- private helpers that hold rules
+
+Loops that only build response DTOs (attaching logo or photo file details, for example) are fine.
+
+When a manager can fail in several ways, it returns a result (an enum such as `ExternalAccessStatus` or `ReceiptFileMatchStatus`, or a small result model or tuple). The controller turns that result into the HTTP response. Managers never return HTTP results.
+
+## DTOs (`RentAll.Api/Dtos/<Area>/...`)
+
+- One DTO per file under `Dtos/<Area>`. **Never** define a DTO class or record inside a controller file.
+- A request DTO has `IsValid()` and usually `ToModel(...)`. A response DTO is built from a Domain model.
+- DTOs never go into Domain. Managers take and return Domain models (`Domain/Models/<Area>`), never DTOs.
+
+## Managers (`RentAll.Domain/Managers/<Name>Manager/`)
+
+- Partial classes: `<Name>Manager.cs` holds the constructor and fields, and `<Name>Manager.<Topic>.cs` holds each topic. The namespace is `RentAll.Domain.Managers`.
+- Interface: `RentAll.Domain/Interfaces/Managers/I<Name>Manager.cs`. Every public method goes on the interface with the same signature. Register it in `Program.cs` with `AddScoped<I<Name>Manager, <Name>Manager>()`.
+- Pass the organization, office access and current user in as parameters (`Guid organizationId`, `string officeAccess`, `Guid currentUser`).
+- Managers **never** use controller-only members: `BadRequest`, `NotFound`, `Ok`, `IActionResult`, `HttpContext`, `Request`, `CurrentUser`, `CurrentOrganizationId`, `ServerError`, `LogApplicationError`, `SetApplicationLogContext`.
+- Managers can call each other, but don't create a DI cycle. `AccountingManager` depends on `IOrganizationManager`, so `OrganizationManager` must never depend on `AccountingManager`.
+- Background work lives in a manager that takes `IServiceScopeFactory` and creates its own scope. `JournalEntrySyncJobManager` is the example to follow.
+- Constructor changes: tests construct some managers directly. `OrganizationManager(commonRepo, orgRepo)` must keep that constructor. `AccountingManager` takes new dependencies only as optional trailing parameters. Search `RentAll.Test` for `new <Name>Manager(` and for classes implementing the interface before changing either.
+- Where things live:
+  - managers: Accounting, Auth, BankAccount, Calendar, Contact, Document, ESignature, Email, ExternalAccess, JournalEntrySyncJob, Lead, Maintenance, Office, Organization, PaymentGateway, Property, PropertyUploadLog, Report, Reservation, Ticket
+  - owners are contacts, so owner rules go in ContactManager
+  - organization data such as state forms goes in OrganizationManager
+  - there is no OwnerManager
+
+## Repositories (`RentAll.Infrastructure/Repositories/<Area>/`)
+
+- Named `<Name>Repository : I<Name>Repository`. The interface is in `RentAll.Domain/Interfaces/Repositories`.
+- **Stored procedures only**, through the `DapperProc*` helpers. No inline SQL, no `CommandType.Text`, no raw Dapper `Query`/`Execute`, no `HttpClient`.
+- No business rules. Saving a record together with its child lines (adding, updating and deleting the children so they match what was sent) is normal repository work. "Not found" and "not created" errors are fine.
+- A new query means a new stored procedure in `RentAll.Db`. The user publishes all DB changes.
+
+## Services (anything outside RentAll)
+
+- Blob storage, email (SendGrid), Key Vault, exchange rates, the payment gateway (Number), DocuSign, document intelligence and downloading files from URLs.
+- The interface goes in `RentAll.Domain/Interfaces/Services`, and the implementation in `RentAll.Infrastructure/Services`. Managers use them through the interface.
+- `RentAll.Api/Services` is for web plumbing only: docs site, rate limiter, HTTP logging handler. Don't add business logic there.
+
+## Helpers (`RentAll.Domain/Helpers`)
+
+- Small pure static rules with no database access go here, one class per concept.
+- Examples: `ShareToken`, `ListingPhotoScope`, `InspectionPhotoScope`, `BankAccountNumber`, `TicketHtml`, `ContactIdentification`, `DefaultOrgAdmin`.
+- Reuse an existing helper before writing a new copy.
+
+## Moving code between layers
+
+- Tell the user the plan and wait for a yes before starting.
+- Move only. Behavior stays identical, including messages, status codes, ordering and partial-failure behavior. If a change in behavior can't be avoided, report it.
+- After the move, check:
+  - interface and implementation signatures match
+  - every new dependency is registered
+  - no controller-only members ended up in Domain
+  - nothing still references the removed code
+  - tests that construct the class still compile
+- The agent can't compile. The user builds. End with `**Projects to rebuild: ...**`.
+
+## Known exceptions (left on purpose; don't "fix" them unasked)
+
+- Closed-period checks (`RefuseIfDocument...`, `StrictestPostingStatus`) in `BaseController`. They depend on the user's roles.
+- Applying payments to invoices inside `Infrastructure/Repositories/Accounting/Payments.cs`. It runs inside a database transaction.
+- Recap line classification in `JournalEntryRecap.cs`.
+- Partner-feature organization lookup in `Organizations/Partners.cs`.
+- iCal URL clean-up in `PropertyICals.cs`.
+- `CreditReportService`, `ReceiptExtractEnrichmentService` and `StoragePathRepairService` in `RentAll.Api/Services`. These are manager logic to move later.
+- Email wording in `AuthController.PasswordReset` and `CommonController.ContactUs`.
+- `OrganizationController.Feature` `WasRemovedFromPartnerProgram`.
+- Owner-state lookup for owner form state forms, in `CommonController.OwnerForms`.
+- The unused `ILedgerLineRepository` interface.

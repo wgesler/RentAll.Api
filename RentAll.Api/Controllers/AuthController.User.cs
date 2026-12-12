@@ -1,4 +1,5 @@
 using RentAll.Api.Dtos.Users;
+using RentAll.Domain.Helpers;
 
 namespace RentAll.Api.Controllers;
 
@@ -212,7 +213,5 @@ public partial class AuthController
         return office?.Name;
     }
 
-    private bool CanEditDefaultOrgAdmin(User user) => IsSuperAdmin() || !IsDefaultOrgAdmin(user);
-
-    private static bool IsDefaultOrgAdmin(User user) => !string.IsNullOrWhiteSpace(user.Email) && user.Email.StartsWith("admin@", StringComparison.OrdinalIgnoreCase);
+    private bool CanEditDefaultOrgAdmin(User user) => IsSuperAdmin() || !DefaultOrgAdmin.IsDefaultOrgAdmin(user);
 }

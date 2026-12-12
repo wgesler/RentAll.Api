@@ -1,16 +1,23 @@
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
+using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Models;
 
 namespace RentAll.Domain.Managers;
 
-public class MaintenanceManager : IMaintenanceManager
+public partial class MaintenanceManager : IMaintenanceManager
 {
     private readonly IMaintenanceRepository _maintenanceRepository;
+    private readonly IOrganizationRepository _organizationRepository;
+    private readonly IAdminStorageRepository _adminStorageRepository;
+    private readonly IFileService _fileService;
 
-    public MaintenanceManager(IMaintenanceRepository maintenanceRepository)
+    public MaintenanceManager(IMaintenanceRepository maintenanceRepository, IOrganizationRepository organizationRepository, IAdminStorageRepository adminStorageRepository, IFileService fileService)
     {
         _maintenanceRepository = maintenanceRepository;
+        _organizationRepository = organizationRepository;
+        _adminStorageRepository = adminStorageRepository;
+        _fileService = fileService;
     }
 
     public async Task<Maintenance> UpdateByIdAsync(Maintenance m, string officeAccess)

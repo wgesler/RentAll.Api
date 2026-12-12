@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Dtos.Admin;
+using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
 
@@ -12,19 +13,19 @@ public class AdminReceiptsController : BaseController
 {
     private readonly IMaintenanceRepository _maintenanceRepository;
     private readonly IOrganizationRepository _organizationRepository;
-    private readonly IAdminStorageRepository _adminStorageRepository;
     private readonly IFileService _fileService;
+    private readonly IMaintenanceManager _maintenanceManager;
 
     public AdminReceiptsController(
         IMaintenanceRepository maintenanceRepository,
         IOrganizationRepository organizationRepository,
-        IAdminStorageRepository adminStorageRepository,
-        IFileService fileService)
+        IFileService fileService,
+        IMaintenanceManager maintenanceManager)
     {
         _maintenanceRepository = maintenanceRepository;
         _organizationRepository = organizationRepository;
-        _adminStorageRepository = adminStorageRepository;
         _fileService = fileService;
+        _maintenanceManager = maintenanceManager;
     }
 
     [HttpGet("unmatched")]
@@ -145,26 +146,13 @@ public class AdminReceiptsController : BaseController
             return BadRequest(errorMessage ?? "Receipt and file are required.");
 
         var organization = dto.OrganizationId != Guid.Empty ? dto.OrganizationId : CurrentOrganizationId;
-        var receipt = await _maintenanceRepository.GetReceiptByIdAsync(dto.ReceiptId, organization);
-        if (receipt == null)
-            return NotFound("Receipt not found.");
-
-        var office = await _organizationRepository.GetOfficeByIdAsync(receipt.OfficeId, organization);
-        var moved = await _fileService.RelocateStoredImageAsync(dto.SourcePath.Trim(), organization, office?.Name, "receipts", receipt.ReceiptCode, 2048);
-        if (moved.Missing || string.IsNullOrWhiteSpace(moved.NewPath))
-            return BadRequest("That file was not found.");
-
-        var previousPath = receipt.ReceiptPath;
-        var updated = await _adminStorageRepository.UpdateReceiptPathAsync(receipt.ReceiptId, organization, moved.NewPath);
-        if (updated < 1)
-            return StatusCode(StatusCodes.Status500InternalServerError, "The receipt path was not saved.");
-
-        if (!string.IsNullOrWhiteSpace(previousPath)
-            && !string.Equals(previousPath, moved.NewPath, StringComparison.OrdinalIgnoreCase))
+        var (status, receiptPath) = await _maintenanceManager.MatchReceiptFileAsync(organization, dto.ReceiptId, dto.SourcePath);
+        return status switch
         {
-            await _fileService.DeleteStoredFileAsync(previousPath);
-        }
-
-        return Ok(new { receiptPath = moved.NewPath });
+            ReceiptFileMatchStatus.ReceiptNotFound => NotFound("Receipt not found."),
+            ReceiptFileMatchStatus.FileNotFound => BadRequest("That file was not found."),
+            ReceiptFileMatchStatus.PathNotSaved => StatusCode(StatusCodes.Status500InternalServerError, "The receipt path was not saved."),
+            _ => Ok(new { receiptPath })
+        };
     }
 }
