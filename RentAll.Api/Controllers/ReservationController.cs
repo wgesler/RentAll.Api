@@ -17,6 +17,7 @@ namespace RentAll.Api.Controllers
         private readonly IOrganizationManager _organizationManager;
         private readonly IOrganizationRepository _organizationRepository;
         private readonly IReservationRepository _reservationRepository;
+        private readonly IReservationManager _reservationManager;
         private readonly IAccountingManager _accountingManager;
         private readonly IAccountingRepository _accountingRepository;
         private readonly IPropertyRepository _propertyRepository;
@@ -42,6 +43,7 @@ namespace RentAll.Api.Controllers
             IOrganizationManager organizationManager,
             IOrganizationRepository organizationRepository,
             IReservationRepository reservationRepository,
+            IReservationManager reservationManager,
             IAccountingManager accountingManager,
             IAccountingRepository accountingRepository,
             IPropertyRepository propertyRepository,
@@ -66,6 +68,7 @@ namespace RentAll.Api.Controllers
             _organizationManager = organizationManager;
             _organizationRepository = organizationRepository;
             _reservationRepository = reservationRepository;
+            _reservationManager = reservationManager;
             _accountingManager = accountingManager;
             _accountingRepository = accountingRepository;
             _propertyRepository = propertyRepository;

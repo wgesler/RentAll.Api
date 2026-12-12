@@ -1,5 +1,6 @@
 using RentAll.Domain.Constants;
 using RentAll.Domain.Enums;
+using RentAll.Domain.Helpers;
 using RentAll.Domain.Models;
 
 namespace RentAll.Domain.Managers;
@@ -1124,7 +1125,7 @@ public partial class AccountingManager
         var billingType = reservation?.BillingType ?? BillingType.Monthly;
         var departureDate = reservation == null
             ? rentalEnd
-            : ResolveBillingDepartureDate(reservation);
+            : ReservationBillingDates.ResolveBillingDepartureDate(reservation);
 
         return CalculateNumberOfDays(
             rentalStart,

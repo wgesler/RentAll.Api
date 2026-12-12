@@ -1,4 +1,5 @@
 using RentAll.Domain.Enums;
+using RentAll.Domain.Helpers;
 using RentAll.Domain.Models;
 using System.Globalization;
 
@@ -1475,8 +1476,8 @@ public partial class AccountingManager
 
     private static ReservationDeparture BuildSecurityDepositDeparture(Reservation reservation, Property property, Office? office = null)
     {
-        var billingArrivalDate = ResolveBillingArrivalDate(reservation);
-        var billingDepartureDate = ResolveBillingDepartureDate(reservation);
+        var billingArrivalDate = ReservationBillingDates.ResolveBillingArrivalDate(reservation);
+        var billingDepartureDate = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
 
         return new ReservationDeparture
         {

@@ -235,6 +235,7 @@ builder.Services.AddScoped<IAccountingManager, AccountingManager>();
 builder.Services.AddScoped<IReportManager, ReportManager>();
 builder.Services.AddScoped<IMaintenanceManager, MaintenanceManager>();
 builder.Services.AddScoped<ICalendarManager, CalendarManager>();
+builder.Services.AddScoped<IReservationManager, ReservationManager>();
 
 builder.Services.AddScoped<IOrganizationRepository, OrganizationRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();

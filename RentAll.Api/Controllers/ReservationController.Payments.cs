@@ -1,7 +1,5 @@
 namespace RentAll.Api.Controllers;
 
-using RentAll.Infrastructure.Repositories.Reservations;
-
 public partial class ReservationController
 {
     #region Get
@@ -48,18 +46,9 @@ public partial class ReservationController
             if (reservation == null)
                 return NotFound("Reservation not found");
 
-            var windowValidation = ReservationRepository.ValidateReservationPaymentWindow(reservation, dto.StartDate, dto.EndDate);
-            if (!windowValidation.IsValid)
-                return BadRequest(windowValidation.ErrorMessage ?? "Invalid request data");
-
-            var existing = await _reservationRepository.GetReservationPaymentsByReservationIdAsync(CurrentOrganizationId, dto.ReservationId);
-            var overlapValidation = ReservationRepository.ValidateReservationPaymentOverlap(existing, dto.StartDate, dto.EndDate);
-            if (!overlapValidation.IsValid)
-                return BadRequest(overlapValidation.ErrorMessage ?? "Invalid request data");
-
-            var amountValidation = ReservationRepository.ValidateReservationPaymentAmount(dto.Amount);
-            if (!amountValidation.IsValid)
-                return BadRequest(amountValidation.ErrorMessage ?? "Invalid request data");
+            var paymentValidation = await _reservationManager.ValidateReservationPaymentAsync(reservation, dto.StartDate, dto.EndDate);
+            if (!paymentValidation.IsValid)
+                return BadRequest(paymentValidation.ErrorMessage ?? "Invalid request data");
 
             var created = await _reservationRepository.CreateReservationPaymentAsync(dto.ToModel(CurrentOrganizationId, CurrentUser));
             return Ok(new ReservationPaymentResponseDto(created));
@@ -87,7 +76,7 @@ public partial class ReservationController
             if (reservation == null)
                 return NotFound("Reservation not found");
 
-            var payments = await _reservationRepository.ApplyReservationRentChangeAsync(reservation, dto.NewAmount, dto.EffectiveDate, CurrentUser);
+            var payments = await _reservationManager.ApplyReservationRentChangeAsync(reservation, dto.NewAmount, dto.EffectiveDate, CurrentUser);
             return Ok(payments.Select(p => new ReservationPaymentResponseDto(p)));
         }
         catch (InvalidOperationException ex)
@@ -125,22 +114,9 @@ public partial class ReservationController
             if (existingPayment == null)
                 return NotFound("Reservation payment not found");
 
-            var windowValidation = ReservationRepository.ValidateReservationPaymentWindow(reservation, dto.StartDate, dto.EndDate);
-            if (!windowValidation.IsValid)
-                return BadRequest(windowValidation.ErrorMessage ?? "Invalid request data");
-
-            var existing = await _reservationRepository.GetReservationPaymentsByReservationIdAsync(CurrentOrganizationId, dto.ReservationId);
-            var overlapValidation = ReservationRepository.ValidateReservationPaymentOverlap(
-                existing,
-                dto.StartDate,
-                dto.EndDate,
-                dto.ReservationPaymentId);
-            if (!overlapValidation.IsValid)
-                return BadRequest(overlapValidation.ErrorMessage ?? "Invalid request data");
-
-            var amountValidation = ReservationRepository.ValidateReservationPaymentAmount(dto.Amount);
-            if (!amountValidation.IsValid)
-                return BadRequest(amountValidation.ErrorMessage ?? "Invalid request data");
+            var paymentValidation = await _reservationManager.ValidateReservationPaymentAsync(reservation, dto.StartDate, dto.EndDate, dto.ReservationPaymentId);
+            if (!paymentValidation.IsValid)
+                return BadRequest(paymentValidation.ErrorMessage ?? "Invalid request data");
 
             var updated = await _reservationRepository.UpdateReservationPaymentByIdAsync(dto.ToModel(CurrentOrganizationId, CurrentUser));
             return Ok(new ReservationPaymentResponseDto(updated));

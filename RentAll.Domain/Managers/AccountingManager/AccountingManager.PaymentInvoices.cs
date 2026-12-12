@@ -282,12 +282,12 @@ public partial class AccountingManager
 
         var daysInMonth = DateTime.DaysInMonth(startDateYear, startDateMonth);
 
-        var arrivalDate = ResolveBillingArrivalDate(reservation);
+        var arrivalDate = ReservationBillingDates.ResolveBillingArrivalDate(reservation);
         var arrivalDay = arrivalDate.Day;
         var arrivalMonth = arrivalDate.Month;
         var arrivalYear = arrivalDate.Year;
 
-        var departureDate = ResolveBillingDepartureDate(reservation);
+        var departureDate = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
         var departureDay = departureDate.Day;
         var departureMonth = departureDate.Month;
         var departureYear = departureDate.Year;
@@ -473,7 +473,7 @@ public partial class AccountingManager
         if (reservation.DepartureFee <= 0)
             return;
 
-        var billingArrivalDate = ResolveBillingArrivalDate(reservation);
+        var billingArrivalDate = ReservationBillingDates.ResolveBillingArrivalDate(reservation);
         var isFirstMonth = invoicePeriodStart.Month == billingArrivalDate.Month
             && invoicePeriodStart.Year == billingArrivalDate.Year;
         var lastBillableMonth = ResolveLastBillableMonth(reservation);
@@ -540,7 +540,7 @@ public partial class AccountingManager
     private void AddMaidServiceLines(Reservation reservation, DateOnly startDate, DateOnly endDate, int requestedYear, int startDateMonth, List<LedgerLine> lines, ref int lineNumber)
     {
         var sDate = reservation.MaidStartDate > startDate ? reservation.MaidStartDate : startDate;
-        var billingDepartureDate = ResolveBillingDepartureDate(reservation);
+        var billingDepartureDate = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
         var dDate = endDate > billingDepartureDate.AddDays(-7) ? billingDepartureDate : endDate;
         var maidServices = CountMaidServicesInPeriod(reservation, sDate, dDate);
 
@@ -731,8 +731,8 @@ public partial class AccountingManager
         // Get active reservations for the selected offices that overlap the billing month.
         var activeReservations = (await _reservationRepository.GetActiveReservationsByOfficeIdsAsync(organizationId, officeIds))
             .Where(reservation => ReservationOverlapsBillingMonth(
-                ResolveBillingArrivalDate(reservation),
-                ResolveBillingDepartureDate(reservation),
+                ReservationBillingDates.ResolveBillingArrivalDate(reservation),
+                ReservationBillingDates.ResolveBillingDepartureDate(reservation),
                 monthStart,
                 monthEnd))
             .OrderBy(reservation => reservation.OfficeName)
@@ -1250,7 +1250,7 @@ public partial class AccountingManager
 
         var lineItems = new List<LedgerLine>();
         var lineNumber = 1;
-        var departureDate = ResolveBillingDepartureDate(reservation);
+        var departureDate = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
         var lastDayOfMonth = new DateOnly(
             gapStart.Year,
             gapStart.Month,
@@ -1283,7 +1283,7 @@ public partial class AccountingManager
             ref lineNumber,
             rentalCostCodeId!.Value);
         AddMaidServiceLines(reservation, gapStart, gapEnd, gapStart.Year, gapStart.Month, lineItems, ref lineNumber);
-        var arrivalDate = ResolveBillingArrivalDate(reservation);
+        var arrivalDate = ReservationBillingDates.ResolveBillingArrivalDate(reservation);
         var isArrivalMonthExtension = gapStart > arrivalDate
             && gapStart.Year == arrivalDate.Year
             && gapStart.Month == arrivalDate.Month;
@@ -1338,7 +1338,7 @@ public partial class AccountingManager
     {
         DateOnly? chargeStart = null;
         DateOnly? chargeEnd = null;
-        var departure = ResolveBillingDepartureDate(reservation);
+        var departure = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
         foreach (var line in ledgerLines)
         {
             if (!IsRentalFeeLedgerLine(line))
@@ -1406,7 +1406,7 @@ public partial class AccountingManager
 
         var monthStart = new DateOnly(billingMonth.Year, billingMonth.Month, 1);
         var monthEnd = LastDayOfMonth(billingMonth);
-        var departureDate = ResolveBillingDepartureDate(reservation);
+        var departureDate = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
         var total = 0;
         foreach (var line in lines)
         {
@@ -1443,8 +1443,8 @@ public partial class AccountingManager
 
     private static DateOnly ResolveLastBillableMonth(Reservation reservation)
     {
-        var departureDate = ResolveBillingDepartureDate(reservation);
-        var arrivalDate = ResolveBillingArrivalDate(reservation);
+        var departureDate = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
+        var arrivalDate = ReservationBillingDates.ResolveBillingArrivalDate(reservation);
 
         if (reservation.BillingType == BillingType.Nightly)
         {
@@ -1462,8 +1462,8 @@ public partial class AccountingManager
     {
         var monthStart = billingMonth;
         var monthEnd = LastDayOfMonth(billingMonth);
-        var arrivalDate = ResolveBillingArrivalDate(reservation);
-        var departureDate = ResolveBillingDepartureDate(reservation);
+        var arrivalDate = ReservationBillingDates.ResolveBillingArrivalDate(reservation);
+        var departureDate = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
         var periodStart = arrivalDate > monthStart ? arrivalDate : monthStart;
         var periodEnd = departureDate < monthEnd ? departureDate : monthEnd;
         return (periodStart, periodEnd);
@@ -1474,7 +1474,7 @@ public partial class AccountingManager
     {
         var monthStart = billingMonth;
         var monthEnd = LastDayOfMonth(billingMonth);
-        var arrivalDate = ResolveBillingArrivalDate(reservation);
+        var arrivalDate = ReservationBillingDates.ResolveBillingArrivalDate(reservation);
         var stayDeparture = reservation.DepartureDate;
         var periodStart = arrivalDate > monthStart ? arrivalDate : monthStart;
         if (stayDeparture < periodStart)
@@ -1489,7 +1489,7 @@ public partial class AccountingManager
         DateOnly throughMonth,
         DateOnly accountingStartMonth)
     {
-        var arrivalDate = ResolveBillingArrivalDate(reservation);
+        var arrivalDate = ReservationBillingDates.ResolveBillingArrivalDate(reservation);
         var stayDeparture = reservation.DepartureDate;
         var startMonth = FirstDayOfMonth(arrivalDate);
         if (startMonth < accountingStartMonth)
@@ -1521,7 +1521,7 @@ public partial class AccountingManager
 
         if (reservation.BillingType == BillingType.Nightly
             && periodStart == periodEnd
-            && periodStart == ResolveBillingDepartureDate(reservation))
+            && periodStart == ReservationBillingDates.ResolveBillingDepartureDate(reservation))
             return false;
 
         return true;
@@ -1921,7 +1921,7 @@ public partial class AccountingManager
         if (!RentalFeeLineParser.TryParseRentalFeePeriod(rentLine.Description, referenceYear, out var periodStart, out var periodEnd))
             return reservation.ReferralFlatRate;
 
-        var departureDate = ResolveBillingDepartureDate(reservation);
+        var departureDate = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
         var isDepartureMonthYear = InvoiceBillingDays.IsDepartureMonthYear(periodEnd, departureDate);
         var isLastDayOfMonth = InvoiceBillingDays.IsLastDayOfMonth(periodEnd);
         var days = InvoiceBillingDays.CountRentalFeeDescriptionDays(

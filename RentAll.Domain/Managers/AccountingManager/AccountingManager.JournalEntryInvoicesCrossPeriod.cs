@@ -1505,7 +1505,7 @@ public partial class AccountingManager
     private static (DateOnly Start, DateOnly End) GetMaidServicePeriodBounds(Reservation reservation, DateOnly periodStart, DateOnly periodEnd)
     {
         var startDate = reservation.MaidStartDate > periodStart ? reservation.MaidStartDate : periodStart;
-        var billingDepartureDate = ResolveBillingDepartureDate(reservation);
+        var billingDepartureDate = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
         var endDate = periodEnd > billingDepartureDate.AddDays(-7) ? billingDepartureDate : periodEnd;
         return (startDate, endDate);
     }

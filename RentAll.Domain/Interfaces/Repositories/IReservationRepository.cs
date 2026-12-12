@@ -71,6 +71,5 @@ public interface IReservationRepository
     Task<ReservationPayment> CreateReservationPaymentAsync(ReservationPayment payment);
     Task<ReservationPayment> UpdateReservationPaymentByIdAsync(ReservationPayment payment);
     Task DeleteReservationPaymentByIdAsync(int reservationPaymentId, Guid organizationId);
-    Task<IEnumerable<ReservationPayment>> ApplyReservationRentChangeAsync(Reservation reservation, decimal newAmount, DateOnly effectiveDate, Guid modifiedBy);
     #endregion
 }
