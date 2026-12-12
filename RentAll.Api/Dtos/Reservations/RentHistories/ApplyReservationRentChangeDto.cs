@@ -1,4 +1,4 @@
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.Reservations.RentHistories;
 
 public class ApplyReservationRentChangeDto
 {

@@ -4,6 +4,6 @@ namespace RentAll.Domain.Interfaces.Managers;
 
 public interface IReservationManager
 {
-    Task<(bool IsValid, string? ErrorMessage)> ValidateReservationPaymentAsync(Reservation reservation, DateOnly startDate, DateOnly endDate, int? excludeReservationPaymentId = null);
-    Task<IEnumerable<ReservationPayment>> ApplyReservationRentChangeAsync(Reservation reservation, decimal newAmount, DateOnly effectiveDate, Guid modifiedBy);
+    Task<(bool IsValid, string? ErrorMessage)> ValidateRentHistoryAsync(Reservation reservation, DateOnly startDate, DateOnly endDate, int? excludeRentHistoryId = null);
+    Task<IEnumerable<RentHistory>> ApplyReservationRentChangeAsync(Reservation reservation, decimal newAmount, DateOnly effectiveDate, Guid modifiedBy);
 }

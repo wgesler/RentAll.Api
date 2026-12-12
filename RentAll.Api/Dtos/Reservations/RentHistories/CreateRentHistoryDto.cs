@@ -1,8 +1,7 @@
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.Reservations.RentHistories;
 
-public class UpdateReservationPaymentDto
+public class CreateRentHistoryDto
 {
-    public int ReservationPaymentId { get; set; }
     public Guid ReservationId { get; set; }
     public decimal Amount { get; set; }
     public DateOnly StartDate { get; set; }
@@ -10,9 +9,6 @@ public class UpdateReservationPaymentDto
 
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
-        if (ReservationPaymentId <= 0)
-            return (false, "ReservationPaymentId is required");
-
         if (ReservationId == Guid.Empty)
             return (false, "ReservationId is required");
 
@@ -25,16 +21,16 @@ public class UpdateReservationPaymentDto
         return (true, null);
     }
 
-    public ReservationPayment ToModel(Guid organizationId, Guid currentUser)
+    public RentHistory ToModel(Guid organizationId, Guid currentUser)
     {
-        return new ReservationPayment
+        return new RentHistory
         {
-            ReservationPaymentId = ReservationPaymentId,
             OrganizationId = organizationId,
             ReservationId = ReservationId,
             Amount = Amount,
             StartDate = StartDate,
             EndDate = EndDate,
+            CreatedBy = currentUser,
             ModifiedBy = currentUser
         };
     }

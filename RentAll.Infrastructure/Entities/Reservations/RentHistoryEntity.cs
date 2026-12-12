@@ -1,8 +1,8 @@
-namespace RentAll.Domain.Models;
+namespace RentAll.Infrastructure.Entities.Reservations;
 
-public class ReservationPayment
+public class RentHistoryEntity
 {
-    public int ReservationPaymentId { get; set; }
+    public int RentHistoryId { get; set; }
     public Guid OrganizationId { get; set; }
     public Guid ReservationId { get; set; }
     public decimal Amount { get; set; }

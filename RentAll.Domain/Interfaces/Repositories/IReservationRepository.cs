@@ -65,11 +65,11 @@ public interface IReservationRepository
     Task DeleteTrackerResponseOptionByIdAsync(Guid trackerResponseId, Guid trackerDefinitionOptionId);
     #endregion
 
-    #region Reservation Payments
-    Task<IEnumerable<ReservationPayment>> GetReservationPaymentsByReservationIdAsync(Guid organizationId, Guid reservationId);
-    Task<ReservationPayment?> GetReservationPaymentByIdAsync(int reservationPaymentId, Guid organizationId);
-    Task<ReservationPayment> CreateReservationPaymentAsync(ReservationPayment payment);
-    Task<ReservationPayment> UpdateReservationPaymentByIdAsync(ReservationPayment payment);
-    Task DeleteReservationPaymentByIdAsync(int reservationPaymentId, Guid organizationId);
+    #region Rent History
+    Task<IEnumerable<RentHistory>> GetRentHistoryByReservationIdAsync(Guid organizationId, Guid reservationId);
+    Task<RentHistory?> GetRentHistoryByIdAsync(int rentHistoryId, Guid organizationId);
+    Task<RentHistory> CreateRentHistoryAsync(RentHistory rentHistory);
+    Task<RentHistory> UpdateRentHistoryByIdAsync(RentHistory rentHistory);
+    Task DeleteRentHistoryByIdAsync(int rentHistoryId, Guid organizationId);
     #endregion
 }
