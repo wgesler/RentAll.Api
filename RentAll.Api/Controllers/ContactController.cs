@@ -18,8 +18,7 @@ namespace RentAll.Api.Controllers
         private readonly IFileService _fileService;
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
         private readonly IEncryptionService _encryptionService;
-        private readonly IExternalApiKeyService _externalApiKeyService;
-        private readonly ExternalPropertyOwnerContactResolver _externalPropertyOwnerContactResolver;
+        private readonly IExternalAccessManager _externalAccessManager;
         private readonly IPropertyUploadLogManager _propertyUploadLogManager;
         private readonly IDocumentIntelligenceService _documentIntelligenceService;
         private readonly ILogger<ContactController> _logger;
@@ -32,8 +31,7 @@ namespace RentAll.Api.Controllers
             IFileService fileService,
             IFileAttachmentHelper fileAttachmentHelper,
             IEncryptionService encryptionService,
-            IExternalApiKeyService externalApiKeyService,
-            ExternalPropertyOwnerContactResolver externalPropertyOwnerContactResolver,
+            IExternalAccessManager externalAccessManager,
             IPropertyUploadLogManager propertyUploadLogManager,
             IDocumentIntelligenceService documentIntelligenceService,
             ILogger<ContactController> logger)
@@ -45,8 +43,7 @@ namespace RentAll.Api.Controllers
             _fileService = fileService;
             _fileAttachmentHelper = fileAttachmentHelper;
             _encryptionService = encryptionService;
-            _externalApiKeyService = externalApiKeyService;
-            _externalPropertyOwnerContactResolver = externalPropertyOwnerContactResolver;
+            _externalAccessManager = externalAccessManager;
             _propertyUploadLogManager = propertyUploadLogManager;
             _documentIntelligenceService = documentIntelligenceService;
             _logger = logger;

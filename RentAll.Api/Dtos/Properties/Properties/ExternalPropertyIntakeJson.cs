@@ -1,3 +1,4 @@
+using RentAll.Api.Dtos.Properties.PropertyPhotos;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -363,4 +364,144 @@ public static class ExternalPropertyIntakeJson
 
         return string.Equals(raw, "0", StringComparison.Ordinal);
     }
+
+    #region Contact And Property Keys
+    public static bool TryGetContact(JsonElement body, string fieldName, out ExternalPropertyContactDto contact)
+    {
+        contact = new ExternalPropertyContactDto();
+        if (body.ValueKind != JsonValueKind.Object)
+            return false;
+
+        if (!TryGetProperty(body, fieldName, out var contactElement) || contactElement.ValueKind != JsonValueKind.Object)
+            return false;
+
+        return TryMapContactElement(contactElement, out contact);
+    }
+
+    public static bool TryMapContactElement(JsonElement contactElement, out ExternalPropertyContactDto contact)
+    {
+        contact = new ExternalPropertyContactDto();
+        if (contactElement.ValueKind != JsonValueKind.Object)
+            return false;
+
+        contact.FirstName = TryGetTrimmedString(contactElement, "firstName") ?? string.Empty;
+        contact.LastName = TryGetTrimmedString(contactElement, "lastName") ?? string.Empty;
+        contact.Email = TryGetTrimmedString(contactElement, "email") ?? string.Empty;
+        contact.Phone = TryGetTrimmedString(contactElement, "phone");
+        contact.Address1 = TryGetTrimmedString(contactElement, "address1");
+        contact.Address2 = TryGetTrimmedString(contactElement, "address2");
+        contact.City = TryGetTrimmedString(contactElement, "city");
+        contact.State = TryGetTrimmedString(contactElement, "state");
+        contact.Zip = TryGetTrimmedString(contactElement, "zip");
+        contact.CompanyName = TryGetTrimmedString(contactElement, "companyName");
+        contact.BankName = TryGetTrimmedString(contactElement, "bankName");
+        contact.RoutingNumber = TryGetTrimmedString(contactElement, "routingNumber");
+        contact.AccountNumber = TryGetTrimmedString(contactElement, "accountNumber");
+        contact.NameOnAccount = TryGetTrimmedString(contactElement, "nameOnAccount");
+        if (TryGetProperty(contactElement, "bankAccountTypeId", out var bankAccountTypeElement) && TryCoerceInt32(bankAccountTypeElement, out var bankAccountTypeId))
+            contact.BankAccountTypeId = bankAccountTypeId;
+        if (TryGetProperty(contactElement, "entityTypeId", out var entityTypeElement)
+            && ExternalPropertyContactDto.TryCoerceContactEntityType(entityTypeElement, out var entityTypeId))
+            contact.EntityTypeId = entityTypeId;
+        if (TryGetProperty(contactElement, "ownerTypeId", out var ownerTypeElement) && TryCoerceInt32(ownerTypeElement, out var ownerTypeId))
+            contact.OwnerTypeId = ownerTypeId;
+        if (TryGetProperty(contactElement, "vendorTypeId", out var vendorTypeElement) && TryCoerceInt32(vendorTypeElement, out var vendorTypeId))
+            contact.VendorTypeId = vendorTypeId;
+        // External contacts never take card data; cards come in through the Number interface.
+        return true;
+    }
+
+    public static (bool Success, ExternalPropertyKeyDto? Keys, string? ErrorMessage) TryParsePropertyKeys(JsonElement propertyBody, ExternalPropertyIntakeContext context)
+    {
+        if (propertyBody.ValueKind != JsonValueKind.Object)
+            return (false, null, "Property data is required");
+
+        if (!TryGetProperty(propertyBody, "propertyCode", out var propertyCodeElement) || propertyCodeElement.ValueKind != JsonValueKind.String)
+            return (false, null, "PropertyCode is required");
+
+        var propertyCode = propertyCodeElement.GetString()?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(propertyCode))
+            return (false, null, "PropertyCode is required");
+
+        return (true, new ExternalPropertyKeyDto
+        {
+            OrganizationId = context.OrganizationId,
+            OfficeId = context.OfficeId,
+            VendorId = context.PartnerVendorId,
+            PropertyCode = propertyCode
+        }, null);
+    }
+
+    private static string? TryGetTrimmedString(JsonElement body, string name)
+    {
+        if (!TryGetProperty(body, name, out var element) || element.ValueKind != JsonValueKind.String)
+            return null;
+
+        var value = element.GetString()?.Trim();
+        return string.IsNullOrWhiteSpace(value) ? null : value;
+    }
+
+    private static bool TryCoerceInt32(JsonElement element, out int value)
+    {
+        value = 0;
+        if (element.ValueKind == JsonValueKind.Number)
+            return element.TryGetInt32(out value);
+
+        return element.ValueKind == JsonValueKind.String && int.TryParse(element.GetString()?.Trim(), out value);
+    }
+
+    public static bool TryParsePhotosField(JsonElement body, out List<ExternalPropertyPhotoUrlItemDto>? photos, out string? errorMessage)
+    {
+        photos = null;
+        errorMessage = null;
+
+        if (!TryGetProperty(body, "photos", out var photosElement))
+            return false;
+
+        if (photosElement.ValueKind != JsonValueKind.Array)
+        {
+            errorMessage = "Photos must be an array when provided";
+            return true;
+        }
+
+        var parsedPhotos = new List<ExternalPropertyPhotoUrlItemDto>();
+        var index = 0;
+        foreach (var photoElement in photosElement.EnumerateArray())
+        {
+            if (photoElement.ValueKind != JsonValueKind.Object)
+            {
+                errorMessage = $"Photos[{index}] must be an object";
+                photos = parsedPhotos;
+                return true;
+            }
+
+            parsedPhotos.Add(new ExternalPropertyPhotoUrlItemDto
+            {
+                Url = TryGetTrimmedString(photoElement, "url") ?? string.Empty,
+                SortOrder = TryGetInt(photoElement, "sortOrder", out var sortOrder) ? sortOrder : 0
+            });
+            index++;
+        }
+
+        var (isValid, validationError) = ExternalPropertyPhotosValidator.ValidatePhotos(parsedPhotos);
+        if (!isValid)
+        {
+            errorMessage = validationError;
+            photos = parsedPhotos;
+            return true;
+        }
+
+        photos = parsedPhotos;
+        return true;
+    }
+
+    private static bool TryGetInt(JsonElement body, string name, out int value)
+    {
+        value = 0;
+        if (!TryGetProperty(body, name, out var element) || element.ValueKind != JsonValueKind.Number)
+            return false;
+
+        return element.TryGetInt32(out value);
+    }
+    #endregion
 }

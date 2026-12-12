@@ -50,14 +50,11 @@ public class ExternalPropertyContactDto
     public string? NameOnAccount { get; set; }
     public string? W9 { get; set; }
 
-    public static bool IsAllowedContactEntityType(int entityTypeId) =>
-        entityTypeId is (int)EntityType.Company or (int)EntityType.Owner or (int)EntityType.Tenant or (int)EntityType.Vendor;
-
     public static bool TryCoerceContactEntityType(JsonElement element, out int entityTypeId)
     {
         entityTypeId = 0;
         if (element.ValueKind == JsonValueKind.Number)
-            return element.TryGetInt32(out entityTypeId) && IsAllowedContactEntityType(entityTypeId);
+            return element.TryGetInt32(out entityTypeId) && ExternalContact.IsAllowedContactEntityType(entityTypeId);
 
         if (element.ValueKind != JsonValueKind.String)
             return false;
@@ -67,16 +64,16 @@ public class ExternalPropertyContactDto
             return false;
 
         if (int.TryParse(raw, out entityTypeId))
-            return IsAllowedContactEntityType(entityTypeId);
+            return ExternalContact.IsAllowedContactEntityType(entityTypeId);
 
-        if (Enum.TryParse<EntityType>(raw, ignoreCase: true, out var named) && IsAllowedContactEntityType((int)named))
+        if (Enum.TryParse<EntityType>(raw, ignoreCase: true, out var named) && ExternalContact.IsAllowedContactEntityType((int)named))
         {
             entityTypeId = (int)named;
             return true;
         }
 
         var fromCode = EntityTypeExtensions.FromCode(raw);
-        if (!IsAllowedContactEntityType((int)fromCode))
+        if (!ExternalContact.IsAllowedContactEntityType((int)fromCode))
             return false;
 
         entityTypeId = (int)fromCode;
@@ -110,7 +107,7 @@ public class ExternalPropertyContactDto
         if (!string.IsNullOrWhiteSpace(Phone) && Phone.Trim().Length > 25)
             errors.Add($"{fieldLabel}.phone is {Phone.Trim().Length} characters; max is 25. Received \"{Phone.Trim()}\".");
 
-        if (!IsAllowedContactEntityType(EntityTypeId))
+        if (!ExternalContact.IsAllowedContactEntityType(EntityTypeId))
             errors.Add(EntityTypeId == 0
                 ? $"{fieldLabel}.entityTypeId is required. Use 3=Company, 4=Owner, 5=Tenant, or 6=Vendor."
                 : $"{fieldLabel}.entityTypeId must be 3=Company, 4=Owner, 5=Tenant, or 6=Vendor. Received {EntityTypeId}.");
@@ -160,190 +157,49 @@ public class ExternalPropertyContactDto
         }
     }
 
+    public ExternalContact ToModel() => new()
+    {
+        ExternalRefNo = ExternalRefNo,
+        FirstName = FirstName,
+        LastName = LastName,
+        Email = Email,
+        Phone = Phone,
+        Extension = Extension,
+        PreferredName = PreferredName,
+        Notes = Notes,
+        IsActive = IsActive,
+        IsInternational = IsInternational,
+        Address1 = Address1,
+        Address2 = Address2,
+        City = City,
+        State = State,
+        Zip = Zip,
+        DateOfBirth = DateOfBirth,
+        FederalTaxClassificationId = FederalTaxClassificationId,
+        OwnerIdTypeId = OwnerIdTypeId,
+        IdentificationNumber = IdentificationNumber,
+        OwnerDocumentId = OwnerDocumentId,
+        DocumentFront = DocumentFront,
+        DocumentBack = DocumentBack,
+        PropertyManagedBy = PropertyManagedBy,
+        EntityTypeId = EntityTypeId,
+        OwnerTypeId = OwnerTypeId,
+        VendorTypeId = VendorTypeId,
+        CompanyName = CompanyName,
+        DisplayName = DisplayName,
+        CompanyEmail = CompanyEmail,
+        BankName = BankName,
+        RoutingNumber = RoutingNumber,
+        AccountNumber = AccountNumber,
+        BankAccountTypeId = BankAccountTypeId,
+        NameOnAccount = NameOnAccount,
+        W9 = W9
+    };
+
     private static void AddRequired(List<string> errors, string fieldLabel, string fieldName, string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
             errors.Add($"{fieldLabel}.{fieldName} is required.");
-    }
-
-    // Company contacts: display name and company email default to companyName and email.
-    public void ApplyCompanyDefaults(Contact contact)
-    {
-        contact.DisplayName = TrimOrNull(DisplayName) ?? TrimOrNull(CompanyName) ?? contact.DisplayName;
-        contact.CompanyEmail = TrimOrNull(CompanyEmail) ?? TrimOrNull(Email) ?? contact.CompanyEmail;
-    }
-
-    public Contact ToNewOwnerContactModel(Guid organizationId, int officeId, string contactCode, Guid currentUser)
-    {
-        var ownerType = ResolveOwnerType(required: true) ?? OwnerType.Individual;
-        return new Contact
-        {
-            OrganizationId = organizationId,
-            OfficeId = officeId,
-            OfficeAccess = new List<int> { officeId },
-            ContactCode = contactCode,
-            ExternalRefNo = TrimOrNull(ExternalRefNo),
-            EntityType = ResolveEntityType(EntityType.Owner),
-            OwnerType = ownerType,
-            VendorType = ResolveVendorType(VendorType.Individual),
-            Properties = new List<string>(),
-            CompanyName = TrimOrNull(CompanyName),
-            FirstName = FirstName.Trim(),
-            LastName = LastName.Trim(),
-            Email = Email.Trim(),
-            Phone = TrimOrNull(Phone),
-            Extension = TrimOrNull(Extension),
-            PreferredName = TrimOrNull(PreferredName),
-            Notes = TrimOrNull(Notes),
-            Address1 = TrimOrNull(Address1),
-            Address2 = TrimOrNull(Address2),
-            City = TrimOrNull(City),
-            State = UsStateCode.Normalize(TrimOrNull(State)),
-            Zip = TrimOrNull(Zip),
-            DateOfBirth = DateOfBirth,
-            FederalTaxClassification = DefinedEnum<FederalTaxType>(FederalTaxClassificationId),
-            OwnerIdType = DefinedEnum<OwnerIdType>(OwnerIdTypeId),
-            IdentificationNumber = NormalizeIdentificationNumber(IdentificationNumber),
-            OwnerDocument = DefinedEnum<OwnerDocumentType>(OwnerDocumentId),
-            PropertyManagedBy = DefinedEnum<PropertyManagerType>(PropertyManagedBy),
-            Rating = 0,
-            IsInternational = IsInternational ?? false,
-            Markup = 0,
-            IsActive = IsActive ?? true,
-            CreatedBy = currentUser
-        };
-    }
-
-    public Contact ToNewCompanyContactModel(Guid organizationId, int officeId, string contactCode, Guid currentUser)
-    {
-        EntityTypeId = (int)EntityType.Company;
-        var contact = ToNewOwnerContactModel(organizationId, officeId, contactCode, currentUser);
-        contact.EntityType = EntityType.Company;
-        return contact;
-    }
-
-    public Contact ToNewTenantContactModel(Guid organizationId, int officeId, string contactCode, Guid currentUser)
-    {
-        EntityTypeId = (int)EntityType.Tenant;
-        var contact = ToNewOwnerContactModel(organizationId, officeId, contactCode, currentUser);
-        contact.EntityType = EntityType.Tenant;
-        contact.OwnerType = OwnerType.Individual;
-        contact.VendorType = VendorType.Individual;
-        return contact;
-    }
-
-    public Contact ToNewVendorContactModel(Guid organizationId, int officeId, string contactCode, Guid currentUser)
-    {
-        return new Contact
-        {
-            OrganizationId = organizationId,
-            OfficeId = officeId,
-            OfficeAccess = new List<int> { officeId },
-            ContactCode = contactCode,
-            ExternalRefNo = TrimOrNull(ExternalRefNo),
-            EntityType = ResolveEntityType(EntityType.Vendor),
-            OwnerType = ResolveOwnerType(required: false) ?? OwnerType.Individual,
-            VendorType = ResolveVendorType(VendorType.Company),
-            Properties = new List<string>(),
-            CompanyName = TrimOrNull(CompanyName),
-            FirstName = FirstName.Trim(),
-            LastName = LastName.Trim(),
-            Email = Email.Trim(),
-            Phone = TrimOrNull(Phone),
-            Extension = TrimOrNull(Extension),
-            PreferredName = TrimOrNull(PreferredName),
-            Notes = TrimOrNull(Notes),
-            Address1 = TrimOrNull(Address1),
-            Address2 = TrimOrNull(Address2),
-            City = TrimOrNull(City),
-            State = UsStateCode.Normalize(TrimOrNull(State)),
-            Zip = TrimOrNull(Zip),
-            DateOfBirth = DateOfBirth,
-            FederalTaxClassification = DefinedEnum<FederalTaxType>(FederalTaxClassificationId),
-            OwnerIdType = DefinedEnum<OwnerIdType>(OwnerIdTypeId),
-            IdentificationNumber = NormalizeIdentificationNumber(IdentificationNumber),
-            OwnerDocument = DefinedEnum<OwnerDocumentType>(OwnerDocumentId),
-            PropertyManagedBy = DefinedEnum<PropertyManagerType>(PropertyManagedBy),
-            Rating = 0,
-            IsInternational = IsInternational ?? false,
-            Markup = 0,
-            IsActive = IsActive ?? true,
-            CreatedBy = currentUser
-        };
-    }
-
-    public void ApplyToExistingVendorContact(Contact contact, int officeId, Guid modifiedBy)
-    {
-        contact.OfficeId = officeId;
-        contact.OfficeAccess = [officeId];
-
-        contact.FirstName = FirstName.Trim();
-        contact.LastName = LastName.Trim();
-        contact.Email = Email.Trim();
-        contact.Phone = TrimOrNull(Phone) ?? contact.Phone;
-        ApplyOptionalFields(contact);
-        contact.Address1 = TrimOrNull(Address1) ?? contact.Address1;
-        contact.Address2 = TrimOrNull(Address2) ?? contact.Address2;
-        contact.City = TrimOrNull(City) ?? contact.City;
-        contact.State = UsStateCode.Normalize(TrimOrNull(State)) ?? contact.State;
-        contact.Zip = TrimOrNull(Zip) ?? contact.Zip;
-        ApplyOwnerProfile(contact);
-        if (!string.IsNullOrWhiteSpace(CompanyName))
-            contact.CompanyName = CompanyName.Trim();
-        if (VendorTypeId.HasValue && Enum.IsDefined(typeof(VendorType), VendorTypeId.Value))
-            contact.VendorType = (VendorType)VendorTypeId.Value;
-        var ownerType = ResolveOwnerType(required: false);
-        if (ownerType.HasValue)
-            contact.OwnerType = ownerType.Value;
-        contact.ModifiedBy = modifiedBy;
-    }
-
-    public void ApplyToExistingOwnerContact(Contact contact, int officeId, Guid modifiedBy)
-    {
-        contact.OfficeId = officeId;
-        contact.OfficeAccess = [officeId];
-
-        contact.FirstName = FirstName.Trim();
-        contact.LastName = LastName.Trim();
-        contact.Email = Email.Trim();
-        contact.Phone = TrimOrNull(Phone) ?? contact.Phone;
-        ApplyOptionalFields(contact);
-        contact.Address1 = TrimOrNull(Address1) ?? contact.Address1;
-        contact.Address2 = TrimOrNull(Address2) ?? contact.Address2;
-        contact.City = TrimOrNull(City) ?? contact.City;
-        contact.State = UsStateCode.Normalize(TrimOrNull(State)) ?? contact.State;
-        contact.Zip = TrimOrNull(Zip) ?? contact.Zip;
-        ApplyOwnerProfile(contact);
-        var ownerType = ResolveOwnerType(required: false);
-        if (ownerType.HasValue)
-            contact.OwnerType = ownerType.Value;
-        if (!string.IsNullOrWhiteSpace(CompanyName))
-            contact.CompanyName = CompanyName.Trim();
-        if (VendorTypeId.HasValue && Enum.IsDefined(typeof(VendorType), VendorTypeId.Value))
-            contact.VendorType = (VendorType)VendorTypeId.Value;
-        contact.ModifiedBy = modifiedBy;
-    }
-
-    public EntityType ResolveEntityType(EntityType fallback) =>
-        IsAllowedContactEntityType(EntityTypeId) ? (EntityType)EntityTypeId : fallback;
-
-    private OwnerType? ResolveOwnerType(bool required)
-    {
-        if (OwnerTypeId.HasValue && Enum.IsDefined(typeof(OwnerType), OwnerTypeId.Value))
-            return (OwnerType)OwnerTypeId.Value;
-
-        if (!OwnerTypeId.HasValue && !required)
-            return null;
-
-        return string.IsNullOrWhiteSpace(CompanyName) ? OwnerType.Individual : OwnerType.Company;
-    }
-
-    private VendorType ResolveVendorType(VendorType fallback)
-    {
-        if (VendorTypeId.HasValue && Enum.IsDefined(typeof(VendorType), VendorTypeId.Value))
-            return (VendorType)VendorTypeId.Value;
-
-        return fallback;
     }
 
     private void CollectOptionalFieldErrors(string fieldLabel, List<string> errors)
@@ -374,26 +230,6 @@ public class ExternalPropertyContactDto
         }
     }
 
-    private void ApplyOptionalFields(Contact contact)
-    {
-        var externalRefNo = TrimOrNull(ExternalRefNo);
-        if (externalRefNo != null)
-            contact.ExternalRefNo = externalRefNo;
-        var preferredName = TrimOrNull(PreferredName);
-        if (preferredName != null)
-            contact.PreferredName = preferredName;
-        var extension = TrimOrNull(Extension);
-        if (extension != null)
-            contact.Extension = extension;
-        var notes = TrimOrNull(Notes);
-        if (notes != null)
-            contact.Notes = notes;
-        if (IsActive.HasValue)
-            contact.IsActive = IsActive.Value;
-        if (IsInternational.HasValue)
-            contact.IsInternational = IsInternational.Value;
-    }
-
     private void CollectOwnerProfileErrors(string fieldLabel, List<string> errors)
     {
         if (FederalTaxClassificationId.HasValue && !Enum.IsDefined(typeof(FederalTaxType), FederalTaxClassificationId.Value))
@@ -404,7 +240,7 @@ public class ExternalPropertyContactDto
             errors.Add($"{fieldLabel}.ownerDocumentId must be 0=DriversLicense, 1=Passport, or 2=IdCard. Received {OwnerDocumentId.Value}.");
         if (PropertyManagedBy.HasValue && !Enum.IsDefined(typeof(PropertyManagerType), PropertyManagedBy.Value))
             errors.Add($"{fieldLabel}.propertyManagedBy must be 0=Owner or 1=PropertyManagementCompany. Received {PropertyManagedBy.Value}.");
-        var identificationNumber = NormalizeIdentificationNumber(IdentificationNumber);
+        var identificationNumber = ContactIdentification.NormalizeIdentificationNumber(IdentificationNumber);
         if (identificationNumber != null && identificationNumber.Length > 9)
             errors.Add($"{fieldLabel}.identificationNumber is {identificationNumber.Length} characters after removing hyphens; max is 9. Received \"{IdentificationNumber?.Trim()}\".");
         CollectDocumentUrl(fieldLabel, "documentFront", DocumentFront, errors);
@@ -419,49 +255,6 @@ public class ExternalPropertyContactDto
 
         if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
             errors.Add($"{fieldLabel}.{fieldName} must be an https URL.");
-    }
-
-    private void ApplyOwnerProfile(Contact contact)
-    {
-        if (DateOfBirth.HasValue)
-            contact.DateOfBirth = DateOfBirth;
-        if (FederalTaxClassificationId.HasValue && Enum.IsDefined(typeof(FederalTaxType), FederalTaxClassificationId.Value))
-            contact.FederalTaxClassification = (FederalTaxType)FederalTaxClassificationId.Value;
-        if (OwnerIdTypeId.HasValue && Enum.IsDefined(typeof(OwnerIdType), OwnerIdTypeId.Value))
-            contact.OwnerIdType = (OwnerIdType)OwnerIdTypeId.Value;
-        var identificationNumber = NormalizeIdentificationNumber(IdentificationNumber);
-        if (identificationNumber != null)
-            contact.IdentificationNumber = identificationNumber;
-        if (OwnerDocumentId.HasValue && Enum.IsDefined(typeof(OwnerDocumentType), OwnerDocumentId.Value))
-            contact.OwnerDocument = (OwnerDocumentType)OwnerDocumentId.Value;
-        if (PropertyManagedBy.HasValue && Enum.IsDefined(typeof(PropertyManagerType), PropertyManagedBy.Value))
-            contact.PropertyManagedBy = (PropertyManagerType)PropertyManagedBy.Value;
-    }
-
-    private static TEnum? DefinedEnum<TEnum>(int? value) where TEnum : struct, Enum =>
-        value.HasValue && Enum.IsDefined(typeof(TEnum), value.Value) ? (TEnum)Enum.ToObject(typeof(TEnum), value.Value) : null;
-
-    public static string? NormalizeIdentificationNumber(string? value)
-    {
-        var stripped = (value ?? string.Empty).Trim().Replace("-", "", StringComparison.Ordinal);
-        return string.IsNullOrWhiteSpace(stripped) ? null : stripped;
-    }
-
-    public static string? FormatIdentificationNumber(int? ownerIdTypeId, string? identificationNumber)
-    {
-        var normalized = NormalizeIdentificationNumber(identificationNumber);
-        if (normalized == null)
-            return null;
-
-        if (normalized.Length == 9 && normalized.All(char.IsDigit))
-        {
-            if (ownerIdTypeId == (int)OwnerIdType.SocialSecurity)
-                return $"{normalized[..3]}-{normalized[3..5]}-{normalized[5..]}";
-            if (ownerIdTypeId == (int)OwnerIdType.EmployerIdentification)
-                return $"{normalized[..2]}-{normalized[2..]}";
-        }
-
-        return normalized;
     }
 
     private static string? TrimOrNull(string? value)

@@ -9,4 +9,7 @@ public interface IReservationManager
     Task<Reservation> UpdateReservationAsync(Reservation reservation, Reservation existingReservation);
     Task<ReservationActiveStateResult> DeactivateReservationAsync(Guid organizationId, Guid reservationId, Guid modifiedBy);
     Task DeleteReservationAsync(Guid organizationId, Guid reservationId, Guid currentUser);
+    Task<(Property? Property, Reservation? Existing, string? ErrorMessage)> GetExternalReservationTargetAsync(Guid organizationId, string propertyCode, string externalRefNo, DateOnly arrival, DateOnly departure);
+    Task<(bool Success, Guid? AgentId, string? ErrorMessage)> ResolveExternalAgentAsync(Guid organizationId, int? reservationTypeId, string? agentCode);
+    Task<Reservation> CreateExternalReservationAsync(Reservation reservation);
 }

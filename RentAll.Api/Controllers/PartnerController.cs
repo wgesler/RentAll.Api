@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Dtos.Partners;
 using RentAll.Api.Dtos.Properties.PropertyPhotos;
 using RentAll.Api.Dtos.Properties.PropertyShares;
+using RentAll.Domain.Helpers;
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
@@ -118,7 +119,7 @@ public class PartnerController : BaseController
             if (property == null)
                 return NotFound("Partner property not found");
 
-            var listingScope = BuildListingPhotoScope(property.OfficeName, property.PropertyCode);
+            var listingScope = ListingPhotoScope.Build(property.OfficeName, property.PropertyCode);
             var photos = await _propertyRepository.GetPropertyPhotosByPropertyIdAsync(propertyId);
             var response = new List<PropertyPhotoResponseDto>();
 
@@ -205,13 +206,6 @@ public class PartnerController : BaseController
             _logger.LogError(ex, "Error getting partner contact for property {PropertyId}", propertyId);
             return ServerError("An error occurred while retrieving partner property contact");
         }
-    }
-
-    private static string BuildListingPhotoScope(string? officeName, string? propertyCode)
-    {
-        var normalizedOffice = string.IsNullOrWhiteSpace(officeName) ? "global" : officeName.Trim();
-        var normalizedCode = string.IsNullOrWhiteSpace(propertyCode) ? "unknown-property" : propertyCode.Trim();
-        return $"{normalizedOffice}/listings/{normalizedCode}";
     }
 
 }

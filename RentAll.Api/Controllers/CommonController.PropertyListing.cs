@@ -26,7 +26,7 @@ namespace RentAll.Api.Controllers
                 if (property == null)
                     return NotFound("Listing not found");
 
-                var listingScope = BuildListingPhotoScope(property.OfficeName, property.PropertyCode);
+                var listingScope = ListingPhotoScope.Build(property.OfficeName, property.PropertyCode);
                 var photoOrganizationId = property.OrganizationId != Guid.Empty
                     ? property.OrganizationId
                     : share.OrganizationId;
@@ -112,11 +112,5 @@ namespace RentAll.Api.Controllers
             return new string(buffer[..written]);
         }
 
-        private static string BuildListingPhotoScope(string? officeName, string? propertyCode)
-        {
-            var normalizedOffice = string.IsNullOrWhiteSpace(officeName) ? "global" : officeName.Trim();
-            var normalizedCode = string.IsNullOrWhiteSpace(propertyCode) ? "unknown-property" : propertyCode.Trim();
-            return $"{normalizedOffice}/listings/{normalizedCode}";
-        }
     }
 }

@@ -22,9 +22,8 @@ namespace RentAll.Api.Controllers
         private readonly IPropertyRepository _propertyRepository;
         private readonly IContactRepository _contactRepository;
         private readonly IContactManager _contactManager;
-        private readonly IExternalApiKeyService _externalApiKeyService;
+        private readonly IExternalAccessManager _externalAccessManager;
         private readonly IPropertyUploadLogManager _propertyUploadLogManager;
-        private readonly ExternalPropertyOwnerContactResolver _externalPropertyOwnerContactResolver;
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
         private readonly IFileService _fileService;
         private readonly ILogger<ReservationController> _logger;
@@ -38,9 +37,8 @@ namespace RentAll.Api.Controllers
             IPropertyRepository propertyRepository,
             IContactRepository contactRepository,
             IContactManager contactManager,
-            IExternalApiKeyService externalApiKeyService,
+            IExternalAccessManager externalAccessManager,
             IPropertyUploadLogManager propertyUploadLogManager,
-            ExternalPropertyOwnerContactResolver externalPropertyOwnerContactResolver,
             IFileAttachmentHelper fileAttachmentHelper,
             IFileService fileService,
             ILogger<ReservationController> logger)
@@ -53,9 +51,8 @@ namespace RentAll.Api.Controllers
             _propertyRepository = propertyRepository;
             _contactRepository = contactRepository;
             _contactManager = contactManager;
-            _externalApiKeyService = externalApiKeyService;
+            _externalAccessManager = externalAccessManager;
             _propertyUploadLogManager = propertyUploadLogManager;
-            _externalPropertyOwnerContactResolver = externalPropertyOwnerContactResolver;
             _fileAttachmentHelper = fileAttachmentHelper;
             _fileService = fileService;
             _logger = logger;

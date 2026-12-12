@@ -16,6 +16,7 @@ public partial class ContactManager : IContactManager
     private readonly IPasswordHasher _passwordHasher;
     private readonly IOrganizationRepository _organizationRepository;
     private readonly IEncryptionService _encryptionService;
+    private readonly IFileUrlImporter _fileUrlImporter;
 
     public ContactManager(
         IContactRepository contactRepository,
@@ -23,7 +24,8 @@ public partial class ContactManager : IContactManager
         IUserRepository userRepository,
         IPasswordHasher passwordHasher,
         IOrganizationRepository organizationRepository,
-        IEncryptionService encryptionService)
+        IEncryptionService encryptionService,
+        IFileUrlImporter fileUrlImporter)
     {
         _contactRepository = contactRepository;
         _commonRepository = commonRepository;
@@ -31,6 +33,7 @@ public partial class ContactManager : IContactManager
         _passwordHasher = passwordHasher;
         _organizationRepository = organizationRepository;
         _encryptionService = encryptionService;
+        _fileUrlImporter = fileUrlImporter;
     }
 
     public async Task<string> GenerateContactCodeAsync(Guid organizationId, int entityTypeId)

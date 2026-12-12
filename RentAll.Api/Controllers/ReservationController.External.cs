@@ -15,17 +15,9 @@ public partial class ReservationController
         if (!parsed || context == null || reservations == null)
             return BadRequest(parseError ?? "Invalid request data");
 
-        var organizationAccessError = await ValidateExternalReservationOrganizationAccessAsync(context.OrganizationId);
-        if (organizationAccessError != null)
-            return organizationAccessError;
-
-        var accessError = await ValidateExternalReservationAccessAsync(context.OrganizationId, context.OfficeId);
+        var accessError = await CheckExternalReservationAccessAsync(context.OrganizationId, context.OfficeId, context.PartnerVendorId);
         if (accessError != null)
             return accessError;
-
-        var partnerError = await ValidateExternalReservationPartnerAsync(context.OrganizationId, context.PartnerVendorId);
-        if (partnerError != null)
-            return partnerError;
 
         var response = new ExternalReservationBatchResponseDto();
         foreach (var intakeItem in reservations)
@@ -92,7 +84,7 @@ public partial class ReservationController
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
 
-        var accessError = await ValidateExternalReservationAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalReservationAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -123,7 +115,7 @@ public partial class ReservationController
         if (string.IsNullOrWhiteSpace(reservationCode))
             return BadRequest("ReservationCode is required");
 
-        var accessError = await ValidateExternalReservationAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalReservationAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -160,7 +152,7 @@ public partial class ReservationController
         if (string.IsNullOrWhiteSpace(externalRefNo))
             return BadRequest("ExternalRefNo is required");
 
-        var accessError = await ValidateExternalReservationAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalReservationAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -194,16 +186,9 @@ public partial class ReservationController
 
     private async Task<(bool Success, bool Updated, Reservation? Reservation, string? ErrorMessage)> UpsertExternalReservationAsync(CreateExternalReservationDto dto, ExternalPropertyIntakeContext context)
     {
-        var property = await _propertyRepository.GetPropertyByCodeAsync(dto.PropertyCode.Trim(), context.OrganizationId);
+        var (property, existing, targetError) = await _reservationManager.GetExternalReservationTargetAsync(context.OrganizationId, dto.PropertyCode, dto.ExternalRefNo, dto.ArrivalDate, dto.DepartureDate);
         if (property == null)
-            return (false, false, null, $"Property '{dto.PropertyCode.Trim()}' was not found.");
-
-        var existing = await _reservationRepository.GetReservationByPropertyCodeAndExternalRefNoAsync(
-            context.OrganizationId, property.PropertyCode, dto.ExternalRefNo.Trim());
-
-        var stayError = await ValidateExternalReservationStayAsync(property, dto.ArrivalDate, dto.DepartureDate, existing?.ReservationId);
-        if (stayError != null)
-            return (false, false, null, stayError);
+            return (false, false, null, targetError);
 
         var contactIds = new List<Guid>();
         var contactEntityType = dto.ExpectedContactEntityType;
@@ -221,7 +206,7 @@ public partial class ReservationController
             companyId = resolvedCompanyId;
         }
 
-        var (agentOk, agentId, agentError) = await ResolveExternalAgentAsync(dto, context);
+        var (agentOk, agentId, agentError) = await _reservationManager.ResolveExternalAgentAsync(context.OrganizationId, dto.ReservationTypeId, dto.AgentCode);
         if (!agentOk)
             return (false, false, null, agentError);
 
@@ -239,29 +224,12 @@ public partial class ReservationController
         if (!isValid)
             return (false, false, null, validationError);
 
-        var code = await _organizationManager.GenerateEntityCodeAsync(context.OrganizationId, EntityType.Reservation);
-        var model = createDto.ToModel(code, SystemUserId);
+        // The manager gives it its reservation code.
+        var model = createDto.ToModel(string.Empty, SystemUserId);
         model.ExternalRefNo = dto.ExternalRefNo.Trim();
         model.ExtraFeeLines = dto.ToExtraFeeLines();
-        var created = await _reservationRepository.CreateAsync(model);
+        var created = await _reservationManager.CreateExternalReservationAsync(model);
         return (true, false, created, null);
-    }
-
-    private async Task<string?> ValidateExternalReservationStayAsync(Property property, DateOnly arrival, DateOnly departure, Guid? excludeReservationId)
-    {
-        if (property.AvailableFrom.HasValue && arrival < property.AvailableFrom.Value)
-            return $"This property is not available until {property.AvailableFrom.Value:M'/'d'/'yyyy}.";
-
-        if (property.AvailableUntil.HasValue && departure > property.AvailableUntil.Value)
-            return $"This property is not available after {property.AvailableUntil.Value:M'/'d'/'yyyy}.";
-
-        var reservations = await _reservationRepository.GetReservationListByPropertyIdAsync(property.PropertyId, property.OrganizationId);
-        var conflict = reservations.FirstOrDefault(reservation => reservation.ReservationId != excludeReservationId && arrival < reservation.DepartureDate && departure > reservation.ArrivalDate);
-        if (conflict == null)
-            return null;
-
-        var reservationCode = string.IsNullOrWhiteSpace(conflict.ReservationCode) ? conflict.ReservationId.ToString() : conflict.ReservationCode;
-        return $"The selected dates overlap with an existing reservation {reservationCode}.";
     }
 
     private async Task<(bool Success, Guid? ContactId, string? ErrorMessage)> ResolveExternalContactAsync(
@@ -274,79 +242,17 @@ public partial class ReservationController
         if (!isValid)
             return (false, null, validationError);
 
-        var (existing, lookupError) = await _externalPropertyOwnerContactResolver.FindExistingExternalContactAsync(contact, entityType, context.OrganizationId, context.OfficeId, fieldLabel);
-        if (lookupError != null)
-            return (false, null, lookupError);
-
-        if (existing != null)
-        {
-            contact.ApplyToExistingOwnerContact(existing, context.OfficeId, currentUser);
-            var updated = await _contactRepository.UpdateByIdAsync(existing);
-            await _contactManager.ApplyExternalContactBankAsync(updated, contact.BankName, contact.RoutingNumber, contact.AccountNumber, contact.BankAccountTypeId, contact.NameOnAccount, currentUser);
-            return (true, updated.ContactId, null);
-        }
-
-        var code = await _contactManager.GenerateContactCodeAsync(context.OrganizationId, (int)entityType);
-        var created = entityType switch
-        {
-            EntityType.Company => await _contactRepository.CreateAsync(contact.ToNewCompanyContactModel(context.OrganizationId, context.OfficeId, code, currentUser)),
-            EntityType.Owner => await _contactRepository.CreateAsync(contact.ToNewOwnerContactModel(context.OrganizationId, context.OfficeId, code, currentUser)),
-            _ => await _contactRepository.CreateAsync(contact.ToNewTenantContactModel(context.OrganizationId, context.OfficeId, code, currentUser))
-        };
-        await _contactManager.ApplyExternalContactBankAsync(created, contact.BankName, contact.RoutingNumber, contact.AccountNumber, contact.BankAccountTypeId, contact.NameOnAccount, currentUser);
-        return (true, created.ContactId, null);
+        return await _contactManager.UpsertExternalReservationContactAsync(contact.ToModel(), entityType, fieldLabel, context.OrganizationId, context.OfficeId, currentUser);
     }
 
-    private async Task<(bool Success, Guid? AgentId, string? ErrorMessage)> ResolveExternalAgentAsync(CreateExternalReservationDto dto, ExternalPropertyIntakeContext context)
+    private async Task<IActionResult?> CheckExternalReservationAccessAsync(Guid organizationId, int officeId, Guid? partnerVendorId = null)
     {
-        if (dto.ReservationTypeId == (int)ReservationType.Owner)
-            return (true, null, null);
-
-        if (!string.IsNullOrWhiteSpace(dto.AgentCode))
-        {
-            var agent = await _organizationRepository.GetAgentByCodeAsync(dto.AgentCode.Trim(), context.OrganizationId);
-            return agent == null ? (false, null, $"agentCode '{dto.AgentCode.Trim()}' was not found.") : (true, agent.AgentId, null);
-        }
-
-        return (false, null, "agentCode is required.");
-    }
-
-    private async Task<IActionResult?> ValidateExternalReservationOrganizationAccessAsync(Guid organizationId)
-    {
-        var organization = await _organizationRepository.GetOrganizationByIdAsync(organizationId);
-        if (organization == null)
-            return BadRequest("Invalid OrganizationId");
-
-        if (!await _externalApiKeyService.IsApiKeyValidAsync(Request.Headers["X-Api-Key"].FirstOrDefault(), organization.GetExternalPropertyKeyVaultSecretName()))
-            return Unauthorized("Invalid API key");
-
-        SetApplicationLogContext(organizationId, null);
-        return null;
-    }
-
-    private async Task<IActionResult?> ValidateExternalReservationAccessAsync(Guid organizationId, int officeId)
-    {
-        var organizationError = await ValidateExternalReservationOrganizationAccessAsync(organizationId);
-        if (organizationError != null)
-            return organizationError;
-
-        var office = await _organizationRepository.GetOfficeByIdAsync(officeId, organizationId);
-        if (office == null)
-            return BadRequest("Invalid OfficeId for OrganizationId");
+        var status = await _externalAccessManager.CheckPropertyApiAccessAsync(organizationId, Request.Headers["X-Api-Key"].FirstOrDefault(), officeId, partnerVendorId);
+        var accessError = ToExternalAccessError(status);
+        if (accessError != null)
+            return accessError;
 
         SetApplicationLogContext(organizationId, officeId);
-        return null;
-    }
-
-    private async Task<IActionResult?> ValidateExternalReservationPartnerAsync(Guid organizationId, Guid partnerVendorId)
-    {
-        if (partnerVendorId == Guid.Empty)
-            return BadRequest("VendorId is required");
-
-        var partner = await _contactRepository.GetContactByIdsAsync(partnerVendorId, organizationId);
-        if (partner == null || partner.EntityType != EntityType.Vendor)
-            return BadRequest("Invalid VendorId");
-
         return null;
     }
 

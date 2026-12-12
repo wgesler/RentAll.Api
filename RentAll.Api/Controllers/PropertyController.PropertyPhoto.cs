@@ -1,4 +1,5 @@
 using RentAll.Api.Dtos.Properties.PropertyPhotos;
+using RentAll.Domain.Helpers;
 
 namespace RentAll.Api.Controllers
 {
@@ -19,7 +20,7 @@ namespace RentAll.Api.Controllers
                     return NotFound("Photo not found");
 
                 var property = await _propertyRepository.GetPropertyByIdAsync(photo.PropertyId, CurrentOrganizationId);
-                var listingScope = BuildListingPhotoScope(property?.OfficeName, property?.PropertyCode);
+                var listingScope = ListingPhotoScope.Build(property?.OfficeName, property?.PropertyCode);
 
                 var response = new PropertyPhotoResponseDto(photo);
                 response.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(CurrentOrganizationId, listingScope, photo.PhotoPath, ImageType.Photos);
@@ -52,7 +53,7 @@ namespace RentAll.Api.Controllers
                 var response = new List<PropertyPhotoResponseDto>();
                 foreach (var photo in photos)
                 {
-                    var listingScope = BuildListingPhotoScope(officeName, propertyCode);
+                    var listingScope = ListingPhotoScope.Build(officeName, propertyCode);
                     var photoResponse = new PropertyPhotoResponseDto(photo);
                     photoResponse.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(CurrentOrganizationId, listingScope, photo.PhotoPath, ImageType.Photos);
                     response.Add(photoResponse);
@@ -90,7 +91,7 @@ namespace RentAll.Api.Controllers
                 if (property == null)
                     return NotFound("Property not found");
 
-                var listingScope = BuildListingPhotoScope(property.OfficeName, property.PropertyCode);
+                var listingScope = ListingPhotoScope.Build(property.OfficeName, property.PropertyCode);
                 var photo = dto.ToModel(propertyId);
                 photo.PhotoPath = await _fileAttachmentHelper.SaveImageIfPresentAsync(CurrentOrganizationId, listingScope, dto.FileDetails, ImageType.Photos) ?? string.Empty;
 
@@ -193,7 +194,7 @@ namespace RentAll.Api.Controllers
                     return NoContent();
 
                 var property = await _propertyRepository.GetPropertyByIdAsync(photo.PropertyId, CurrentOrganizationId);
-                var listingScope = BuildListingPhotoScope(property?.OfficeName, property?.PropertyCode);
+                var listingScope = ListingPhotoScope.Build(property?.OfficeName, property?.PropertyCode);
 
                 if (!string.IsNullOrWhiteSpace(photo.PhotoPath))
                     await _fileService.DeleteImageAsync(CurrentOrganizationId, listingScope, photo.PhotoPath, ImageType.Photos);
@@ -210,11 +211,5 @@ namespace RentAll.Api.Controllers
 
         #endregion
 
-        private static string BuildListingPhotoScope(string? officeName, string? propertyCode)
-        {
-            var normalizedOffice = string.IsNullOrWhiteSpace(officeName) ? "global" : officeName.Trim();
-            var normalizedCode = string.IsNullOrWhiteSpace(propertyCode) ? "unknown-property" : propertyCode.Trim();
-            return $"{normalizedOffice}/listings/{normalizedCode}";
-        }
     }
 }

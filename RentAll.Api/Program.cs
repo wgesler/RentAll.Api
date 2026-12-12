@@ -156,12 +156,14 @@ builder.Services.AddScoped<IExternalApiKeyService, ExternalApiKeyService>();
 builder.Services.AddScoped<IDocumentIntelligenceService, DocumentIntelligenceService>();
 builder.Services.AddScoped<ReceiptExtractEnrichmentService>();
 builder.Services.AddScoped<CreditReportService>();
-builder.Services.AddHttpClient(nameof(FileUrlImporter), client => client.Timeout = TimeSpan.FromSeconds(90));
+// Some photo hosts (Wikimedia, CDNs) refuse downloads that don't say who they are, so the downloader sends a User-Agent.
+builder.Services.AddHttpClient(nameof(FileUrlImporter), client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(90);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("RentAll/1.0 (+https://rentallexchange.com)");
+});
 builder.Services.AddScoped<IFileUrlImporter, FileUrlImporter>();
-builder.Services.AddScoped<ExternalPropertyPhotoImportProcessor>();
-builder.Services.AddScoped<ExternalPropertyPhotoSyncService>();
 builder.Services.AddScoped<IPropertyUploadLogManager, PropertyUploadLogManager>();
-builder.Services.AddScoped<ExternalPropertyOwnerContactResolver>();
 builder.Services.AddHttpClient(nameof(DocuSignService));
 builder.Services.AddScoped<IDocuSignService, DocuSignService>();
 builder.Services.AddHttpClient(nameof(ExchangeRateService), client => client.Timeout = TimeSpan.FromSeconds(15));
@@ -240,6 +242,7 @@ builder.Services.AddScoped<IDocumentManager, DocumentManager>();
 builder.Services.AddScoped<ILeadManager, LeadManager>();
 builder.Services.AddScoped<ITicketManager, TicketManager>();
 builder.Services.AddScoped<IJournalEntrySyncJobManager, JournalEntrySyncJobManager>();
+builder.Services.AddScoped<IExternalAccessManager, ExternalAccessManager>();
 
 builder.Services.AddScoped<IOrganizationRepository, OrganizationRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();

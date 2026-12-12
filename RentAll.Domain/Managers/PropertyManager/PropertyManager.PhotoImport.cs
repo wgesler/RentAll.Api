@@ -1,84 +1,28 @@
-using RentAll.Api.Dtos.Properties.PropertyPhotos;
-using RentAll.Domain.Interfaces.Managers;
-using RentAll.Domain.Interfaces.Repositories;
-using RentAll.Domain.Interfaces.Services;
+using Microsoft.Extensions.Logging;
+using RentAll.Domain.Constants;
+using RentAll.Domain.Enums;
+using RentAll.Domain.Helpers;
+using RentAll.Domain.Models;
 using RentAll.Domain.Models.Properties;
-using System.Text.Json;
 
-namespace RentAll.Api.Services;
+namespace RentAll.Domain.Managers;
 
-public class ExternalPropertyPhotoSyncService
+public partial class PropertyManager
 {
-    private readonly IPropertyRepository _propertyRepository;
-    private readonly IFileService _fileService;
-    private readonly IPropertyUploadLogManager _uploadLogService;
-    private readonly ILogger<ExternalPropertyPhotoSyncService> _logger;
+    #region External Photos
+    // Photos a partner sends with a property. Sync decides what changes (remove, reorder, queue new URLs); the background
+    // worker then calls ProcessNextPhotoImportAsync to download queued photos one at a time.
+    public const int MaxPhotoImportAttempts = 3;
+    private const int RetryDelayMinutes = 5;
 
-    public ExternalPropertyPhotoSyncService(
-        IPropertyRepository propertyRepository,
-        IFileService fileService,
-        IPropertyUploadLogManager uploadLogService,
-        ILogger<ExternalPropertyPhotoSyncService> logger)
-    {
-        _propertyRepository = propertyRepository;
-        _fileService = fileService;
-        _uploadLogService = uploadLogService;
-        _logger = logger;
-    }
-
-    public static bool TryParsePhotosField(JsonElement body, out List<ExternalPropertyPhotoUrlItemDto>? photos, out string? errorMessage)
-    {
-        photos = null;
-        errorMessage = null;
-
-        if (!TryGetProperty(body, "photos", out var photosElement))
-            return false;
-
-        if (photosElement.ValueKind != JsonValueKind.Array)
-        {
-            errorMessage = "Photos must be an array when provided";
-            return true;
-        }
-
-        var parsedPhotos = new List<ExternalPropertyPhotoUrlItemDto>();
-        var index = 0;
-        foreach (var photoElement in photosElement.EnumerateArray())
-        {
-            if (photoElement.ValueKind != JsonValueKind.Object)
-            {
-                errorMessage = $"Photos[{index}] must be an object";
-                photos = parsedPhotos;
-                return true;
-            }
-
-            parsedPhotos.Add(new ExternalPropertyPhotoUrlItemDto
-            {
-                Url = TryGetTrimmedString(photoElement, "url") ?? string.Empty,
-                SortOrder = TryGetInt(photoElement, "sortOrder", out var sortOrder) ? sortOrder : 0
-            });
-            index++;
-        }
-
-        var (isValid, validationError) = ExternalPropertyPhotosValidator.ValidatePhotos(parsedPhotos);
-        if (!isValid)
-        {
-            errorMessage = validationError;
-            photos = parsedPhotos;
-            return true;
-        }
-
-        photos = parsedPhotos;
-        return true;
-    }
-
-    public async Task<(ExternalPropertyPhotoImportCreatedResponseDto? PhotoImport, string? ErrorMessage, string? Detail)> SyncPhotosAsync(
-        ExternalPropertyKeyDto keys,
+    public async Task<(PropertyPhotoImportQueued? PhotoImport, string? ErrorMessage, string? Detail)> SyncExternalPhotosAsync(
+        ExternalPhotoKeys keys,
         Property property,
-        IReadOnlyList<ExternalPropertyPhotoUrlItemDto> desiredPhotos)
+        IReadOnlyList<ExternalPhoto> desiredPhotos)
     {
         try
         {
-            var listingScope = BuildListingPhotoScope(property.OfficeName, property.PropertyCode);
+            var listingScope = ListingPhotoScope.Build(property.OfficeName, property.PropertyCode);
             var desiredByUrl = desiredPhotos
                 .GroupBy(photo => NormalizePhotoUrl(photo.Url))
                 .ToDictionary(group => group.Key, group => group.Last());
@@ -96,7 +40,7 @@ public class ExternalPropertyPhotoSyncService
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
             // Photos that already failed every attempt are final: never queued again for this property.
             var finalFailedUrls = importItems
-                .Where(item => item.Status == PropertyPhotoImportItemStatus.Failed && item.AttemptCount >= ExternalPropertyPhotoImportProcessor.MaxPhotoImportAttempts)
+                .Where(item => item.Status == PropertyPhotoImportItemStatus.Failed && item.AttemptCount >= MaxPhotoImportAttempts)
                 .Select(item => NormalizePhotoUrl(item.Url))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -127,7 +71,7 @@ public class ExternalPropertyPhotoSyncService
             }
 
             var reorderedCount = 0;
-            var photosToQueue = new List<ExternalPropertyPhotoUrlItemDto>();
+            var photosToQueue = new List<ExternalPhoto>();
             foreach (var desiredPhoto in desiredPhotos)
             {
                 var normalizedUrl = NormalizePhotoUrl(desiredPhoto.Url);
@@ -149,7 +93,7 @@ public class ExternalPropertyPhotoSyncService
                 photosToQueue.Add(desiredPhoto);
             }
 
-            ExternalPropertyPhotoImportCreatedResponseDto? photoImport = null;
+            PropertyPhotoImportQueued? photoImport = null;
             if (photosToQueue.Count > 0)
             {
                 var (queuedImport, queueError) = await QueuePhotoImportInternalAsync(keys, property.PropertyId, photosToQueue);
@@ -176,10 +120,10 @@ public class ExternalPropertyPhotoSyncService
         }
     }
 
-    private async Task<(ExternalPropertyPhotoImportCreatedResponseDto? PhotoImport, string? ErrorMessage)> QueuePhotoImportInternalAsync(
-        ExternalPropertyKeyDto keys,
+    private async Task<(PropertyPhotoImportQueued? PhotoImport, string? ErrorMessage)> QueuePhotoImportInternalAsync(
+        ExternalPhotoKeys keys,
         Guid propertyId,
-        IReadOnlyList<ExternalPropertyPhotoUrlItemDto> photos)
+        IReadOnlyList<ExternalPhoto> photos)
     {
         try
         {
@@ -208,7 +152,7 @@ public class ExternalPropertyPhotoSyncService
 
             await _propertyRepository.CreatePropertyPhotoImportAsync(import, items);
 
-            await _uploadLogService.LogPhotoImportQueuedAsync(
+            await _propertyUploadLogManager.LogPhotoImportQueuedAsync(
                 keys.OrganizationId,
                 keys.OfficeId,
                 keys.VendorId,
@@ -217,7 +161,7 @@ public class ExternalPropertyPhotoSyncService
                 importId,
                 items.Count);
 
-            return (new ExternalPropertyPhotoImportCreatedResponseDto
+            return (new PropertyPhotoImportQueued
             {
                 ImportId = importId,
                 PropertyCode = keys.PropertyCode,
@@ -277,7 +221,7 @@ public class ExternalPropertyPhotoSyncService
         return urlToPhotoId;
     }
 
-    private static string BuildSyncDetail(int removedCount, int reorderedCount, ExternalPropertyPhotoImportCreatedResponseDto? photoImport)
+    private static string BuildSyncDetail(int removedCount, int reorderedCount, PropertyPhotoImportQueued? photoImport)
     {
         var parts = new List<string>();
         if (removedCount > 0)
@@ -294,43 +238,112 @@ public class ExternalPropertyPhotoSyncService
 
     private static string NormalizePhotoUrl(string url) => url.Trim();
 
-    private static string BuildListingPhotoScope(string? officeName, string? propertyCode)
+    public async Task<bool> ProcessNextPhotoImportAsync(CancellationToken cancellationToken)
     {
-        var normalizedOffice = string.IsNullOrWhiteSpace(officeName) ? "global" : officeName.Trim();
-        var normalizedCode = string.IsNullOrWhiteSpace(propertyCode) ? "unknown-property" : propertyCode.Trim();
-        return $"{normalizedOffice}/listings/{normalizedCode}";
-    }
-
-    private static bool TryGetProperty(JsonElement body, string name, out JsonElement value)
-    {
-        foreach (var property in body.EnumerateObject())
-        {
-            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
-            {
-                value = property.Value;
-                return true;
-            }
-        }
-
-        value = default;
-        return false;
-    }
-
-    private static string? TryGetTrimmedString(JsonElement body, string name)
-    {
-        if (!TryGetProperty(body, name, out var element) || element.ValueKind != JsonValueKind.String)
-            return null;
-
-        var value = element.GetString()?.Trim();
-        return string.IsNullOrWhiteSpace(value) ? null : value;
-    }
-
-    private static bool TryGetInt(JsonElement body, string name, out int value)
-    {
-        value = 0;
-        if (!TryGetProperty(body, name, out var element) || element.ValueKind != JsonValueKind.Number)
+        var claim = await _propertyRepository.ClaimNextPropertyPhotoImportItemAsync();
+        if (claim == null)
             return false;
 
-        return element.TryGetInt32(out value);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        try
+        {
+            var listingScope = ListingPhotoScope.Build(claim.OfficeName, claim.PropertyCode);
+            var (photoPath, downloadError) = await _fileUrlImporter.DownloadAndSavePhotoAsync(claim.OrganizationId, listingScope, claim.Item.Url);
+            if (string.IsNullOrWhiteSpace(photoPath))
+            {
+                await HandleFailedAttemptAsync(claim, downloadError ?? "Unable to save photo file");
+                return true;
+            }
+
+            var photo = new PropertyPhoto
+            {
+                PropertyId = claim.PropertyId,
+                Order = claim.Item.SortOrder,
+                PhotoPath = photoPath
+            };
+
+            var created = await _propertyRepository.CreatePropertyPhotoAsync(photo);
+            await _propertyRepository.CompletePropertyPhotoImportItemAsync(
+                claim.Item.ImportItemId,
+                PropertyPhotoImportItemStatus.Completed,
+                created.PhotoId,
+                null);
+            await _propertyUploadLogManager.LogPhotoUploadedAsync(
+                claim.OrganizationId,
+                claim.OfficeId,
+                claim.VendorId,
+                claim.PropertyId,
+                claim.PropertyCode,
+                claim.Item.ImportId,
+                created.PhotoId,
+                claim.Item.SortOrder,
+                claim.Item.Url);
+            await TryLogPhotoImportFinishedAsync(claim);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Error processing external property photo import item. OrganizationId={OrganizationId}, OfficeId={OfficeId}, ImportItemId={ImportItemId}, ImportId={ImportId}, Attempt={Attempt}, Url={PhotoUrl}",
+                claim.OrganizationId,
+                claim.OfficeId,
+                claim.Item.ImportItemId,
+                claim.Item.ImportId,
+                claim.Item.AttemptCount,
+                claim.Item.Url);
+
+            await HandleFailedAttemptAsync(claim, "Unable to add photo");
+        }
+
+        return true;
     }
+
+    /// <summary>
+    /// A failed download is tried again after RetryDelayMinutes, up to MaxPhotoImportAttempts in all. The last failure is
+    /// final: the item is marked Failed, logged once to Property Uploads, and never queued again for this property.
+    /// </summary>
+    private async Task HandleFailedAttemptAsync(PropertyPhotoImportClaim claim, string errorMessage)
+    {
+        if (claim.Item.AttemptCount < MaxPhotoImportAttempts)
+        {
+            await _propertyRepository.RetryPropertyPhotoImportItemAsync(claim.Item.ImportItemId, errorMessage, RetryDelayMinutes);
+            return;
+        }
+
+        var finalMessage = $"{errorMessage} (failed after {MaxPhotoImportAttempts} attempts)";
+        if (finalMessage.Length > 500)
+            finalMessage = finalMessage[..500];
+
+        await _propertyRepository.CompletePropertyPhotoImportItemAsync(claim.Item.ImportItemId, PropertyPhotoImportItemStatus.Failed, null, finalMessage);
+        await _propertyUploadLogManager.LogPhotoFailedAsync(claim.OrganizationId, claim.OfficeId, claim.VendorId, claim.PropertyId, claim.PropertyCode, claim.Item.ImportId, claim.Item.SortOrder, claim.Item.Url, finalMessage);
+        await TryLogPhotoImportFinishedAsync(claim);
+    }
+
+    private async Task TryLogPhotoImportFinishedAsync(PropertyPhotoImportClaim claim)
+    {
+        var items = (await _propertyRepository.GetPropertyPhotoImportItemsByImportIdAsync(claim.Item.ImportId)).ToList();
+        if (items.Any(x => x.Status is PropertyPhotoImportItemStatus.Pending or PropertyPhotoImportItemStatus.InProgress))
+            return;
+
+        var completedCount = items.Count(x => x.Status == PropertyPhotoImportItemStatus.Completed);
+        var failedCount = items.Count(x => x.Status == PropertyPhotoImportItemStatus.Failed);
+        var status = failedCount == 0
+            ? PropertyUploadLogStatuses.Success
+            : completedCount == 0
+                ? PropertyUploadLogStatuses.Failed
+                : PropertyUploadLogStatuses.Partial;
+
+        await _propertyUploadLogManager.LogPhotoImportFinishedAsync(
+            claim.OrganizationId,
+            claim.OfficeId,
+            claim.VendorId,
+            claim.PropertyId,
+            claim.PropertyCode,
+            claim.Item.ImportId,
+            status,
+            completedCount,
+            failedCount);
+    }
+    #endregion
 }

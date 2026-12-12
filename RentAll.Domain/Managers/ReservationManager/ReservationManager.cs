@@ -1,3 +1,4 @@
+using RentAll.Domain.Enums;
 using RentAll.Domain.Helpers;
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
@@ -8,12 +9,18 @@ namespace RentAll.Domain.Managers;
 public class ReservationManager : IReservationManager
 {
     private readonly IReservationRepository _reservationRepository;
+    private readonly IPropertyRepository _propertyRepository;
+    private readonly IOrganizationRepository _organizationRepository;
     private readonly IAccountingManager _accountingManager;
+    private readonly IOrganizationManager _organizationManager;
 
-    public ReservationManager(IReservationRepository reservationRepository, IAccountingManager accountingManager)
+    public ReservationManager(IReservationRepository reservationRepository, IPropertyRepository propertyRepository, IOrganizationRepository organizationRepository, IAccountingManager accountingManager, IOrganizationManager organizationManager)
     {
         _reservationRepository = reservationRepository;
+        _propertyRepository = propertyRepository;
+        _organizationRepository = organizationRepository;
         _accountingManager = accountingManager;
+        _organizationManager = organizationManager;
     }
 
     #region Update
@@ -142,6 +149,70 @@ public class ReservationManager : IReservationManager
         }
 
         return (true, null);
+    }
+    #endregion
+
+    #region External Reservations
+    /// <summary>
+    /// The property the partner named, the reservation it already sent with this externalRefNo (if any), and whether the stay fits:
+    /// inside the property's available dates and not overlapping another reservation. ErrorMessage is set when it can't go ahead.
+    /// </summary>
+    public async Task<(Property? Property, Reservation? Existing, string? ErrorMessage)> GetExternalReservationTargetAsync(Guid organizationId, string propertyCode, string externalRefNo, DateOnly arrival, DateOnly departure)
+    {
+        var property = await _propertyRepository.GetPropertyByCodeAsync(propertyCode.Trim(), organizationId);
+        if (property == null)
+            return (null, null, $"Property '{propertyCode.Trim()}' was not found.");
+
+        var existing = await _reservationRepository.GetReservationByPropertyCodeAndExternalRefNoAsync(organizationId, property.PropertyCode, externalRefNo.Trim());
+
+        var stayError = await ValidateExternalReservationStayAsync(property, arrival, departure, existing?.ReservationId);
+        if (stayError != null)
+            return (null, null, stayError);
+
+        return (property, existing, null);
+    }
+
+    /// <summary>
+    /// Owner reservations have no agent. Every other reservation needs an agentCode that belongs to the organization.
+    /// </summary>
+    public async Task<(bool Success, Guid? AgentId, string? ErrorMessage)> ResolveExternalAgentAsync(Guid organizationId, int? reservationTypeId, string? agentCode)
+    {
+        if (reservationTypeId == (int)ReservationType.Owner)
+            return (true, null, null);
+
+        if (!string.IsNullOrWhiteSpace(agentCode))
+        {
+            var agent = await _organizationRepository.GetAgentByCodeAsync(agentCode.Trim(), organizationId);
+            return agent == null ? (false, null, $"agentCode '{agentCode.Trim()}' was not found.") : (true, agent.AgentId, null);
+        }
+
+        return (false, null, "agentCode is required.");
+    }
+
+    /// <summary>
+    /// Gives the new reservation its reservation code, then saves it.
+    /// </summary>
+    public async Task<Reservation> CreateExternalReservationAsync(Reservation reservation)
+    {
+        reservation.ReservationCode = await _organizationManager.GenerateEntityCodeAsync(reservation.OrganizationId, EntityType.Reservation);
+        return await _reservationRepository.CreateAsync(reservation);
+    }
+
+    private async Task<string?> ValidateExternalReservationStayAsync(Property property, DateOnly arrival, DateOnly departure, Guid? excludeReservationId)
+    {
+        if (property.AvailableFrom.HasValue && arrival < property.AvailableFrom.Value)
+            return $"This property is not available until {property.AvailableFrom.Value:M'/'d'/'yyyy}.";
+
+        if (property.AvailableUntil.HasValue && departure > property.AvailableUntil.Value)
+            return $"This property is not available after {property.AvailableUntil.Value:M'/'d'/'yyyy}.";
+
+        var reservations = await _reservationRepository.GetReservationListByPropertyIdAsync(property.PropertyId, property.OrganizationId);
+        var conflict = reservations.FirstOrDefault(reservation => reservation.ReservationId != excludeReservationId && arrival < reservation.DepartureDate && departure > reservation.ArrivalDate);
+        if (conflict == null)
+            return null;
+
+        var reservationCode = string.IsNullOrWhiteSpace(conflict.ReservationCode) ? conflict.ReservationId.ToString() : conflict.ReservationCode;
+        return $"The selected dates overlap with an existing reservation {reservationCode}.";
     }
     #endregion
 }

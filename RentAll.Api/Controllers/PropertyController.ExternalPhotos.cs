@@ -45,7 +45,7 @@ public partial class PropertyController
         if (routeError != null)
             return await CompleteExternalPropertyAttemptAsync(BadRequest(routeError), attempt, routeError);
 
-        var accessError = await ValidateExternalPropertyAccessAsync(keys.OrganizationId, keys.OfficeId);
+        var accessError = await CheckExternalPropertyAccessAsync(keys.OrganizationId, keys.OfficeId);
         if (accessError != null)
             return await CompleteExternalPropertyAttemptAsync(accessError, attempt);
 

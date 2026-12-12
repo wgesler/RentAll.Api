@@ -18,17 +18,9 @@ public partial class ContactController
         if (!parsed || context == null || contacts == null)
             return BadRequest(parseError ?? "Invalid request data");
 
-        var organizationAccessError = await ValidateExternalContactOrganizationAccessAsync(context.OrganizationId);
-        if (organizationAccessError != null)
-            return organizationAccessError;
-
-        var accessError = await ValidateExternalContactAccessAsync(context.OrganizationId, context.OfficeId);
+        var accessError = await CheckExternalContactAccessAsync(context.OrganizationId, context.OfficeId, context.PartnerVendorId);
         if (accessError != null)
             return accessError;
-
-        var partnerError = await ValidateExternalContactPartnerAsync(context.OrganizationId, context.PartnerVendorId);
-        if (partnerError != null)
-            return partnerError;
 
         var response = new ExternalContactBatchResponseDto();
         foreach (var intakeItem in contacts)
@@ -52,7 +44,7 @@ public partial class ContactController
             {
                 try
                 {
-                    var result = await _externalPropertyOwnerContactResolver.UpsertContactAsync(contact, context.OrganizationId, context.OfficeId, SystemUserId, $"Contacts[{intakeItem.Index}]");
+                    var result = await UpsertExternalContactAsync(contact, context.OrganizationId, context.OfficeId, SystemUserId, $"Contacts[{intakeItem.Index}]");
                     item.Success = result.Success;
                     item.Updated = result.Updated;
                     item.ErrorMessage = result.ErrorMessage;
@@ -102,7 +94,7 @@ public partial class ContactController
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
 
-        var accessError = await ValidateExternalContactAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalContactAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -133,7 +125,7 @@ public partial class ContactController
         if (string.IsNullOrWhiteSpace(externalRefNo))
             return BadRequest("ExternalRefNo is required");
 
-        var accessError = await ValidateExternalContactAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalContactAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -170,7 +162,7 @@ public partial class ContactController
         if (string.IsNullOrWhiteSpace(contactCode))
             return BadRequest("ContactCode is required");
 
-        var accessError = await ValidateExternalContactAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalContactAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -189,6 +181,16 @@ public partial class ContactController
             _logger.LogError(ex, "Error getting external contact by code. OrganizationId={OrganizationId}, OfficeId={OfficeId}, ContactCode={ContactCode}", query.OrganizationId, query.OfficeId, contactCode);
             return ServerError("An error occurred while retrieving the contact");
         }
+    }
+
+    // Any contact type (Company, Owner, Tenant, Vendor): required fields follow the type. Validated here, saved by ContactManager.
+    private async Task<(bool Success, bool Updated, Contact? Contact, string? ErrorMessage)> UpsertExternalContactAsync(ExternalPropertyContactDto contact, Guid organizationId, int officeId, Guid currentUser, string fieldLabel)
+    {
+        var (isValid, validationError) = contact.IsValid(fieldLabel, byEntityType: true);
+        if (!isValid)
+            return (false, false, null, validationError);
+
+        return await _contactManager.UpsertExternalContactAsync(contact.ToModel(), organizationId, officeId, currentUser, fieldLabel);
     }
 
     private async Task<List<Contact>> LoadExternalContactsAsync(Guid organizationId, int officeId)
@@ -276,42 +278,15 @@ public partial class ContactController
         return string.IsNullOrWhiteSpace(text) ? null : text;
     }
 
-    private async Task<IActionResult?> ValidateExternalContactOrganizationAccessAsync(Guid organizationId)
+    private async Task<IActionResult?> CheckExternalContactAccessAsync(Guid organizationId, int officeId, Guid? partnerVendorId = null)
     {
-        var organization = await _organizationRepository.GetOrganizationByIdAsync(organizationId);
-        if (organization == null)
-            return BadRequest("Invalid OrganizationId");
-
-        if (!await _externalApiKeyService.IsApiKeyValidAsync(Request.Headers["X-Api-Key"].FirstOrDefault(), organization.GetExternalPropertyKeyVaultSecretName()))
-            return Unauthorized("Invalid API key");
-
-        SetApplicationLogContext(organizationId, null);
-        return null;
-    }
-
-    private async Task<IActionResult?> ValidateExternalContactAccessAsync(Guid organizationId, int officeId)
-    {
-        var organizationError = await ValidateExternalContactOrganizationAccessAsync(organizationId);
-        if (organizationError != null)
-            return organizationError;
-
-        var office = await _organizationRepository.GetOfficeByIdAsync(officeId, organizationId);
-        if (office == null)
-            return BadRequest("Invalid OfficeId for OrganizationId");
+        var status = await _externalAccessManager.CheckPropertyApiAccessAsync(organizationId, Request.Headers["X-Api-Key"].FirstOrDefault(), officeId, partnerVendorId);
+        var accessError = ToExternalAccessError(status);
+        if (accessError != null)
+            return accessError;
 
         SetApplicationLogContext(organizationId, officeId);
         return null;
     }
 
-    private async Task<IActionResult?> ValidateExternalContactPartnerAsync(Guid organizationId, Guid partnerVendorId)
-    {
-        if (partnerVendorId == Guid.Empty)
-            return BadRequest("VendorId is required");
-
-        var partner = await _contactRepository.GetContactByIdsAsync(partnerVendorId, organizationId);
-        if (partner == null || partner.EntityType != EntityType.Vendor)
-            return BadRequest("Invalid VendorId");
-
-        return null;
-    }
 }

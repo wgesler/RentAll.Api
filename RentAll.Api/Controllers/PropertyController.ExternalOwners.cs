@@ -18,17 +18,9 @@ public partial class PropertyController
         if (!ownersParsed || context == null || owners == null)
             return await RejectExternalPropertyRequestAsync(body, PropertyUploadLogOperations.UpsertOwner, PropertyUploadLogEvents.OwnerUpsert, ownersError ?? "Invalid request data", context);
 
-        var organizationAccessError = await ValidateExternalPropertyOrganizationAccessAsync(context.OrganizationId);
-        if (organizationAccessError != null)
-            return organizationAccessError;
-
-        var accessError = await ValidateExternalPropertyAccessAsync(context.OrganizationId, context.OfficeId);
+        var accessError = await CheckExternalPropertyAccessAsync(context.OrganizationId, context.OfficeId, context.PartnerVendorId);
         if (accessError != null)
             return accessError;
-
-        var partnerError = await ValidateExternalPropertyPartnerAsync(context.OrganizationId, context.PartnerVendorId);
-        if (partnerError != null)
-            return partnerError;
 
         var response = new ExternalOwnerBatchResponseDto();
         foreach (var intakeItem in owners)
@@ -53,7 +45,7 @@ public partial class PropertyController
             {
                 try
                 {
-                    var result = await _externalPropertyOwnerContactResolver.UpsertOwnerAsync(
+                    var result = await UpsertExternalOwnerAsync(
                         owner,
                         context.OrganizationId,
                         context.OfficeId,
@@ -110,7 +102,7 @@ public partial class PropertyController
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
 
-        var accessError = await ValidateExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -141,7 +133,7 @@ public partial class PropertyController
         if (string.IsNullOrWhiteSpace(externalRefNo))
             return BadRequest("ExternalRefNo is required");
 
-        var accessError = await ValidateExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -178,7 +170,7 @@ public partial class PropertyController
         if (string.IsNullOrWhiteSpace(contactCode))
             return BadRequest("ContactCode is required");
 
-        var accessError = await ValidateExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 

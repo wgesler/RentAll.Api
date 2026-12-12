@@ -231,7 +231,7 @@ public static class ExternalPropertyIntakeErrors
         }
 
         var raw = element.GetString()?.Trim() ?? string.Empty;
-        var normalized = ExternalPropertyContactDto.NormalizeIdentificationNumber(raw);
+        var normalized = ContactIdentification.NormalizeIdentificationNumber(raw);
         if (normalized != null && normalized.Length > 9)
             errors.Add($"{prefix}.identificationNumber is {normalized.Length} characters after removing hyphens; max is 9. Received \"{raw}\".");
     }

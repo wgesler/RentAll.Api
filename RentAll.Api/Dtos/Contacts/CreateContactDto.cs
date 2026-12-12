@@ -1,5 +1,6 @@
 using RentAll.Api.Dtos.Contacts.ContactBanks;
 using RentAll.Api.Dtos.Contacts.ContactCards;
+using RentAll.Domain.Helpers;
 using RentAll.Domain.Models.Common;
 
 namespace RentAll.Api.Dtos.Contacts;
@@ -108,7 +109,7 @@ public class CreateContactDto
         if (PropertyManagedBy.HasValue && !Enum.IsDefined(typeof(PropertyManagerType), PropertyManagedBy.Value))
             return (false, $"Invalid PropertyManagedBy value: {PropertyManagedBy}");
 
-        var identificationNumber = ExternalPropertyContactDto.NormalizeIdentificationNumber(IdentificationNumber);
+        var identificationNumber = ContactIdentification.NormalizeIdentificationNumber(IdentificationNumber);
         if (identificationNumber != null && identificationNumber.Length > 9)
             return (false, "IdentificationNumber must be 9 characters or fewer after removing hyphens");
 
@@ -173,7 +174,7 @@ public class CreateContactDto
             DateOfBirth = DateOfBirth,
             FederalTaxClassification = FederalTaxClassificationId.HasValue ? (FederalTaxType)FederalTaxClassificationId.Value : null,
             OwnerIdType = OwnerIdTypeId.HasValue ? (OwnerIdType)OwnerIdTypeId.Value : null,
-            IdentificationNumber = ExternalPropertyContactDto.NormalizeIdentificationNumber(IdentificationNumber),
+            IdentificationNumber = ContactIdentification.NormalizeIdentificationNumber(IdentificationNumber),
             OwnerDocument = OwnerDocumentId.HasValue ? (OwnerDocumentType)OwnerDocumentId.Value : null,
             DocumentFront = null,
             DocumentBack = null,

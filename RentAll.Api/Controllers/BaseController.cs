@@ -83,6 +83,17 @@ namespace RentAll.Api.Controllers
             return base.Conflict(ErrorResponse(message));
         }
 
+        /// <summary>The response for a failed external API access check (organization, API key, office, partner vendor); null when allowed.</summary>
+        protected IActionResult? ToExternalAccessError(ExternalAccessStatus status) => status switch
+        {
+            ExternalAccessStatus.InvalidOrganization => BadRequest("Invalid OrganizationId"),
+            ExternalAccessStatus.InvalidApiKey => Unauthorized("Invalid API key"),
+            ExternalAccessStatus.InvalidOffice => BadRequest("Invalid OfficeId for OrganizationId"),
+            ExternalAccessStatus.VendorRequired => BadRequest("VendorId is required"),
+            ExternalAccessStatus.InvalidVendor => BadRequest("Invalid VendorId"),
+            _ => null
+        };
+
         protected IActionResult ServerError(string message)
         {
             return StatusCode(500, ErrorResponse(message));

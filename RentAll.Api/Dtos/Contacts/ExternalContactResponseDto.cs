@@ -68,5 +68,5 @@ public class ExternalContactResponseDto
     }
 
     public static bool IsExportable(Contact contact) =>
-        contact.IsActive && ExternalPropertyContactDto.IsAllowedContactEntityType((int)contact.EntityType);
+        contact.IsActive && ExternalContact.IsAllowedContactEntityType((int)contact.EntityType);
 }

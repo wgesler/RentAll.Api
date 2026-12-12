@@ -1,4 +1,4 @@
-using RentAll.Api.Services;
+using RentAll.Domain.Interfaces.Managers;
 
 namespace RentAll.Api.HostedServices;
 
@@ -22,8 +22,8 @@ public class ExternalPropertyPhotoImportHostedService : BackgroundService
             try
             {
                 using var scope = _scopeFactory.CreateScope();
-                var processor = scope.ServiceProvider.GetRequiredService<ExternalPropertyPhotoImportProcessor>();
-                var processed = await processor.ProcessNextItemAsync(stoppingToken);
+                var propertyManager = scope.ServiceProvider.GetRequiredService<IPropertyManager>();
+                var processed = await propertyManager.ProcessNextPhotoImportAsync(stoppingToken);
 
                 if (!processed)
                     await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);

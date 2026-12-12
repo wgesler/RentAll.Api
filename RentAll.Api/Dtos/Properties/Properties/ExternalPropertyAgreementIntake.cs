@@ -4,11 +4,6 @@ using System.Text.Json.Serialization;
 
 namespace RentAll.Api.Dtos.Properties.Properties;
 
-public sealed record ExternalPropertyAgreementValues(int? AgreementType, decimal? AgreementOwnerFlatRate, string? OwnerAgreementUrl, decimal? AgreementOwnerSplit, decimal? AgreementOfficeSplit)
-{
-    public bool HasAny => AgreementType.HasValue || AgreementOwnerFlatRate.HasValue || AgreementOwnerSplit.HasValue || AgreementOfficeSplit.HasValue || !string.IsNullOrWhiteSpace(OwnerAgreementUrl);
-}
-
 public static class ExternalPropertyAgreementIntake
 {
     public const string AgreementTypeAllowed = "0=FlatRate, 1=Percentage, or 2=Minimum";

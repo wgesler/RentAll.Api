@@ -24,11 +24,9 @@ namespace RentAll.Api.Controllers
         private readonly ICalendarManager _calendarManager;
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
         private readonly IFileService _fileService;
-        private readonly IExternalApiKeyService _externalApiKeyService;
+        private readonly IExternalAccessManager _externalAccessManager;
         private readonly IPropertyUploadLogManager _propertyUploadLogManager;
-        private readonly ExternalPropertyOwnerContactResolver _externalPropertyOwnerContactResolver;
-        private readonly ExternalPropertyPhotoSyncService _externalPropertyPhotoSyncService;
-        private readonly IFileUrlImporter _fileUrlImporter;
+        private readonly IContactManager _contactManager;
         private readonly IEncryptionService _encryptionService;
         private readonly ILogger<PropertyController> _logger;
 
@@ -44,11 +42,9 @@ namespace RentAll.Api.Controllers
             ICalendarManager calendarManager,
             IFileAttachmentHelper fileAttachmentHelper,
             IFileService fileService,
-            IExternalApiKeyService externalApiKeyService,
+            IExternalAccessManager externalAccessManager,
             IPropertyUploadLogManager propertyUploadLogManager,
-            ExternalPropertyOwnerContactResolver externalPropertyOwnerContactResolver,
-            ExternalPropertyPhotoSyncService externalPropertyPhotoSyncService,
-            IFileUrlImporter fileUrlImporter,
+            IContactManager contactManager,
             IEncryptionService encryptionService,
             ILogger<PropertyController> logger)
         {
@@ -63,11 +59,9 @@ namespace RentAll.Api.Controllers
             _calendarManager = calendarManager;
             _fileAttachmentHelper = fileAttachmentHelper;
             _fileService = fileService;
-            _externalApiKeyService = externalApiKeyService;
+            _externalAccessManager = externalAccessManager;
             _propertyUploadLogManager = propertyUploadLogManager;
-            _externalPropertyOwnerContactResolver = externalPropertyOwnerContactResolver;
-            _externalPropertyPhotoSyncService = externalPropertyPhotoSyncService;
-            _fileUrlImporter = fileUrlImporter;
+            _contactManager = contactManager;
             _encryptionService = encryptionService;
             _logger = logger;
         }

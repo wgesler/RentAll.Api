@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Dtos.Properties.PropertyPhotos;
+using RentAll.Domain.Helpers;
 using RentAll.Domain.Models.Properties;
 
 namespace RentAll.Api.Controllers;
@@ -17,7 +18,7 @@ public partial class PropertyController
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
 
-        var accessError = await ValidateExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -83,7 +84,7 @@ public partial class PropertyController
         if (string.IsNullOrWhiteSpace(propertyCode))
             return BadRequest("PropertyCode is required");
 
-        var accessError = await ValidateExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -124,7 +125,7 @@ public partial class PropertyController
         if (string.IsNullOrWhiteSpace(propertyCode))
             return BadRequest("PropertyCode is required");
 
-        var accessError = await ValidateExternalPropertyOrganizationAccessAsync(query.OrganizationId);
+        var accessError = await CheckExternalPropertyAccessAsync(query.OrganizationId);
         if (accessError != null)
             return accessError;
 
@@ -169,7 +170,7 @@ public partial class PropertyController
         if (string.IsNullOrWhiteSpace(externalRefNo))
             return BadRequest("ExternalRefNo is required");
 
-        var accessError = await ValidateExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
+        var accessError = await CheckExternalPropertyAccessAsync(query.OrganizationId, query.OfficeId);
         if (accessError != null)
             return accessError;
 
@@ -204,7 +205,7 @@ public partial class PropertyController
         if (string.IsNullOrWhiteSpace(externalRefNo))
             return BadRequest("ExternalRefNo is required");
 
-        var accessError = await ValidateExternalPropertyOrganizationAccessAsync(query.OrganizationId);
+        var accessError = await CheckExternalPropertyAccessAsync(query.OrganizationId);
         if (accessError != null)
             return accessError;
 
@@ -309,7 +310,7 @@ public partial class PropertyController
         string propertyCode,
         PropertyPhoto primaryPhoto)
     {
-        var listingScope = BuildListingPhotoScope(officeName, propertyCode);
+        var listingScope = ListingPhotoScope.Build(officeName, propertyCode);
         var fileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(
             organizationId,
             listingScope,

@@ -3,6 +3,7 @@ using RentAll.Api.Dtos.Properties.PropertyPhotos;
 using RentAll.Api.Services;
 using RentAll.Domain.Constants;
 using RentAll.Domain.Helpers;
+using RentAll.Domain.Models.Properties;
 using System.Text.Json;
 
 namespace RentAll.Api.Controllers;
@@ -17,17 +18,9 @@ public partial class PropertyController
         if (!parsed || context == null || properties == null)
             return await RejectExternalPropertyRequestAsync(body, PropertyUploadLogOperations.CreateProperty, PropertyUploadLogEvents.PropertyCreate, parseError ?? "Invalid request data");
 
-        var organizationAccessError = await ValidateExternalPropertyOrganizationAccessAsync(context.OrganizationId);
-        if (organizationAccessError != null)
-            return organizationAccessError;
-
-        var accessError = await ValidateExternalPropertyAccessAsync(context.OrganizationId, context.OfficeId);
+        var accessError = await CheckExternalPropertyAccessAsync(context.OrganizationId, context.OfficeId, context.PartnerVendorId);
         if (accessError != null)
             return accessError;
-
-        var partnerError = await ValidateExternalPropertyPartnerAsync(context.OrganizationId, context.PartnerVendorId);
-        if (partnerError != null)
-            return partnerError;
 
         return Ok(await ProcessExternalPropertyUpsertsAsync(context, properties, PropertyUploadLogOperations.CreateProperty));
     }
@@ -40,17 +33,9 @@ public partial class PropertyController
         if (!contextParsed || context == null || properties == null)
             return await RejectExternalPropertyRequestAsync(body, PropertyUploadLogOperations.UpdateProperty, PropertyUploadLogEvents.PropertyUpdate, parseError ?? "Invalid request data", context);
 
-        var organizationAccessError = await ValidateExternalPropertyOrganizationAccessAsync(context.OrganizationId);
-        if (organizationAccessError != null)
-            return organizationAccessError;
-
-        var accessError = await ValidateExternalPropertyAccessAsync(context.OrganizationId, context.OfficeId);
+        var accessError = await CheckExternalPropertyAccessAsync(context.OrganizationId, context.OfficeId, context.PartnerVendorId);
         if (accessError != null)
             return accessError;
-
-        var partnerError = await ValidateExternalPropertyPartnerAsync(context.OrganizationId, context.PartnerVendorId);
-        if (partnerError != null)
-            return partnerError;
 
         var response = new ExternalPropertyBatchResponseDto();
         for (var index = 0; index < properties.Count; index++)
@@ -207,7 +192,7 @@ public partial class PropertyController
             }
 
             if (!itemErrors.Any(error => error.Contains(".photos", StringComparison.OrdinalIgnoreCase))
-                && ExternalPropertyPhotoSyncService.TryParsePhotosField(propertyBody, out _, out var photosParseError)
+                && ExternalPropertyIntakeJson.TryParsePhotosField(propertyBody, out _, out var photosParseError)
                 && !string.IsNullOrWhiteSpace(photosParseError))
                 itemErrors.Add(ExternalPropertyIntakeErrors.Prefix(prefix, photosParseError));
 
@@ -263,7 +248,7 @@ public partial class PropertyController
             ? ExternalPropertyIntakeJson.StripRequestHeaderFields(body)
             : body;
         var jsonErrors = ExternalPropertyIntakeErrors.CollectFromJson(propertyBody, prefix, requireCreateFields: false);
-        var (keysParsed, keys, keysError) = ExternalPropertyOwnerContactResolver.TryParsePropertyKeys(propertyBody, context);
+        var (keysParsed, keys, keysError) = ExternalPropertyIntakeJson.TryParsePropertyKeys(propertyBody, context);
         ExternalPropertyApiAttemptLog attempt = new ExternalPropertyApiAttemptLog
         {
             OrganizationId = context.OrganizationId,
@@ -288,7 +273,7 @@ public partial class PropertyController
             return new ExternalPropertyPatchResult(false, keys.PropertyCode, null, jsonError, jsonError, attempt);
         }
 
-        var photosFieldPresent = ExternalPropertyPhotoSyncService.TryParsePhotosField(propertyBody, out var patchPhotos, out var photosParseError);
+        var photosFieldPresent = ExternalPropertyIntakeJson.TryParsePhotosField(propertyBody, out var patchPhotos, out var photosParseError);
         if (photosParseError != null)
         {
             return new ExternalPropertyPatchResult(
@@ -339,14 +324,14 @@ public partial class PropertyController
                 return new ExternalPropertyPatchResult(false, keys.PropertyCode, null, prefixedMerge, prefixedMerge, attempt);
             }
 
-            var (contactsApplied, contactPatchError) = await _externalPropertyOwnerContactResolver.TryApplyContactPatchesAsync(propertyBody, context, updateDto, SystemUserId);
+            var (contactsApplied, contactPatchError) = await TryApplyExternalContactPatchesAsync(propertyBody, context, updateDto, SystemUserId);
             if (!contactsApplied)
             {
                 var prefixedContact = ExternalPropertyIntakeErrors.Prefix(prefix, contactPatchError);
                 return new ExternalPropertyPatchResult(false, keys.PropertyCode, null, prefixedContact, prefixedContact, attempt);
             }
 
-            var vendorContactInRequest = ExternalPropertyOwnerContactResolver.TryGetContact(propertyBody, "vendor", out _);
+            var vendorContactInRequest = ExternalPropertyIntakeJson.TryGetContact(propertyBody, "vendor", out _);
             var (leaseContactsValid, leaseContactsError) = CreateExternalPropertyDto.ValidateLeaseTypeContacts(
                 updateDto.PropertyLeaseTypeId,
                 updateDto.Owner1Id,
@@ -376,13 +361,13 @@ public partial class PropertyController
             }
 
             var patchedOwnerIds = new List<Guid?>();
-            if (ExternalPropertyOwnerContactResolver.TryGetContact(propertyBody, "owner1", out _))
+            if (ExternalPropertyIntakeJson.TryGetContact(propertyBody, "owner1", out _))
                 patchedOwnerIds.Add(updateDto.Owner1Id);
-            if (ExternalPropertyOwnerContactResolver.TryGetContact(propertyBody, "owner2", out _))
+            if (ExternalPropertyIntakeJson.TryGetContact(propertyBody, "owner2", out _))
                 patchedOwnerIds.Add(updateDto.Owner2Id);
-            if (ExternalPropertyOwnerContactResolver.TryGetContact(propertyBody, "owner3", out _))
+            if (ExternalPropertyIntakeJson.TryGetContact(propertyBody, "owner3", out _))
                 patchedOwnerIds.Add(updateDto.Owner3Id);
-            await _externalPropertyOwnerContactResolver.LinkPropertyToOwnersAsync(updateResult.PropertyCode, context.OrganizationId, SystemUserId, patchedOwnerIds);
+            await _contactManager.LinkPropertyToOwnersAsync(updateResult.PropertyCode, context.OrganizationId, SystemUserId, patchedOwnerIds);
 
             var updatedProperty = new PropertyResponseDto(updateResult);
             var detail = $"Property {updatedProperty.PropertyCode} updated.";
@@ -393,7 +378,7 @@ public partial class PropertyController
 
             if (photosFieldPresent && patchPhotos != null)
             {
-                var (syncImport, syncError, syncDetail) = await _externalPropertyPhotoSyncService.SyncPhotosAsync(keys, updateResult, patchPhotos);
+                var (syncImport, syncError, syncDetail) = await SyncExternalPhotosAsync(keys, updateResult, patchPhotos);
                 photoImport = syncImport;
                 photoImportError = syncError;
                 if (!string.IsNullOrWhiteSpace(syncDetail))
@@ -454,42 +439,15 @@ public partial class PropertyController
         return (property, true, null);
     }
 
-    private async Task<IActionResult?> ValidateExternalPropertyOrganizationAccessAsync(Guid organizationId)
+    // The shared external API access check (organization, API key, and office / partner vendor when given).
+    private async Task<IActionResult?> CheckExternalPropertyAccessAsync(Guid organizationId, int? officeId = null, Guid? partnerVendorId = null)
     {
-        var organization = await _organizationRepository.GetOrganizationByIdAsync(organizationId);
-        if (organization == null)
-            return BadRequest("Invalid OrganizationId");
-
-        if (!await _externalApiKeyService.IsApiKeyValidAsync(Request.Headers["X-Api-Key"].FirstOrDefault(), organization.GetExternalPropertyKeyVaultSecretName()))
-            return Unauthorized("Invalid API key");
-
-        SetApplicationLogContext(organizationId, null);
-        return null;
-    }
-
-    private async Task<IActionResult?> ValidateExternalPropertyAccessAsync(Guid organizationId, int officeId)
-    {
-        var organizationError = await ValidateExternalPropertyOrganizationAccessAsync(organizationId);
-        if (organizationError != null)
-            return organizationError;
-
-        var office = await _organizationRepository.GetOfficeByIdAsync(officeId, organizationId);
-        if (office == null)
-            return BadRequest("Invalid OfficeId for OrganizationId");
+        var status = await _externalAccessManager.CheckPropertyApiAccessAsync(organizationId, Request.Headers["X-Api-Key"].FirstOrDefault(), officeId, partnerVendorId);
+        var accessError = ToExternalAccessError(status);
+        if (accessError != null)
+            return accessError;
 
         SetApplicationLogContext(organizationId, officeId);
-        return null;
-    }
-
-    private async Task<IActionResult?> ValidateExternalPropertyPartnerAsync(Guid organizationId, Guid partnerVendorId)
-    {
-        if (partnerVendorId == Guid.Empty)
-            return BadRequest("VendorId is required");
-
-        var partner = await _contactRepository.GetContactByIdsAsync(partnerVendorId, organizationId);
-        if (partner == null || partner.EntityType != EntityType.Vendor)
-            return BadRequest("Invalid VendorId");
-
         return null;
     }
 
@@ -538,7 +496,7 @@ public partial class PropertyController
 
         try
         {
-            var (contactsResolved, owner1Id, owner2Id, owner3Id, propertyVendorContactId, contactError) = await _externalPropertyOwnerContactResolver.ResolveContactsAsync(dto, context, SystemUserId);
+            var (contactsResolved, owner1Id, owner2Id, owner3Id, propertyVendorContactId, contactError) = await ResolveExternalPropertyContactsAsync(dto, context, SystemUserId);
             if (!contactsResolved)
             {
                 return new ExternalPropertyUpsertResult(
@@ -595,7 +553,7 @@ public partial class PropertyController
                 }
 
                 var updatedProperty = new PropertyResponseDto(updateResult);
-                await _externalPropertyOwnerContactResolver.LinkPropertyToOwnersAsync(updatedProperty.PropertyCode, context.OrganizationId, SystemUserId, [owner1Id, owner2Id, owner3Id]);
+                await _contactManager.LinkPropertyToOwnersAsync(updatedProperty.PropertyCode, context.OrganizationId, SystemUserId, [owner1Id, owner2Id, owner3Id]);
                 var (updatedPhotoImport, updatedPhotoImportError, updatedPhotoSyncDetail) = await SyncPropertyPhotosIfProvidedAsync(dto, keys, updateResult);
                 var updatedDetail = BuildUpsertDetail(updatedProperty.PropertyCode, true, updatedPhotoSyncDetail, updatedPhotoImportError, dto.ToAgreementValues().HasAny);
                 return new ExternalPropertyUpsertResult(
@@ -613,9 +571,9 @@ public partial class PropertyController
             var createDto = dto.ToCreatePropertyDto(propertyCode, context, owner1Id, owner2Id, owner3Id, propertyVendorContactId);
             if (dto.MonthlyUtilityAllowance == null)
             {
-                var propertyOffice = await _organizationRepository.GetOfficeByIdAsync(createDto.OfficeId, createDto.OrganizationId);
-                if (propertyOffice != null)
-                    createDto.MonthlyUtilityAllowance = UtilityAllowanceDefault.ForProperty(propertyOffice, (PropertyType)createDto.PropertyTypeId, createDto.Bedrooms);
+                var defaultUtilityAllowance = await _propertyManager.GetDefaultMonthlyUtilityAllowanceAsync(createDto.OrganizationId, createDto.OfficeId, (PropertyType)createDto.PropertyTypeId, createDto.Bedrooms);
+                if (defaultUtilityAllowance.HasValue)
+                    createDto.MonthlyUtilityAllowance = defaultUtilityAllowance.Value;
             }
             var (createIsValid, createErrorMessage) = createDto.IsValid();
             if (!createIsValid)
@@ -645,7 +603,7 @@ public partial class PropertyController
             }
 
             var createdResponse = new PropertyResponseDto(createdProperty);
-            await _externalPropertyOwnerContactResolver.LinkPropertyToOwnersAsync(createdResponse.PropertyCode, context.OrganizationId, SystemUserId, [owner1Id, owner2Id, owner3Id]);
+            await _contactManager.LinkPropertyToOwnersAsync(createdResponse.PropertyCode, context.OrganizationId, SystemUserId, [owner1Id, owner2Id, owner3Id]);
             var (createdPhotoImport, createdPhotoImportError, createdPhotoSyncDetail) = await SyncPropertyPhotosIfProvidedAsync(dto, keys, createdProperty);
             var createdDetail = BuildUpsertDetail(createdResponse.PropertyCode, false, createdPhotoSyncDetail, createdPhotoImportError, dto.ToAgreementValues().HasAny);
             return new ExternalPropertyUpsertResult(
@@ -702,7 +660,7 @@ public partial class PropertyController
         if (dto.Photos == null)
             return (null, null, null);
 
-        var (photoImport, syncError, syncDetail) = await _externalPropertyPhotoSyncService.SyncPhotosAsync(keys, property, dto.Photos);
+        var (photoImport, syncError, syncDetail) = await SyncExternalPhotosAsync(keys, property, dto.Photos);
         return (photoImport, syncError, syncDetail);
     }
 
@@ -737,73 +695,30 @@ public partial class PropertyController
 
         updateDto.IsDeleted = false;
 
-        var property = updateDto.ToModel(SystemUserId);
-        if (existingProperty.OfficeId != updateDto.OfficeId)
-            await _propertyManager.UpdatePropertyOfficeAsync(property, SystemUserId);
-
-        var updatedProperty = await _propertyRepository.UpdateByIdAsync(property);
+        var updatedProperty = await _propertyManager.UpdatePropertyAsync(updateDto.ToModel(SystemUserId), existingProperty, SystemUserId);
         return (updatedProperty, null);
     }
 
     private async Task<string?> SaveExternalPropertyAgreementAsync(Property property, ExternalPropertyAgreementValues values)
     {
-        if (!values.HasAny)
-            return null;
-
         try
         {
-            string? agreementPath = null;
-            if (!string.IsNullOrWhiteSpace(values.OwnerAgreementUrl))
-            {
-                var office = await _organizationRepository.GetOfficeByIdAsync(property.OfficeId, property.OrganizationId);
-                var (storedPath, downloadError) = await _fileUrlImporter.DownloadAndSavePropertyAgreementAsync(property.OrganizationId, office?.Name, values.OwnerAgreementUrl);
-                if (downloadError != null || string.IsNullOrWhiteSpace(storedPath))
-                    return downloadError ?? "ownerAgreement Unable to download file";
-                agreementPath = storedPath;
-            }
-
-            var existing = await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(property.PropertyId);
-            if (existing == null)
-            {
-                await _propertyRepository.CreatePropertyAgreementAsync(new PropertyAgreement
-                {
-                    PropertyId = property.PropertyId,
-                    OrganizationId = property.OrganizationId,
-                    OfficeId = property.OfficeId,
-                    AgreementPath = agreementPath,
-                    ManagementFeeType = values.AgreementType.HasValue ? (ManagementFeeType)values.AgreementType.Value : ManagementFeeType.FlatRate,
-                    FlatRateAmount = values.AgreementOwnerFlatRate ?? 0m,
-                    Markup = 25,
-                    RevenueSplitOwner = values.AgreementOwnerSplit ?? 75m,
-                    RevenueSplitOffice = values.AgreementOfficeSplit ?? 25m,
-                    WorkingCapitalBalance = 0m,
-                    LinenAndTowelFee = 0m,
-                    IsMonthly = false,
-                    HourlyLaborCost = 0m,
-                    OwnerPaymentType = OwnerPaymentType.Ach,
-                    AgreementLines = new List<AgreementLine>()
-                });
-                return null;
-            }
-
-            if (values.AgreementType.HasValue)
-                existing.ManagementFeeType = (ManagementFeeType)values.AgreementType.Value;
-            if (values.AgreementOwnerFlatRate.HasValue)
-                existing.FlatRateAmount = values.AgreementOwnerFlatRate.Value;
-            if (values.AgreementOwnerSplit.HasValue)
-                existing.RevenueSplitOwner = values.AgreementOwnerSplit.Value;
-            if (values.AgreementOfficeSplit.HasValue)
-                existing.RevenueSplitOffice = values.AgreementOfficeSplit.Value;
-            if (!string.IsNullOrWhiteSpace(agreementPath))
-                existing.AgreementPath = agreementPath;
-
-            await _propertyRepository.UpdatePropertyAgreementByPropertyIdAsync(existing);
-            return null;
+            return await _propertyManager.SaveExternalPropertyAgreementAsync(property, values);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error saving external property agreement. PropertyId={PropertyId}, PropertyCode={PropertyCode}", property.PropertyId, property.PropertyCode);
             return ExternalPropertyIntakeErrors.TranslateSaveError(ex.InnerException?.Message ?? ex.Message);
         }
+    }
+
+    // Photos sent with a property: PropertyManager removes, reorders and queues them; the response gets the queued import.
+    private async Task<(ExternalPropertyPhotoImportCreatedResponseDto? PhotoImport, string? ErrorMessage, string? Detail)> SyncExternalPhotosAsync(ExternalPropertyKeyDto keys, Property property, IReadOnlyList<ExternalPropertyPhotoUrlItemDto> photos)
+    {
+        var photoKeys = new ExternalPhotoKeys { OrganizationId = keys.OrganizationId, OfficeId = keys.OfficeId, VendorId = keys.VendorId, PropertyCode = keys.PropertyCode };
+        var desiredPhotos = photos.Select(photo => new ExternalPhoto { Url = photo.Url, SortOrder = photo.SortOrder }).ToList();
+        var (queued, errorMessage, detail) = await _propertyManager.SyncExternalPhotosAsync(photoKeys, property, desiredPhotos);
+        var photoImport = queued == null ? null : new ExternalPropertyPhotoImportCreatedResponseDto { ImportId = queued.ImportId, PropertyCode = queued.PropertyCode, Status = queued.Status, PhotoCount = queued.PhotoCount };
+        return (photoImport, errorMessage, detail);
     }
 }

@@ -1,5 +1,6 @@
 using RentAll.Api.Dtos.Contacts.ContactBanks;
 using RentAll.Api.Dtos.Contacts.ContactCards;
+using RentAll.Domain.Helpers;
 using RentAll.Domain.Models.Common;
 
 namespace RentAll.Api.Dtos.Contacts;
@@ -116,7 +117,7 @@ public class ContactResponseDto
         DateOfBirth = contact.DateOfBirth;
         FederalTaxClassificationId = (int?)contact.FederalTaxClassification;
         OwnerIdTypeId = (int?)contact.OwnerIdType;
-        IdentificationNumber = ExternalPropertyContactDto.FormatIdentificationNumber((int?)contact.OwnerIdType, contact.IdentificationNumber);
+        IdentificationNumber = ContactIdentification.FormatIdentificationNumber((int?)contact.OwnerIdType, contact.IdentificationNumber);
         OwnerDocumentId = (int?)contact.OwnerDocument;
         DocumentFront = contact.DocumentFront;
         DocumentFrontFileDetails = contact.DocumentFrontFileDetails;
