@@ -756,7 +756,7 @@ public partial class PropertyController
             if (!string.IsNullOrWhiteSpace(values.OwnerAgreementUrl))
             {
                 var office = await _organizationRepository.GetOfficeByIdAsync(property.OfficeId, property.OrganizationId);
-                var (storedPath, downloadError) = await _externalPropertyPhotoUrlImporter.DownloadAndSavePropertyAgreementAsync(property.OrganizationId, office?.Name, values.OwnerAgreementUrl);
+                var (storedPath, downloadError) = await _fileUrlImporter.DownloadAndSavePropertyAgreementAsync(property.OrganizationId, office?.Name, values.OwnerAgreementUrl);
                 if (downloadError != null || string.IsNullOrWhiteSpace(storedPath))
                     return downloadError ?? "ownerAgreement Unable to download file";
                 agreementPath = storedPath;

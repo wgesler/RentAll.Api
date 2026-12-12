@@ -1,6 +1,7 @@
 using RentAll.Domain.Constants;
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
+using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Models.Properties;
 
 namespace RentAll.Api.Services;
@@ -11,18 +12,18 @@ public class ExternalPropertyPhotoImportProcessor
     private const int RetryDelayMinutes = 5;
 
     private readonly IPropertyRepository _propertyRepository;
-    private readonly ExternalPropertyPhotoUrlImporter _urlImporter;
+    private readonly IFileUrlImporter _fileUrlImporter;
     private readonly IPropertyUploadLogManager _uploadLogService;
     private readonly ILogger<ExternalPropertyPhotoImportProcessor> _logger;
 
     public ExternalPropertyPhotoImportProcessor(
         IPropertyRepository propertyRepository,
-        ExternalPropertyPhotoUrlImporter urlImporter,
+        IFileUrlImporter fileUrlImporter,
         IPropertyUploadLogManager uploadLogService,
         ILogger<ExternalPropertyPhotoImportProcessor> logger)
     {
         _propertyRepository = propertyRepository;
-        _urlImporter = urlImporter;
+        _fileUrlImporter = fileUrlImporter;
         _uploadLogService = uploadLogService;
         _logger = logger;
     }
@@ -38,7 +39,7 @@ public class ExternalPropertyPhotoImportProcessor
         try
         {
             var listingScope = BuildListingPhotoScope(claim.OfficeName, claim.PropertyCode);
-            var (photoPath, downloadError) = await _urlImporter.DownloadAndSaveAsync(claim.OrganizationId, listingScope, claim.Item.Url);
+            var (photoPath, downloadError) = await _fileUrlImporter.DownloadAndSavePhotoAsync(claim.OrganizationId, listingScope, claim.Item.Url);
             if (string.IsNullOrWhiteSpace(photoPath))
             {
                 await HandleFailedAttemptAsync(claim, downloadError ?? "Unable to save photo file");

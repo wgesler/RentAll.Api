@@ -39,36 +39,6 @@ public partial class PaymentGatewayController : BaseController
     }
 
     #region Payment Links
-    [HttpPost("reservation/{reservationId:guid}/payment-link")]
-    public async Task<IActionResult> CreateReservationPaymentLink(Guid reservationId)
-    {
-        var request = new PaymentLinkRequestDto(reservationId);
-        var (isValid, errorMessage) = request.IsValid();
-        if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
-
-        int? officeId = null;
-        try
-        {
-            var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
-            if (reservation == null)
-                return NotFound("Reservation not found");
-            officeId = reservation.OfficeId;
-            var (paymentUrl, _) = await _paymentGatewayManager.CreatePaymentLinkAsync(reservation, PayerContactId, IsContactOnlyPayment, CurrentUser);
-            return Ok(new PaymentLinkResponseDto(paymentUrl));
-        }
-        catch (InvalidOperationException ex)
-        {
-            LogApplicationError(ex, "CreatePaymentLink", officeId);
-            return BadRequest(ex.Message);
-        }
-        catch (Exception ex)
-        {
-            LogApplicationError(ex, "CreatePaymentLink", officeId);
-            return ServerError("An error occurred while creating the payment link");
-        }
-    }
-
     /// <summary>
     /// Emails the payment request. contactId (optional): the reservation's Tenant Incidentals tenant, who then gets the
     /// email and whose card or bank account is saved; without it, the reservation's first contact, as before.

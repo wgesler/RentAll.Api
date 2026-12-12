@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.FileProviders;
+using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
-using RentAll.Domain.Managers;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -325,7 +325,7 @@ public static class DocsSite
         }
 
         var userRepository = context.RequestServices.GetRequiredService<IUserRepository>();
-        var authManager = context.RequestServices.GetRequiredService<AuthManager>();
+        var authManager = context.RequestServices.GetRequiredService<IAuthManager>();
         var user = await userRepository.GetUserByEmailAsync(email);
         if (user == null || !user.IsActive || !await authManager.VerifyPasswordAsync(user.UserId, password))
         {

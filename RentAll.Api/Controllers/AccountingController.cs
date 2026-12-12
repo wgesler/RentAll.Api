@@ -4,7 +4,6 @@ using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Managers;
-using System.Collections.Concurrent;
 
 namespace RentAll.Api.Controllers
 {
@@ -13,8 +12,6 @@ namespace RentAll.Api.Controllers
     [Authorize]
     public partial class AccountingController : BaseController
     {
-        private static readonly ConcurrentDictionary<string, JournalEntrySyncJobState> SyncJobs = new();
-
         private readonly IAccountingRepository _accountingRepository;
         private readonly IJournalEntryRepository _journalEntryRepository;
         private readonly IMaintenanceRepository _maintenanceRepository;
@@ -22,12 +19,12 @@ namespace RentAll.Api.Controllers
         private readonly IOrganizationRepository _organizationRepository;
         private readonly IOrganizationManager _organizationManager;
         private readonly IAccountingManager _accountingManager;
+        private readonly IJournalEntrySyncJobManager _journalEntrySyncJobManager;
         private readonly IExchangeRateService _exchangeRateService;
         private readonly IFileService _fileService;
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
-        private readonly AuthManager _authManager;
+        private readonly IAuthManager _authManager;
         private readonly ILogger<AccountingController> _logger;
-        private readonly IServiceScopeFactory _serviceScopeFactory;
 
         public AccountingController(
             IAccountingRepository accountingRepository,
@@ -37,12 +34,12 @@ namespace RentAll.Api.Controllers
             IOrganizationRepository organizationRepository,
             IOrganizationManager organizationManager,
             IAccountingManager accountingManager,
+            IJournalEntrySyncJobManager journalEntrySyncJobManager,
             IExchangeRateService exchangeRateService,
             IFileService fileService,
             IFileAttachmentHelper fileAttachmentHelper,
-            AuthManager authManager,
-            ILogger<AccountingController> logger,
-            IServiceScopeFactory serviceScopeFactory)
+            IAuthManager authManager,
+            ILogger<AccountingController> logger)
         {
             _accountingRepository = accountingRepository;
             _journalEntryRepository = journalEntryRepository;
@@ -51,23 +48,12 @@ namespace RentAll.Api.Controllers
             _organizationRepository = organizationRepository;
             _organizationManager = organizationManager;
             _accountingManager = accountingManager;
+            _journalEntrySyncJobManager = journalEntrySyncJobManager;
             _exchangeRateService = exchangeRateService;
             _fileService = fileService;
             _fileAttachmentHelper = fileAttachmentHelper;
             _authManager = authManager;
             _logger = logger;
-            _serviceScopeFactory = serviceScopeFactory;
-        }
-
-        private sealed class JournalEntrySyncJobState
-        {
-            public required string JobId { get; init; }
-            public bool IsRunning { get; set; }
-            public bool IsCompleted { get; set; }
-            public DateTime? CompletedUtc { get; set; }
-            public string? Message { get; set; }
-            public Dictionary<string, JournalEntrySyncJobTypeStatusDto> Types { get; } = new(StringComparer.OrdinalIgnoreCase);
-            public object SyncRoot { get; } = new();
         }
     }
 }

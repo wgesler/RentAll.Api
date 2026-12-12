@@ -18,7 +18,6 @@ global using RentAll.Api.Dtos.Organizations.Regions;
 global using RentAll.Api.Dtos.Organizations.Terminologies;
 global using RentAll.Api.Dtos.Organizations.Trackers;
 global using RentAll.Api.Dtos.PaymentGateways;
-global using RentAll.Api.Dtos.PaymentGateways.Number;
 global using RentAll.Api.Dtos.Properties.Properties;
 global using RentAll.Api.Dtos.Properties.PropertyHtmls;
 global using RentAll.Api.Dtos.Properties.PropertyInformations;

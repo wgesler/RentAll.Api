@@ -142,9 +142,9 @@ namespace RentAll.Api.Controllers
             {
                 var invoice = dto.ToModel(CurrentUser);
                 invoice.OrganizationId = CurrentOrganizationId;
-                var conversionResult = await ConvertInvoiceToUsdAsync(invoice, dto.AmountsInUsd);
-                if (conversionResult != null)
-                    return conversionResult;
+                var conversionError = await _accountingManager.ConvertInvoiceToUsdAsync(invoice, dto.AmountsInUsd);
+                if (conversionError != null)
+                    return BadRequest(conversionError);
 
                 var createdInvoice = await _accountingManager.CreateInvoiceAsync(invoice, CurrentUser);
 
@@ -160,135 +160,6 @@ namespace RentAll.Api.Controllers
                 _logger.LogError(ex, "Error creating invoice");
                 return ServerError("An error occurred while creating the invoice");
             }
-        }
-
-        private async Task<IActionResult?> ConvertInvoiceToUsdAsync(Invoice invoice, bool amountsInUsd = false)
-        {
-            invoice.CurrencyId = (int)Currency.Usd;
-            if (!invoice.ReservationId.HasValue || invoice.ReservationId.Value == Guid.Empty)
-                return null;
-
-            var reservation = await _reservationRepository.GetReservationByIdAsync(invoice.ReservationId.Value, invoice.OrganizationId);
-            if (reservation == null || reservation.Currency == Currency.Usd)
-                return null;
-
-            var currencyCode = reservation.Currency.ToString().ToUpperInvariant();
-            ExchangeRateQuote quote;
-            try
-            {
-                quote = await _exchangeRateService.GetRateToUsdAsync(currencyCode);
-            }
-            catch (Exception ex)
-            {
-                LogApplicationError(ex, "ExchangeRate", invoice.OfficeId);
-                return BadRequest($"Invoice was not saved. The {currencyCode} to USD exchange rate could not be retrieved: {ex.Message}");
-            }
-
-            invoice.CurrencyId = (int)reservation.Currency;
-            invoice.ExchangeRate = quote.Rate;
-            invoice.ExchangeRateDate = quote.RateDate;
-            invoice.ExchangeRateRetrievedOn = quote.RetrievedOn;
-            if (amountsInUsd)
-            {
-                SetForeignAmountsFromUsd(invoice, quote.Rate);
-                return null;
-            }
-
-            var originalLineTotal = invoice.LedgerLines.Sum(line => line.Amount);
-            var totalMatchesLines = invoice.LedgerLines.Count > 0 && Math.Abs(originalLineTotal - invoice.TotalAmount) < 0.005m;
-            foreach (var line in invoice.LedgerLines)
-            {
-                line.ForeignAmount = line.Amount;
-                line.ForeignRate = line.Rate;
-                line.Amount = ConvertToUsd(line.Amount, quote.Rate);
-                if (line.Rate.HasValue)
-                    line.Rate = ConvertToUsd(line.Rate.Value, quote.Rate);
-            }
-
-            invoice.TotalAmount = totalMatchesLines ? invoice.LedgerLines.Sum(line => line.Amount) : ConvertToUsd(invoice.TotalAmount, quote.Rate);
-            invoice.PaidAmount = ConvertToUsd(invoice.PaidAmount, quote.Rate);
-            return null;
-        }
-
-        private static decimal ConvertToUsd(decimal amount, decimal exchangeRate) => Math.Round(amount * exchangeRate, 2, MidpointRounding.AwayFromZero);
-
-        /// <summary>USD amounts stay as sent; each line's reservation-currency amount is worked out at the rate.</summary>
-        private static void SetForeignAmountsFromUsd(Invoice invoice, decimal exchangeRate)
-        {
-            foreach (var line in invoice.LedgerLines)
-            {
-                line.ForeignAmount = Math.Round(line.Amount / exchangeRate, 2, MidpointRounding.AwayFromZero);
-                line.ForeignRate = line.Rate.HasValue ? Math.Round(line.Rate.Value / exchangeRate, 2, MidpointRounding.AwayFromZero) : null;
-            }
-        }
-
-        // A converted invoice is edited in its own currency: USD is recalculated from each line's original amount, at the saved
-        // rate or (when asked) today's rate. With a payment applied the rate can't change.
-        private async Task<IActionResult?> RecalculateConvertedInvoiceAsync(Invoice invoice, Invoice existingInvoice, bool refreshExchangeRate, bool amountsInUsd = false)
-        {
-            if (!existingInvoice.ExchangeRate.HasValue || existingInvoice.ExchangeRate.Value <= 0)
-            {
-                // A USD-amount invoice (work order) on a foreign reservation that was saved in USD: converted like a new one while unpaid.
-                if (amountsInUsd && existingInvoice.PaidAmount == 0)
-                    return await ConvertInvoiceToUsdAsync(invoice, true);
-                return null;
-            }
-
-            var hasPayment = existingInvoice.PaidAmount != 0;
-            if (hasPayment && refreshExchangeRate)
-                return BadRequest("This invoice has a payment applied, so its exchange rate can't be changed.");
-
-            var exchangeRate = existingInvoice.ExchangeRate.Value;
-            if (refreshExchangeRate)
-            {
-                var currencyCode = ((Currency)existingInvoice.CurrencyId).ToString().ToUpperInvariant();
-                ExchangeRateQuote quote;
-                try
-                {
-                    quote = await _exchangeRateService.GetRateToUsdAsync(currencyCode);
-                }
-                catch (Exception ex)
-                {
-                    LogApplicationError(ex, "ExchangeRate", invoice.OfficeId);
-                    return BadRequest($"Invoice was not saved. The {currencyCode} to USD exchange rate could not be retrieved: {ex.Message}");
-                }
-                exchangeRate = quote.Rate;
-                invoice.ExchangeRate = quote.Rate;
-                invoice.ExchangeRateDate = quote.RateDate;
-                invoice.ExchangeRateRetrievedOn = quote.RetrievedOn;
-            }
-
-            if (amountsInUsd)
-            {
-                SetForeignAmountsFromUsd(invoice, exchangeRate);
-                invoice.CurrencyId = existingInvoice.CurrencyId;
-                return null;
-            }
-
-            // Screens that don't send the original amounts keep them on lines whose USD amount is unchanged.
-            var existingLinesById = existingInvoice.LedgerLines.Where(line => line.LedgerLineId != Guid.Empty).ToDictionary(line => line.LedgerLineId);
-            foreach (var line in invoice.LedgerLines.Where(line => !line.ForeignAmount.HasValue && existingLinesById.ContainsKey(line.LedgerLineId)))
-            {
-                var existingLine = existingLinesById[line.LedgerLineId];
-                if (existingLine.Amount == line.Amount)
-                {
-                    line.ForeignAmount = existingLine.ForeignAmount;
-                    line.ForeignRate = existingLine.ForeignRate;
-                }
-            }
-
-            var sentLineTotal = invoice.LedgerLines.Sum(line => line.Amount);
-            foreach (var line in invoice.LedgerLines)
-            {
-                if (line.ForeignAmount.HasValue)
-                    line.Amount = ConvertToUsd(line.ForeignAmount.Value, exchangeRate);
-                if (line.ForeignRate.HasValue)
-                    line.Rate = ConvertToUsd(line.ForeignRate.Value, exchangeRate);
-            }
-            var recalculatedLineTotal = invoice.LedgerLines.Sum(line => line.Amount);
-            invoice.TotalAmount += recalculatedLineTotal - sentLineTotal;
-            invoice.CurrencyId = existingInvoice.CurrencyId;
-            return null;
         }
 
         [HttpPost("invoice/ledger-line/reservation")]
@@ -392,9 +263,9 @@ namespace RentAll.Api.Controllers
                     return postingStatusCheck;
 
                 var invoice = dto.ToModel(CurrentUser);
-                var conversionResult = await RecalculateConvertedInvoiceAsync(invoice, existingInvoice, dto.RefreshExchangeRate, dto.AmountsInUsd);
-                if (conversionResult != null)
-                    return conversionResult;
+                var conversionError = await _accountingManager.RecalculateConvertedInvoiceAsync(invoice, existingInvoice, dto.RefreshExchangeRate, dto.AmountsInUsd);
+                if (conversionError != null)
+                    return BadRequest(conversionError);
 
                 var updatedInvoice = await _accountingManager.UpdateInvoiceAsync(invoice);
 
@@ -453,56 +324,6 @@ namespace RentAll.Api.Controllers
             {
                 _logger.LogError(ex, "Error activating invoice: {InvoiceId}", invoiceId);
                 return ServerError("An error occurred while activating the invoice");
-            }
-        }
-
-        [HttpPut("invoice/reservation/{reservationId}/deactivate")]
-        public async Task<IActionResult> DeactivateInvoicesByReservationId(Guid reservationId)
-        {
-            if (reservationId == Guid.Empty)
-                return BadRequest("Reservation ID is required");
-
-            try
-            {
-                await _accountingManager.ValidateReservationDeactivationAllowedAsync(CurrentOrganizationId, reservationId);
-
-                var result = await _reservationRepository.SetReservationActiveStateAsync(
-                    CurrentOrganizationId, reservationId, isActive: false, CurrentUser);
-                if (!result.ReservationUpdated)
-                    return NotFound("Reservation not found");
-
-                return Ok(new ReservationActiveStateResponseDto(result));
-            }
-            catch (InvalidOperationException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error deactivating invoices for reservation: {ReservationId}", reservationId);
-                return ServerError("An error occurred while deactivating invoices for the reservation");
-            }
-        }
-
-        [HttpPut("invoice/reservation/{reservationId}/reactivate")]
-        public async Task<IActionResult> ReactivateInvoicesByReservationId(Guid reservationId)
-        {
-            if (reservationId == Guid.Empty)
-                return BadRequest("Reservation ID is required");
-
-            try
-            {
-                var result = await _reservationRepository.SetReservationActiveStateAsync(
-                    CurrentOrganizationId, reservationId, isActive: true, CurrentUser);
-                if (!result.ReservationUpdated)
-                    return NotFound("Reservation not found");
-
-                return Ok(new ReservationActiveStateResponseDto(result));
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error reactivating invoices for reservation: {ReservationId}", reservationId);
-                return ServerError("An error occurred while reactivating invoices for the reservation");
             }
         }
 

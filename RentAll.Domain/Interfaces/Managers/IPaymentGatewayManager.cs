@@ -11,7 +11,6 @@ public interface IPaymentGatewayManager
     Task<List<PaymentGatewaySettlement>> GetSettlementsAsync(Organization organization, int officeId, DateOnly startDate, DateOnly endDate, int? status, CancellationToken cancellationToken = default);
     Task<PaymentGatewayChargeOutcome> ChargeCardOnFileAsync(Organization organization, Reservation reservation, ContactCard card, decimal amount, IReadOnlyCollection<Guid>? invoiceIds, Guid? payerContactId, Guid currentUser, CancellationToken cancellationToken = default);
     Task<PaymentGatewayChargeOutcome> ChargeBankOnFileAsync(Organization organization, Reservation reservation, long bankId, string? bankLabel, decimal amount, IReadOnlyCollection<Guid>? invoiceIds, Guid? payerContactId, Guid currentUser, CancellationToken cancellationToken = default);
-    Task<(string Url, string Token)> CreatePaymentLinkAsync(Reservation reservation, Guid? payerContactId, bool isContactOnly, Guid createdBy);
     Task<(string RequestUrl, string ResponseUrl)> GetPaymentPagesAsync(Guid organizationId, int officeId);
     Task<PaymentRequestEmailOutcome> SendPaymentRequestEmailAsync(Reservation reservation, Guid? payerContactId, bool isContactOnly, Guid currentUser);
     Task SendPaymentReceivedEmailAsync(PaymentLink link, Reservation reservation, Organization organization, Guid? payerContactId, bool isContactOnly);

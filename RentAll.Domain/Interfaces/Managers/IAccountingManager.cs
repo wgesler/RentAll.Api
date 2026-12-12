@@ -83,6 +83,9 @@ public interface IAccountingManager
     #region Receipt
     Task<Receipt> CreateReceiptAsync(Receipt receipt, Guid currentUser);
     Task<Receipt> UpdateBillAsync(Receipt bill, Guid currentUser);
+    Task RerateForeignBillsForPaymentAsync(IReadOnlyList<PaymentBillAllocation> allocations, Payment? existingPayment, DateOnly paymentDate, Guid organizationId, Guid currentUser);
+    Task<string?> ConvertInvoiceToUsdAsync(Invoice invoice, bool amountsInUsd = false);
+    Task<string?> RecalculateConvertedInvoiceAsync(Invoice invoice, Invoice existingInvoice, bool refreshExchangeRate, bool amountsInUsd = false);
     Task<Receipt> UpdateReceiptAsync(Receipt receipt, Guid currentUser);
     Task DeleteReceiptAsync(Guid receiptId, Guid organizationId, Guid currentUser);
     #endregion

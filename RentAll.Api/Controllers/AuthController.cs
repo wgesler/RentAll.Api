@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using RentAll.Domain.Configuration;
 using RentAll.Domain.Interfaces.Auth;
+using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
-using RentAll.Domain.Managers;
 
 namespace RentAll.Api.Controllers;
 
@@ -13,7 +13,7 @@ namespace RentAll.Api.Controllers;
 [Authorize]
 public partial class AuthController : BaseController
 {
-    protected readonly AuthManager _authManager;
+    protected readonly IAuthManager _authManager;
     protected readonly IAuthTokenService _tokenService;
     protected readonly IUserRepository _userRepository;
     protected readonly IOrganizationRepository _organizationRepository;
@@ -26,7 +26,7 @@ public partial class AuthController : BaseController
     protected readonly ILogger<AuthController> _logger;
 
     public AuthController(
-        AuthManager authManager,
+        IAuthManager authManager,
         IAuthTokenService tokenService,
         IUserRepository userRepository,
         IOrganizationRepository organizationRepository,

@@ -1,22 +1,28 @@
+using Microsoft.Extensions.Logging;
+using RentAll.Domain.Enums;
 using RentAll.Domain.Interfaces.Services;
 using System.Net;
 
-namespace RentAll.Api.Services;
+namespace RentAll.Infrastructure.Services;
 
-public class ExternalPropertyPhotoUrlImporter
+/// <summary>
+/// Downloads a file from an outside https URL (no local or private network addresses), checks it is an image (or PDF when allowed),
+/// and saves it to storage. Used for property photos, owner documents and property agreements from the external API.
+/// </summary>
+public class FileUrlImporter : IFileUrlImporter
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IFileService _fileService;
-    private readonly ILogger<ExternalPropertyPhotoUrlImporter> _logger;
+    private readonly ILogger<FileUrlImporter> _logger;
 
-    public ExternalPropertyPhotoUrlImporter(IHttpClientFactory httpClientFactory, IFileService fileService, ILogger<ExternalPropertyPhotoUrlImporter> logger)
+    public FileUrlImporter(IHttpClientFactory httpClientFactory, IFileService fileService, ILogger<FileUrlImporter> logger)
     {
         _httpClientFactory = httpClientFactory;
         _fileService = fileService;
         _logger = logger;
     }
 
-    public async Task<(string? PhotoPath, string? ErrorMessage)> DownloadAndSaveAsync(Guid organizationId, string listingScope, string url)
+    public async Task<(string? PhotoPath, string? ErrorMessage)> DownloadAndSavePhotoAsync(Guid organizationId, string listingScope, string url)
         => await DownloadAndSaveCoreAsync(organizationId, listingScope, url, ImageType.Photos, allowPdf: false);
 
     public async Task<(string? StoredPath, string? ErrorMessage)> DownloadAndSaveDocumentAsync(Guid organizationId, string? officeName, string url, ImageType imageType, bool allowPdf)
@@ -27,10 +33,10 @@ public class ExternalPropertyPhotoUrlImporter
         if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri))
             return (null, "Url must be an absolute URL");
 
-        if (!IsAllowedPhotoUrl(uri))
+        if (!IsAllowedUrl(uri))
             return (null, "Url is not allowed");
 
-        var client = _httpClientFactory.CreateClient(nameof(ExternalPropertyPhotoUrlImporter));
+        var client = _httpClientFactory.CreateClient(nameof(FileUrlImporter));
         try
         {
             using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
@@ -58,10 +64,10 @@ public class ExternalPropertyPhotoUrlImporter
         if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri))
             return (null, "Url must be an absolute URL");
 
-        if (!IsAllowedPhotoUrl(uri))
+        if (!IsAllowedUrl(uri))
             return (null, "Url is not allowed");
 
-        var client = _httpClientFactory.CreateClient(nameof(ExternalPropertyPhotoUrlImporter));
+        var client = _httpClientFactory.CreateClient(nameof(FileUrlImporter));
         try
         {
             using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
@@ -107,7 +113,7 @@ public class ExternalPropertyPhotoUrlImporter
         };
     }
 
-    private static bool IsAllowedPhotoUrl(Uri uri)
+    private static bool IsAllowedUrl(Uri uri)
     {
         if (!uri.IsAbsoluteUri)
             return false;

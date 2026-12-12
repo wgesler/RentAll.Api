@@ -271,7 +271,7 @@ public partial class AccountingController
 
             var payment = dto.ToModel(CurrentUser);
             var allocations = dto.Allocations.Select(allocation => allocation.ToModel()).ToList();
-            await RerateForeignBillsForPaymentAsync(allocations, null, payment.PaymentDate);
+            await _accountingManager.RerateForeignBillsForPaymentAsync(allocations, null, payment.PaymentDate, CurrentOrganizationId, CurrentUser);
             var created = await _accountingManager.CreatePaymentWithBillAllocationsAsync(
                 payment,
                 allocations,
@@ -368,7 +368,7 @@ public partial class AccountingController
 
             var payment = dto.ToModel(CurrentUser);
             var allocations = dto.Allocations.Select(allocation => allocation.ToModel()).ToList();
-            await RerateForeignBillsForPaymentAsync(allocations, existing, payment.PaymentDate);
+            await _accountingManager.RerateForeignBillsForPaymentAsync(allocations, existing, payment.PaymentDate, CurrentOrganizationId, CurrentUser);
             var updated = await _accountingManager.UpdatePaymentWithBillAllocationsAsync(
                 payment,
                 allocations,

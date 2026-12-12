@@ -189,10 +189,7 @@ namespace RentAll.Api.Controllers
                     return NotFound("Reservation not found");
 
                 var reservation = dto.ToModel(CurrentUser, existingReservation);
-                if (existingReservation.IsActive && !reservation.IsActive)
-                    await _accountingManager.ValidateReservationDeactivationAllowedAsync(CurrentOrganizationId, dto.ReservationId);
-                reservation.CurrentInvoiceNo = existingReservation.CurrentInvoiceNo;
-                var updatedReservation = await _reservationRepository.UpdateByIdAsync(reservation);
+                var updatedReservation = await _reservationManager.UpdateReservationAsync(reservation, existingReservation);
                 var response = new ReservationResponseDto(updatedReservation);
                 return Ok(response);
             }
@@ -215,10 +212,7 @@ namespace RentAll.Api.Controllers
 
             try
             {
-                await _accountingManager.ValidateReservationDeactivationAllowedAsync(CurrentOrganizationId, reservationId);
-
-                var result = await _reservationRepository.SetReservationActiveStateAsync(
-                    CurrentOrganizationId, reservationId, isActive: false, CurrentUser);
+                var result = await _reservationManager.DeactivateReservationAsync(CurrentOrganizationId, reservationId, CurrentUser);
                 if (!result.ReservationUpdated)
                     return NotFound("Reservation not found");
 
@@ -268,8 +262,7 @@ namespace RentAll.Api.Controllers
 
             try
             {
-                await _accountingManager.DeleteInvoicesByReservationIdAsync(CurrentOrganizationId, reservationId, CurrentUser);
-                await _reservationRepository.DeleteReservationByIdAsync(reservationId, CurrentOrganizationId);
+                await _reservationManager.DeleteReservationAsync(CurrentOrganizationId, reservationId, CurrentUser);
                 return NoContent();
             }
             catch (InvalidOperationException ex)

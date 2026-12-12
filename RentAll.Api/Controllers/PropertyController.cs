@@ -28,7 +28,7 @@ namespace RentAll.Api.Controllers
         private readonly IPropertyUploadLogManager _propertyUploadLogManager;
         private readonly ExternalPropertyOwnerContactResolver _externalPropertyOwnerContactResolver;
         private readonly ExternalPropertyPhotoSyncService _externalPropertyPhotoSyncService;
-        private readonly ExternalPropertyPhotoUrlImporter _externalPropertyPhotoUrlImporter;
+        private readonly IFileUrlImporter _fileUrlImporter;
         private readonly IEncryptionService _encryptionService;
         private readonly ILogger<PropertyController> _logger;
 
@@ -48,7 +48,7 @@ namespace RentAll.Api.Controllers
             IPropertyUploadLogManager propertyUploadLogManager,
             ExternalPropertyOwnerContactResolver externalPropertyOwnerContactResolver,
             ExternalPropertyPhotoSyncService externalPropertyPhotoSyncService,
-            ExternalPropertyPhotoUrlImporter externalPropertyPhotoUrlImporter,
+            IFileUrlImporter fileUrlImporter,
             IEncryptionService encryptionService,
             ILogger<PropertyController> logger)
         {
@@ -67,7 +67,7 @@ namespace RentAll.Api.Controllers
             _propertyUploadLogManager = propertyUploadLogManager;
             _externalPropertyOwnerContactResolver = externalPropertyOwnerContactResolver;
             _externalPropertyPhotoSyncService = externalPropertyPhotoSyncService;
-            _externalPropertyPhotoUrlImporter = externalPropertyPhotoUrlImporter;
+            _fileUrlImporter = fileUrlImporter;
             _encryptionService = encryptionService;
             _logger = logger;
         }

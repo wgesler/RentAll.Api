@@ -1,5 +1,6 @@
 using RentAll.Domain.Helpers;
 using RentAll.Domain.Interfaces.Auth;
+using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Models;
 using System.Security.Cryptography;
@@ -7,7 +8,7 @@ using System.Text;
 
 namespace RentAll.Domain.Managers;
 
-public class AuthManager
+public class AuthManager : IAuthManager
 {
     private readonly IUserRepository _userRepository;
     private readonly IOrganizationRepository _organizationRepository;

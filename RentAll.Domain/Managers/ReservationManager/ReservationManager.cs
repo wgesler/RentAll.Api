@@ -8,11 +8,50 @@ namespace RentAll.Domain.Managers;
 public class ReservationManager : IReservationManager
 {
     private readonly IReservationRepository _reservationRepository;
+    private readonly IAccountingManager _accountingManager;
 
-    public ReservationManager(IReservationRepository reservationRepository)
+    public ReservationManager(IReservationRepository reservationRepository, IAccountingManager accountingManager)
     {
         _reservationRepository = reservationRepository;
+        _accountingManager = accountingManager;
     }
+
+    #region Update
+    /// <summary>
+    /// Saves the reservation. When the update makes an active reservation inactive, Accounting must allow it first
+    /// (throws InvalidOperationException with the reason when blocked). The invoice counter always comes from the saved reservation.
+    /// </summary>
+    public async Task<Reservation> UpdateReservationAsync(Reservation reservation, Reservation existingReservation)
+    {
+        if (existingReservation.IsActive && !reservation.IsActive)
+            await _accountingManager.ValidateReservationDeactivationAllowedAsync(existingReservation.OrganizationId, existingReservation.ReservationId);
+        reservation.CurrentInvoiceNo = existingReservation.CurrentInvoiceNo;
+        return await _reservationRepository.UpdateByIdAsync(reservation);
+    }
+    #endregion
+
+    #region Delete
+    /// <summary>
+    /// Accounting removes the reservation's invoices first (throws InvalidOperationException when it can't), then the reservation is deleted.
+    /// </summary>
+    public async Task DeleteReservationAsync(Guid organizationId, Guid reservationId, Guid currentUser)
+    {
+        await _accountingManager.DeleteInvoicesByReservationIdAsync(organizationId, reservationId, currentUser);
+        await _reservationRepository.DeleteReservationByIdAsync(reservationId, organizationId);
+    }
+    #endregion
+
+    #region Active State
+    /// <summary>
+    /// Makes the reservation (and its invoices) inactive. Accounting decides whether that is allowed (deposit returned, no unpaid invoices);
+    /// when blocked it throws InvalidOperationException with the reason.
+    /// </summary>
+    public async Task<ReservationActiveStateResult> DeactivateReservationAsync(Guid organizationId, Guid reservationId, Guid modifiedBy)
+    {
+        await _accountingManager.ValidateReservationDeactivationAllowedAsync(organizationId, reservationId);
+        return await _reservationRepository.SetReservationActiveStateAsync(organizationId, reservationId, isActive: false, modifiedBy);
+    }
+    #endregion
 
     #region Rent History
     public async Task<(bool IsValid, string? ErrorMessage)> ValidateRentHistoryAsync(Reservation reservation, DateOnly startDate, DateOnly endDate, int? excludeRentHistoryId = null)

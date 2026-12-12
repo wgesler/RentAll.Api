@@ -12,26 +12,23 @@ namespace RentAll.Infrastructure.Services;
 public class AzureBlobStorageService : IFileService
 {
     private readonly BlobServiceClient _blobServiceClient;
-    private readonly StorageSettings _storageSettings;
     /// <summary>StorageSettings from appsettings (IOptions), the same values the controllers use for public URLs.</summary>
-    private readonly StorageSettings _configuredStorageSettings;
+    private readonly StorageSettings _storageSettings;
     private readonly AppSettings _appSettings;
     private readonly ImageUploadSettings _imageUploadSettings;
     private readonly ILogger<AzureBlobStorageService> _logger;
 
     public AzureBlobStorageService(
         BlobServiceClient blobServiceClient,
-        StorageSettings storageSettings,
         AppSettings appSettings,
         IOptions<ImageUploadSettings> imageUploadOptions,
         IOptions<StorageSettings> storageOptions,
         ILogger<AzureBlobStorageService> logger)
     {
         _blobServiceClient = blobServiceClient ?? throw new ArgumentNullException(nameof(blobServiceClient));
-        _storageSettings = storageSettings ?? throw new ArgumentNullException(nameof(storageSettings));
         _appSettings = appSettings ?? throw new ArgumentNullException(nameof(appSettings));
         _imageUploadSettings = imageUploadOptions?.Value ?? throw new ArgumentNullException(nameof(imageUploadOptions));
-        _configuredStorageSettings = storageOptions?.Value ?? throw new ArgumentNullException(nameof(storageOptions));
+        _storageSettings = storageOptions?.Value ?? throw new ArgumentNullException(nameof(storageOptions));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -188,7 +185,7 @@ public class AzureBlobStorageService : IFileService
     }
 
     public string GetPublicOfficeLogoUrl(Guid organizationId, string? officeName)
-        => StoragePathBuilder.PublicOfficeLogoUrl(_configuredStorageSettings.AzureBlobBaseUrl, organizationId, officeName);
+        => StoragePathBuilder.PublicOfficeLogoUrl(_storageSettings.AzureBlobBaseUrl, organizationId, officeName);
 
     public async Task<string> SavePublicOfficeLogoAsync(Guid organizationId, string? officeName, Stream content, string contentType)
     {

@@ -1,5 +1,6 @@
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
+using RentAll.Domain.Interfaces.Services;
 using System.Text.Json;
 
 namespace RentAll.Api.Services;
@@ -9,18 +10,18 @@ public class ExternalPropertyOwnerContactResolver
     private readonly IContactRepository _contactRepository;
     private readonly IContactManager _contactManager;
     private readonly IOrganizationRepository _organizationRepository;
-    private readonly ExternalPropertyPhotoUrlImporter _urlImporter;
+    private readonly IFileUrlImporter _fileUrlImporter;
 
     public ExternalPropertyOwnerContactResolver(
         IContactRepository contactRepository,
         IContactManager contactManager,
         IOrganizationRepository organizationRepository,
-        ExternalPropertyPhotoUrlImporter urlImporter)
+        IFileUrlImporter fileUrlImporter)
     {
         _contactRepository = contactRepository;
         _contactManager = contactManager;
         _organizationRepository = organizationRepository;
-        _urlImporter = urlImporter;
+        _fileUrlImporter = fileUrlImporter;
     }
 
     public async Task<(bool Success, Guid? Owner1Id, Guid? Owner2Id, Guid? Owner3Id, Guid? PropertyVendorContactId, string? ErrorMessage)> ResolveContactsAsync(CreateExternalPropertyDto dto, ExternalPropertyIntakeContext context, Guid currentUser)
@@ -372,7 +373,7 @@ public class ExternalPropertyOwnerContactResolver
         if (string.IsNullOrWhiteSpace(url))
             return null;
 
-        var (storedPath, errorMessage) = await _urlImporter.DownloadAndSaveDocumentAsync(organizationId, officeName, url, imageType, allowPdf);
+        var (storedPath, errorMessage) = await _fileUrlImporter.DownloadAndSaveDocumentAsync(organizationId, officeName, url, imageType, allowPdf);
         if (errorMessage != null || string.IsNullOrWhiteSpace(storedPath))
             return errorMessage ?? "Unable to download file";
 

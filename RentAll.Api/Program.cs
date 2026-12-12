@@ -59,7 +59,6 @@ builder.Services.AddScoped(sp => sp.GetRequiredService<IOptions<AppSettings>>().
 // Configure Storage Settings
 var storageSettings = builder.Configuration.GetSection("StorageSettings");
 builder.Services.Configure<StorageSettings>(storageSettings);
-builder.Services.AddScoped<StorageSettings>();
 
 // Configure SendGrid settings
 var sendGridSettings = builder.Configuration.GetSection("SendGridSettings");
@@ -141,7 +140,7 @@ builder.Services.AddAuthentication(options =>
 .AddDocsSiteCookie();
 
 // Register services
-builder.Services.AddScoped<AuthManager>();
+builder.Services.AddScoped<IAuthManager, AuthManager>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IAuthTokenService, AuthTokenService>();
 builder.Services.AddScoped<IDailyQuoteService, DailyQuoteService>();
@@ -157,8 +156,8 @@ builder.Services.AddScoped<IExternalApiKeyService, ExternalApiKeyService>();
 builder.Services.AddScoped<IDocumentIntelligenceService, DocumentIntelligenceService>();
 builder.Services.AddScoped<ReceiptExtractEnrichmentService>();
 builder.Services.AddScoped<CreditReportService>();
-builder.Services.AddHttpClient(nameof(ExternalPropertyPhotoUrlImporter), client => client.Timeout = TimeSpan.FromSeconds(90));
-builder.Services.AddScoped<ExternalPropertyPhotoUrlImporter>();
+builder.Services.AddHttpClient(nameof(FileUrlImporter), client => client.Timeout = TimeSpan.FromSeconds(90));
+builder.Services.AddScoped<IFileUrlImporter, FileUrlImporter>();
 builder.Services.AddScoped<ExternalPropertyPhotoImportProcessor>();
 builder.Services.AddScoped<ExternalPropertyPhotoSyncService>();
 builder.Services.AddScoped<IPropertyUploadLogManager, PropertyUploadLogManager>();
@@ -240,6 +239,7 @@ builder.Services.AddScoped<IESignatureManager, ESignatureManager>();
 builder.Services.AddScoped<IDocumentManager, DocumentManager>();
 builder.Services.AddScoped<ILeadManager, LeadManager>();
 builder.Services.AddScoped<ITicketManager, TicketManager>();
+builder.Services.AddScoped<IJournalEntrySyncJobManager, JournalEntrySyncJobManager>();
 
 builder.Services.AddScoped<IOrganizationRepository, OrganizationRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
