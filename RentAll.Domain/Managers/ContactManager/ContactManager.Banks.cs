@@ -1,26 +1,16 @@
-using RentAll.Domain.Interfaces.Repositories;
-using RentAll.Domain.Interfaces.Services;
+using RentAll.Domain.Enums;
+using RentAll.Domain.Models;
 
-namespace RentAll.Api.Services;
+namespace RentAll.Domain.Managers;
 
-/// <summary>
-/// Saves contact bank accounts (Organization.ContactBank), linked from Contact.ContactBankId like ContactCard.
-/// The account number is always encrypted; a blank or masked number keeps the stored one. A new routing or account
-/// number drops the Number consent, because it belonged to the old account.
-/// </summary>
-public class ContactBankStore
+public partial class ContactManager
 {
-    private readonly IContactRepository _contactRepository;
-    private readonly IEncryptionService _encryptionService;
-
-    public ContactBankStore(IContactRepository contactRepository, IEncryptionService encryptionService)
-    {
-        _contactRepository = contactRepository;
-        _encryptionService = encryptionService;
-    }
-
+    #region Contact Banks
+    // Saves contact bank accounts (Organization.ContactBank), linked from Contact.ContactBankId like ContactCard.
+    // The account number is always encrypted; a blank or masked number keeps the stored one. A new routing or account
+    // number drops the Number consent, because it belonged to the old account.
     /// <summary>Creates or updates the bank row; the caller links it to the contact.</summary>
-    public async Task<ContactBank> UpsertAsync(Guid organizationId, int officeId, int? existingBankId, ContactBank model, string? accountNumber)
+    public async Task<ContactBank> UpsertContactBankAsync(Guid organizationId, int officeId, int? existingBankId, ContactBank model, string? accountNumber)
     {
         model.OrganizationId = organizationId;
         model.OfficeId = officeId;
@@ -55,9 +45,9 @@ public class ContactBankStore
     }
 
     /// <summary>Saves the contact's bank account and links it to the contact.</summary>
-    public async Task<ContactBank> SaveAsync(Contact contact, ContactBank model, string? accountNumber, Guid modifiedBy)
+    public async Task<ContactBank> SaveContactBankAsync(Contact contact, ContactBank model, string? accountNumber, Guid modifiedBy)
     {
-        var saved = await UpsertAsync(contact.OrganizationId, contact.OfficeId, contact.ContactBankId, model, accountNumber);
+        var saved = await UpsertContactBankAsync(contact.OrganizationId, contact.OfficeId, contact.ContactBankId, model, accountNumber);
         if (contact.ContactBankId != saved.ContactBankId)
         {
             contact.ContactBankId = saved.ContactBankId;
@@ -72,7 +62,7 @@ public class ContactBankStore
     /// fields left out keep their values. Nothing sent means nothing changes. Without a stored value, the account type
     /// defaults to personal checking and the name on the account to the contact's first and last name.
     /// </summary>
-    public async Task ApplyExternalAsync(Contact contact, string? bankName, string? routingNumber, string? accountNumber, int? bankAccountTypeId, string? nameOnAccount, Guid modifiedBy)
+    public async Task ApplyExternalContactBankAsync(Contact contact, string? bankName, string? routingNumber, string? accountNumber, int? bankAccountTypeId, string? nameOnAccount, Guid modifiedBy)
     {
         bankName = string.IsNullOrWhiteSpace(bankName) ? null : bankName.Trim();
         routingNumber = string.IsNullOrWhiteSpace(routingNumber) ? null : routingNumber.Trim();
@@ -87,7 +77,7 @@ public class ContactBankStore
         bank.RoutingNumber = routingNumber ?? bank.RoutingNumber;
         bank.BankAccountTypeId = bankAccountTypeId ?? (bank.BankAccountTypeId != (int)BankAccountType.Unknown ? bank.BankAccountTypeId : (int)BankAccountType.PersonalChecking);
         bank.NameOnAccount = nameOnAccount ?? bank.NameOnAccount ?? DefaultNameOnAccount(contact);
-        await SaveAsync(contact, bank, digits, modifiedBy);
+        await SaveContactBankAsync(contact, bank, digits, modifiedBy);
     }
 
     private static string? DefaultNameOnAccount(Contact contact)
@@ -97,7 +87,7 @@ public class ContactBankStore
     }
 
     /// <summary>Removes the contact's bank account and clears the link.</summary>
-    public async Task DeleteAsync(Contact contact, Guid modifiedBy)
+    public async Task DeleteContactBankAsync(Contact contact, Guid modifiedBy)
     {
         if (contact.ContactBankId is not > 0)
             return;
@@ -130,4 +120,5 @@ public class ContactBankStore
         var compact = accountNumber.Replace(" ", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal);
         return compact.Length >= 4 && compact.All(char.IsDigit) ? compact : null;
     }
+    #endregion
 }

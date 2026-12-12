@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace RentAll.Api.Dtos.Reports.Number;
 
 /// <summary>Search criteria for the Number reports (Transactions, ACH Returns, Settlements).</summary>
@@ -32,12 +30,5 @@ public class GetNumberReportDto
         if (!new[] { "All", "Card", "ACH" }.Contains(Kind, StringComparer.OrdinalIgnoreCase))
             return (false, "Kind must be All, Card or ACH");
         return (true, null);
-    }
-
-    /// <summary>Number's query language: merchant, created on or after the start date and before the day after the end date.</summary>
-    public string ToNumberQuery(int merchId, int? status)
-    {
-        var query = string.Create(CultureInfo.InvariantCulture, $"(A={merchId})&&(C>='{StartDate:M/d/yyyy}')&&(C<'{EndDate.AddDays(1):M/d/yyyy}')");
-        return status is { } code ? $"(B={code})&&{query}" : query;
     }
 }

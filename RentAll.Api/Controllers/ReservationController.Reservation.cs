@@ -124,7 +124,8 @@ namespace RentAll.Api.Controllers
                     return NotFound("Reservation not found");
 
                 var response = new ReservationResponseDto(reservation);
-                response.HasNumberBankOnFile = (await ResolveBankOnFileAsync(reservation)).ConsentId is > 0;
+                response.HasCardOnFile = (await _paymentGatewayManager.GetChargeableCardsAsync(reservation, null)).Count > 0;
+                response.HasBankOnFile = (await _paymentGatewayManager.GetBankOnFileAsync(reservation, null)).BankId is > 0;
                 return Ok(response);
             }
             catch (Exception ex)
@@ -158,7 +159,8 @@ namespace RentAll.Api.Controllers
                 var createdReservation = await _reservationRepository.CreateAsync(reservation);
 
                 var response = new ReservationResponseDto(createdReservation);
-                response.HasNumberBankOnFile = (await ResolveBankOnFileAsync(createdReservation)).ConsentId is > 0;
+                response.HasCardOnFile = (await _paymentGatewayManager.GetChargeableCardsAsync(createdReservation, null)).Count > 0;
+                response.HasBankOnFile = (await _paymentGatewayManager.GetBankOnFileAsync(createdReservation, null)).BankId is > 0;
                 return Ok(response);
             }
             catch (Exception ex)
@@ -196,7 +198,8 @@ namespace RentAll.Api.Controllers
                 reservation.CurrentInvoiceNo = existingReservation.CurrentInvoiceNo;
                 var updatedReservation = await _reservationRepository.UpdateByIdAsync(reservation);
                 var response = new ReservationResponseDto(updatedReservation);
-                response.HasNumberBankOnFile = (await ResolveBankOnFileAsync(updatedReservation)).ConsentId is > 0;
+                response.HasCardOnFile = (await _paymentGatewayManager.GetChargeableCardsAsync(updatedReservation, null)).Count > 0;
+                response.HasBankOnFile = (await _paymentGatewayManager.GetBankOnFileAsync(updatedReservation, null)).BankId is > 0;
                 return Ok(response);
             }
             catch (InvalidOperationException ex)

@@ -163,9 +163,6 @@ builder.Services.AddScoped<ExternalPropertyPhotoImportProcessor>();
 builder.Services.AddScoped<ExternalPropertyPhotoSyncService>();
 builder.Services.AddScoped<ExternalPropertyUploadLogService>();
 builder.Services.AddScoped<ExternalPropertyOwnerContactResolver>();
-builder.Services.AddScoped<ContactCardStore>();
-builder.Services.AddScoped<ContactBankStore>();
-builder.Services.AddScoped<NumberSessionStore>();
 builder.Services.AddHttpClient(nameof(DocuSignService));
 builder.Services.AddScoped<IDocuSignService, DocuSignService>();
 builder.Services.AddHttpClient(nameof(ExchangeRateService), client => client.Timeout = TimeSpan.FromSeconds(15));
@@ -219,7 +216,7 @@ else
         var appSettings = sp.GetRequiredService<AppSettings>();
         var logger = sp.GetRequiredService<ILogger<FileService>>();
         var wwwRootPath = hostEnv.WebRootPath ?? Path.Combine(hostEnv.ContentRootPath, "wwwroot");
-        return new FileService(wwwRootPath, appSettings, sp.GetRequiredService<IOptions<ImageUploadSettings>>(), logger);
+        return new FileService(wwwRootPath, appSettings, sp.GetRequiredService<IOptions<ImageUploadSettings>>(), sp.GetRequiredService<IOptions<StorageSettings>>(), logger);
     });
 }
 
@@ -238,6 +235,7 @@ builder.Services.AddScoped<IReportManager, ReportManager>();
 builder.Services.AddScoped<IMaintenanceManager, MaintenanceManager>();
 builder.Services.AddScoped<ICalendarManager, CalendarManager>();
 builder.Services.AddScoped<IReservationManager, ReservationManager>();
+builder.Services.AddScoped<IPaymentGatewayManager, PaymentGatewayManager>();
 
 builder.Services.AddScoped<IOrganizationRepository, OrganizationRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();

@@ -33,7 +33,7 @@ public partial class ContactController
             return null;
         }
 
-        var saved = await _contactBankStore.UpsertAsync(organizationId, officeId, existingBankId, bank.ToModel(), bank.AccountNumber);
+        var saved = await _contactManager.UpsertContactBankAsync(organizationId, officeId, existingBankId, bank.ToModel(), bank.AccountNumber);
         return saved.ContactBankId;
     }
     #endregion

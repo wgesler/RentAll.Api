@@ -18,5 +18,6 @@ public interface IPaymentGateway
     Task<PaymentGatewayChargeResult> ChargeSavedBankAsync(Organization organization, int officeId, long bankId, decimal amount, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<PaymentGatewayTransaction>> GetCardTransactionsAsync(Organization organization, int officeId, DateOnly startDate, DateOnly endDate, int? status, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<PaymentGatewayTransaction>> GetAchTransactionsAsync(Organization organization, int officeId, DateOnly startDate, DateOnly endDate, int? status, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<PaymentGatewayTransaction>> GetAchReturnsAsync(Organization organization, int officeId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<PaymentGatewaySettlement>> GetSettlementsAsync(Organization organization, int officeId, DateOnly startDate, DateOnly endDate, int? status, CancellationToken cancellationToken = default);
 }

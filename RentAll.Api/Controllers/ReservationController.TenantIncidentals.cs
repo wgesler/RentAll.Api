@@ -19,11 +19,15 @@ namespace RentAll.Api.Controllers
 
                 var response = new TenantIncidentalsResponseDto(tenantIncidentals);
                 var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
-                if (reservation != null && await UseTenantIncidentalsPayerAsync(reservation, tenantIncidentals.TenantContactId) == null)
+                if (reservation != null)
                 {
-                    // The tenant's own card / bank account on file (not the reservation contact's).
-                    response.HasNumberCardOnFile = (await GetChargeableCardsAsync(reservation)).Count > 0;
-                    response.HasNumberBankOnFile = (await ResolveBankOnFileAsync(reservation)).ConsentId is > 0;
+                    var (payerContactId, payerError) = await _paymentGatewayManager.ResolveTenantIncidentalsPayerAsync(reservation, tenantIncidentals.TenantContactId);
+                    if (payerError == null)
+                    {
+                        // The tenant's own card / bank account on file (not the reservation contact's).
+                        response.HasCardOnFile = (await _paymentGatewayManager.GetChargeableCardsAsync(reservation, payerContactId)).Count > 0;
+                        response.HasBankOnFile = (await _paymentGatewayManager.GetBankOnFileAsync(reservation, payerContactId)).BankId is > 0;
+                    }
                 }
                 return Ok(response);
             }
@@ -83,11 +87,12 @@ namespace RentAll.Api.Controllers
 
                 var saved = await _reservationRepository.SaveTenantIncidentalsAsync(dto.ToModel(reservationId, CurrentOrganizationId), CurrentUser);
                 var response = new TenantIncidentalsResponseDto(saved);
-                if (await UseTenantIncidentalsPayerAsync(reservation, saved.TenantContactId) == null)
+                var (payerContactId, payerError) = await _paymentGatewayManager.ResolveTenantIncidentalsPayerAsync(reservation, saved.TenantContactId);
+                if (payerError == null)
                 {
                     // The tenant's own card / bank account on file (not the reservation contact's).
-                    response.HasNumberCardOnFile = (await GetChargeableCardsAsync(reservation)).Count > 0;
-                    response.HasNumberBankOnFile = (await ResolveBankOnFileAsync(reservation)).ConsentId is > 0;
+                    response.HasCardOnFile = (await _paymentGatewayManager.GetChargeableCardsAsync(reservation, payerContactId)).Count > 0;
+                    response.HasBankOnFile = (await _paymentGatewayManager.GetBankOnFileAsync(reservation, payerContactId)).BankId is > 0;
                 }
                 return Ok(response);
             }

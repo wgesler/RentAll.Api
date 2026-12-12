@@ -1,25 +1,13 @@
-using RentAll.Domain.Interfaces.Repositories;
-using RentAll.Domain.Interfaces.Services;
+using RentAll.Domain.Enums;
+using RentAll.Domain.Models;
 
-namespace RentAll.Api.Services;
+namespace RentAll.Domain.Managers;
 
-/// <summary>
-/// Saves contact cards. When the office's payment integration is Number, the card is held by Number:
-/// only the last four (and Number's details) are kept here, and the number is never encrypted or decrypted.
-/// </summary>
-public class ContactCardStore
+public partial class ContactManager
 {
-    private readonly IContactRepository _contactRepository;
-    private readonly IOrganizationRepository _organizationRepository;
-    private readonly IEncryptionService _encryptionService;
-
-    public ContactCardStore(IContactRepository contactRepository, IOrganizationRepository organizationRepository, IEncryptionService encryptionService)
-    {
-        _contactRepository = contactRepository;
-        _organizationRepository = organizationRepository;
-        _encryptionService = encryptionService;
-    }
-
+    #region Contact Cards
+    // Saves contact cards. When the office's payment integration is Number, the card is held by Number:
+    // only the last four (and Number's details) are kept here, and the number is never encrypted or decrypted.
     public async Task<bool> OfficeStoresCardsExternallyAsync(Guid organizationId, int officeId)
     {
         var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(organizationId, officeId);
@@ -27,7 +15,7 @@ public class ContactCardStore
     }
 
     /// <summary>Creates a card from a full number typed in by staff or an intake.</summary>
-    public async Task<ContactCard> CreateAsync(ContactCard model, string cardNumber)
+    public async Task<ContactCard> CreateContactCardAsync(ContactCard model, string cardNumber)
     {
         var external = await OfficeStoresCardsExternallyAsync(model.OrganizationId, model.OfficeId);
         model.LastFour = ExtractLastFour(cardNumber);
@@ -42,7 +30,7 @@ public class ContactCardStore
     /// Updates a card. A blank or masked number keeps the existing card; a new number replaces it,
     /// which also drops Number's token and expiration because they belonged to the old card.
     /// </summary>
-    public async Task<ContactCard> UpdateAsync(ContactCard model, string? cardNumber, ContactCard existing)
+    public async Task<ContactCard> UpdateContactCardAsync(ContactCard model, string? cardNumber, ContactCard existing)
     {
         if (string.IsNullOrWhiteSpace(cardNumber) || cardNumber.Contains('*', StringComparison.Ordinal))
         {
@@ -141,4 +129,5 @@ public class ContactCardStore
         var digits = new string((cardNumber ?? string.Empty).Where(char.IsDigit).ToArray());
         return digits.Length <= 4 ? digits : digits[^4..];
     }
+    #endregion
 }

@@ -3,27 +3,34 @@ using RentAll.Domain.Helpers;
 using RentAll.Domain.Interfaces.Auth;
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
+using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Models;
 
 namespace RentAll.Domain.Managers;
 
-public class ContactManager : IContactManager
+public partial class ContactManager : IContactManager
 {
     private readonly IContactRepository _contactRepository;
     private readonly ICommonRepository _commonRepository;
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly IOrganizationRepository _organizationRepository;
+    private readonly IEncryptionService _encryptionService;
 
     public ContactManager(
         IContactRepository contactRepository,
         ICommonRepository commonRepository,
         IUserRepository userRepository,
-        IPasswordHasher passwordHasher)
+        IPasswordHasher passwordHasher,
+        IOrganizationRepository organizationRepository,
+        IEncryptionService encryptionService)
     {
         _contactRepository = contactRepository;
         _commonRepository = commonRepository;
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
+        _organizationRepository = organizationRepository;
+        _encryptionService = encryptionService;
     }
 
     public async Task<string> GenerateContactCodeAsync(Guid organizationId, int entityTypeId)

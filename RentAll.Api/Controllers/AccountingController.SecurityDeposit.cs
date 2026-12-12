@@ -83,7 +83,10 @@ public partial class AccountingController
                 (PaymentType)dto.PaymentTypeId,
                 CurrentUser);
 
-            return Ok(new ReservationResponseDto(updatedReservation));
+            var response = new ReservationResponseDto(updatedReservation);
+            response.HasCardOnFile = (await _paymentGatewayManager.GetChargeableCardsAsync(updatedReservation, null)).Count > 0;
+            response.HasBankOnFile = (await _paymentGatewayManager.GetBankOnFileAsync(updatedReservation, null)).BankId is > 0;
+            return Ok(response);
         }
         catch (Exception ex)
         {
@@ -123,7 +126,10 @@ public partial class AccountingController
         try
         {
             var updatedReservation = await _accountingManager.UndoSecurityDepositAsync(reservationId, CurrentOrganizationId, CurrentOfficeAccess, CurrentUser);
-            return Ok(new ReservationResponseDto(updatedReservation));
+            var response = new ReservationResponseDto(updatedReservation);
+            response.HasCardOnFile = (await _paymentGatewayManager.GetChargeableCardsAsync(updatedReservation, null)).Count > 0;
+            response.HasBankOnFile = (await _paymentGatewayManager.GetBankOnFileAsync(updatedReservation, null)).BankId is > 0;
+            return Ok(response);
         }
         catch (Exception ex)
         {

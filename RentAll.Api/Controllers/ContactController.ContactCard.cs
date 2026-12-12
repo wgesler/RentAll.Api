@@ -233,7 +233,7 @@ public partial class ContactController
                 contact.ContactCardId = null;
                 contact.ModifiedBy = CurrentUser;
                 await _contactRepository.UpdateByIdAsync(contact);
-                await _contactCardStore.PromoteNewestCardAsync(contact);
+                await _contactManager.PromoteNewestCardAsync(contact);
             }
             return NoContent();
         }
@@ -327,18 +327,18 @@ public partial class ContactController
         return created.ContactCardId;
     }
 
-    // ContactCardStore skips encryption when the office's payment integration is Number.
+    // ContactManager skips encryption when the office's payment integration is Number.
     private Task<ContactCard> CreateContactCardInternalAsync(Guid organizationId, int officeId, CreateContactCardDto dto, Guid? contactId = null)
     {
         var model = dto.ToModel(organizationId, officeId);
         model.ContactId = contactId;
-        return _contactCardStore.CreateAsync(model, model.CardNumber);
+        return _contactManager.CreateContactCardAsync(model, model.CardNumber);
     }
 
     private Task<ContactCard> UpdateContactCardInternalAsync(Guid organizationId, int officeId, UpdateContactCardDto dto, ContactCard existing)
     {
         var model = dto.ToModel(organizationId, officeId);
-        return _contactCardStore.UpdateAsync(model, dto.CardNumber, existing);
+        return _contactManager.UpdateContactCardAsync(model, dto.CardNumber, existing);
     }
     #endregion
 }

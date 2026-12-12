@@ -91,9 +91,9 @@ public class ReservationResponseDto
 
     public int CurrentInvoiceNo { get; set; }
     /// <summary>Number saved a card for this reservation (the token itself is not sent).</summary>
-    public bool HasNumberCardOnFile { get; set; }
+    public bool HasCardOnFile { get; set; }
     /// <summary>The tenant contact has a bank account saved with Number (ACH consent); set by the controller.</summary>
-    public bool HasNumberBankOnFile { get; set; }
+    public bool HasBankOnFile { get; set; }
     public bool IsActive { get; set; }
     public DateTimeOffset CreatedOn { get; set; }
     public Guid CreatedBy { get; set; }
@@ -185,7 +185,6 @@ public class ReservationResponseDto
         dInspectorUserId = reservation.dInspectorUserId;
         dInspectingDate = reservation.dInspectingDate;
         CurrentInvoiceNo = reservation.CurrentInvoiceNo;
-        HasNumberCardOnFile = reservation.NumberConsentId is > 0;
         IsActive = reservation.IsActive;
         CreatedOn = reservation.CreatedOn;
         CreatedBy = reservation.CreatedBy;

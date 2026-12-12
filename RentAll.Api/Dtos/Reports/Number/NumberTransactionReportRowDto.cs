@@ -1,4 +1,5 @@
 using RentAll.Domain.Models.Accounting;
+using RentAll.Domain.Models.PaymentGateways;
 
 namespace RentAll.Api.Dtos.Reports.Number;
 
@@ -34,7 +35,7 @@ public class NumberTransactionReportRowDto
     public bool? PaymentIsActive { get; set; }
     public string? InvoiceCodes { get; set; }
 
-    public NumberTransactionReportRowDto(NumberReportTransaction transaction, NumberPaymentMatch? payment)
+    public NumberTransactionReportRowDto(PaymentGatewayTransaction transaction, NumberPaymentMatch? payment)
     {
         TxId = transaction.TxId;
         Kind = transaction.Kind;

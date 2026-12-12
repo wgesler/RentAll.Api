@@ -1,4 +1,5 @@
 using RentAll.Domain.Models.Accounting;
+using RentAll.Domain.Models.PaymentGateways;
 
 namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
 
@@ -54,15 +55,15 @@ public class PayRequestAchRequestDto
     }
 
     /// <summary>The account to save with Number; the controller adds the reservation and payer details.</summary>
-    public NumberAchConsentRequest ToModel()
+    public PaymentGatewayBankAccount ToModel()
     {
         var name = (NameOnAccount ?? string.Empty).Trim();
         var space = name.LastIndexOf(' ');
-        return new NumberAchConsentRequest
+        return new PaymentGatewayBankAccount
         {
             RoutingNumber = Digits(RoutingNumber),
             AccountNumber = Digits(AccountNumber),
-            AccountType = (NumberAchAccountType)AccountType,
+            AccountType = (BankAccountType)AccountType,
             FirstName = space > 0 ? name[..space].Trim() : name,
             LastName = space > 0 ? name[(space + 1)..].Trim() : string.Empty
         };

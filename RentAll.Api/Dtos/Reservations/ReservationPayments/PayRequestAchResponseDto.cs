@@ -1,4 +1,5 @@
 using RentAll.Domain.Models.Accounting;
+using RentAll.Domain.Models.PaymentGateways;
 
 namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
 
@@ -26,10 +27,10 @@ public class PayRequestAchResponseDto
         Message = "Your bank account was saved.";
     }
 
-    public PayRequestAchResponseDto(NumberAchConsentResult result)
+    public PayRequestAchResponseDto(PaymentGatewayBankResult result)
     {
         Saved = false;
-        ConsentId = result.ConsentId;
+        ConsentId = result.BankId;
         NumberCode = result.ErrCode;
         NumberMessage = NumberResponseCodes.Readable(result.ErrMsg) ?? NumberResponseCodes.Readable(result.RespMsg);
         Message = string.IsNullOrWhiteSpace(NumberMessage)

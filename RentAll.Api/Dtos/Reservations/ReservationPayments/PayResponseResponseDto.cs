@@ -1,4 +1,4 @@
-using RentAll.Domain.Models.Accounting;
+using RentAll.Domain.Models.PaymentGateways;
 
 namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
 
@@ -14,7 +14,7 @@ public class PayResponseResponseDto
     public string Message { get; set; } = string.Empty;
     public string? Website { get; set; }
 
-    public PayResponseResponseDto(bool saved, long consentId, string? reservationCode, NumberConsent? consent, string? website)
+    public PayResponseResponseDto(bool saved, long consentId, string? reservationCode, PaymentGatewayCard? consent, string? website)
     {
         Saved = saved;
         ConsentId = consentId;

@@ -18,6 +18,9 @@ public class NumberPaymentGateway : IPaymentGateway
     private readonly INumberService _numberService;
     private readonly IOrganizationRepository _organizationRepository;
     private readonly IAccountingRepository _accountingRepository;
+    // Number's transaction status code for ACH returns (B=4).
+    private const int AchReturnedStatus = 4;
+
     private readonly ILogger<NumberPaymentGateway> _logger;
 
     public NumberPaymentGateway(INumberService numberService, IOrganizationRepository organizationRepository, IAccountingRepository accountingRepository, ILogger<NumberPaymentGateway> logger)
@@ -140,6 +143,11 @@ public class NumberPaymentGateway : IPaymentGateway
     {
         var transactions = await RunAsync(organization, officeId, session => _numberService.QueryAchTransactionsAsync(session, BuildQuery(session.MerchId, startDate, endDate, status), cancellationToken), cancellationToken);
         return transactions.Select(ToTransaction).ToList();
+    }
+
+    public async Task<IReadOnlyList<PaymentGatewayTransaction>> GetAchReturnsAsync(Organization organization, int officeId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default)
+    {
+        return await GetAchTransactionsAsync(organization, officeId, startDate, endDate, AchReturnedStatus, cancellationToken);
     }
 
     public async Task<IReadOnlyList<PaymentGatewaySettlement>> GetSettlementsAsync(Organization organization, int officeId, DateOnly startDate, DateOnly endDate, int? status, CancellationToken cancellationToken = default)

@@ -1,4 +1,4 @@
-using RentAll.Domain.Models.Accounting;
+using RentAll.Domain.Models.PaymentGateways;
 
 namespace RentAll.Api.Dtos.Reports.Number;
 
@@ -17,7 +17,7 @@ public class NumberSettlementReportRowDto
     public DateTimeOffset? FinishedOn { get; set; }
     public string? CreatedBy { get; set; }
 
-    public NumberSettlementReportRowDto(NumberBatchLog batch)
+    public NumberSettlementReportRowDto(PaymentGatewaySettlement batch)
     {
         Id = batch.Id;
         BatchNo = batch.BatchNo;

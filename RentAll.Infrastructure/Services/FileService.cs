@@ -12,17 +12,20 @@ public class FileService : IFileService
     private readonly string _wwwRootPath;
     private readonly AppSettings _appSettings;
     private readonly ImageUploadSettings _imageUploadSettings;
+    private readonly StorageSettings _storageSettings;
     private readonly ILogger<FileService> _logger;
 
     public FileService(
         string wwwRootPath,
         AppSettings appSettings,
         IOptions<ImageUploadSettings> imageUploadOptions,
+        IOptions<StorageSettings> storageOptions,
         ILogger<FileService> logger)
     {
         _wwwRootPath = wwwRootPath ?? throw new ArgumentNullException(nameof(wwwRootPath));
         _appSettings = appSettings ?? throw new ArgumentNullException(nameof(appSettings));
         _imageUploadSettings = imageUploadOptions?.Value ?? throw new ArgumentNullException(nameof(imageUploadOptions));
+        _storageSettings = storageOptions?.Value ?? throw new ArgumentNullException(nameof(storageOptions));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -359,6 +362,9 @@ public class FileService : IFileService
         var relative = filePath.Trim().Replace('\\', '/');
         return relative.StartsWith('/') ? relative : "/" + relative;
     }
+
+    public string GetPublicOfficeLogoUrl(Guid organizationId, string? officeName)
+        => StoragePathBuilder.PublicOfficeLogoUrl(_storageSettings.AzureBlobBaseUrl, organizationId, officeName);
 
     public async Task<string> SavePublicOfficeLogoAsync(Guid organizationId, string? officeName, Stream content, string contentType)
     {

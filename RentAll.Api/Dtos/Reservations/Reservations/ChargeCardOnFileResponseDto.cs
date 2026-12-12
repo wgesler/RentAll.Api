@@ -1,4 +1,5 @@
 using RentAll.Domain.Models.Accounting;
+using RentAll.Domain.Models.PaymentGateways;
 
 namespace RentAll.Api.Dtos.Reservations.Reservations;
 
@@ -37,7 +38,7 @@ public class ChargeCardOnFileResponseDto
     /// <param name="cardLabel">The card charged, e.g. "Visa ending 0939".</param>
     /// <param name="payment">The payment recorded for it, if one was.</param>
     /// <param name="message">A RentAll note to show with Number's response.</param>
-    public ChargeCardOnFileResponseDto(NumberStoredCardChargeResult result, decimal requestedAmount, decimal approvedAmount, string? cardLabel, Payment? payment = null, string? message = null)
+    public ChargeCardOnFileResponseDto(PaymentGatewayChargeResult result, decimal requestedAmount, decimal approvedAmount, string? cardLabel, Payment? payment = null, string? message = null)
     {
         Approved = result.Approved;
         TransactionId = result.TxId;

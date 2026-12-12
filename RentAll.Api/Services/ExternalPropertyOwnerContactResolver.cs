@@ -10,23 +10,17 @@ public class ExternalPropertyOwnerContactResolver
     private readonly IContactManager _contactManager;
     private readonly IOrganizationRepository _organizationRepository;
     private readonly ExternalPropertyPhotoUrlImporter _urlImporter;
-    private readonly ContactCardStore _contactCardStore;
-    private readonly ContactBankStore _contactBankStore;
 
     public ExternalPropertyOwnerContactResolver(
         IContactRepository contactRepository,
         IContactManager contactManager,
         IOrganizationRepository organizationRepository,
-        ExternalPropertyPhotoUrlImporter urlImporter,
-        ContactCardStore contactCardStore,
-        ContactBankStore contactBankStore)
+        ExternalPropertyPhotoUrlImporter urlImporter)
     {
         _contactRepository = contactRepository;
         _contactManager = contactManager;
         _organizationRepository = organizationRepository;
         _urlImporter = urlImporter;
-        _contactCardStore = contactCardStore;
-        _contactBankStore = contactBankStore;
     }
 
     public async Task<(bool Success, Guid? Owner1Id, Guid? Owner2Id, Guid? Owner3Id, Guid? PropertyVendorContactId, string? ErrorMessage)> ResolveContactsAsync(CreateExternalPropertyDto dto, ExternalPropertyIntakeContext context, Guid currentUser)
@@ -388,7 +382,7 @@ public class ExternalPropertyOwnerContactResolver
 
     private Task ApplyContactBankAsync(Contact contact, ExternalPropertyContactDto contactDto, Guid currentUser)
     {
-        return _contactBankStore.ApplyExternalAsync(contact, contactDto.BankName, contactDto.RoutingNumber, contactDto.AccountNumber, contactDto.BankAccountTypeId, contactDto.NameOnAccount, currentUser);
+        return _contactManager.ApplyExternalContactBankAsync(contact, contactDto.BankName, contactDto.RoutingNumber, contactDto.AccountNumber, contactDto.BankAccountTypeId, contactDto.NameOnAccount, currentUser);
     }
 
     private static bool TryGetProperty(JsonElement body, string name, out JsonElement value)

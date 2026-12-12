@@ -24,7 +24,7 @@ public class PayRequestResponseDto
 
     /// <param name="tenantName">The link's payer: the Tenant Incidentals tenant when the link was sent to them, otherwise the reservation's contact.</param>
     /// <param name="contactOnly">No reservation: card on file for the contact only (the page shows no reservation).</param>
-    public PayRequestResponseDto(PaymentLink link, Reservation reservation, Organization organization, Office? office, string? logoUrl, AccountingOffice? accountingOffice, string tenantName, bool contactOnly = false)
+    public PayRequestResponseDto(PaymentLink link, Reservation reservation, Organization organization, Office? office, string? logoUrl, AccountingOffice? accountingOffice, string tenantName, bool hasCardOnFile, bool contactOnly = false)
     {
         var referenceNo = office?.UseExternalRefNo == true ? reservation.ExternalRefNo : reservation.ReservationCode;
         ReservationCode = contactOnly ? string.Empty : string.IsNullOrWhiteSpace(referenceNo) ? reservation.ReservationCode : referenceNo;
@@ -35,7 +35,7 @@ public class PayRequestResponseDto
         TenantName = tenantName;
         ExpiresOn = link.ExpiresOn;
         IsCompleted = link.CompletedOn != null;
-        HasCardOnFile = !contactOnly && reservation.NumberConsentId is > 0;
+        HasCardOnFile = !contactOnly && hasCardOnFile;
         CardAvailable = true;
         // ACH Debit: entered on our page and saved with Number's ACH/Combo (no debit).
         BankAvailable = true;

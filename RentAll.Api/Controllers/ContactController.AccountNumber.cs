@@ -58,7 +58,7 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            await _contactBankStore.DeleteAsync(contact, CurrentUser);
+            await _contactManager.DeleteContactBankAsync(contact, CurrentUser);
             return NoContent();
         }
         catch (Exception ex)
@@ -83,7 +83,7 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            var accountNumber = await _contactBankStore.RevealAccountNumberAsync(contact);
+            var accountNumber = await _contactManager.RevealAccountNumberAsync(contact);
             return Ok(new AccountNumberRevealResponseDto { AccountNumber = accountNumber });
         }
         catch (Exception ex)
