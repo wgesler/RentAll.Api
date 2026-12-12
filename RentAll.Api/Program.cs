@@ -151,6 +151,8 @@ builder.Services.AddScoped<IEmailService, SendGridEmailService>();
 builder.Services.AddTransient<NumberHttpLoggingHandler>();
 builder.Services.AddHttpClient(nameof(NumberService)).AddHttpMessageHandler<NumberHttpLoggingHandler>();
 builder.Services.AddScoped<INumberService, NumberService>();
+builder.Services.AddScoped<IPaymentGateway, NumberPaymentGateway>();
+builder.Services.AddScoped<IPaymentGatewayProvider, PaymentGatewayProvider>();
 builder.Services.AddScoped<IExternalApiKeyService, ExternalApiKeyService>();
 builder.Services.AddScoped<IDocumentIntelligenceService, DocumentIntelligenceService>();
 builder.Services.AddScoped<ReceiptExtractEnrichmentService>();
