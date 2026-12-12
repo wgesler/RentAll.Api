@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
-using RentAll.Api.Dtos.Reports.Number;
+using RentAll.Api.Dtos.PaymentGateways;
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
@@ -42,7 +42,7 @@ public partial class PaymentGatewayController : BaseController
     [HttpPost("reservation/{reservationId:guid}/payment-link")]
     public async Task<IActionResult> CreateReservationPaymentLink(Guid reservationId)
     {
-        var request = new ReservationPaymentLinkRequestDto(reservationId);
+        var request = new PaymentLinkRequestDto(reservationId);
         var (isValid, errorMessage) = request.IsValid();
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
@@ -55,7 +55,7 @@ public partial class PaymentGatewayController : BaseController
                 return NotFound("Reservation not found");
             officeId = reservation.OfficeId;
             var (paymentUrl, _) = await _paymentGatewayManager.CreatePaymentLinkAsync(reservation, PayerContactId, IsContactOnlyPayment, CurrentUser);
-            return Ok(new ReservationPaymentLinkResponseDto(paymentUrl));
+            return Ok(new PaymentLinkResponseDto(paymentUrl));
         }
         catch (InvalidOperationException ex)
         {
@@ -76,7 +76,7 @@ public partial class PaymentGatewayController : BaseController
     [HttpPost("reservation/{reservationId:guid}/payment-request-email")]
     public async Task<IActionResult> SendReservationPaymentRequestEmail(Guid reservationId, [FromQuery] Guid? contactId = null)
     {
-        var request = new ReservationPaymentLinkRequestDto(reservationId);
+        var request = new PaymentLinkRequestDto(reservationId);
         var (isValid, errorMessage) = request.IsValid();
         if (!isValid)
             return BadRequest(errorMessage ?? "Invalid request data");
@@ -157,10 +157,10 @@ public partial class PaymentGatewayController : BaseController
         if (outcome.ErrorMessage != null)
             return BadRequest(outcome.ErrorMessage);
         if (outcome.EmailStatus == EmailStatus.Succeeded)
-            return Ok(new ReservationPaymentLinkResponseDto(outcome.PaymentUrl));
+            return Ok(new PaymentLinkResponseDto(outcome.PaymentUrl));
         if (outcome.EmailStatus == EmailStatus.Failed)
             return BadRequest(string.IsNullOrWhiteSpace(outcome.LastError) ? "Payment request email failed." : outcome.LastError);
-        return Accepted(new ReservationPaymentLinkResponseDto(outcome.PaymentUrl));
+        return Accepted(new PaymentLinkResponseDto(outcome.PaymentUrl));
     }
 
     /// <summary>
@@ -343,6 +343,35 @@ public partial class PaymentGatewayController : BaseController
 
     #region Charge On File
     /// <summary>
+    /// Whether the payer has a card and a bank account saved with the gateway: the reservation's contact, or its Tenant
+    /// Incidentals tenant when contactId is given. The reservation screen uses it to show Charge Card / Charge Bank.
+    /// </summary>
+    [HttpGet("reservation/{reservationId:guid}/on-file")]
+    public async Task<IActionResult> GetPaymentMethodsOnFile(Guid reservationId, [FromQuery] Guid? contactId = null)
+    {
+        int? officeId = null;
+        try
+        {
+            var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
+            if (reservation == null)
+                return NotFound("Reservation not found");
+            officeId = reservation.OfficeId;
+            var payerError = await UseTenantIncidentalsPayerAsync(reservation, contactId);
+            if (payerError != null)
+                return BadRequest(payerError);
+
+            var hasCardOnFile = (await _paymentGatewayManager.GetChargeableCardsAsync(reservation, PayerContactId)).Count > 0;
+            var hasBankOnFile = (await _paymentGatewayManager.GetBankOnFileAsync(reservation, PayerContactId)).BankId is > 0;
+            return Ok(new PaymentMethodsOnFileResponseDto(hasCardOnFile, hasBankOnFile));
+        }
+        catch (Exception ex)
+        {
+            LogApplicationError(ex, "GetPaymentMethodsOnFile", officeId);
+            return ServerError("An error occurred while loading the payment methods on file");
+        }
+    }
+
+    /// <summary>
     /// What the Charge Card on File dialog offers: the tenant's cards saved with Number (default first), each with its
     /// card type's surcharge percentage, and the balance due before surcharge.
     /// </summary>
@@ -510,30 +539,30 @@ public partial class PaymentGatewayController : BaseController
     // read live from the gateway.
     /// <summary>Every card and ACH transaction in the range, matched to the RentAll payment recorded for it.</summary>
     [HttpPost("report/transactions")]
-    public async Task<IActionResult> GetTransactions([FromBody] GetNumberReportDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetTransactions([FromBody] GetPaymentGatewayReportDto dto, CancellationToken cancellationToken)
     {
         return await RunReportAsync(dto, "Number transactions", async organization =>
         {
             var status = dto.Status == -1 ? (int?)null : dto.Status;
             var matches = await _paymentGatewayManager.GetTransactionsAsync(organization, dto.OfficeId, dto.StartDate, dto.EndDate, status, dto.IncludesCard, dto.IncludesAch, cancellationToken);
-            return matches.Select(match => new NumberTransactionReportRowDto(match.Transaction, match.Payment)).ToList();
+            return matches.Select(match => new PaymentGatewayTransactionReportRowDto(match.Transaction, match.Payment)).ToList();
         });
     }
 
     /// <summary>ACH debits the bank returned (Number status Returned), created in the range, with the RentAll payment to reverse.</summary>
     [HttpPost("report/ach-returns")]
-    public async Task<IActionResult> GetAchReturns([FromBody] GetNumberReportDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAchReturns([FromBody] GetPaymentGatewayReportDto dto, CancellationToken cancellationToken)
     {
         return await RunReportAsync(dto, "Number ACH returns", async organization =>
         {
             var matches = await _paymentGatewayManager.GetAchReturnsAsync(organization, dto.OfficeId, dto.StartDate, dto.EndDate, cancellationToken);
-            return matches.Select(match => new NumberTransactionReportRowDto(match.Transaction, match.Payment)).ToList();
+            return matches.Select(match => new PaymentGatewayTransactionReportRowDto(match.Transaction, match.Payment)).ToList();
         });
     }
 
     /// <summary>Number's settlement batches created in the range; Status: -1 all, 1 failed, 2 approved (Number's batch status codes).</summary>
     [HttpPost("report/settlements")]
-    public async Task<IActionResult> GetSettlements([FromBody] GetNumberReportDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetSettlements([FromBody] GetPaymentGatewayReportDto dto, CancellationToken cancellationToken)
     {
         return await RunReportAsync(dto, "Number settlements", async organization =>
         {
@@ -541,12 +570,12 @@ public partial class PaymentGatewayController : BaseController
                 throw new InvalidOperationException("Settlement status must be All, Approved or Failed");
             var status = dto.Status == -1 ? (int?)null : dto.Status;
             var batches = await _paymentGatewayManager.GetSettlementsAsync(organization, dto.OfficeId, dto.StartDate, dto.EndDate, status, cancellationToken);
-            return batches.Select(batch => new NumberSettlementReportRowDto(batch)).ToList();
+            return batches.Select(batch => new PaymentGatewaySettlementReportRowDto(batch)).ToList();
         });
     }
 
     /// <summary>Checks the request, the office access and that the office uses Number, then runs the report.</summary>
-    private async Task<IActionResult> RunReportAsync<T>(GetNumberReportDto? dto, string reportName, Func<Organization, Task<T>> run)
+    private async Task<IActionResult> RunReportAsync<T>(GetPaymentGatewayReportDto? dto, string reportName, Func<Organization, Task<T>> run)
     {
         if (dto == null)
             return BadRequest($"{reportName} search criteria is required");

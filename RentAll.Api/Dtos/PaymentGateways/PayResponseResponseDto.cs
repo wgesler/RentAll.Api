@@ -1,6 +1,6 @@
 using RentAll.Domain.Models.PaymentGateways;
 
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>What the public pay-response page shows after Number returns: whether the card was saved, and which card.</summary>
 public class PayResponseResponseDto

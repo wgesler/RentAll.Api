@@ -10,10 +10,6 @@ public class TenantIncidentalsResponseDto
     public int BillingTypeId { get; set; }
     public decimal BillingRate { get; set; }
     public int InvoiceMethodId { get; set; }
-    /// <summary>The tenant has a card saved with Number (Charge Card on File for the tenant's invoices).</summary>
-    public bool HasCardOnFile { get; set; }
-    /// <summary>The tenant has a bank account saved with Number (ACH Debit for the tenant's invoices).</summary>
-    public bool HasBankOnFile { get; set; }
 
     public TenantIncidentalsResponseDto(global::RentAll.Domain.Models.TenantIncidentals t)
     {

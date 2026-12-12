@@ -1,7 +1,7 @@
 using RentAll.Domain.Models.Accounting;
 using RentAll.Domain.Models.PaymentGateways;
 
-namespace RentAll.Api.Dtos.Reservations.Reservations;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>
 /// Everything Number returned for a saved-card charge, plus the payment recorded for it, so staff can see exactly

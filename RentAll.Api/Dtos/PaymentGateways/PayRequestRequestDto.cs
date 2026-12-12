@@ -1,4 +1,4 @@
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>A public pay-request call: the emailed link's token is the only parameter.</summary>
 public class PayRequestRequestDto

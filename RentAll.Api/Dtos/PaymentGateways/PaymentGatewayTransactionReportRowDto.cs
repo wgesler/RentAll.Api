@@ -1,10 +1,10 @@
 using RentAll.Domain.Models.Accounting;
 using RentAll.Domain.Models.PaymentGateways;
 
-namespace RentAll.Api.Dtos.Reports.Number;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>A Number transaction and the RentAll payment recorded for it (null when RentAll has none).</summary>
-public class NumberTransactionReportRowDto
+public class PaymentGatewayTransactionReportRowDto
 {
     public long TxId { get; set; }
     public string Kind { get; set; } = string.Empty;
@@ -35,7 +35,7 @@ public class NumberTransactionReportRowDto
     public bool? PaymentIsActive { get; set; }
     public string? InvoiceCodes { get; set; }
 
-    public NumberTransactionReportRowDto(PaymentGatewayTransaction transaction, NumberPaymentMatch? payment)
+    public PaymentGatewayTransactionReportRowDto(PaymentGatewayTransaction transaction, NumberPaymentMatch? payment)
     {
         TxId = transaction.TxId;
         Kind = transaction.Kind;

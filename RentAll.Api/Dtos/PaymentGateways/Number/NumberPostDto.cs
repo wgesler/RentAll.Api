@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways.Number;
 
 /// <summary>
 /// What Number posts to our PostURL webhook. Two shapes arrive: the PayForm post (flat fields) and the

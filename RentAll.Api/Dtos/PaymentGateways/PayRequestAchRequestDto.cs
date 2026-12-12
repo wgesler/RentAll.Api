@@ -1,7 +1,7 @@
 using RentAll.Domain.Models.Accounting;
 using RentAll.Domain.Models.PaymentGateways;
 
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>
 /// A tenant's bank account from the pay-request page's ACH Debit form. The numbers are passed to Number and saved as the

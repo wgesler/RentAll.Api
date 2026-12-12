@@ -1,4 +1,4 @@
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways.Number;
 
 /// <summary>The transaction inside an Number PFS webhook. Amount is in cents.</summary>
 public class NumberWebhookTransaction

@@ -1,6 +1,6 @@
 using RentAll.Domain.Models.Accounting;
 
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>What the public pay-request page shows: who is asking, and for which reservation. It only saves a card on file; nothing is charged.</summary>
 public class PayRequestResponseDto

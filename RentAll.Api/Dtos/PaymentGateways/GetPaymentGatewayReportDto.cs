@@ -1,7 +1,7 @@
-namespace RentAll.Api.Dtos.Reports.Number;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>Search criteria for the Number reports (Transactions, ACH Returns, Settlements).</summary>
-public class GetNumberReportDto
+public class GetPaymentGatewayReportDto
 {
     /// <summary>Each report reads Number live, so keep a run to about a month (Number caps its Reconcile query at 31 days).</summary>
     public const int MaxDays = 31;

@@ -17,19 +17,7 @@ namespace RentAll.Api.Controllers
                 if (tenantIncidentals == null)
                     return NoContent();
 
-                var response = new TenantIncidentalsResponseDto(tenantIncidentals);
-                var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
-                if (reservation != null)
-                {
-                    var (payerContactId, payerError) = await _paymentGatewayManager.ResolveTenantIncidentalsPayerAsync(reservation, tenantIncidentals.TenantContactId);
-                    if (payerError == null)
-                    {
-                        // The tenant's own card / bank account on file (not the reservation contact's).
-                        response.HasCardOnFile = (await _paymentGatewayManager.GetChargeableCardsAsync(reservation, payerContactId)).Count > 0;
-                        response.HasBankOnFile = (await _paymentGatewayManager.GetBankOnFileAsync(reservation, payerContactId)).BankId is > 0;
-                    }
-                }
-                return Ok(response);
+                return Ok(new TenantIncidentalsResponseDto(tenantIncidentals));
             }
             catch (Exception ex)
             {
@@ -87,13 +75,6 @@ namespace RentAll.Api.Controllers
 
                 var saved = await _reservationRepository.SaveTenantIncidentalsAsync(dto.ToModel(reservationId, CurrentOrganizationId), CurrentUser);
                 var response = new TenantIncidentalsResponseDto(saved);
-                var (payerContactId, payerError) = await _paymentGatewayManager.ResolveTenantIncidentalsPayerAsync(reservation, saved.TenantContactId);
-                if (payerError == null)
-                {
-                    // The tenant's own card / bank account on file (not the reservation contact's).
-                    response.HasCardOnFile = (await _paymentGatewayManager.GetChargeableCardsAsync(reservation, payerContactId)).Count > 0;
-                    response.HasBankOnFile = (await _paymentGatewayManager.GetBankOnFileAsync(reservation, payerContactId)).BankId is > 0;
-                }
                 return Ok(response);
             }
             catch (Exception ex)

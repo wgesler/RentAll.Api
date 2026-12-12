@@ -1,4 +1,4 @@
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>A fresh Number form for the pay-request page to show in its iFrame.</summary>
 public class PayRequestFormResponseDto

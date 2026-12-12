@@ -1,7 +1,7 @@
 using RentAll.Domain.Models.Accounting;
 using RentAll.Domain.Models.PaymentGateways;
 
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>The result of saving a bank account for ACH Debit, shown on the pay-request page.</summary>
 public class PayRequestAchResponseDto

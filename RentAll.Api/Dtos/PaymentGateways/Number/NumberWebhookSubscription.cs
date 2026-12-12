@@ -1,4 +1,4 @@
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways.Number;
 
 /// <summary>The subscription inside an Number PFS webhook (SUBSCRIP_CREATE); its Id is the consent id.</summary>
 public class NumberWebhookSubscription

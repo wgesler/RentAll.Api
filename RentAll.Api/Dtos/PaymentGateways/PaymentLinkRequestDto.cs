@@ -1,11 +1,11 @@
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>Create a pay-request link for a reservation (payment-link and payment-request-email).</summary>
-public class ReservationPaymentLinkRequestDto
+public class PaymentLinkRequestDto
 {
     public Guid ReservationId { get; set; }
 
-    public ReservationPaymentLinkRequestDto(Guid reservationId)
+    public PaymentLinkRequestDto(Guid reservationId)
     {
         ReservationId = reservationId;
     }

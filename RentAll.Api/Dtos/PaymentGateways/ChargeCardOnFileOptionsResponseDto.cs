@@ -1,4 +1,4 @@
-namespace RentAll.Api.Dtos.Reservations.Reservations;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>What the Charge Card on File dialog offers: the tenant's chargeable cards (default first) and the balance.</summary>
 public class ChargeCardOnFileOptionsResponseDto

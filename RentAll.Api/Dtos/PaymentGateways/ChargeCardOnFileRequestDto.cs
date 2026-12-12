@@ -1,4 +1,4 @@
-namespace RentAll.Api.Dtos.Reservations.Reservations;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>
 /// Charge one of the tenant's saved Number cards; staff enter the amount (before surcharge) and pick the card.

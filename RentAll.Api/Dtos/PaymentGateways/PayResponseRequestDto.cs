@@ -1,4 +1,4 @@
-namespace RentAll.Api.Dtos.Reservations.ReservationPayments;
+namespace RentAll.Api.Dtos.PaymentGateways;
 
 /// <summary>What the pay-response page passes on from Number's redirect: the link token, plus ?TXID=..&amp;CID=..</summary>
 public class PayResponseRequestDto
