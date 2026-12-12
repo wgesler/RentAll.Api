@@ -1,4 +1,5 @@
 using RentAll.Api.Dtos.Accounting.JournalEntries;
+using RentAll.Domain.Helpers;
 using RentAll.Domain.Models.Common;
 
 namespace RentAll.Api.Controllers
@@ -27,7 +28,7 @@ namespace RentAll.Api.Controllers
                 var response = new List<AccountingOfficeResponseDto>();
                 foreach (var accountingOffice in accountingOfficeList)
                 {
-                    await ProtectStoredBankAccountsAsync(accountingOffice);
+                    await _bankAccountManager.ProtectStoredBankAccountsAsync(accountingOffice, CurrentUser);
                     var dto = new AccountingOfficeResponseDto(accountingOffice);
                     HideBankAccountNumbers(dto);
                     if (!string.IsNullOrWhiteSpace(accountingOffice.LogoPath))
@@ -55,7 +56,7 @@ namespace RentAll.Api.Controllers
                 if (accountingOffice == null)
                     return NotFound("Accounting office not found");
 
-                await ProtectStoredBankAccountsAsync(accountingOffice);
+                await _bankAccountManager.ProtectStoredBankAccountsAsync(accountingOffice, CurrentUser);
                 var response = new AccountingOfficeResponseDto(accountingOffice);
                 HideBankAccountNumbers(response);
                 if (!string.IsNullOrWhiteSpace(accountingOffice.LogoPath))
@@ -98,19 +99,19 @@ namespace RentAll.Api.Controllers
 
                 accountingOffice.LogoPath = await _fileAttachmentHelper.SaveImageIfPresentAsync(organizationId, await GetOfficeNameAsync(dto.OfficeId), dto.FileDetails, ImageType.Logos);
 
-                var clearBankAccount = ClearBankAccountOrNull(accountingOffice.AccountNo);
+                var clearBankAccount = BankAccountNumber.ClearOrNull(accountingOffice.AccountNo);
                 var created = await _organizationRepository.CreateAccountingAsync(accountingOffice);
                 if (clearBankAccount != null)
                 {
                     created.AccountNo = clearBankAccount;
-                    await ProtectAccountingOfficeBankAccountAsync(created, clearBankAccount);
+                    await _bankAccountManager.ProtectAccountingOfficeBankAccountAsync(created, clearBankAccount, CurrentUser);
                 }
 
                 var refreshedAccountingOffice = await LoadAccountingOfficeWithBankCardsAsync(created.OfficeId, organizationId);
                 if (refreshedAccountingOffice == null)
                     return NotFound("Accounting office not found");
 
-                await ProtectStoredBankAccountsAsync(refreshedAccountingOffice);
+                await _bankAccountManager.ProtectStoredBankAccountsAsync(refreshedAccountingOffice, CurrentUser);
                 var response = new AccountingOfficeResponseDto(refreshedAccountingOffice);
                 HideBankAccountNumbers(response);
                 if (!string.IsNullOrWhiteSpace(refreshedAccountingOffice.LogoPath))
@@ -277,14 +278,14 @@ namespace RentAll.Api.Controllers
 
                 var accountingOffice = dto.ToModel(CurrentUser);
                 accountingOffice.OrganizationId = organizationId;
-                var clearBankAccount = ClearBankAccountOrNull(dto.AccountNo) ?? ClearBankAccountOrNull(existing.AccountNo);
+                var clearBankAccount = BankAccountNumber.ClearOrNull(dto.AccountNo) ?? BankAccountNumber.ClearOrNull(existing.AccountNo);
                 accountingOffice.AccountNo = clearBankAccount;
                 var officeName = await GetOfficeNameAsync(dto.OfficeId);
                 accountingOffice.LogoPath = await _fileAttachmentHelper.ResolveImagePathForUpdateAsync(organizationId, officeName, dto.FileDetails, ImageType.Logos, existing.LogoPath, dto.LogoPath);
 
                 var updated = await _organizationRepository.UpdateAccountingAsync(accountingOffice);
                 if (clearBankAccount != null)
-                    await ProtectAccountingOfficeBankAccountAsync(updated, clearBankAccount);
+                    await _bankAccountManager.ProtectAccountingOfficeBankAccountAsync(updated, clearBankAccount, CurrentUser);
 
                 if (hardClosedPeriodDecreased)
                 {
@@ -311,7 +312,7 @@ namespace RentAll.Api.Controllers
                 if (refreshedAccountingOffice == null)
                     return NotFound("Accounting office not found");
 
-                await ProtectStoredBankAccountsAsync(refreshedAccountingOffice);
+                await _bankAccountManager.ProtectStoredBankAccountsAsync(refreshedAccountingOffice, CurrentUser);
                 var response = new AccountingOfficeResponseDto(refreshedAccountingOffice);
                 HideBankAccountNumbers(response);
                 if (!string.IsNullOrWhiteSpace(refreshedAccountingOffice.LogoPath))
@@ -425,8 +426,7 @@ namespace RentAll.Api.Controllers
                 if (office != null && !string.IsNullOrWhiteSpace(office.LogoPath))
                     await _fileService.DeleteImageAsync(office.OrganizationId, await GetOfficeNameAsync(officeId), office.LogoPath, ImageType.Logos);
 
-                await DeleteBankCardsForOfficeAsync(officeId);
-                await DeleteBanksForOfficeAsync(officeId);
+                await _bankAccountManager.DeleteOfficeBanksAndCardsAsync(CurrentOrganizationId, officeId);
 
                 await _organizationRepository.DeleteAccountingOfficeByIdAsync(CurrentOrganizationId, officeId);
                 return NoContent();
@@ -450,7 +450,7 @@ namespace RentAll.Api.Controllers
         private async Task<List<BankCard>> LoadBankCardsAsync(int officeId)
         {
             var bankCards = await _accountingRepository.GetBankCardsByOfficeIdAsync(CurrentOrganizationId, officeId);
-            await DecryptAndMaskBankCardsAsync(bankCards);
+            await _bankAccountManager.DecryptBankCardsAsync(bankCards);
             return bankCards;
         }
 
@@ -478,38 +478,6 @@ namespace RentAll.Api.Controllers
             accountingOffice.Banks = await _accountingRepository.GetBankAccountsByOfficeIdAsync(resolvedOrganizationId, officeId);
             return accountingOffice;
         }
-
-        private async Task DeleteBanksForOfficeAsync(int officeId)
-        {
-            var existingBanks = await _accountingRepository.GetBankAccountsByOfficeIdAsync(CurrentOrganizationId, officeId);
-            foreach (var existingBank in existingBanks)
-                await DeleteStoredBankAccountAsync(existingBank);
-        }
-
-        private async Task DeleteBankCardsForOfficeAsync(int officeId)
-        {
-            var existingCards = await _accountingRepository.GetBankCardsByOfficeIdAsync(CurrentOrganizationId, officeId);
-            foreach (var existingCard in existingCards)
-                await _accountingRepository.DeleteBankCardByIdAsync(existingCard.BankCardId, CurrentOrganizationId, officeId);
-        }
-
-        private async Task DecryptAndMaskBankCardsAsync(List<BankCard> bankCards)
-        {
-            foreach (var bankCard in bankCards)
-            {
-                if (string.IsNullOrWhiteSpace(bankCard.CardNumber))
-                    continue;
-
-                var cipherBytes = Convert.FromBase64String(bankCard.CardNumber);
-                bankCard.CardNumber = await _encryptionService.DecryptAsync(cipherBytes);
-                bankCard.LastFour = ExtractLastFour(bankCard.CardNumber);
-            }
-        }
-
-        private static string ExtractLastFour(string cardNumber)
-            => string.IsNullOrWhiteSpace(cardNumber)
-                ? string.Empty
-                : (cardNumber.Length <= 4 ? cardNumber : cardNumber[^4..]);
         #endregion
 
     }

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using RentAll.Domain.Enums;
 using RentAll.Domain.Helpers;
 using RentAll.Domain.Interfaces.Auth;
@@ -17,6 +18,7 @@ public partial class ContactManager : IContactManager
     private readonly IOrganizationRepository _organizationRepository;
     private readonly IEncryptionService _encryptionService;
     private readonly IFileUrlImporter _fileUrlImporter;
+    private readonly ILogger<ContactManager> _logger;
 
     public ContactManager(
         IContactRepository contactRepository,
@@ -25,7 +27,8 @@ public partial class ContactManager : IContactManager
         IPasswordHasher passwordHasher,
         IOrganizationRepository organizationRepository,
         IEncryptionService encryptionService,
-        IFileUrlImporter fileUrlImporter)
+        IFileUrlImporter fileUrlImporter,
+        ILogger<ContactManager> logger)
     {
         _contactRepository = contactRepository;
         _commonRepository = commonRepository;
@@ -34,6 +37,7 @@ public partial class ContactManager : IContactManager
         _organizationRepository = organizationRepository;
         _encryptionService = encryptionService;
         _fileUrlImporter = fileUrlImporter;
+        _logger = logger;
     }
 
     public async Task<string> GenerateContactCodeAsync(Guid organizationId, int entityTypeId)

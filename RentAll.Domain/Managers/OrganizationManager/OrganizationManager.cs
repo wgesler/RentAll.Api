@@ -2,6 +2,7 @@ using RentAll.Domain.Enums;
 using RentAll.Domain.Helpers;
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
+using RentAll.Domain.Models;
 using RentAll.Domain.Models.Common;
 
 namespace RentAll.Domain.Managers;
@@ -64,4 +65,31 @@ public class OrganizationManager : IOrganizationManager
         await ResetEntityCodeSequenceAsync(organizationId, entityType, 0);
         return await _commonRepository.GetNextCodeAsync(organizationId, (int)entityType, entityType.ToString());
     }
+
+    #region State Forms
+    /// <summary>
+    /// The state forms for the owner form: the forms for the requested state when one is given, otherwise the "XX" forms
+    /// (for every state) plus the owner's state. Only two-letter state codes are used.
+    /// </summary>
+    public async Task<List<StateForm>> GetOwnerFormStateFormsAsync(Guid organizationId, string ownerStateCode, string? stateCode)
+    {
+        var requestedStates = string.IsNullOrWhiteSpace(stateCode)
+            ? new[] { "XX", ownerStateCode }
+                .Where(state => !string.IsNullOrWhiteSpace(state) && state.Length == 2)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray()
+            : new[] { stateCode.Trim().ToUpperInvariant() }
+                .Where(state => state.Length == 2)
+                .ToArray();
+
+        var allForms = new List<StateForm>();
+        foreach (var requestedStateCode in requestedStates)
+        {
+            var stateForms = await _organizationRepository.GetStateFormsAsync(organizationId.ToString(), requestedStateCode);
+            allForms.AddRange(stateForms ?? Enumerable.Empty<StateForm>());
+        }
+
+        return allForms;
+    }
+    #endregion
 }

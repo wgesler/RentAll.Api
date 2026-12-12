@@ -248,6 +248,29 @@ public partial class PaymentGatewayManager
             || payerId == reservation.ContactIds.FirstOrDefault();
     }
 
+    /// <summary>
+    /// A contact with no current or future reservation: an unsaved stand-in so the payment steps work for the contact
+    /// alone. Its id is the contact's (the card processor's reference), its code the contact's code; nothing about it is
+    /// saved as a reservation. Its name is the contact's first and last name, else company, display or full name.
+    /// </summary>
+    public Reservation BuildContactOnlyPaymentReservation(Contact contact, int officeId)
+    {
+        var name = string.Join(' ', new[] { contact.FirstName, contact.LastName }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim()));
+        if (string.IsNullOrWhiteSpace(name))
+            name = (contact.CompanyName ?? contact.DisplayName ?? contact.FullName ?? string.Empty).Trim();
+        return new Reservation
+        {
+            ReservationId = contact.ContactId,
+            OrganizationId = contact.OrganizationId,
+            OfficeId = officeId,
+            ReservationCode = contact.ContactCode,
+            ExternalRefNo = contact.ContactCode,
+            ContactIds = new List<Guid> { contact.ContactId },
+            ContactName = name,
+            TenantName = name
+        };
+    }
+
     // The payer's cards saved with Number (the reservation's first contact, or its Tenant Incidentals tenant), default first, then newest.
     public async Task<List<ContactCard>> GetChargeableCardsAsync(Reservation reservation, Guid? payerContactId)
     {

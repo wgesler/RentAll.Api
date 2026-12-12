@@ -44,7 +44,7 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            var existing = await GetContactsCardAsync(contact, contactCardId);
+            var existing = await _contactManager.GetContactCardForContactAsync(contact, contactCardId);
             if (existing == null)
                 return NotFound("Contact card not found");
 
@@ -126,7 +126,7 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            var existing = await GetContactsCardAsync(contact, contactCardId);
+            var existing = await _contactManager.GetContactCardForContactAsync(contact, contactCardId);
             if (existing == null)
                 return NotFound("Contact card not found");
 
@@ -159,7 +159,7 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            var card = await GetContactsCardAsync(contact, contactCardId);
+            var card = await _contactManager.GetContactCardForContactAsync(contact, contactCardId);
             if (card == null)
                 return NotFound("Contact card not found");
 
@@ -190,7 +190,7 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            var card = await GetContactsCardAsync(contact, contactCardId);
+            var card = await _contactManager.GetContactCardForContactAsync(contact, contactCardId);
             if (card == null)
                 return NotFound("Contact card not found");
 
@@ -222,7 +222,7 @@ public partial class ContactController
             if (contact == null)
                 return NotFound("Contact not found");
 
-            var existing = await GetContactsCardAsync(contact, contactCardId);
+            var existing = await _contactManager.GetContactCardForContactAsync(contact, contactCardId);
             if (existing == null)
                 return NotFound("Contact card not found");
 
@@ -256,15 +256,6 @@ public partial class ContactController
             : await _contactRepository.GetContactByIdsAsync(contactId, CurrentOrganizationId);
     }
 
-    /// <summary>One of the contact's cards: linked to the contact, or its default (cards saved before multiple cards).</summary>
-    private async Task<ContactCard?> GetContactsCardAsync(Contact contact, int contactCardId)
-    {
-        var card = await _contactRepository.GetContactCardByIdAsync(contactCardId, contact.OrganizationId, contact.OfficeId);
-        if (card == null)
-            return null;
-        return card.ContactId == contact.ContactId || contact.ContactCardId == contactCardId ? card : null;
-    }
-
     private async Task AttachContactCardAsync(ContactResponseDto response, Contact contact)
     {
         if (contact.ContactCardId is not > 0)
@@ -276,55 +267,6 @@ public partial class ContactController
 
         response.ContactCardId = card.ContactCardId;
         response.ContactCard = new ContactCardResponseDto(card);
-    }
-
-    private async Task<int?> ResolveSavedContactCardIdAsync(Guid organizationId, int officeId, int? existingCardId, int? requestedCardId, UpsertContactCardDto? card)
-    {
-        // Without card details the default stays as it is: only Make Default changes it, so a stale card ID on the
-        // contact form can't switch it back.
-        var cardId = card != null
-            ? await SyncContactCardAsync(organizationId, officeId, existingCardId, card)
-            : existingCardId is > 0 ? existingCardId : requestedCardId is > 0 ? requestedCardId : null;
-
-        if (cardId is not > 0)
-            return null;
-
-        var saved = await _contactRepository.GetContactCardByIdAsync(cardId.Value, organizationId, officeId);
-        if (saved != null)
-            return cardId;
-
-        _logger.LogInformation("[ContactSaveTrace] Step=DropMissingCard ContactCardId={ContactCardId} OfficeId={OfficeId}", cardId, officeId);
-        return null;
-    }
-
-    private async Task<int?> SyncContactCardAsync(Guid organizationId, int officeId, int? existingCardId, UpsertContactCardDto? card)
-    {
-        if (card == null)
-            return existingCardId is > 0 ? existingCardId : null;
-
-        var cardId = card.ContactCardId is > 0 ? card.ContactCardId : existingCardId;
-        if (card.IsEmpty())
-        {
-            if (cardId is > 0)
-                await _contactRepository.DeleteContactCardByIdAsync(cardId.Value, organizationId, officeId);
-
-            return null;
-        }
-
-        if (cardId is > 0)
-        {
-            var existing = await _contactRepository.GetContactCardByIdAsync(cardId.Value, organizationId, officeId);
-            if (existing == null)
-                return existingCardId;
-
-            var updateDto = new UpdateContactCardDto { ContactCardId = cardId.Value, CardTypeId = card.CardTypeId, CardName = card.CardName, CardNumber = card.CardNumber };
-            var updated = await UpdateContactCardInternalAsync(organizationId, officeId, updateDto, existing);
-            return updated.ContactCardId;
-        }
-
-        var createDto = new CreateContactCardDto { CardTypeId = card.CardTypeId, CardName = card.CardName, CardNumber = card.CardNumber };
-        var created = await CreateContactCardInternalAsync(organizationId, officeId, createDto);
-        return created.ContactCardId;
     }
 
     // ContactManager skips encryption when the office's payment integration is Number.

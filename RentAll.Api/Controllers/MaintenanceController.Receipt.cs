@@ -268,9 +268,9 @@ public partial class MaintenanceController
                 return ServerError("Unable to generate receipt code");
 
             var receipt = dto.ToModel(receiptCode, CurrentUser);
-            var conversionResult = await ConvertReceiptToUsdAsync(receipt, new ReceiptRateEntry(dto.ExchangeRate, dto.UsdAmount));
-            if (conversionResult != null)
-                return conversionResult;
+            var conversionError = await _accountingManager.ConvertReceiptToUsdAsync(receipt, new ReceiptRateEntry(dto.ExchangeRate, dto.UsdAmount));
+            if (conversionError != null)
+                return BadRequest(conversionError);
 
             var office = await _organizationRepository.GetOfficeByIdAsync(dto.OfficeId, CurrentOrganizationId);
             receipt.ReceiptPath = await _fileAttachmentHelper.SaveImageIfPresentAsync(dto.OrganizationId, office?.Name, dto.FileDetails, ImageType.Receipts, receiptCode);
@@ -325,9 +325,9 @@ public partial class MaintenanceController
             var receipt = dto.ToModel(CurrentUser);
             receipt.PaymentTypeId = existing.PaymentTypeId;
             receipt.CheckPrinted = existing.CheckPrinted;
-            var conversionResult = await RecalculateReceiptCurrencyAsync(receipt, existing, dto.RefreshExchangeRate, dto.CurrencyId, new ReceiptRateEntry(dto.ExchangeRate, dto.UsdAmount));
-            if (conversionResult != null)
-                return conversionResult;
+            var conversionError = await _accountingManager.RecalculateReceiptCurrencyAsync(receipt, existing, dto.RefreshExchangeRate, dto.CurrencyId, new ReceiptRateEntry(dto.ExchangeRate, dto.UsdAmount));
+            if (conversionError != null)
+                return BadRequest(conversionError);
             var receiptOffice = await _organizationRepository.GetOfficeByIdAsync(existing.OfficeId, existing.OrganizationId);
             receipt.ReceiptPath = await _fileAttachmentHelper.ResolveImagePathForUpdateAsync(
                 existing.OrganizationId, receiptOffice?.Name, dto.FileDetails, ImageType.Receipts, existing.ReceiptPath, dto.ReceiptPath, existing.ReceiptCode);

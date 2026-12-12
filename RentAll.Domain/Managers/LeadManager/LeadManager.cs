@@ -125,4 +125,78 @@ public class LeadManager : ILeadManager
         return _propertyUploadLogManager.LogExternalSaveFailureAsync(organizationId, officeId, null, null, PropertyUploadLogEvents.LeadCreate, PropertyUploadLogOperations.CreateLead, message);
     }
     #endregion
+
+    #region Owner Form
+    /// <summary>
+    /// The owner behind a public owner form link. The pasted token is cleaned up first (email clients add invisible characters
+    /// and swap hyphens for dashes). Only links that haven't expired are found. TokenMissing when nothing usable was given;
+    /// Owner null when the link isn't valid.
+    /// </summary>
+    public async Task<(LeadOwnerFormShare? Share, LeadOwner? Owner, bool TokenMissing)> GetOwnerFromFormTokenAsync(string? token)
+    {
+        if (string.IsNullOrWhiteSpace(token))
+            return (null, null, true);
+
+        token = token.Trim()
+            .Replace("\u00AD", string.Empty, StringComparison.Ordinal)
+            .Replace("\u200B", string.Empty, StringComparison.Ordinal)
+            .Replace("\u200C", string.Empty, StringComparison.Ordinal)
+            .Replace("\u200D", string.Empty, StringComparison.Ordinal)
+            .Replace("\uFEFF", string.Empty, StringComparison.Ordinal);
+        var buffer = new char[token.Length];
+        var written = 0;
+        foreach (var ch in token)
+        {
+            buffer[written++] = ch switch
+            {
+                '\u2010' or '\u2011' or '\u2012' or '\u2013' or '\u2014' or '\u2015' or '\u2212' or '\uFE58' or '\uFE63' or '\uFF0D' => '-',
+                _ => ch
+            };
+        }
+        token = new string(buffer, 0, written);
+        if (string.IsNullOrWhiteSpace(token))
+            return (null, null, true);
+
+        var tokenHash = ShareToken.ComputeSha256Hex(token);
+        var share = await _leadRepository.GetOwnerFormShareByTokenHashAsync(tokenHash);
+        if (share == null)
+            return (null, null, false);
+
+        var owner = await _leadRepository.GetOwnerByIdAsync(share.OwnerId);
+        if (owner == null || owner.OrganizationId != share.OrganizationId)
+            return (share, null, false);
+
+        return (share, owner, false);
+    }
+
+    /// <summary>
+    /// Saves what the owner filled in on the public form: the owner lead, then its inventory information (created the first time).
+    /// applyForm copies the form's inventory answers onto the inventory record.
+    /// </summary>
+    public async Task<(LeadOwner Owner, OwnerInventoryInformation Inventory)> SaveOwnerFormAsync(LeadOwner owner, Action<OwnerInventoryInformation> applyForm, Guid currentUser)
+    {
+        var updated = await _leadRepository.UpdateOwnerByIdAsync(owner);
+        var existingInventory = await _leadRepository.GetOwnerInventoryInformationByOwnerIdAsync(owner.OwnerId, owner.OrganizationId);
+        if (existingInventory == null)
+        {
+            var inventoryToCreate = new OwnerInventoryInformation
+            {
+                OwnerId = owner.OwnerId,
+                OrganizationId = owner.OrganizationId,
+                IsActive = true,
+                CreatedBy = currentUser
+            };
+            applyForm(inventoryToCreate);
+            existingInventory = await _leadRepository.CreateOwnerInventoryInformationAsync(inventoryToCreate);
+        }
+        else
+        {
+            applyForm(existingInventory);
+            existingInventory.ModifiedBy = currentUser;
+            existingInventory = await _leadRepository.UpdateOwnerInventoryInformationByIdAsync(existingInventory);
+        }
+
+        return (updated, existingInventory);
+    }
+    #endregion
 }

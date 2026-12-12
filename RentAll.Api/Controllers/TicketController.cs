@@ -17,7 +17,6 @@ public partial class TicketController : BaseController
     private readonly IEmailManager _emailManager;
     private readonly ITicketManager _ticketManager;
     private readonly IFileAttachmentHelper _fileAttachmentHelper;
-    private readonly IFileService _fileService;
     private readonly ILogger<TicketController> _logger;
     #endregion
 
@@ -29,7 +28,6 @@ public partial class TicketController : BaseController
         IEmailManager emailManager,
         ITicketManager ticketManager,
         IFileAttachmentHelper fileAttachmentHelper,
-        IFileService fileService,
         ILogger<TicketController> logger)
     {
         _organizationRepository = organizationRepository;
@@ -38,7 +36,6 @@ public partial class TicketController : BaseController
         _emailManager = emailManager;
         _ticketManager = ticketManager;
         _fileAttachmentHelper = fileAttachmentHelper;
-        _fileService = fileService;
         _logger = logger;
     }
     #endregion

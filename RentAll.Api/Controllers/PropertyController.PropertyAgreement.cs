@@ -87,7 +87,7 @@ public partial class PropertyController
             model.InsurancePath = await _fileAttachmentHelper.SaveImageIfPresentAsync(CurrentOrganizationId, officeName, dto.InsuranceFileDetails, ImageType.Insurances);
             model.AgreementPath = await _fileAttachmentHelper.SaveDocumentIfPresentAsync(CurrentOrganizationId, officeName, dto.AgreementFileDetails, DocumentType.Agreements);
             var saved = await _propertyRepository.CreatePropertyAgreementAsync(model);
-            await ProtectAgreementAccountNumberAsync(saved);
+            await _propertyManager.ProtectAgreementAccountNumberAsync(saved);
 
             var response = new PropertyAgreementResponseDto(saved);
             response.W9FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(CurrentOrganizationId, officeName, saved.W9Path, ImageType.W9Forms);
@@ -163,7 +163,7 @@ public partial class PropertyController
             model.AgreementPath = await _fileAttachmentHelper.ResolveDocumentPathForUpdateAsync(CurrentOrganizationId, officeName, dto.AgreementFileDetails, DocumentType.Agreements, existing.AgreementPath, dto.AgreementPath);
 
             var updatedContact = await _propertyRepository.UpdatePropertyAgreementByPropertyIdAsync(model);
-            await ProtectAgreementAccountNumberAsync(updatedContact);
+            await _propertyManager.ProtectAgreementAccountNumberAsync(updatedContact);
             var response = new PropertyAgreementResponseDto(updatedContact);
 
             response.W9FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(CurrentOrganizationId, officeName, updatedContact.W9Path, ImageType.W9Forms);

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using RentAll.Domain.Enums;
 using RentAll.Domain.Models;
 
@@ -128,6 +129,70 @@ public partial class ContactManager
     {
         var digits = new string((cardNumber ?? string.Empty).Where(char.IsDigit).ToArray());
         return digits.Length <= 4 ? digits : digits[^4..];
+    }
+
+    /// <summary>One of the contact's cards: linked to the contact, or its default (cards saved before multiple cards).</summary>
+    public async Task<ContactCard?> GetContactCardForContactAsync(Contact contact, int contactCardId)
+    {
+        var card = await _contactRepository.GetContactCardByIdAsync(contactCardId, contact.OrganizationId, contact.OfficeId);
+        if (card == null)
+            return null;
+        return card.ContactId == contact.ContactId || contact.ContactCardId == contactCardId ? card : null;
+    }
+
+    /// <summary>
+    /// The card to keep on a contact being updated. Without card details the default stays as it is: only Make Default changes it,
+    /// so a stale card ID on the contact form can't switch it back. A card that no longer exists is dropped.
+    /// </summary>
+    public async Task<int?> ResolveSavedContactCardIdAsync(Guid organizationId, int officeId, int? existingCardId, int? requestedCardId, ContactCard? card)
+    {
+        var cardId = card != null
+            ? await SyncContactCardAsync(organizationId, officeId, existingCardId, card)
+            : existingCardId is > 0 ? existingCardId : requestedCardId is > 0 ? requestedCardId : null;
+
+        if (cardId is not > 0)
+            return null;
+
+        var saved = await _contactRepository.GetContactCardByIdAsync(cardId.Value, organizationId, officeId);
+        if (saved != null)
+            return cardId;
+
+        _logger.LogInformation("[ContactSaveTrace] Step=DropMissingCard ContactCardId={ContactCardId} OfficeId={OfficeId}", cardId, officeId);
+        return null;
+    }
+
+    /// <summary>
+    /// The card sent with a contact save: blank details delete it; otherwise the existing card is updated or a new one is created.
+    /// Returns the card's ID (null when there is none).
+    /// </summary>
+    public async Task<int?> SyncContactCardAsync(Guid organizationId, int officeId, int? existingCardId, ContactCard? card)
+    {
+        if (card == null)
+            return existingCardId is > 0 ? existingCardId : null;
+
+        var cardId = card.ContactCardId > 0 ? card.ContactCardId : existingCardId;
+        if (string.IsNullOrWhiteSpace(card.CardName) && string.IsNullOrWhiteSpace(card.CardNumber))
+        {
+            if (cardId is > 0)
+                await _contactRepository.DeleteContactCardByIdAsync(cardId.Value, organizationId, officeId);
+
+            return null;
+        }
+
+        if (cardId is > 0)
+        {
+            var existing = await _contactRepository.GetContactCardByIdAsync(cardId.Value, organizationId, officeId);
+            if (existing == null)
+                return existingCardId;
+
+            var updateModel = new ContactCard { ContactCardId = cardId.Value, OrganizationId = organizationId, OfficeId = officeId, CardTypeId = card.CardTypeId, CardName = card.CardName, CardNumber = card.CardNumber };
+            var updated = await UpdateContactCardAsync(updateModel, card.CardNumber, existing);
+            return updated.ContactCardId;
+        }
+
+        var createModel = new ContactCard { OrganizationId = organizationId, OfficeId = officeId, CardTypeId = card.CardTypeId, CardName = card.CardName, CardNumber = card.CardNumber };
+        var created = await CreateContactCardAsync(createModel, createModel.CardNumber);
+        return created.ContactCardId;
     }
     #endregion
 }

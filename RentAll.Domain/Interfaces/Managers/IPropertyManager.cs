@@ -1,5 +1,6 @@
 using RentAll.Domain.Enums;
 using RentAll.Domain.Models;
+using RentAll.Domain.Models.Leads;
 using RentAll.Domain.Models.Properties;
 
 namespace RentAll.Domain.Interfaces.Managers;
@@ -13,4 +14,9 @@ public interface IPropertyManager
     Task<string?> SaveExternalPropertyAgreementAsync(Property property, ExternalPropertyAgreementValues values);
     Task<(PropertyPhotoImportQueued? PhotoImport, string? ErrorMessage, string? Detail)> SyncExternalPhotosAsync(ExternalPhotoKeys keys, Property property, IReadOnlyList<ExternalPhoto> desiredPhotos);
     Task<bool> ProcessNextPhotoImportAsync(CancellationToken cancellationToken);
+    Task<Property?> FindOwnerFormPropertyAsync(string propertyCode, Guid organizationId, int officeId);
+    Task<Property> CreateOwnerFormPropertyAsync(LeadOwner owner, Property property);
+    Task<Property> UpdateOwnerFormPropertyAsync(LeadOwner owner, Property property, Property existingProperty);
+    Task ProtectAgreementAccountNumberAsync(PropertyAgreement agreement);
+    Task<string> RevealAgreementAccountNumberAsync(PropertyAgreement agreement);
 }

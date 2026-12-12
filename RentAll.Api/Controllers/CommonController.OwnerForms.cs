@@ -47,25 +47,7 @@ namespace RentAll.Api.Controllers
                     var ownerContact = await GetOwnerContactAsync(owner);
                     ownerStateCode = (ownerContact?.State ?? string.Empty).Trim().ToUpperInvariant();
                 }
-                var requestedStates = string.IsNullOrWhiteSpace(stateCode)
-                    ? new[] { "XX", ownerStateCode }
-                        .Where(state => !string.IsNullOrWhiteSpace(state) && state.Length == 2)
-                        .Distinct(StringComparer.OrdinalIgnoreCase)
-                        .ToArray()
-                    : new[] { stateCode.Trim().ToUpperInvariant() }
-                        .Where(state => state.Length == 2)
-                        .ToArray();
-
-                if (requestedStates.Length == 0)
-                    return Ok(Array.Empty<StateFormResponseDto>());
-
-                var allForms = new List<StateForm>();
-                foreach (var requestedStateCode in requestedStates)
-                {
-                    var stateForms = await _organizationRepository.GetStateFormsAsync(resolvedOrganizationId.ToString(), requestedStateCode);
-                    allForms.AddRange(stateForms ?? Enumerable.Empty<StateForm>());
-                }
-
+                var allForms = await _organizationManager.GetOwnerFormStateFormsAsync(resolvedOrganizationId, ownerStateCode, stateCode);
                 if (allForms.Count == 0)
                     return Ok(Array.Empty<StateFormResponseDto>());
 
@@ -558,26 +540,7 @@ namespace RentAll.Api.Controllers
                     return tokenErrorResult;
 
                 dto.ApplyTo(owner);
-                var updated = await _leadRepository.UpdateOwnerByIdAsync(owner);
-                var existingInventory = await _leadRepository.GetOwnerInventoryInformationByOwnerIdAsync(owner.OwnerId, owner.OrganizationId);
-                if (existingInventory == null)
-                {
-                    var inventoryToCreate = new OwnerInventoryInformation
-                    {
-                        OwnerId = owner.OwnerId,
-                        OrganizationId = owner.OrganizationId,
-                        IsActive = true,
-                        CreatedBy = CurrentUser
-                    };
-                    dto.ApplyTo(inventoryToCreate);
-                    existingInventory = await _leadRepository.CreateOwnerInventoryInformationAsync(inventoryToCreate);
-                }
-                else
-                {
-                    dto.ApplyTo(existingInventory);
-                    existingInventory.ModifiedBy = CurrentUser;
-                    existingInventory = await _leadRepository.UpdateOwnerInventoryInformationByIdAsync(existingInventory);
-                }
+                var (updated, existingInventory) = await _leadManager.SaveOwnerFormAsync(owner, inventory => dto.ApplyTo(inventory), CurrentUser);
 
                 return Ok(new PublicOwnerFormResponseDto(updated, existingInventory, share.ExpiresOn));
             }
@@ -658,118 +621,14 @@ namespace RentAll.Api.Controllers
                 if (!isValid)
                     return BadRequest(errorMessage ?? "Invalid request data");
 
-                var existingProperty = await _propertyRepository.GetPropertyByCodeAsync(createDto.PropertyCode, owner.OrganizationId);
-                if (existingProperty != null && existingProperty.OfficeId != createDto.OfficeId)
-                    existingProperty = null;
+                var existingProperty = await _propertyManager.FindOwnerFormPropertyAsync(createDto.PropertyCode, owner.OrganizationId, createDto.OfficeId);
                 if (existingProperty == null)
                 {
-                    var propertyOffice = await _organizationRepository.GetOfficeByIdAsync(createDto.OfficeId, owner.OrganizationId);
-                    if (propertyOffice != null)
-                        createDto.MonthlyUtilityAllowance = UtilityAllowanceDefault.ForProperty(propertyOffice, (PropertyType)createDto.PropertyTypeId, createDto.Bedrooms);
-                    var created = await _propertyRepository.CreateAsync(createDto.ToModel(Guid.Empty));
-                    var normalizedCreatedCode = (created.PropertyCode ?? string.Empty).Trim();
-                    var ownerChanged = false;
-                    if (!string.IsNullOrWhiteSpace(normalizedCreatedCode) &&
-                        !string.Equals((owner.PropertyCode ?? string.Empty).Trim(), normalizedCreatedCode, StringComparison.OrdinalIgnoreCase))
-                    {
-                        owner.PropertyCode = normalizedCreatedCode;
-                        ownerChanged = true;
-                    }
-                    if (created.OfficeId > 0 && owner.OfficeId != created.OfficeId)
-                    {
-                        owner.OfficeId = created.OfficeId;
-                        ownerChanged = true;
-                    }
-                    if (ownerChanged)
-                        await _leadRepository.UpdateOwnerByIdAsync(owner);
-                    if (created.PropertyId != Guid.Empty && created.OfficeId > 0)
-                    {
-                        var existingAgreement = await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(created.PropertyId);
-                        if (existingAgreement == null)
-                        {
-                            await _propertyRepository.CreatePropertyAgreementAsync(new PropertyAgreement
-                            {
-                                PropertyId = created.PropertyId,
-                                OrganizationId = created.OrganizationId,
-                                OfficeId = created.OfficeId,
-                                ManagementFeeType = ManagementFeeType.FlatRate,
-                                FlatRateAmount = 0m,
-                                W9Path = null,
-                                InsurancePath = null,
-                                InsuranceExpiration = null,
-                                AgreementPath = null,
-                                Markup = 25,
-                                RevenueSplitOwner = 70m,
-                                RevenueSplitOffice = 30m,
-                                WorkingCapitalBalance = 0m,
-                                LinenAndTowelFee = 0m,
-                                HourlyLaborCost = 0m,
-                                BankName = null,
-                                RoutingNumber = null,
-                                AccountNumber = null,
-                                OwnerPaymentType = OwnerPaymentType.Ach,
-                                Notes = null,
-                                AgreementLines = new List<AgreementLine>()
-                            });
-                        }
-                    }
+                    var created = await _propertyManager.CreateOwnerFormPropertyAsync(owner, createDto.ToModel(Guid.Empty));
                     return Ok(new PropertyResponseDto(created));
                 }
 
-                var updateDto = createDto.ToUpdateDto(existingProperty.PropertyId);
-                updateDto.MonthlyUtilityAllowance = existingProperty.MonthlyUtilityAllowance;
-                var property = updateDto.ToModel(Guid.Empty);
-                property.IsDeleted = existingProperty.IsDeleted;
-                if (existingProperty.OfficeId != updateDto.OfficeId)
-                    await _propertyManager.UpdatePropertyOfficeAsync(property, Guid.Empty);
-
-                var updated = await _propertyRepository.UpdateByIdAsync(property);
-                var normalizedUpdatedCode = (updated.PropertyCode ?? string.Empty).Trim();
-                var ownerUpdated = false;
-                if (!string.IsNullOrWhiteSpace(normalizedUpdatedCode) &&
-                    !string.Equals((owner.PropertyCode ?? string.Empty).Trim(), normalizedUpdatedCode, StringComparison.OrdinalIgnoreCase))
-                {
-                    owner.PropertyCode = normalizedUpdatedCode;
-                    ownerUpdated = true;
-                }
-                if (updated.OfficeId > 0 && owner.OfficeId != updated.OfficeId)
-                {
-                    owner.OfficeId = updated.OfficeId;
-                    ownerUpdated = true;
-                }
-                if (ownerUpdated)
-                    await _leadRepository.UpdateOwnerByIdAsync(owner);
-                if (updated.PropertyId != Guid.Empty && updated.OfficeId > 0)
-                {
-                    var existingAgreement = await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(updated.PropertyId);
-                    if (existingAgreement == null)
-                    {
-                        await _propertyRepository.CreatePropertyAgreementAsync(new PropertyAgreement
-                        {
-                            PropertyId = updated.PropertyId,
-                            OrganizationId = updated.OrganizationId,
-                            OfficeId = updated.OfficeId,
-                            ManagementFeeType = ManagementFeeType.FlatRate,
-                            FlatRateAmount = 0m,
-                            W9Path = null,
-                            InsurancePath = null,
-                            InsuranceExpiration = null,
-                            AgreementPath = null,
-                            Markup = 25,
-                            RevenueSplitOwner = 75m,
-                            RevenueSplitOffice = 25m,
-                            WorkingCapitalBalance = 0m,
-                            LinenAndTowelFee = 0m,
-                            HourlyLaborCost = 0m,
-                            BankName = null,
-                            RoutingNumber = null,
-                            AccountNumber = null,
-                            OwnerPaymentType = OwnerPaymentType.Ach,
-                            Notes = null,
-                            AgreementLines = new List<AgreementLine>()
-                        });
-                    }
-                }
+                var updated = await _propertyManager.UpdateOwnerFormPropertyAsync(owner, createDto.ToUpdateDto(existingProperty.PropertyId).ToModel(Guid.Empty), existingProperty);
                 return Ok(new PropertyResponseDto(updated));
             }
             catch (Exception ex)
@@ -814,55 +673,16 @@ namespace RentAll.Api.Controllers
         #endregion
 
         #region Owner Form Helpers
-        private async Task<(LeadOwnerFormShare Share, IActionResult? ErrorResult)> ValidateOwnerFormTokenAsync(string token)
-        {
-            if (string.IsNullOrWhiteSpace(token))
-                return (null!, BadRequest("Token is required"));
-
-            token = token.Trim()
-                .Replace("\u00AD", string.Empty, StringComparison.Ordinal)
-                .Replace("\u200B", string.Empty, StringComparison.Ordinal)
-                .Replace("\u200C", string.Empty, StringComparison.Ordinal)
-                .Replace("\u200D", string.Empty, StringComparison.Ordinal)
-                .Replace("\uFEFF", string.Empty, StringComparison.Ordinal);
-            var buffer = new char[token.Length];
-            var written = 0;
-            foreach (var ch in token)
-            {
-                buffer[written++] = ch switch
-                {
-                    '\u2010' or '\u2011' or '\u2012' or '\u2013' or '\u2014' or '\u2015' or '\u2212' or '\uFE58' or '\uFE63' or '\uFF0D' => '-',
-                    _ => ch
-                };
-            }
-            token = new string(buffer, 0, written);
-            if (string.IsNullOrWhiteSpace(token))
-                return (null!, BadRequest("Token is required"));
-
-            var tokenHash = ShareToken.ComputeSha256Hex(token);
-            var share = await _leadRepository.GetOwnerFormShareByTokenHashAsync(tokenHash);
-            if (share == null)
-                return (null!, NotFound("Owner form not found"));
-
-            return (share, null);
-        }
-
+        // Every owner form endpoint starts here: the link's token must find an owner (expired links are not found).
         private async Task<(LeadOwnerFormShare Share, LeadOwner Owner, IActionResult? ErrorResult)> GetOwnerFromTokenAsync(string token)
         {
-            var (share, tokenErrorResult) = await ValidateOwnerFormTokenAsync(token);
-            if (tokenErrorResult != null)
-                return (null!, null!, tokenErrorResult);
-
-            var owner = await _leadRepository.GetOwnerByIdAsync(share.OwnerId);
-            if (owner == null || owner.OrganizationId != share.OrganizationId)
+            var (share, owner, tokenMissing) = await _leadManager.GetOwnerFromFormTokenAsync(token);
+            if (tokenMissing)
+                return (null!, null!, BadRequest("Token is required"));
+            if (share == null || owner == null)
                 return (null!, null!, NotFound("Owner form not found"));
 
             return (share, owner, null);
-        }
-
-        private static string GetOwnerContactEmail(LeadOwner owner)
-        {
-            return (owner.Email ?? string.Empty).Trim();
         }
 
         private async Task<Guid> ResolvePublicOwnerHtmlPropertyIdAsync(LeadOwner owner, string? propertyCodeOverride = null)
@@ -875,37 +695,8 @@ namespace RentAll.Api.Controllers
             return property?.PropertyId ?? Guid.Empty;
         }
 
-        private async Task<Contact?> GetOwnerContactAsync(LeadOwner owner)
-        {
-            Contact? contact = null;
-            var email = GetOwnerContactEmail(owner);
-            if (!string.IsNullOrWhiteSpace(email))
-            {
-                contact = await _contactRepository.GetContactByEmailAsync(email, owner.OrganizationId);
-                if (contact != null && (contact.OwnerLeadId == null || contact.OwnerLeadId <= 0))
-                {
-                    contact.OwnerLeadId = owner.OwnerId;
-                    contact.ModifiedBy = Guid.Empty;
-                    contact = await _contactRepository.UpdateByIdAsync(contact);
-                }
-            }
-            if (contact == null)
-            {
-                var officeAccess = owner.OfficeId > 0 ? owner.OfficeId.ToString() : string.Empty;
-                if (!string.IsNullOrWhiteSpace(officeAccess))
-                {
-                    contact = await _contactRepository.GetContactByLeadAsync(
-                        owner.OrganizationId,
-                        officeAccess,
-                        owner.OwnerId,
-                        owner.FirstName,
-                        owner.LastName,
-                        owner.Address
-                    );
-                }
-            }
-            return contact;
-        }
+        private Task<Contact?> GetOwnerContactAsync(LeadOwner owner)
+            => _contactManager.GetOwnerLeadContactAsync(owner);
 
         private async Task<Property?> GetOwnerScopedPropertyByIdAsync(LeadOwner owner, Guid propertyId)
         {

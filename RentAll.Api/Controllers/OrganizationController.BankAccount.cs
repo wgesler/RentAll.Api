@@ -1,4 +1,5 @@
 using RentAll.Api.Dtos.Accounting.BankAccounts;
+using RentAll.Domain.Helpers;
 
 namespace RentAll.Api.Controllers
 {
@@ -28,10 +29,10 @@ namespace RentAll.Api.Controllers
                 if (dto.CheckStockFileDetails != null && !string.IsNullOrWhiteSpace(dto.CheckStockFileDetails.File))
                     bankAccount.CheckStockPath = await _fileAttachmentHelper.SaveImageIfPresentAsync(CurrentOrganizationId, officeName, dto.CheckStockFileDetails, ImageType.CheckStocks);
 
-                var clearBankAccount = ClearBankAccountOrNull(bankAccount.AccountNo);
+                var clearBankAccount = BankAccountNumber.ClearOrNull(bankAccount.AccountNo);
                 var created = await _accountingRepository.CreateBankAccountAsync(bankAccount);
                 if (clearBankAccount != null)
-                    await ProtectBankAccountNumberAsync(created, clearBankAccount);
+                    await _bankAccountManager.ProtectBankAccountNumberAsync(created, clearBankAccount, CurrentUser);
                 return Ok(await ToBankAccountResponseAsync(created, officeName));
             }
             catch (Exception ex)
@@ -77,11 +78,11 @@ namespace RentAll.Api.Controllers
                     existing.CheckStockPath,
                     dto.CheckStockPath);
 
-                var clearBankAccount = ClearBankAccountOrNull(dto.AccountNo) ?? ClearBankAccountOrNull(existing.AccountNo);
+                var clearBankAccount = BankAccountNumber.ClearOrNull(dto.AccountNo) ?? BankAccountNumber.ClearOrNull(existing.AccountNo);
                 bankAccount.AccountNo = clearBankAccount;
                 var updated = await _accountingRepository.UpdateBankAccountByIdAsync(bankAccount);
                 if (clearBankAccount != null)
-                    await ProtectBankAccountNumberAsync(updated, clearBankAccount);
+                    await _bankAccountManager.ProtectBankAccountNumberAsync(updated, clearBankAccount, CurrentUser);
                 return Ok(await ToBankAccountResponseAsync(updated, officeName));
             }
             catch (Exception ex)
@@ -106,7 +107,7 @@ namespace RentAll.Api.Controllers
                 if (existing == null)
                     return NotFound("Bank account not found");
 
-                await DeleteStoredBankAccountAsync(existing);
+                await _bankAccountManager.DeleteBankAccountAsync(existing);
                 return NoContent();
             }
             catch (Exception ex)
@@ -114,14 +115,6 @@ namespace RentAll.Api.Controllers
                 _logger.LogError(ex, "Error deleting bank account {BankId} for office: {OfficeId}", bankId, officeId);
                 return ServerError("An error occurred while deleting the bank account");
             }
-        }
-
-        private async Task DeleteStoredBankAccountAsync(BankAccount bank)
-        {
-            if (!string.IsNullOrWhiteSpace(bank.CheckStockPath))
-                await _fileService.DeleteImageAsync(bank.OrganizationId, await GetOfficeNameAsync(bank.OfficeId), bank.CheckStockPath, ImageType.CheckStocks);
-
-            await _accountingRepository.DeleteBankAccountByIdAsync(bank.BankAccountId, bank.OrganizationId, bank.OfficeId);
         }
 
         private async Task<BankAccountResponseDto> ToBankAccountResponseAsync(BankAccount bankAccount, string? officeName)

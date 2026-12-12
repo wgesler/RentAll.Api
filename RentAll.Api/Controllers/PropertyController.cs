@@ -27,7 +27,6 @@ namespace RentAll.Api.Controllers
         private readonly IExternalAccessManager _externalAccessManager;
         private readonly IPropertyUploadLogManager _propertyUploadLogManager;
         private readonly IContactManager _contactManager;
-        private readonly IEncryptionService _encryptionService;
         private readonly ILogger<PropertyController> _logger;
 
         public PropertyController(
@@ -45,7 +44,6 @@ namespace RentAll.Api.Controllers
             IExternalAccessManager externalAccessManager,
             IPropertyUploadLogManager propertyUploadLogManager,
             IContactManager contactManager,
-            IEncryptionService encryptionService,
             ILogger<PropertyController> logger)
         {
             _appSettings = appSettingsOptions.Value;
@@ -62,7 +60,6 @@ namespace RentAll.Api.Controllers
             _externalAccessManager = externalAccessManager;
             _propertyUploadLogManager = propertyUploadLogManager;
             _contactManager = contactManager;
-            _encryptionService = encryptionService;
             _logger = logger;
         }
     }

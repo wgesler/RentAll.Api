@@ -1,3 +1,6 @@
+using RentAll.Api.Dtos.Contacts;
+using RentAll.Domain.Helpers;
+
 namespace RentAll.Api.Controllers;
 
 public partial class ContactController
@@ -24,7 +27,7 @@ public partial class ContactController
             var agreementRows = await _propertyRepository.GetClearAgreementAccountNumbersAsync(dto.OrganizationId);
             foreach (var row in agreementRows)
             {
-                if (!IsClearBankAccountNumber(row.AccountNumber))
+                if (!BankAccountNumber.IsClear(row.AccountNumber))
                     continue;
 
                 var digits = new string(row.AccountNumber.Where(char.IsDigit).ToArray());
@@ -100,36 +103,4 @@ public partial class ContactController
             RoleType.OfficeAdmin,
             RoleType.Accounting,
             RoleType.AccountingAdmin);
-
-    private static bool IsClearBankAccountNumber(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value) || value.Contains('*', StringComparison.Ordinal))
-            return false;
-
-        var compact = value.Replace(" ", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal);
-        return compact.Length >= 4 && compact.All(char.IsDigit);
-    }
-}
-
-public sealed class EncryptStoredAccountNumbersRequestDto
-{
-    public Guid OrganizationId { get; set; }
-
-    public (bool IsValid, string? ErrorMessage) IsValid()
-    {
-        if (OrganizationId == Guid.Empty)
-            return (false, "Organization ID is required");
-
-        return (true, null);
-    }
-}
-
-public sealed class EncryptStoredAccountNumbersResponseDto
-{
-    public int Converted { get; set; }
-}
-
-public sealed class AccountNumberRevealResponseDto
-{
-    public string AccountNumber { get; set; } = string.Empty;
 }

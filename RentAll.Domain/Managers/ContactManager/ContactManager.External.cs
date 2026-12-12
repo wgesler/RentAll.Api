@@ -1,5 +1,6 @@
 using RentAll.Domain.Enums;
 using RentAll.Domain.Models;
+using RentAll.Domain.Models.Leads;
 
 namespace RentAll.Domain.Managers;
 
@@ -226,6 +227,42 @@ public partial class ContactManager
             contact.ModifiedBy = currentUser;
             await _contactRepository.UpdateByIdAsync(contact);
         }
+    }
+
+    /// <summary>
+    /// The contact for an owner lead (public owner form): by the owner's email (linking the contact to the lead if it isn't yet),
+    /// otherwise by the lead itself (name and address) in the owner's office. Null when there is none yet.
+    /// </summary>
+    public async Task<Contact?> GetOwnerLeadContactAsync(LeadOwner owner)
+    {
+        Contact? contact = null;
+        var email = (owner.Email ?? string.Empty).Trim();
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            contact = await _contactRepository.GetContactByEmailAsync(email, owner.OrganizationId);
+            if (contact != null && (contact.OwnerLeadId == null || contact.OwnerLeadId <= 0))
+            {
+                contact.OwnerLeadId = owner.OwnerId;
+                contact.ModifiedBy = Guid.Empty;
+                contact = await _contactRepository.UpdateByIdAsync(contact);
+            }
+        }
+        if (contact == null)
+        {
+            var officeAccess = owner.OfficeId > 0 ? owner.OfficeId.ToString() : string.Empty;
+            if (!string.IsNullOrWhiteSpace(officeAccess))
+            {
+                contact = await _contactRepository.GetContactByLeadAsync(
+                    owner.OrganizationId,
+                    officeAccess,
+                    owner.OwnerId,
+                    owner.FirstName,
+                    owner.LastName,
+                    owner.Address
+                );
+            }
+        }
+        return contact;
     }
     #endregion
 }

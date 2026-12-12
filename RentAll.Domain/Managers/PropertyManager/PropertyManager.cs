@@ -17,6 +17,8 @@ public partial class PropertyManager : IPropertyManager
     private readonly IFileUrlImporter _fileUrlImporter;
     private readonly IFileService _fileService;
     private readonly IPropertyUploadLogManager _propertyUploadLogManager;
+    private readonly ILeadRepository _leadRepository;
+    private readonly IEncryptionService _encryptionService;
     private readonly ILogger<PropertyManager> _logger;
 
     public PropertyManager(
@@ -26,6 +28,8 @@ public partial class PropertyManager : IPropertyManager
         IFileUrlImporter fileUrlImporter,
         IFileService fileService,
         IPropertyUploadLogManager propertyUploadLogManager,
+        ILeadRepository leadRepository,
+        IEncryptionService encryptionService,
         ILogger<PropertyManager> logger)
     {
         _propertyRepository = propertyRepository;
@@ -34,6 +38,8 @@ public partial class PropertyManager : IPropertyManager
         _fileUrlImporter = fileUrlImporter;
         _fileService = fileService;
         _propertyUploadLogManager = propertyUploadLogManager;
+        _leadRepository = leadRepository;
+        _encryptionService = encryptionService;
         _logger = logger;
     }
 

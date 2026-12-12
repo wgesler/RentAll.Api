@@ -613,29 +613,12 @@ public partial class PaymentGatewayController : BaseController
         return null;
     }
 
-    /// <summary>
-    /// A contact with no current or future reservation: an unsaved stand-in so the payment steps work for the contact
-    /// alone. Its id is the contact's (the card processor's reference), its code the contact's code; nothing about it is
-    /// saved as a reservation (IsContactOnlyPayment).
-    /// </summary>
+    /// <summary>A contact-only payment: marks this request as having no reservation and its payer as the contact; the manager builds the stand-in.</summary>
     private Reservation BuildContactOnlyPaymentReservation(Contact contact, int officeId)
     {
         HttpContext.Items[NoReservationItemKey] = true;
         HttpContext.Items[PayerContactItemKey] = contact.ContactId;
-        var name = string.Join(' ', new[] { contact.FirstName, contact.LastName }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim()));
-        if (string.IsNullOrWhiteSpace(name))
-            name = (contact.CompanyName ?? contact.DisplayName ?? contact.FullName ?? string.Empty).Trim();
-        return new Reservation
-        {
-            ReservationId = contact.ContactId,
-            OrganizationId = contact.OrganizationId,
-            OfficeId = officeId,
-            ReservationCode = contact.ContactCode,
-            ExternalRefNo = contact.ContactCode,
-            ContactIds = new List<Guid> { contact.ContactId },
-            ContactName = name,
-            TenantName = name
-        };
+        return _paymentGatewayManager.BuildContactOnlyPaymentReservation(contact, officeId);
     }
 
     /// <summary>

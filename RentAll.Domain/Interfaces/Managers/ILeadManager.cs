@@ -12,4 +12,6 @@ public interface ILeadManager
     Task<ExternalIntakeStatus> CreateExternalRentalLeadAsync(LeadRental lead, string? apiKey);
     Task<ExternalIntakeStatus> CreateExternalPartnerLeadAsync(LeadPartner lead, string? apiKey);
     Task<ExternalIntakeStatus> CreateExternalOwnerLeadAsync(LeadOwner lead, string? apiKey);
+    Task<(LeadOwnerFormShare? Share, LeadOwner? Owner, bool TokenMissing)> GetOwnerFromFormTokenAsync(string? token);
+    Task<(LeadOwner Owner, OwnerInventoryInformation Inventory)> SaveOwnerFormAsync(LeadOwner owner, Action<OwnerInventoryInformation> applyForm, Guid currentUser);
 }

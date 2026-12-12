@@ -24,11 +24,7 @@ namespace RentAll.Api.Controllers
                 if (existing == null)
                     return NotFound("Bank card not found");
 
-                if (string.IsNullOrWhiteSpace(existing.CardNumber))
-                    return Ok(new BankCardPanResponseDto(string.Empty));
-
-                var cipherBytes = Convert.FromBase64String(existing.CardNumber);
-                var cardNumber = await _encryptionService.DecryptAsync(cipherBytes);
+                var cardNumber = await _bankAccountManager.RevealBankCardNumberAsync(existing);
                 return Ok(new BankCardPanResponseDto(cardNumber));
             }
             catch (Exception ex)
@@ -140,32 +136,11 @@ namespace RentAll.Api.Controllers
         #endregion
 
         #region Bank Card Private Methods
-        private async Task<BankCard> CreateBankCardInternalAsync(int officeId, CreateBankCardDto dto)
-        {
-            var model = dto.ToModel(CurrentOrganizationId, officeId);
-            model.LastFour = ExtractLastFour(model.CardNumber);
-            var encrypted = await _encryptionService.EncryptAsync(model.CardNumber);
-            return await _accountingRepository.CreateAsync(model, encrypted);
-        }
+        private Task<BankCard> CreateBankCardInternalAsync(int officeId, CreateBankCardDto dto)
+            => _bankAccountManager.CreateBankCardAsync(dto.ToModel(CurrentOrganizationId, officeId));
 
-        private async Task<BankCard> UpdateBankCardInternalAsync(int officeId, UpdateBankCardDto dto, BankCard existing)
-        {
-            var model = dto.ToModel(CurrentOrganizationId, officeId);
-            byte[] encrypted;
-
-            if (string.IsNullOrWhiteSpace(dto.CardNumber))
-            {
-                encrypted = Convert.FromBase64String(existing.CardNumber);
-                model.LastFour = existing.LastFour;
-            }
-            else
-            {
-                model.LastFour = ExtractLastFour(model.CardNumber);
-                encrypted = await _encryptionService.EncryptAsync(model.CardNumber);
-            }
-
-            return await _accountingRepository.UpdateByIdAsync(model, encrypted);
-        }
+        private Task<BankCard> UpdateBankCardInternalAsync(int officeId, UpdateBankCardDto dto, BankCard existing)
+            => _bankAccountManager.UpdateBankCardAsync(dto.ToModel(CurrentOrganizationId, officeId), existing);
         #endregion
     }
 }

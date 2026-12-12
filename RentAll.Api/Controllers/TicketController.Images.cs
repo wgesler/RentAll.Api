@@ -1,18 +1,9 @@
 using RentAll.Api.Dtos.Tickets.Tickets;
-using System.Text.RegularExpressions;
 
 namespace RentAll.Api.Controllers;
 
 public partial class TicketController
 {
-    private static readonly Regex TicketImagePathRegex = new(
-        "data-ticket-image-path=\"(?<path>[^\"]+)\"",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
-
-    private static readonly Regex TicketImageDataSrcRegex = new(
-        "\\ssrc=\"data:[^\"]*\"",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
-
     [HttpPost("image")]
     public async Task<IActionResult> UploadTicketImage([FromBody] UploadTicketImageDto dto)
     {
@@ -79,59 +70,5 @@ public partial class TicketController
             _logger.LogError(ex, "Error loading ticket image");
             return ServerError("An error occurred while loading the ticket image");
         }
-    }
-
-    private async Task SyncTicketImagesAsync(Guid ticketId, int officeId, string? description, IEnumerable<string?> notes)
-    {
-        var referencedPaths = ExtractTicketImagePaths(description);
-        foreach (var note in notes)
-            referencedPaths.UnionWith(ExtractTicketImagePaths(note));
-
-        var existing = await _ticketRepository.GetTicketImagesByTicketIdAsync(ticketId);
-        var existingPaths = existing
-            .Select(image => image.StoragePath)
-            .Where(path => !string.IsNullOrWhiteSpace(path))
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var path in referencedPaths.Where(path => !existingPaths.Contains(path)))
-            await _ticketRepository.AddTicketImageAsync(ticketId, path, CurrentUser);
-
-        var office = await _organizationRepository.GetOfficeByIdAsync(officeId, CurrentOrganizationId);
-        foreach (var image in existing.Where(image => !referencedPaths.Contains(image.StoragePath)))
-        {
-            await _ticketRepository.DeleteTicketImageByPathAsync(ticketId, image.StoragePath);
-            if (office != null && !string.IsNullOrWhiteSpace(image.StoragePath))
-            {
-                await _fileService.DeleteImageAsync(
-                    CurrentOrganizationId,
-                    office.Name,
-                    image.StoragePath,
-                    ImageType.TicketImage);
-            }
-        }
-    }
-
-    private static string PrepareTicketHtmlForSave(string? html)
-    {
-        if (string.IsNullOrWhiteSpace(html))
-            return html ?? string.Empty;
-
-        return TicketImageDataSrcRegex.Replace(html, " src=\"\"");
-    }
-
-    private static HashSet<string> ExtractTicketImagePaths(string? html)
-    {
-        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (string.IsNullOrWhiteSpace(html))
-            return paths;
-
-        foreach (Match match in TicketImagePathRegex.Matches(html))
-        {
-            var path = match.Groups["path"].Value.Trim();
-            if (path.Contains("/ticketimage/", StringComparison.OrdinalIgnoreCase))
-                paths.Add(path);
-        }
-
-        return paths;
     }
 }

@@ -11,29 +11,27 @@ namespace RentAll.Api.Controllers
     public partial class OrganizationController : BaseController
     {
         private readonly IOrganizationManager _organizationManager;
+        private readonly IOfficeManager _officeManager;
         private readonly IAccountingManager _accountingManager;
         private readonly IAccountingRepository _accountingRepository;
         private readonly IOrganizationRepository _organizationRepository;
         private readonly IUserRepository _userRepository;
-        private readonly IContactManager _contactManager;
-        private readonly IContactRepository _contactRepository;
         private readonly IFileService _fileService;
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
-        private readonly IEncryptionService _encryptionService;
+        private readonly IBankAccountManager _bankAccountManager;
         private readonly ILogger<OrganizationController> _logger;
 
-        public OrganizationController(IOrganizationManager organizationManager, IAccountingManager accountingManager, IAccountingRepository accountingRepository, IOrganizationRepository organizationRepository, IUserRepository userRepository, IContactManager contactManager, IContactRepository contactRepository, IFileService fileService, IFileAttachmentHelper fileAttachmentHelper, IEncryptionService encryptionService, ILogger<OrganizationController> logger)
+        public OrganizationController(IOrganizationManager organizationManager, IOfficeManager officeManager, IAccountingManager accountingManager, IAccountingRepository accountingRepository, IOrganizationRepository organizationRepository, IUserRepository userRepository, IFileService fileService, IFileAttachmentHelper fileAttachmentHelper, IBankAccountManager bankAccountManager, ILogger<OrganizationController> logger)
         {
             _organizationManager = organizationManager;
+            _officeManager = officeManager;
             _accountingManager = accountingManager;
             _accountingRepository = accountingRepository;
             _organizationRepository = organizationRepository;
             _userRepository = userRepository;
-            _contactManager = contactManager;
-            _contactRepository = contactRepository;
             _fileService = fileService;
             _fileAttachmentHelper = fileAttachmentHelper;
-            _encryptionService = encryptionService;
+            _bankAccountManager = bankAccountManager;
             _logger = logger;
         }
 

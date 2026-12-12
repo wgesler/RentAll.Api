@@ -122,8 +122,8 @@ namespace RentAll.Api.Controllers
                 contact.InsurancePath = await _fileAttachmentHelper.SaveImageIfPresentAsync(dto.OrganizationId, officeName, dto.InsuranceFileDetails, ImageType.Insurances);
                 contact.DocumentFront = await _fileAttachmentHelper.SaveImageIfPresentAsync(dto.OrganizationId, officeName, dto.DocumentFrontFileDetails, ImageType.OwnerDocuments);
                 contact.DocumentBack = await _fileAttachmentHelper.SaveImageIfPresentAsync(dto.OrganizationId, officeName, dto.DocumentBackFileDetails, ImageType.OwnerDocuments);
-                contact.ContactCardId = await SyncContactCardAsync(dto.OrganizationId, dto.OfficeId, null, dto.ContactCard);
-                contact.ContactBankId = await SyncContactBankAsync(dto.OrganizationId, dto.OfficeId, null, dto.ContactBank);
+                contact.ContactCardId = await _contactManager.SyncContactCardAsync(dto.OrganizationId, dto.OfficeId, null, dto.ContactCard?.ToModel(dto.OrganizationId, dto.OfficeId));
+                contact.ContactBankId = await _contactManager.SyncContactBankAsync(dto.OrganizationId, dto.OfficeId, null, dto.ContactBank?.ToModel(), dto.ContactBank?.AccountNumber);
 
                 var createdContact = await _contactRepository.CreateAsync(contact);
                 await _contactManager.SyncDefaultCardAsync(createdContact);
@@ -188,8 +188,8 @@ namespace RentAll.Api.Controllers
                 contact.InsurancePath = await _fileAttachmentHelper.ResolveImagePathForUpdateAsync(dto.OrganizationId, officeName, dto.InsuranceFileDetails, ImageType.Insurances, existing.InsurancePath, dto.InsurancePath);
                 contact.DocumentFront = await _fileAttachmentHelper.ResolveImagePathForUpdateAsync(dto.OrganizationId, officeName, dto.DocumentFrontFileDetails, ImageType.OwnerDocuments, existing.DocumentFront, dto.DocumentFront);
                 contact.DocumentBack = await _fileAttachmentHelper.ResolveImagePathForUpdateAsync(dto.OrganizationId, officeName, dto.DocumentBackFileDetails, ImageType.OwnerDocuments, existing.DocumentBack, dto.DocumentBack);
-                contact.ContactCardId = await ResolveSavedContactCardIdAsync(dto.OrganizationId, dto.OfficeId, existing.ContactCardId, dto.ContactCardId, dto.ContactCard);
-                contact.ContactBankId = await SyncContactBankAsync(dto.OrganizationId, dto.OfficeId, existing.ContactBankId, dto.ContactBank);
+                contact.ContactCardId = await _contactManager.ResolveSavedContactCardIdAsync(dto.OrganizationId, dto.OfficeId, existing.ContactCardId, dto.ContactCardId, dto.ContactCard?.ToModel(dto.OrganizationId, dto.OfficeId));
+                contact.ContactBankId = await _contactManager.SyncContactBankAsync(dto.OrganizationId, dto.OfficeId, existing.ContactBankId, dto.ContactBank?.ToModel(), dto.ContactBank?.AccountNumber);
 
                 var updatedContact = await _contactRepository.UpdateByIdAsync(contact);
                 await _contactManager.SyncDefaultCardAsync(updatedContact);
@@ -223,33 +223,12 @@ namespace RentAll.Api.Controllers
 
             try
             {
-                var normalizedPropertyCode = dto.PropertyCode.Trim();
-                var requestedContactIds = dto.ContactIds.Where(contactId => contactId != Guid.Empty).Distinct().ToHashSet();
-                if (requestedContactIds.Count == 0)
-                    return Ok(new AppendPropertyCodeToContactsResponseDto { RequestedCount = 0, UpdatedCount = 0, SkippedCount = 0 });
-
-                var accessibleContacts = (await _contactRepository.GetContactsByOfficeIdAsync(CurrentOrganizationId, CurrentOfficeAccess)).Where(contact => requestedContactIds.Contains(contact.ContactId)).ToList();
-                var updatedCount = 0;
-
-                foreach (var contact in accessibleContacts)
-                {
-                    var existingCodes = (contact.Properties ?? []).Select(code => (code ?? string.Empty).Trim()).Where(code => code.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                    if (existingCodes.Any(code => code.Equals(normalizedPropertyCode, StringComparison.OrdinalIgnoreCase)))
-                        continue;
-
-                    existingCodes.Add(normalizedPropertyCode);
-                    contact.Properties = existingCodes;
-                    contact.ModifiedBy = CurrentUser;
-
-                    await _contactRepository.UpdateByIdAsync(contact);
-                    updatedCount++;
-                }
-
+                var (requestedCount, updatedCount) = await _contactManager.AppendPropertyCodeToContactsAsync(CurrentOrganizationId, CurrentOfficeAccess, dto.ContactIds, dto.PropertyCode, CurrentUser);
                 return Ok(new AppendPropertyCodeToContactsResponseDto
                 {
-                    RequestedCount = requestedContactIds.Count,
+                    RequestedCount = requestedCount,
                     UpdatedCount = updatedCount,
-                    SkippedCount = requestedContactIds.Count - updatedCount
+                    SkippedCount = requestedCount - updatedCount
                 });
             }
             catch (Exception ex)

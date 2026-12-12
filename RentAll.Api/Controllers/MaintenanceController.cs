@@ -24,7 +24,6 @@ public partial class MaintenanceController : BaseController
     private readonly IDocumentIntelligenceService _documentIntelligenceService;
     private readonly ReceiptExtractEnrichmentService _receiptExtractEnrichmentService;
     private readonly CreditReportService _creditReportService;
-    private readonly IExchangeRateService _exchangeRateService;
     private readonly ILogger<MaintenanceController> _logger;
 
     public MaintenanceController(
@@ -41,7 +40,6 @@ public partial class MaintenanceController : BaseController
         IDocumentIntelligenceService documentIntelligenceService,
         ReceiptExtractEnrichmentService receiptExtractEnrichmentService,
         CreditReportService creditReportService,
-        IExchangeRateService exchangeRateService,
         ILogger<MaintenanceController> logger)
     {
         _organizationRepository = organizationRepository;
@@ -57,7 +55,6 @@ public partial class MaintenanceController : BaseController
         _documentIntelligenceService = documentIntelligenceService;
         _receiptExtractEnrichmentService = receiptExtractEnrichmentService;
         _creditReportService = creditReportService;
-        _exchangeRateService = exchangeRateService;
         _logger = logger;
     }
 }

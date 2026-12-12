@@ -1,4 +1,5 @@
 using RentAll.Api.Dtos.Photos;
+using RentAll.Domain.Helpers;
 
 namespace RentAll.Api.Controllers;
 
@@ -17,7 +18,7 @@ public partial class MaintenanceController
 
         var officeName = await GetInspectionPhotoOfficeNameAsync(photo.OfficeId);
         var propertyCode = await GetInspectionPhotoPropertyCodeAsync(photo.MaintenanceId);
-        var photoScope = ResolveInspectionPhotoScopeForExistingPath(officeName, propertyCode, photo.PhotoPath);
+        var photoScope = InspectionPhotoScope.ForExistingPath(officeName, propertyCode, photo.PhotoPath);
         var response = new PhotoResponseDto(photo);
         response.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(photo.OrganizationId, photoScope, photo.PhotoPath, ImageType.Photos);
 
@@ -41,7 +42,7 @@ public partial class MaintenanceController
             var model = dto.ToModel(CurrentOrganizationId, CurrentUser);
             var officeName = await GetInspectionPhotoOfficeNameAsync(dto.OfficeId);
             var propertyCode = await GetInspectionPhotoPropertyCodeAsync(dto.MaintenanceId);
-            var photoScope = BuildInspectionPhotoScope(officeName, propertyCode);
+            var photoScope = InspectionPhotoScope.Build(officeName, propertyCode);
 
             model.PhotoPath = await _fileAttachmentHelper.SaveImageIfPresentAsync(dto.OrganizationId, photoScope, dto.FileDetails, ImageType.Photos);
 
@@ -73,7 +74,7 @@ public partial class MaintenanceController
             {
                 var officeName = await GetInspectionPhotoOfficeNameAsync(photo.OfficeId);
                 var propertyCode = await GetInspectionPhotoPropertyCodeAsync(photo.MaintenanceId);
-                var photoScope = ResolveInspectionPhotoScopeForExistingPath(officeName, propertyCode, photo.PhotoPath);
+                var photoScope = InspectionPhotoScope.ForExistingPath(officeName, propertyCode, photo.PhotoPath);
                 await _fileService.DeleteImageAsync(photo.OrganizationId, photoScope, photo.PhotoPath, ImageType.Photos);
             }
 
@@ -104,23 +105,5 @@ public partial class MaintenanceController
 
         var maintenance = await _maintenanceRepository.GetMaintenanceByIdAsync(maintenanceId, CurrentOrganizationId);
         return maintenance?.PropertyCode;
-    }
-
-    private static string BuildInspectionPhotoScope(string? officeName, string? propertyCode)
-    {
-        var officeSegment = string.IsNullOrWhiteSpace(officeName) ? "global" : officeName.Trim();
-        var propertySegment = string.IsNullOrWhiteSpace(propertyCode) ? "unknown-property" : propertyCode.Trim();
-        return $"{officeSegment}/inspection/{propertySegment}";
-    }
-
-    private static string ResolveInspectionPhotoScopeForExistingPath(string? officeName, string? propertyCode, string? photoPath)
-    {
-        if (!string.IsNullOrWhiteSpace(photoPath)
-            && photoPath.Contains("/inspection/", StringComparison.OrdinalIgnoreCase))
-        {
-            return BuildInspectionPhotoScope(officeName, propertyCode);
-        }
-
-        return string.IsNullOrWhiteSpace(officeName) ? "global" : officeName.Trim();
     }
 }

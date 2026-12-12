@@ -1,4 +1,5 @@
 using RentAll.Api.Dtos.Tickets.Tickets;
+using RentAll.Domain.Helpers;
 
 namespace RentAll.Api.Controllers;
 
@@ -77,20 +78,22 @@ public partial class TicketController
         {
             // Get a new Contact code
             var code = await _organizationManager.GenerateEntityCodeAsync(dto.OrganizationId, EntityType.Ticket);
-            dto.Description = PrepareTicketHtmlForSave(dto.Description);
+            dto.Description = TicketHtml.PrepareForSave(dto.Description);
             if (dto.Notes != null)
             {
                 foreach (var note in dto.Notes)
-                    note.Note = PrepareTicketHtmlForSave(note.Note);
+                    note.Note = TicketHtml.PrepareForSave(note.Note);
             }
             var ticket = dto.ToModel(code, CurrentUser);
 
             var created = await _ticketRepository.CreateTicketAsync(ticket);
-            await SyncTicketImagesAsync(
+            await _ticketManager.SyncTicketImagesAsync(
+                CurrentOrganizationId,
                 created.TicketId,
                 created.OfficeId,
                 created.Description,
-                (created.Notes ?? []).Select(note => note.Note));
+                (created.Notes ?? []).Select(note => note.Note),
+                CurrentUser);
             return Ok(new TicketResponseDto(created));
         }
         catch (Exception ex)
@@ -114,19 +117,21 @@ public partial class TicketController
 
         try
         {
-            dto.Description = PrepareTicketHtmlForSave(dto.Description);
+            dto.Description = TicketHtml.PrepareForSave(dto.Description);
             if (dto.Notes != null)
             {
                 foreach (var note in dto.Notes)
-                    note.Note = PrepareTicketHtmlForSave(note.Note);
+                    note.Note = TicketHtml.PrepareForSave(note.Note);
             }
             var ticket = dto.ToModel(CurrentUser);
             var updated = await _ticketRepository.UpdateTicketAsync(ticket);
-            await SyncTicketImagesAsync(
+            await _ticketManager.SyncTicketImagesAsync(
+                CurrentOrganizationId,
                 updated.TicketId,
                 updated.OfficeId,
                 updated.Description,
-                (updated.Notes ?? []).Select(note => note.Note));
+                (updated.Notes ?? []).Select(note => note.Note),
+                CurrentUser);
             await _emailManager.AlertTicketListeners(updated);
             return Ok(new TicketResponseDto(updated));
         }

@@ -10,13 +10,13 @@ namespace RentAll.Api.Controllers;
 public class ReportController : BaseController
 {
     private readonly IReportManager _reportManager;
-    private readonly IServiceScopeFactory _serviceScopeFactory;
+    private readonly IJournalEntrySyncJobManager _journalEntrySyncJobManager;
     private readonly ILogger<ReportController> _logger;
 
-    public ReportController(IReportManager reportManager, IServiceScopeFactory serviceScopeFactory, ILogger<ReportController> logger)
+    public ReportController(IReportManager reportManager, IJournalEntrySyncJobManager journalEntrySyncJobManager, ILogger<ReportController> logger)
     {
         _reportManager = reportManager;
-        _serviceScopeFactory = serviceScopeFactory;
+        _journalEntrySyncJobManager = journalEntrySyncJobManager;
         _logger = logger;
     }
 
@@ -158,7 +158,7 @@ public class ReportController : BaseController
                 closeLines,
                 currentUser);
             result.OwnerApSoftCloseQueued = true;
-            QueueOwnerApSoftCloseAfterOwnerStatementMonthClose(organizationId, dto.StartDate, endDate, closeLines, currentUser);
+            _journalEntrySyncJobManager.QueueOwnerApSoftCloseAfterOwnerStatementMonthClose(organizationId, dto.StartDate, endDate, closeLines, currentUser);
             return Ok(new CloseOwnerStatementMonthResultDto(result));
         }
         catch (Exception ex)
@@ -264,31 +264,5 @@ public class ReportController : BaseController
             _logger.LogError(ex, "Error searching escrow report journal entry lines");
             return ServerError("An error occurred while retrieving escrow report journal entry lines");
         }
-    }
-
-    private void QueueOwnerApSoftCloseAfterOwnerStatementMonthClose(Guid organizationId, DateOnly? startDate, DateOnly endDate, IReadOnlyList<OwnerStatementMonthCloseLine> lines, Guid currentUser)
-    {
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                using var scope = _serviceScopeFactory.CreateScope();
-                var accountingManager = scope.ServiceProvider.GetRequiredService<IAccountingManager>();
-                var softCloseResult = await accountingManager.SoftCloseOwnerApJournalEntriesForOwnerStatementMonthAsync(organizationId, startDate, endDate, lines, currentUser);
-                if (softCloseResult.FailedCount > 0)
-                {
-                    _logger.LogError(
-                        "[OwnerStatementMonthClose] Background owner AP soft close completed with {SuccessCount} success and {FailedCount} failures for organization {OrganizationId}. Errors: {Errors}",
-                        softCloseResult.SuccessCount,
-                        softCloseResult.FailedCount,
-                        organizationId,
-                        string.Join("; ", softCloseResult.Errors));
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[OwnerStatementMonthClose] Background owner AP soft close failed for organization {OrganizationId}", organizationId);
-            }
-        });
     }
 }

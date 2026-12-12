@@ -9,6 +9,16 @@ public class UpsertContactCardDto
 
     public bool IsEmpty() => string.IsNullOrWhiteSpace(CardName) && string.IsNullOrWhiteSpace(CardNumber);
 
+    public ContactCard ToModel(Guid organizationId, int officeId) => new()
+    {
+        ContactCardId = ContactCardId ?? 0,
+        OrganizationId = organizationId,
+        OfficeId = officeId,
+        CardTypeId = CardTypeId,
+        CardName = CardName,
+        CardNumber = CardNumber
+    };
+
     public (bool IsValid, string? ErrorMessage) IsValid(bool requireCardNumber)
     {
         if (IsEmpty())

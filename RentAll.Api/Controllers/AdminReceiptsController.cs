@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using RentAll.Api.Dtos.Admin;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
 
@@ -165,47 +166,5 @@ public class AdminReceiptsController : BaseController
         }
 
         return Ok(new { receiptPath = moved.NewPath });
-    }
-
-    public sealed class UnmatchedReceiptsResponse
-    {
-        public List<MissingReceiptDto> Receipts { get; set; } = new();
-        public List<UnassignedReceiptImageDto> Images { get; set; } = new();
-    }
-
-    public sealed class MissingReceiptDto
-    {
-        public Guid ReceiptId { get; set; }
-        public int OfficeId { get; set; }
-        public string OfficeName { get; set; } = string.Empty;
-        public string ReceiptCode { get; set; } = string.Empty;
-        public DateOnly ReceiptDate { get; set; }
-        public decimal Amount { get; set; }
-        public string? VendorName { get; set; }
-        public string Description { get; set; } = string.Empty;
-        public string? ReceiptPath { get; set; }
-    }
-
-    public sealed class UnassignedReceiptImageDto
-    {
-        public string Path { get; set; } = string.Empty;
-        public string FileName { get; set; } = string.Empty;
-        public string ContentType { get; set; } = string.Empty;
-        public string? DataUrl { get; set; }
-    }
-
-    public sealed class MatchReceiptFileDto
-    {
-        public Guid OrganizationId { get; set; }
-        public Guid ReceiptId { get; set; }
-        public string SourcePath { get; set; } = string.Empty;
-
-        public (bool IsValid, string? ErrorMessage) IsValid()
-        {
-            if (ReceiptId == Guid.Empty || string.IsNullOrWhiteSpace(SourcePath))
-                return (false, "Receipt and file are required.");
-
-            return (true, null);
-        }
     }
 }

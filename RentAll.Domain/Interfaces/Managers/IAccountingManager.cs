@@ -37,6 +37,8 @@ public interface IAccountingManager
     Task<SecurityDepositUndoPreview> GetSecurityDepositUndoPreviewAsync(Guid reservationId, Guid organizationId);
     Task SetSecurityDepositPaymentProcessedAsync(Guid reservationId, Guid organizationId, bool paymentProcessed, Guid currentUser);
     Task<UnreturnedSecurityDepositsResult> GetUnreturnedSecurityDepositsAsync(Guid organizationId, string officeAccess, int? officeId = null, bool includeCompleted = false);
+    Task<int> CountSecurityDepositsNeedingAttentionAsync(Guid organizationId, string officeAccess);
+    Task<CheckNumberAssignmentResult> AssignCheckNumbersAsync(Guid organizationId, int officeId, int? bankAccountId, int startingCheckNumber, IEnumerable<Guid> journalEntryIds, Guid currentUser);
     Task<SecurityDepositDetailResult> GetSecurityDepositDetailAsync(Guid reservationId, Guid organizationId, string officeAccess);
     #endregion
 
@@ -86,6 +88,8 @@ public interface IAccountingManager
     Task RerateForeignBillsForPaymentAsync(IReadOnlyList<PaymentBillAllocation> allocations, Payment? existingPayment, DateOnly paymentDate, Guid organizationId, Guid currentUser);
     Task<string?> ConvertInvoiceToUsdAsync(Invoice invoice, bool amountsInUsd = false);
     Task<string?> RecalculateConvertedInvoiceAsync(Invoice invoice, Invoice existingInvoice, bool refreshExchangeRate, bool amountsInUsd = false);
+    Task<string?> ConvertReceiptToUsdAsync(Receipt receipt, ReceiptRateEntry entry);
+    Task<string?> RecalculateReceiptCurrencyAsync(Receipt receipt, Receipt existing, bool refreshExchangeRate, int? requestedCurrencyId, ReceiptRateEntry entry);
     Task<Receipt> UpdateReceiptAsync(Receipt receipt, Guid currentUser);
     Task DeleteReceiptAsync(Guid receiptId, Guid organizationId, Guid currentUser);
     #endregion

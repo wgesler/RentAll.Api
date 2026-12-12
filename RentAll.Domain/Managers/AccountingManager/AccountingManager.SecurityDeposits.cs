@@ -860,6 +860,22 @@ public partial class AccountingManager
 
     #endregion
 
+    #region Attention Count
+    /// <summary>
+    /// Security deposits needing attention (the sidebar badge): the guest has departed, the deposit isn't marked returned,
+    /// and money is still owed back or waiting to be transferred.
+    /// </summary>
+    public async Task<int> CountSecurityDepositsNeedingAttentionAsync(Guid organizationId, string officeAccess)
+    {
+        var deposits = await GetUnreturnedSecurityDepositsAsync(organizationId, officeAccess);
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        return deposits.Rows.Count(row => row.DepartureDate <= today
+            && !row.DepositReturned
+            && (Math.Max(0m, row.BalanceAmount - row.ReturnedAmount) > 0.005m
+                || row.ToBeTransferredAmount > 0.005m));
+    }
+    #endregion
+
     #region Report Enrichment
 
     private async Task EnrichSecurityDepositJournalEntryDataAsync(Guid organizationId, IList<ReservationDeparture> rows, SecurityDepositPreload? preload = null)

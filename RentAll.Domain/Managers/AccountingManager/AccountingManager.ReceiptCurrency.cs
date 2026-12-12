@@ -1,17 +1,14 @@
-namespace RentAll.Api.Controllers;
+using RentAll.Domain.Enums;
+using RentAll.Domain.Models;
 
-public partial class MaintenanceController
+namespace RentAll.Domain.Managers;
+
+public partial class AccountingManager
 {
-    #region Receipt Currency Methods
-    // What the user entered from the bank: a rate, or the USD amount (the rate is then worked out from it).
-    private readonly record struct ReceiptRateEntry(decimal? ExchangeRate, decimal? UsdAmount)
-    {
-        public bool HasValue => ExchangeRate is > 0 || UsdAmount is > 0;
-    }
-
+    #region Receipt Currency
     // A bill or receipt entered in another currency is saved in USD (journal entries, payments and checks use USD), with its
     // original amounts and the rate it was converted at: the rate or USD amount entered, otherwise today's rate.
-    private async Task<IActionResult?> ConvertReceiptToUsdAsync(Receipt receipt, ReceiptRateEntry entry)
+    public async Task<string?> ConvertReceiptToUsdAsync(Receipt receipt, ReceiptRateEntry entry)
     {
         if (receipt.CurrencyId == (int)Currency.Usd)
             return null;
@@ -20,9 +17,9 @@ public partial class MaintenanceController
             split.ForeignAmount = split.Amount;
         receipt.ForeignAmount = receipt.Amount;
 
-        var (exchangeRate, rateDate, retrievedOn, errorResult) = await ResolveReceiptRateAsync(receipt, entry);
-        if (errorResult != null)
-            return errorResult;
+        var (exchangeRate, rateDate, retrievedOn, rateError) = await ResolveReceiptRateAsync(receipt, entry);
+        if (rateError != null)
+            return rateError;
 
         var paidInFull = receipt.PaidAmount != 0 && receipt.PaidAmount == receipt.Amount;
         var nativePaidAmount = receipt.PaidAmount;
@@ -36,7 +33,7 @@ public partial class MaintenanceController
     // or USD amount entered. A bill with a payment applied keeps its rate (editing the payment re-rates it). A USD one switched
     // to another currency is converted like a new one. An unpaid converted one can change currency: its amounts are taken as
     // being in the new currency. (A bill counts as converted when it has a rate and a currency other than USD.)
-    private async Task<IActionResult?> RecalculateReceiptCurrencyAsync(Receipt receipt, Receipt existing, bool refreshExchangeRate, int? requestedCurrencyId, ReceiptRateEntry entry)
+    public async Task<string?> RecalculateReceiptCurrencyAsync(Receipt receipt, Receipt existing, bool refreshExchangeRate, int? requestedCurrencyId, ReceiptRateEntry entry)
     {
         // A card receipt is paid by the card when it's saved: that doesn't lock it, and its paid amount follows its total.
         var hasPayment = existing.PaidAmount != 0 && existing.BankCardId is not > 0;
@@ -46,7 +43,7 @@ public partial class MaintenanceController
             if (receipt.CurrencyId == (int)Currency.Usd)
                 return null;
             if (hasPayment)
-                return BadRequest("This bill has a payment applied, so its currency can't be changed.");
+                return "This bill has a payment applied, so its currency can't be changed.";
             if (cardPaidInFull)
                 receipt.PaidAmount = receipt.Amount;
             return await ConvertReceiptToUsdAsync(receipt, entry);
@@ -55,7 +52,7 @@ public partial class MaintenanceController
         if (requestedCurrencyId.HasValue && requestedCurrencyId.Value != existing.CurrencyId)
         {
             if (hasPayment)
-                return BadRequest("This bill has a payment applied, so its currency can't be changed.");
+                return "This bill has a payment applied, so its currency can't be changed.";
             // A wrong currency: the amounts entered are in the new currency.
             foreach (var split in receipt.Splits)
             {
@@ -79,7 +76,7 @@ public partial class MaintenanceController
         receipt.CurrencyId = existing.CurrencyId;
         var rateChanged = refreshExchangeRate || entry.UsdAmount is > 0 || (entry.ExchangeRate is > 0 && Math.Abs(entry.ExchangeRate.Value - existing.ExchangeRate.Value) > 0.0000000001m);
         if (hasPayment && rateChanged)
-            return BadRequest("This bill has a payment applied, so its exchange rate can't be changed. Edit the payment to match the bank instead.");
+            return "This bill has a payment applied, so its exchange rate can't be changed. Edit the payment to match the bank instead.";
 
         // Screens that don't send the original amounts keep them where the USD amount is unchanged.
         var existingSplitsById = existing.Splits.Where(split => split.ReceiptSplitId > 0).GroupBy(split => split.ReceiptSplitId).ToDictionary(group => group.Key, group => group.First());
@@ -99,9 +96,9 @@ public partial class MaintenanceController
         }
         else
         {
-            var (exchangeRate, rateDate, retrievedOn, errorResult) = await ResolveReceiptRateAsync(receipt, refreshExchangeRate && !entry.HasValue ? default : entry);
-            if (errorResult != null)
-                return errorResult;
+            var (exchangeRate, rateDate, retrievedOn, rateError) = await ResolveReceiptRateAsync(receipt, refreshExchangeRate && !entry.HasValue ? default : entry);
+            if (rateError != null)
+                return rateError;
             ApplyReceiptRate(receipt, exchangeRate, entry);
             SetReceiptRate(receipt, exchangeRate, rateDate, retrievedOn);
         }
@@ -129,7 +126,7 @@ public partial class MaintenanceController
     }
 
     /// <summary>The USD amount entered (rate worked out from it), else the rate entered, else today's rate.</summary>
-    private async Task<(decimal Rate, DateOnly RateDate, DateTimeOffset RetrievedOn, IActionResult? ErrorResult)> ResolveReceiptRateAsync(Receipt receipt, ReceiptRateEntry entry)
+    private async Task<(decimal Rate, DateOnly RateDate, DateTimeOffset RetrievedOn, string? ErrorMessage)> ResolveReceiptRateAsync(Receipt receipt, ReceiptRateEntry entry)
     {
         var now = DateTimeOffset.UtcNow;
         var today = DateOnly.FromDateTime(now.UtcDateTime);
@@ -141,13 +138,13 @@ public partial class MaintenanceController
         var currencyCode = ((Currency)receipt.CurrencyId).ToString().ToUpperInvariant();
         try
         {
-            var quote = await _exchangeRateService.GetRateToUsdAsync(currencyCode);
+            var quote = await RequireExchangeRateService().GetRateToUsdAsync(currencyCode);
             return (quote.Rate, quote.RateDate, quote.RetrievedOn, null);
         }
         catch (Exception ex)
         {
-            LogApplicationError(ex, "ExchangeRate", receipt.OfficeId);
-            return (0, today, now, BadRequest($"Not saved. The {currencyCode} to USD exchange rate could not be retrieved: {ex.Message}"));
+            LogApplicationDiagnostic("ExchangeRate", ex.Message, ex, receipt.OrganizationId, receipt.OfficeId);
+            return (0, today, now, $"Not saved. The {currencyCode} to USD exchange rate could not be retrieved: {ex.Message}");
         }
     }
 

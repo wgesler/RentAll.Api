@@ -18,23 +18,5 @@ public partial class ContactController
         response.ContactBankId = bank.ContactBankId;
         response.ContactBank = new ContactBankResponseDto(bank);
     }
-
-    /// <summary>The contact's ContactBankId after applying the bank from the contact screen; no bank sent keeps the existing one.</summary>
-    private async Task<int?> SyncContactBankAsync(Guid organizationId, int officeId, int? existingBankId, UpsertContactBankDto? bank)
-    {
-        if (bank == null)
-            return existingBankId is > 0 ? existingBankId : null;
-
-        if (bank.IsEmpty())
-        {
-            if (existingBankId is > 0)
-                await _contactRepository.DeleteContactBankByIdAsync(existingBankId.Value, organizationId, officeId);
-
-            return null;
-        }
-
-        var saved = await _contactManager.UpsertContactBankAsync(organizationId, officeId, existingBankId, bank.ToModel(), bank.AccountNumber);
-        return saved.ContactBankId;
-    }
     #endregion
 }

@@ -1,4 +1,5 @@
 using RentAll.Domain.Enums;
+using RentAll.Domain.Models;
 using RentAll.Domain.Models.Common;
 
 namespace RentAll.Domain.Interfaces.Managers
@@ -9,5 +10,6 @@ namespace RentAll.Domain.Interfaces.Managers
         Task<string> GenerateEntityCodeAsync(Guid organizationId, EntityType entityType);
         Task<IReadOnlyList<CodeSequence>> GetCodeSequencesAsync(Guid organizationId);
         Task ResetEntityCodeSequenceAsync(Guid organizationId, EntityType entityType, int nextNumber = 0);
+        Task<List<StateForm>> GetOwnerFormStateFormsAsync(Guid organizationId, string ownerStateCode, string? stateCode);
     }
 }

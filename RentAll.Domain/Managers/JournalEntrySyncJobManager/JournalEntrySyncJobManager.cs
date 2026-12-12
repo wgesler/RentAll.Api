@@ -7,7 +7,8 @@ using System.Collections.Concurrent;
 namespace RentAll.Domain.Managers;
 
 /// <summary>
-/// Background journal-entry jobs for the Health screen's fix buttons: start a job, run it on its own thread
+/// Background journal-entry jobs: the Health screen's fix buttons and the owner AP soft close after an owner statement month close.
+/// For the fix buttons: start a job, run it on its own thread
 /// (with its own AccountingManager), track progress in memory, and report status. Finished jobs are kept for 10 minutes.
 /// </summary>
 public class JournalEntrySyncJobManager : IJournalEntrySyncJobManager
@@ -65,6 +66,38 @@ public class JournalEntrySyncJobManager : IJournalEntrySyncJobManager
 
         _ = Task.Run(() => RunDocumentLinksRepairJobAsync(job, organizationId, officeIds, currentUser));
         return jobId;
+    }
+    #endregion
+
+    #region Owner Statement Month Close
+    /// <summary>
+    /// After an owner statement month close: soft-closes the owners' AP journal entries for the month in the background
+    /// (with its own AccountingManager), so the close itself returns right away. Failures are logged.
+    /// </summary>
+    public void QueueOwnerApSoftCloseAfterOwnerStatementMonthClose(Guid organizationId, DateOnly? startDate, DateOnly endDate, IReadOnlyList<OwnerStatementMonthCloseLine> lines, Guid currentUser)
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = _serviceScopeFactory.CreateScope();
+                var accountingManager = scope.ServiceProvider.GetRequiredService<IAccountingManager>();
+                var softCloseResult = await accountingManager.SoftCloseOwnerApJournalEntriesForOwnerStatementMonthAsync(organizationId, startDate, endDate, lines, currentUser);
+                if (softCloseResult.FailedCount > 0)
+                {
+                    _logger.LogError(
+                        "[OwnerStatementMonthClose] Background owner AP soft close completed with {SuccessCount} success and {FailedCount} failures for organization {OrganizationId}. Errors: {Errors}",
+                        softCloseResult.SuccessCount,
+                        softCloseResult.FailedCount,
+                        organizationId,
+                        string.Join("; ", softCloseResult.Errors));
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[OwnerStatementMonthClose] Background owner AP soft close failed for organization {OrganizationId}", organizationId);
+            }
+        });
     }
     #endregion
 

@@ -21,4 +21,5 @@ public interface IPaymentGatewayManager
     Task<List<ContactCard>> GetChargeableCardsAsync(Reservation reservation, Guid? payerContactId);
     Task<(long? BankId, string? BankLabel)> GetBankOnFileAsync(Reservation reservation, Guid? payerContactId);
     Task<(Guid? PayerContactId, string? ErrorMessage)> ResolveTenantIncidentalsPayerAsync(Reservation reservation, Guid? contactId);
+    Reservation BuildContactOnlyPaymentReservation(Contact contact, int officeId);
 }

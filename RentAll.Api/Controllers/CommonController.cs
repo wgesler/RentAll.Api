@@ -18,10 +18,12 @@ namespace RentAll.Api.Controllers
         private readonly ICalendarManager _calendarManager;
         private readonly ICommonRepository _commonRepository;
         private readonly ILeadRepository _leadRepository;
+        private readonly ILeadManager _leadManager;
         private readonly IContactManager _contactManager;
         private readonly IContactRepository _contactRepository;
         private readonly IPropertyManager _propertyManager;
         private readonly IOrganizationRepository _organizationRepository;
+        private readonly IOrganizationManager _organizationManager;
         private readonly IPropertyRepository _propertyRepository;
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
         private readonly IPdfGenerationService _pdfGenerationService;
@@ -36,10 +38,12 @@ namespace RentAll.Api.Controllers
             ICalendarService calendarService,
             ICommonRepository commonRepository,
             ILeadRepository leadRepository,
+            ILeadManager leadManager,
             IContactManager contactManager,
             IContactRepository contactRepository,
             IPropertyManager propertyManager,
             IOrganizationRepository organizationRepository,
+            IOrganizationManager organizationManager,
             ICalendarManager calendarManager,
             IPropertyRepository propertyRepository,
             IFileAttachmentHelper fileAttachmentHelper,
@@ -54,10 +58,12 @@ namespace RentAll.Api.Controllers
             _calendarService = calendarService;
             _commonRepository = commonRepository;
             _leadRepository = leadRepository;
+            _leadManager = leadManager;
             _contactManager = contactManager;
             _contactRepository = contactRepository;
             _propertyManager = propertyManager;
             _organizationRepository = organizationRepository;
+            _organizationManager = organizationManager;
             _calendarManager = calendarManager;
             _propertyRepository = propertyRepository;
             _fileAttachmentHelper = fileAttachmentHelper;

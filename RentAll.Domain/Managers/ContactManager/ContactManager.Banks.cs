@@ -120,5 +120,31 @@ public partial class ContactManager
         var compact = accountNumber.Replace(" ", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal);
         return compact.Length >= 4 && compact.All(char.IsDigit) ? compact : null;
     }
+
+    /// <summary>
+    /// The bank sent with a contact save: none sent keeps the existing bank; blank details (no type, names, routing or account
+    /// number) delete it; otherwise it is created or updated. Returns the bank's ID (null when there is none).
+    /// </summary>
+    public async Task<int?> SyncContactBankAsync(Guid organizationId, int officeId, int? existingBankId, ContactBank? bank, string? accountNumber)
+    {
+        if (bank == null)
+            return existingBankId is > 0 ? existingBankId : null;
+
+        var isEmpty = bank.BankAccountTypeId == (int)BankAccountType.Unknown
+            && string.IsNullOrWhiteSpace(bank.NameOnAccount)
+            && string.IsNullOrWhiteSpace(bank.BankName)
+            && string.IsNullOrWhiteSpace(bank.RoutingNumber)
+            && string.IsNullOrWhiteSpace(accountNumber);
+        if (isEmpty)
+        {
+            if (existingBankId is > 0)
+                await _contactRepository.DeleteContactBankByIdAsync(existingBankId.Value, organizationId, officeId);
+
+            return null;
+        }
+
+        var saved = await UpsertContactBankAsync(organizationId, officeId, existingBankId, bank, accountNumber);
+        return saved.ContactBankId;
+    }
     #endregion
 }

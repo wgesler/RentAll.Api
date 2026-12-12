@@ -43,21 +43,11 @@ public sealed class SidebarController : BaseController
         var officeAccess = CurrentOfficeAccess;
         var currentUserId = CurrentUser;
         var countsTask = _commonRepository.GetSidebarAttentionCountsAsync(organizationId, officeAccess, currentUserId);
-        var depositsTask = _accountingManager.GetUnreturnedSecurityDepositsAsync(organizationId, officeAccess);
-        await Task.WhenAll(countsTask, depositsTask);
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        var depositCount = depositsTask.Result.Rows.Count(row => row.DepartureDate <= today
-            && !row.DepositReturned
-            && (Math.Max(0m, row.BalanceAmount - row.ReturnedAmount) > 0.005m
-                || row.ToBeTransferredAmount > 0.005m));
+        var depositCountTask = _accountingManager.CountSecurityDepositsNeedingAttentionAsync(organizationId, officeAccess);
+        await Task.WhenAll(countsTask, depositCountTask);
+        var depositCount = depositCountTask.Result;
 
         return new SidebarAttentionSummaryDto(countsTask.Result.AssignedTicketCount, countsTask.Result.NewLeadCount,
             depositCount, countsTask.Result.PendingReceiptDraftCount);
     }
 }
-
-public sealed record SidebarAttentionSummaryDto(
-    long AssignedTicketCount,
-    long NewLeadCount,
-    int SecurityDepositCount,
-    long PendingReceiptDraftCount);

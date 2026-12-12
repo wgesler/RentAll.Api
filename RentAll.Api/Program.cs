@@ -243,6 +243,8 @@ builder.Services.AddScoped<ILeadManager, LeadManager>();
 builder.Services.AddScoped<ITicketManager, TicketManager>();
 builder.Services.AddScoped<IJournalEntrySyncJobManager, JournalEntrySyncJobManager>();
 builder.Services.AddScoped<IExternalAccessManager, ExternalAccessManager>();
+builder.Services.AddScoped<IBankAccountManager, BankAccountManager>();
+builder.Services.AddScoped<IOfficeManager, OfficeManager>();
 
 builder.Services.AddScoped<IOrganizationRepository, OrganizationRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
