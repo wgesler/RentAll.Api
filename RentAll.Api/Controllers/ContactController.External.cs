@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Dtos.Contacts;
 using RentAll.Api.Services;
+using RentAll.Domain.Constants;
 using System.Text.Json;
 
 namespace RentAll.Api.Controllers;
@@ -67,7 +68,7 @@ public partial class ContactController
                 }
             }
 
-            await _externalPropertyUploadLogService.LogExternalApiAttemptAsync(
+            await _propertyUploadLogManager.LogExternalApiAttemptAsync(
                 new ExternalPropertyApiAttemptLog
                 {
                     OrganizationId = context.OrganizationId,

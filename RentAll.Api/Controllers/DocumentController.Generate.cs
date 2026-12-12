@@ -1,6 +1,5 @@
 using RentAll.Api.Dtos.Documents;
 using RentAll.Domain.Interfaces.Services;
-using RentAll.Domain.Models.Common;
 
 namespace RentAll.Api.Controllers
 {
@@ -44,67 +43,7 @@ namespace RentAll.Api.Controllers
 
             try
             {
-                // Generate PDF from HTML
-                var pdfBytes = await _pdfGenerationService.ConvertHtmlToPdfAsync(dto.HtmlContent, new PdfOptions
-                {
-                    Landscape = dto.Landscape
-                });
-                var pdfBase64 = Convert.ToBase64String(pdfBytes);
-
-                var fileName = dto.FileName ?? $"document-{Guid.NewGuid()}.pdf";
-                var fileNameWithoutExtension = Path.GetFileNameWithoutExtension(fileName);
-                var pdfFileDetails = new FileDetails { File = pdfBase64, FileName = fileName, ContentType = "application/pdf" };
-
-                // Check if document exists by name
-                var existing = await _documentRepository.GetDocumentByNameAsync(fileNameWithoutExtension, CurrentOrganizationId);
-
-                Document result;
-                if (existing != null)
-                {
-                    // Update existing document (including deleted ones - restore them)
-                    var model = new Document
-                    {
-                        DocumentId = existing.DocumentId,
-                        OrganizationId = existing.OrganizationId,
-                        OfficeId = dto.OfficeId ?? existing.OfficeId,
-                        PropertyId = dto.PropertyId,
-                        ReservationId = dto.ReservationId,
-                        DocumentType = (DocumentType)dto.DocumentTypeId,
-                        FileName = fileNameWithoutExtension,
-                        FileExtension = Path.GetExtension(fileName),
-                        ContentType = "application/pdf",
-                        DocumentPath = string.Empty, // Will be set when saving file
-                        IsDeleted = false, // Always set to not deleted
-                        CreatedOn = existing.CreatedOn,
-                        CreatedBy = existing.CreatedBy,
-                        ModifiedBy = CurrentUser
-                    };
-
-                    model.DocumentPath = await _fileAttachmentHelper.ResolveDocumentPathForUpdateAsync(existing.OrganizationId, existing.OfficeName,
-                        pdfFileDetails, (DocumentType)dto.DocumentTypeId, existing.DocumentPath, existing.DocumentPath) ?? string.Empty;
-                    result = await _documentRepository.UpdateByIdAsync(model);
-                }
-                else
-                {
-                    var model = new Document
-                    {
-                        OrganizationId = CurrentOrganizationId,
-                        OfficeId = dto.OfficeId,
-                        PropertyId = dto.PropertyId,
-                        ReservationId = dto.ReservationId,
-                        DocumentType = (DocumentType)dto.DocumentTypeId,
-                        FileName = fileNameWithoutExtension,
-                        FileExtension = Path.GetExtension(fileName),
-                        ContentType = "application/pdf",
-                        DocumentPath = string.Empty,
-                        IsDeleted = false,
-                        CreatedBy = CurrentUser
-                    };
-
-                    model.DocumentPath = await _fileAttachmentHelper.SaveDocumentIfPresentAsync(CurrentOrganizationId, await GetOfficeNameAsync(dto.OfficeId),
-                        pdfFileDetails, (DocumentType)dto.DocumentTypeId) ?? string.Empty;
-                    result = await _documentRepository.CreateAsync(model);
-                }
+                var result = await _documentManager.GenerateFromHtmlAsync(CurrentOrganizationId, CurrentUser, dto.HtmlContent, dto.Landscape, dto.FileName, dto.OfficeId, dto.PropertyId, dto.ReservationId, dto.DocumentTypeId);
 
                 var response = new DocumentResponseDto(result);
                 response.FileDetails = await _fileAttachmentHelper.GetDocumentDetailsForResponseAsync(result.OrganizationId, result.OfficeName, result.DocumentPath);

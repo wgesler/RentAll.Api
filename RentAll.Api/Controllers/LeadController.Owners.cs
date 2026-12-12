@@ -1,7 +1,3 @@
-using RentAll.Domain.Models.Leads;
-using System.Security.Cryptography;
-using System.Text;
-
 namespace RentAll.Api.Controllers;
 
 public partial class LeadController
@@ -97,19 +93,7 @@ public partial class LeadController
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == owner.OfficeId))
                 return NotFound("Owner lead not found");
 
-            var token = GenerateOwnerFormShareToken();
-            var tokenHash = ComputeSha256Hex(token);
-
-            var share = new LeadOwnerFormShare
-            {
-                ShareId = Guid.NewGuid(),
-                OwnerId = ownerId,
-                OrganizationId = CurrentOrganizationId,
-                TokenHash = tokenHash,
-                ExpiresOn = DateTimeOffset.UtcNow.AddDays(14)
-            };
-
-            var created = await _leadRepository.UpsertOwnerFormShareByOwnerIdAsync(share);
+            var (created, token) = await _leadManager.CreateOwnerFormShareLinkAsync(ownerId, CurrentOrganizationId);
             return Ok(new OwnerFormShareResponseDto
             {
                 ShareId = created.ShareId,
@@ -200,20 +184,4 @@ public partial class LeadController
 
     #endregion
 
-    private static string GenerateOwnerFormShareToken()
-    {
-        var bytes = RandomNumberGenerator.GetBytes(32);
-        var token = Convert.ToBase64String(bytes)
-            .Replace('+', '-')
-            .Replace('/', '_')
-            .TrimEnd('=');
-        return token;
-    }
-
-    private static string ComputeSha256Hex(string value)
-    {
-        var bytes = Encoding.UTF8.GetBytes(value);
-        var hash = SHA256.HashData(bytes);
-        return Convert.ToHexString(hash);
-    }
 }

@@ -1,3 +1,5 @@
+using RentAll.Domain.Constants;
+using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Models.Properties;
 
@@ -10,13 +12,13 @@ public class ExternalPropertyPhotoImportProcessor
 
     private readonly IPropertyRepository _propertyRepository;
     private readonly ExternalPropertyPhotoUrlImporter _urlImporter;
-    private readonly ExternalPropertyUploadLogService _uploadLogService;
+    private readonly IPropertyUploadLogManager _uploadLogService;
     private readonly ILogger<ExternalPropertyPhotoImportProcessor> _logger;
 
     public ExternalPropertyPhotoImportProcessor(
         IPropertyRepository propertyRepository,
         ExternalPropertyPhotoUrlImporter urlImporter,
-        ExternalPropertyUploadLogService uploadLogService,
+        IPropertyUploadLogManager uploadLogService,
         ILogger<ExternalPropertyPhotoImportProcessor> logger)
     {
         _propertyRepository = propertyRepository;

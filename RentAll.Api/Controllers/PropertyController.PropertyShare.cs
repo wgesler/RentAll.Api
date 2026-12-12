@@ -1,7 +1,4 @@
 using RentAll.Api.Dtos.Properties.PropertyShares;
-using RentAll.Domain.Models.Properties;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace RentAll.Api.Controllers
 {
@@ -21,19 +18,7 @@ namespace RentAll.Api.Controllers
                 if (property == null)
                     return NotFound("Property not found");
 
-                var token = GenerateListingShareToken();
-                var tokenHash = ComputeSha256Hex(token);
-
-                var share = new PropertyListingShare
-                {
-                    ShareId = Guid.NewGuid(),
-                    PropertyId = propertyId,
-                    OrganizationId = property.OrganizationId,
-                    TokenHash = tokenHash,
-                    ExpiresOn = DateTimeOffset.UtcNow.AddDays(30)
-                };
-
-                var created = await _propertyRepository.UpsertPropertyListingShareByPropertyIdAsync(share);
+                var (created, token) = await _propertyManager.CreateListingShareLinkAsync(propertyId, property.OrganizationId);
 
                 return Ok(new PropertyListingShareResponseDto
                 {
@@ -78,21 +63,5 @@ namespace RentAll.Api.Controllers
 
         #endregion
 
-        private static string GenerateListingShareToken()
-        {
-            var bytes = RandomNumberGenerator.GetBytes(32);
-            var token = Convert.ToBase64String(bytes)
-                .Replace('+', '-')
-                .Replace('/', '_')
-                .TrimEnd('=');
-            return token;
-        }
-
-        private static string ComputeSha256Hex(string value)
-        {
-            var bytes = Encoding.UTF8.GetBytes(value);
-            var hash = SHA256.HashData(bytes);
-            return Convert.ToHexString(hash);
-        }
     }
 }

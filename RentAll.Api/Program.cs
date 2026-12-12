@@ -161,7 +161,7 @@ builder.Services.AddHttpClient(nameof(ExternalPropertyPhotoUrlImporter), client 
 builder.Services.AddScoped<ExternalPropertyPhotoUrlImporter>();
 builder.Services.AddScoped<ExternalPropertyPhotoImportProcessor>();
 builder.Services.AddScoped<ExternalPropertyPhotoSyncService>();
-builder.Services.AddScoped<ExternalPropertyUploadLogService>();
+builder.Services.AddScoped<IPropertyUploadLogManager, PropertyUploadLogManager>();
 builder.Services.AddScoped<ExternalPropertyOwnerContactResolver>();
 builder.Services.AddHttpClient(nameof(DocuSignService));
 builder.Services.AddScoped<IDocuSignService, DocuSignService>();
@@ -236,6 +236,10 @@ builder.Services.AddScoped<IMaintenanceManager, MaintenanceManager>();
 builder.Services.AddScoped<ICalendarManager, CalendarManager>();
 builder.Services.AddScoped<IReservationManager, ReservationManager>();
 builder.Services.AddScoped<IPaymentGatewayManager, PaymentGatewayManager>();
+builder.Services.AddScoped<IESignatureManager, ESignatureManager>();
+builder.Services.AddScoped<IDocumentManager, DocumentManager>();
+builder.Services.AddScoped<ILeadManager, LeadManager>();
+builder.Services.AddScoped<ITicketManager, TicketManager>();
 
 builder.Services.AddScoped<IOrganizationRepository, OrganizationRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();

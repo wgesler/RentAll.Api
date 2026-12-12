@@ -27,7 +27,7 @@ public partial class PropertyController
         if (attempt.OrganizationId == Guid.Empty)
             return;
 
-        await _externalPropertyUploadLogService.LogExternalApiAttemptAsync(
+        await _propertyUploadLogManager.LogExternalApiAttemptAsync(
             attempt,
             StatusCodes.Status400BadRequest,
             errorMessage);
@@ -74,7 +74,7 @@ public partial class PropertyController
 
         var statusCode = ResolveExternalPropertyAttemptStatusCode(result);
         var detail = detailOverride ?? attempt.Detail ?? ExtractExternalPropertyAttemptDetail(result);
-        await _externalPropertyUploadLogService.LogExternalApiAttemptAsync(new ExternalPropertyApiAttemptLog
+        await _propertyUploadLogManager.LogExternalApiAttemptAsync(new ExternalPropertyApiAttemptLog
         {
             OrganizationId = attempt.OrganizationId,
             OfficeId = attempt.OfficeId,

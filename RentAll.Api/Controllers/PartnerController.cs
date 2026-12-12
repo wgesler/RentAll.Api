@@ -2,11 +2,10 @@ using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Dtos.Partners;
 using RentAll.Api.Dtos.Properties.PropertyPhotos;
 using RentAll.Api.Dtos.Properties.PropertyShares;
+using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Models.Properties;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace RentAll.Api.Controllers;
 
@@ -17,17 +16,20 @@ public class PartnerController : BaseController
 {
     private readonly IPartnerRepository _partnerRepository;
     private readonly IPropertyRepository _propertyRepository;
+    private readonly IPropertyManager _propertyManager;
     private readonly IFileAttachmentHelper _fileAttachmentHelper;
     private readonly ILogger<PartnerController> _logger;
 
     public PartnerController(
         IPartnerRepository partnerRepository,
         IPropertyRepository propertyRepository,
+        IPropertyManager propertyManager,
         IFileAttachmentHelper fileAttachmentHelper,
         ILogger<PartnerController> logger)
     {
         _partnerRepository = partnerRepository;
         _propertyRepository = propertyRepository;
+        _propertyManager = propertyManager;
         _fileAttachmentHelper = fileAttachmentHelper;
         _logger = logger;
     }
@@ -152,19 +154,7 @@ public class PartnerController : BaseController
             if (property == null)
                 return NotFound("Partner property not found");
 
-            var token = GenerateListingShareToken();
-            var tokenHash = ComputeSha256Hex(token);
-
-            var share = new PropertyListingShare
-            {
-                ShareId = Guid.NewGuid(),
-                PropertyId = propertyId,
-                OrganizationId = property.OrganizationId,
-                TokenHash = tokenHash,
-                ExpiresOn = DateTimeOffset.UtcNow.AddDays(30)
-            };
-
-            var created = await _propertyRepository.UpsertPropertyListingShareByPropertyIdAsync(share);
+            var (created, token) = await _propertyManager.CreateListingShareLinkAsync(propertyId, property.OrganizationId);
 
             return Ok(new PropertyListingShareResponseDto
             {
@@ -224,19 +214,4 @@ public class PartnerController : BaseController
         return $"{normalizedOffice}/listings/{normalizedCode}";
     }
 
-    private static string GenerateListingShareToken()
-    {
-        var bytes = RandomNumberGenerator.GetBytes(32);
-        return Convert.ToBase64String(bytes)
-            .Replace('+', '-')
-            .Replace('/', '_')
-            .TrimEnd('=');
-    }
-
-    private static string ComputeSha256Hex(string value)
-    {
-        var bytes = Encoding.UTF8.GetBytes(value);
-        var hash = SHA256.HashData(bytes);
-        return Convert.ToHexString(hash);
-    }
 }

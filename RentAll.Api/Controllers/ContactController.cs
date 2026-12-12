@@ -20,7 +20,7 @@ namespace RentAll.Api.Controllers
         private readonly IEncryptionService _encryptionService;
         private readonly IExternalApiKeyService _externalApiKeyService;
         private readonly ExternalPropertyOwnerContactResolver _externalPropertyOwnerContactResolver;
-        private readonly ExternalPropertyUploadLogService _externalPropertyUploadLogService;
+        private readonly IPropertyUploadLogManager _propertyUploadLogManager;
         private readonly IDocumentIntelligenceService _documentIntelligenceService;
         private readonly ILogger<ContactController> _logger;
 
@@ -34,7 +34,7 @@ namespace RentAll.Api.Controllers
             IEncryptionService encryptionService,
             IExternalApiKeyService externalApiKeyService,
             ExternalPropertyOwnerContactResolver externalPropertyOwnerContactResolver,
-            ExternalPropertyUploadLogService externalPropertyUploadLogService,
+            IPropertyUploadLogManager propertyUploadLogManager,
             IDocumentIntelligenceService documentIntelligenceService,
             ILogger<ContactController> logger)
         {
@@ -47,7 +47,7 @@ namespace RentAll.Api.Controllers
             _encryptionService = encryptionService;
             _externalApiKeyService = externalApiKeyService;
             _externalPropertyOwnerContactResolver = externalPropertyOwnerContactResolver;
-            _externalPropertyUploadLogService = externalPropertyUploadLogService;
+            _propertyUploadLogManager = propertyUploadLogManager;
             _documentIntelligenceService = documentIntelligenceService;
             _logger = logger;
         }

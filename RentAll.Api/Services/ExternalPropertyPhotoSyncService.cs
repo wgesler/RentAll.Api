@@ -1,4 +1,5 @@
 using RentAll.Api.Dtos.Properties.PropertyPhotos;
+using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Models.Properties;
@@ -10,13 +11,13 @@ public class ExternalPropertyPhotoSyncService
 {
     private readonly IPropertyRepository _propertyRepository;
     private readonly IFileService _fileService;
-    private readonly ExternalPropertyUploadLogService _uploadLogService;
+    private readonly IPropertyUploadLogManager _uploadLogService;
     private readonly ILogger<ExternalPropertyPhotoSyncService> _logger;
 
     public ExternalPropertyPhotoSyncService(
         IPropertyRepository propertyRepository,
         IFileService fileService,
-        ExternalPropertyUploadLogService uploadLogService,
+        IPropertyUploadLogManager uploadLogService,
         ILogger<ExternalPropertyPhotoSyncService> logger)
     {
         _propertyRepository = propertyRepository;

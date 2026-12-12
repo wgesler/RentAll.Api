@@ -1,6 +1,5 @@
 using RentAll.Api.Dtos.Properties.PropertyPhotos;
-using System.Security.Cryptography;
-using System.Text;
+using RentAll.Domain.Helpers;
 
 namespace RentAll.Api.Controllers
 {
@@ -18,7 +17,7 @@ namespace RentAll.Api.Controllers
                 if (string.IsNullOrWhiteSpace(token))
                     return BadRequest("Token is required");
 
-                var tokenHash = ComputeSha256Hex(token);
+                var tokenHash = ShareToken.ComputeSha256Hex(token);
                 var share = await _propertyRepository.GetPropertyListingShareByTokenHashAsync(tokenHash);
                 if (share == null)
                     return NotFound("Listing not found");
@@ -111,13 +110,6 @@ namespace RentAll.Api.Controllers
             }
 
             return new string(buffer[..written]);
-        }
-
-        private static string ComputeSha256Hex(string value)
-        {
-            var bytes = Encoding.UTF8.GetBytes(value);
-            var hash = SHA256.HashData(bytes);
-            return Convert.ToHexString(hash);
         }
 
         private static string BuildListingPhotoScope(string? officeName, string? propertyCode)

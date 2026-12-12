@@ -93,16 +93,7 @@ public partial class LeadController
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == owner.OfficeId))
                 return NotFound("Owner lead not found");
 
-            var inventoryInformation = dto.ToModel(CurrentUser);
-
-            var existing = await _leadRepository.GetOwnerInventoryInformationByOwnerIdAsync(dto.OwnerId, CurrentOrganizationId);
-            if (existing == null)
-            {
-                var addedInventoryInformation = await _leadRepository.CreateOwnerInventoryInformationAsync(inventoryInformation);
-                return Ok(new OwnerInventoryInformationResponseDto(addedInventoryInformation));
-            }
-
-            var updatedInventoryInformation = await _leadRepository.UpdateOwnerInventoryInformationByIdAsync(inventoryInformation);
+            var updatedInventoryInformation = await _leadManager.UpsertOwnerInventoryInformationAsync(dto.ToModel(CurrentUser), dto.OwnerId, CurrentOrganizationId);
             return Ok(new OwnerInventoryInformationResponseDto(updatedInventoryInformation));
         }
         catch (Exception ex)

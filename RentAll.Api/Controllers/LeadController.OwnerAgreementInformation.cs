@@ -99,16 +99,7 @@ public partial class LeadController
 
         try
         {
-            var agreementInformation = dto.ToModel(CurrentUser);
-
-            var existing = await _leadRepository.GetOwnerAgreementInformationByExactScopeAsync(CurrentOrganizationId, dto.OfficeId, dto.PropertyId);
-            if (existing == null)
-            {
-                var addedAgreementInformation = await _leadRepository.CreateOwnerAgreementInformationAsync(agreementInformation);
-                return Ok(new OwnerAgreementInformationResponseDto(addedAgreementInformation));
-            }
-
-            var updatedAgreementInformation = await _leadRepository.UpdateOwnerAgreementInformationByIdAsync(agreementInformation);
+            var updatedAgreementInformation = await _leadManager.UpsertOwnerAgreementInformationAsync(dto.ToModel(CurrentUser), CurrentOrganizationId);
             return Ok(new OwnerAgreementInformationResponseDto(updatedAgreementInformation));
         }
         catch (Exception ex)

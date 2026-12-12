@@ -1,4 +1,4 @@
-namespace RentAll.Api.Services;
+namespace RentAll.Domain.Models;
 
 public sealed class ExternalPropertyApiAttemptLog
 {

@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Dtos.Tickets.Tickets;
-using RentAll.Api.Services;
 using System.Text.Json;
 
 namespace RentAll.Api.Controllers;
@@ -16,42 +15,17 @@ public partial class TicketController
         if (!parsed || dto == null)
             return BadRequest(parseError ?? "Invalid request data");
 
-        var organization = await _organizationRepository.GetOrganizationByIdAsync(dto.OrganizationId);
-        if (organization == null)
-            return BadRequest("Invalid OrganizationId");
-
-        if (!await _externalApiKeyService.IsApiKeyValidAsync(Request.Headers["X-Api-Key"].FirstOrDefault(), organization.GetExternalTicketKeyVaultSecretName()))
-            return Unauthorized("Invalid API key");
-
-        try
+        // The manager sets the ticket code once the office is confirmed.
+        var status = await _ticketManager.CreateExternalTicketAsync(dto.ToModel(string.Empty, SystemUserId), Request.Headers["X-Api-Key"].FirstOrDefault());
+        return status switch
         {
-            var office = await _organizationRepository.GetOfficeByIdAsync(dto.OfficeId, dto.OrganizationId);
-            if (office == null)
-                return BadRequest("Invalid OfficeId for OrganizationId");
-
-            var code = await _organizationManager.GenerateEntityCodeAsync(dto.OrganizationId, EntityType.Ticket);
-            var ticket = dto.ToModel(code, SystemUserId);
-
-            await _ticketRepository.CreateTicketAsync(ticket);
+            ExternalIntakeStatus.InvalidOrganization => BadRequest("Invalid OrganizationId"),
+            ExternalIntakeStatus.InvalidApiKey => Unauthorized("Invalid API key"),
+            ExternalIntakeStatus.InvalidOffice => BadRequest("Invalid OfficeId for OrganizationId"),
+            ExternalIntakeStatus.SaveFailed => ServerError("An error occurred while creating the ticket"),
             // Return the ticket as the client sent it; never internal ids.
-            return Ok(dto);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error creating external ticket intake request");
-            var saveError = ex.InnerException?.Message ?? ex.Message;
-            if (string.IsNullOrWhiteSpace(saveError))
-                saveError = "An error occurred while creating the ticket";
-            await _externalPropertyUploadLogService.LogExternalSaveFailureAsync(
-                dto.OrganizationId,
-                dto.OfficeId,
-                null,
-                null,
-                PropertyUploadLogEvents.TicketCreate,
-                PropertyUploadLogOperations.CreateTicket,
-                saveError);
-            return ServerError("An error occurred while creating the ticket");
-        }
+            _ => Ok(dto)
+        };
     }
     #endregion
 }

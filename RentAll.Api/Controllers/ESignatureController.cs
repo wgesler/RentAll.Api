@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Dtos.ESignature;
-using RentAll.Domain.Interfaces.Repositories;
-using RentAll.Domain.Interfaces.Services;
+using RentAll.Domain.Interfaces.Managers;
 namespace RentAll.Api.Controllers;
 
 [ApiController]
@@ -9,23 +8,12 @@ namespace RentAll.Api.Controllers;
 [Authorize]
 public class ESignatureController : BaseController
 {
-    private readonly IOrganizationRepository _organizationRepository;
-    private readonly IUserRepository _userRepository;
-    private readonly IPdfGenerationService _pdfGenerationService;
-    private readonly IDocuSignService _docuSignService;
+    private readonly IESignatureManager _eSignatureManager;
     private readonly ILogger<ESignatureController> _logger;
 
-    public ESignatureController(
-        IOrganizationRepository organizationRepository,
-        IUserRepository userRepository,
-        IPdfGenerationService pdfGenerationService,
-        IDocuSignService docuSignService,
-        ILogger<ESignatureController> logger)
+    public ESignatureController(IESignatureManager eSignatureManager, ILogger<ESignatureController> logger)
     {
-        _organizationRepository = organizationRepository;
-        _userRepository = userRepository;
-        _pdfGenerationService = pdfGenerationService;
-        _docuSignService = docuSignService;
+        _eSignatureManager = eSignatureManager;
         _logger = logger;
     }
 
@@ -41,30 +29,11 @@ public class ESignatureController : BaseController
 
         try
         {
-            var office = await _organizationRepository.GetOfficeByIdAsync(dto.OfficeId, CurrentOrganizationId);
-            if (office == null)
-                return BadRequest(new { message = "Office not found" });
+            var (result, sendError) = await _eSignatureManager.SendForSignatureAsync(CurrentOrganizationId, dto.OfficeId, CurrentUser, dto.HtmlContent, dto.FileName, dto.Subject, dto.ToSigners(), dto.ReturnUrl, dto.SenderEmail, dto.SenderName);
+            if (sendError != null)
+                return BadRequest(new { message = sendError });
 
-            var signers = dto.ToSigners();
-            var pdfBytes = await _pdfGenerationService.ConvertHtmlToPdfAsync(dto.HtmlContent);
-            var fileName = string.IsNullOrWhiteSpace(dto.FileName) ? "document.pdf" : dto.FileName;
-
-            var currentUser = await _userRepository.GetUserByIdsAsync(CurrentUser, CurrentOrganizationId);
-            var docuSignUserId = currentUser?.DocuSignUserId;
-
-            var result = await _docuSignService.SendEnvelopeAsync(
-                pdfBytes,
-                fileName,
-                dto.Subject,
-                signers,
-                dto.ReturnUrl,
-                dto.SenderEmail,
-                dto.SenderName,
-                docuSignUserId,
-                office.DocuSignApiAccountId,
-                office.DocuSignBaseUri);
-
-            return Ok(new SendDocumentForSignatureResponseDto(result));
+            return Ok(new SendDocumentForSignatureResponseDto(result!));
         }
         catch (Exception ex)
         {

@@ -49,25 +49,4 @@ public class UpsertDocumentDto
             CreatedBy = currentUser
         };
     }
-
-    public Document ToModelForUpdate(Document existing, Guid currentUser)
-    {
-        return new Document
-        {
-            DocumentId = existing.DocumentId,
-            OrganizationId = existing.OrganizationId,
-            OfficeId = OfficeId ?? existing.OfficeId,
-            PropertyId = PropertyId ?? existing.PropertyId,
-            ReservationId = ReservationId ?? existing.ReservationId,
-            DocumentType = (DocumentType)DocumentTypeId,
-            FileName = FileName,
-            FileExtension = Path.GetExtension(FileDetails!.FileName),
-            ContentType = FileDetails!.ContentType,
-            DocumentPath = string.Empty, // Will be set when saving file
-            IsDeleted = existing.IsDeleted,
-            CreatedOn = existing.CreatedOn,
-            CreatedBy = existing.CreatedBy,
-            ModifiedBy = currentUser
-        };
-    }
 }

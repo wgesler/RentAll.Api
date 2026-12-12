@@ -3,8 +3,6 @@ using RentAll.Api.Dtos.Organizations.StateForms;
 using RentAll.Api.Dtos.Properties.PropertyAgreements;
 using RentAll.Domain.Helpers;
 using RentAll.Domain.Models.Leads;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace RentAll.Api.Controllers
 {
@@ -841,7 +839,7 @@ namespace RentAll.Api.Controllers
             if (string.IsNullOrWhiteSpace(token))
                 return (null!, BadRequest("Token is required"));
 
-            var tokenHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+            var tokenHash = ShareToken.ComputeSha256Hex(token);
             var share = await _leadRepository.GetOwnerFormShareByTokenHashAsync(tokenHash);
             if (share == null)
                 return (null!, NotFound("Owner form not found"));

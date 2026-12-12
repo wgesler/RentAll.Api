@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Services;
+using RentAll.Domain.Constants;
 using System.Text.Json;
 
 namespace RentAll.Api.Controllers;
@@ -355,7 +356,7 @@ public partial class ReservationController
         var detail = $"{(item.Updated ? "Updated" : "Created")} reservation {item.ReservationCode} ExternalRefNo={item.ExternalRefNo}.";
         try
         {
-            await _externalPropertyUploadLogService.LogExternalApiAttemptAsync(new ExternalPropertyApiAttemptLog
+            await _propertyUploadLogManager.LogExternalApiAttemptAsync(new ExternalPropertyApiAttemptLog
             {
                 OrganizationId = context.OrganizationId,
                 OfficeId = context.OfficeId,
@@ -380,7 +381,7 @@ public partial class ReservationController
             : $"{errorMessage} ExternalRefNo={item.ExternalRefNo}.";
         try
         {
-            await _externalPropertyUploadLogService.LogExternalSaveFailureAsync(
+            await _propertyUploadLogManager.LogExternalSaveFailureAsync(
                 context.OrganizationId,
                 context.OfficeId,
                 context.PartnerVendorId,

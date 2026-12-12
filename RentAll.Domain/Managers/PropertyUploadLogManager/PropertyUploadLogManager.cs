@@ -1,52 +1,20 @@
+using RentAll.Domain.Constants;
+using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
+using RentAll.Domain.Models;
 
-namespace RentAll.Api.Services;
+namespace RentAll.Domain.Managers;
 
-public static class PropertyUploadLogEvents
-{
-    public const string Property = "Property";
-    public const string PropertyCreate = "PropertyCreate";
-    public const string PropertyUpdate = "PropertyUpdate";
-    public const string PhotoImport = "PhotoImport";
-    public const string PhotoImportQueue = "PhotoImportQueue";
-    public const string PhotoImportStatus = "PhotoImportStatus";
-    public const string Photo = "Photo";
-    public const string OwnerUpsert = "OwnerUpsert";
-    public const string ContactUpsert = "ContactUpsert";
-    public const string ReservationCreate = "ReservationCreate";
-    public const string ReservationUpdate = "ReservationUpdate";
-    public const string LeadCreate = "LeadCreate";
-    public const string TicketCreate = "TicketCreate";
-}
-
-public static class PropertyUploadLogOperations
-{
-    public const string CreateProperty = "POST /property/external";
-    public const string UpdateProperty = "PUT /property/external";
-    public const string QueuePhotoImport = "POST|PUT /property/external (photos)";
-    public const string GetPhotoImportStatus = "GET /property/external/{propertyCode}/photos/import/{importId}";
-    public const string UpsertOwner = "POST /property/owners/external";
-    public const string UpsertContact = "POST /contact/external";
-    public const string CreateReservation = "POST /reservation/external";
-    public const string CreateLead = "POST /leads/external";
-    public const string CreateTicket = "POST /ticket/external";
-}
-
-public static class PropertyUploadLogStatuses
-{
-    public const string Success = "Success";
-    public const string Failed = "Failed";
-    public const string Partial = "Partial";
-    public const string Pending = "Pending";
-}
-
-public class ExternalPropertyUploadLogService
+/// <summary>
+/// Writes the PropertyUploadLog rows for the external (API key) endpoints: properties, photos, owners, contacts, reservations, leads and tickets.
+/// </summary>
+public class PropertyUploadLogManager : IPropertyUploadLogManager
 {
     private const int MaxUrlLength = 2048;
     private const int MaxMessageLength = 2500;
     private readonly ILoggingRepository _loggingRepository;
 
-    public ExternalPropertyUploadLogService(ILoggingRepository loggingRepository)
+    public PropertyUploadLogManager(ILoggingRepository loggingRepository)
     {
         _loggingRepository = loggingRepository;
     }
@@ -86,7 +54,7 @@ public class ExternalPropertyUploadLogService
             EventType = PropertyUploadLogEvents.PropertyCreate,
             Operation = PropertyUploadLogOperations.CreateProperty,
             Detail = $"Property {propertyCode} created."
-        }, StatusCodes.Status200OK);
+        }, 200);
     }
 
     public Task LogPropertyUpdatedAsync(Guid organizationId, int officeId, Guid vendorId, Guid propertyId, string propertyCode)
@@ -101,7 +69,7 @@ public class ExternalPropertyUploadLogService
             EventType = PropertyUploadLogEvents.PropertyUpdate,
             Operation = PropertyUploadLogOperations.UpdateProperty,
             Detail = $"Property {propertyCode} updated."
-        }, StatusCodes.Status200OK);
+        }, 200);
     }
 
     public Task LogPhotoImportQueuedAsync(Guid organizationId, int officeId, Guid vendorId, Guid propertyId, string propertyCode, Guid importId, int photoCount)
@@ -155,7 +123,7 @@ public class ExternalPropertyUploadLogService
         });
     }
 
-    public Task LogExternalSaveFailureAsync(Guid organizationId, int? officeId, Guid? vendorId, string? propertyCode, string eventType, string operation, string errorMessage, int httpStatusCode = StatusCodes.Status500InternalServerError)
+    public Task LogExternalSaveFailureAsync(Guid organizationId, int? officeId, Guid? vendorId, string? propertyCode, string eventType, string operation, string errorMessage, int httpStatusCode = 500)
     {
         return LogExternalApiAttemptAsync(new ExternalPropertyApiAttemptLog
         {
@@ -203,7 +171,7 @@ public class ExternalPropertyUploadLogService
 
     private static string ResolveExternalApiAttemptStatus(int httpStatusCode)
     {
-        if (httpStatusCode == StatusCodes.Status202Accepted)
+        if (httpStatusCode == 202)
             return PropertyUploadLogStatuses.Pending;
 
         return httpStatusCode >= 200 && httpStatusCode < 300

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using RentAll.Api.Dtos.Properties.PropertyPhotos;
 using RentAll.Api.Services;
+using RentAll.Domain.Constants;
 
 namespace RentAll.Api.Controllers;
 

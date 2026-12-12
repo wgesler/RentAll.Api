@@ -25,7 +25,7 @@ namespace RentAll.Api.Controllers
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
         private readonly IFileService _fileService;
         private readonly IExternalApiKeyService _externalApiKeyService;
-        private readonly ExternalPropertyUploadLogService _externalPropertyUploadLogService;
+        private readonly IPropertyUploadLogManager _propertyUploadLogManager;
         private readonly ExternalPropertyOwnerContactResolver _externalPropertyOwnerContactResolver;
         private readonly ExternalPropertyPhotoSyncService _externalPropertyPhotoSyncService;
         private readonly ExternalPropertyPhotoUrlImporter _externalPropertyPhotoUrlImporter;
@@ -45,7 +45,7 @@ namespace RentAll.Api.Controllers
             IFileAttachmentHelper fileAttachmentHelper,
             IFileService fileService,
             IExternalApiKeyService externalApiKeyService,
-            ExternalPropertyUploadLogService externalPropertyUploadLogService,
+            IPropertyUploadLogManager propertyUploadLogManager,
             ExternalPropertyOwnerContactResolver externalPropertyOwnerContactResolver,
             ExternalPropertyPhotoSyncService externalPropertyPhotoSyncService,
             ExternalPropertyPhotoUrlImporter externalPropertyPhotoUrlImporter,
@@ -64,7 +64,7 @@ namespace RentAll.Api.Controllers
             _fileAttachmentHelper = fileAttachmentHelper;
             _fileService = fileService;
             _externalApiKeyService = externalApiKeyService;
-            _externalPropertyUploadLogService = externalPropertyUploadLogService;
+            _propertyUploadLogManager = propertyUploadLogManager;
             _externalPropertyOwnerContactResolver = externalPropertyOwnerContactResolver;
             _externalPropertyPhotoSyncService = externalPropertyPhotoSyncService;
             _externalPropertyPhotoUrlImporter = externalPropertyPhotoUrlImporter;

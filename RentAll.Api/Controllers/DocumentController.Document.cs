@@ -103,28 +103,7 @@ namespace RentAll.Api.Controllers
 
             try
             {
-                // Check if document exists by name
-                var existing = await _documentRepository.GetDocumentByNameAsync(dto.FileName, CurrentOrganizationId);
-
-                Document result;
-                if (existing != null)
-                {
-                    // Update existing document (including deleted ones - restore them)
-                    var model = dto.ToModelForUpdate(existing, CurrentUser);
-                    model.IsDeleted = false;
-                    model.DocumentPath = await _fileAttachmentHelper.ResolveDocumentPathForUpdateAsync(existing.OrganizationId, existing.OfficeName,
-                        dto.FileDetails, (DocumentType)dto.DocumentTypeId, existing.DocumentPath, null) ?? string.Empty;
-
-                    result = await _documentRepository.UpdateByIdAsync(model);
-                }
-                else
-                {
-                    var model = dto.ToModel(CurrentOrganizationId, CurrentUser);
-                    model.DocumentPath = await _fileAttachmentHelper.SaveDocumentIfPresentAsync(CurrentOrganizationId, await GetOfficeNameAsync(dto.OfficeId),
-                        dto.FileDetails, (DocumentType)dto.DocumentTypeId) ?? string.Empty;
-
-                    result = await _documentRepository.CreateAsync(model);
-                }
+                var result = await _documentManager.UpsertByNameAsync(dto.ToModel(CurrentOrganizationId, CurrentUser), dto.FileDetails, CurrentUser);
 
                 var response = new DocumentResponseDto(result);
                 response.FileDetails = await _fileAttachmentHelper.GetDocumentDetailsForResponseAsync(result.OrganizationId, result.OfficeName, result.DocumentPath);
@@ -187,11 +166,7 @@ namespace RentAll.Api.Controllers
 
             try
             {
-                var document = await _documentRepository.GetDocumentByIdAsync(documentId, CurrentOrganizationId);
-                if (document != null && document.DocumentPath != null)
-                    await _fileService.DeleteDocumentAsync(document.OrganizationId, await GetOfficeNameAsync(document.OfficeId), document.DocumentPath);
-
-                await _documentRepository.DeleteDocumentByIdAsync(documentId, CurrentOrganizationId);
+                await _documentManager.DeleteDocumentAsync(documentId, CurrentOrganizationId);
                 return NoContent();
             }
             catch (Exception ex)
