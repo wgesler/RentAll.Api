@@ -111,11 +111,15 @@ namespace RentAll.Api.Controllers
 
         protected void LogApplicationError(Exception exception, string operation, int? officeId = null)
         {
+            // Public pages (pay links, Number callbacks) have no signed-in user: use the organization the request was tagged with (SetApplicationLogContext).
+            var organizationId = CurrentOrganizationId;
+            if (organizationId == Guid.Empty)
+                organizationId = ApplicationLogLogger.ResolveOrganizationId(HttpContext) ?? Guid.Empty;
             ApplicationErrorLogger.Log(
                 GetApplicationLogger(),
                 exception,
                 operation,
-                CurrentOrganizationId,
+                organizationId,
                 officeId,
                 HttpContext);
         }

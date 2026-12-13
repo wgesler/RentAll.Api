@@ -25,4 +25,10 @@ public class NumberSettings
     /// </summary>
     public string? AcctCodeSecretName { get; set; }
     public string? TokenSecretName { get; set; }
+
+    /// <summary>
+    /// Optional Merchant ID that overrides each office's own (Accounting Office settings) on every Number call. Set only for
+    /// local development, to the sandbox merchant; leave blank in production.
+    /// </summary>
+    public int? MerchId { get; set; }
 }

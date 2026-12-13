@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using RentAll.Domain.Configuration;
 using RentAll.Domain.Enums;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
@@ -18,16 +20,18 @@ public class NumberPaymentGateway : IPaymentGateway
     private readonly INumberService _numberService;
     private readonly IOrganizationRepository _organizationRepository;
     private readonly IAccountingRepository _accountingRepository;
+    private readonly NumberSettings _settings;
     // Number's transaction status code for ACH returns (B=4).
     private const int AchReturnedStatus = 4;
 
     private readonly ILogger<NumberPaymentGateway> _logger;
 
-    public NumberPaymentGateway(INumberService numberService, IOrganizationRepository organizationRepository, IAccountingRepository accountingRepository, ILogger<NumberPaymentGateway> logger)
+    public NumberPaymentGateway(INumberService numberService, IOrganizationRepository organizationRepository, IAccountingRepository accountingRepository, IOptions<NumberSettings> settings, ILogger<NumberPaymentGateway> logger)
     {
         _numberService = numberService;
         _organizationRepository = organizationRepository;
         _accountingRepository = accountingRepository;
+        _settings = settings.Value;
         _logger = logger;
     }
 
@@ -194,10 +198,19 @@ public class NumberPaymentGateway : IPaymentGateway
     private async Task<NumberSession> GetSessionAsync(Organization organization, int officeId, bool forceRefresh, CancellationToken cancellationToken)
     {
         // Every Number call sends the office's own Merchant ID (Accounting Office settings), not the login's first merchant.
-        var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(organization.OrganizationId, officeId);
-        if (accountingOffice?.MerchId is not > 0)
-            throw new InvalidOperationException("The Number Merchant ID is not set up for this office. Add it in the accounting office's Client Billing Methods.");
-        var merchId = accountingOffice.MerchId.Value;
+        // Local development can override it with the sandbox merchant (NumberSettings:MerchId).
+        int merchId;
+        if (_settings.MerchId is > 0)
+        {
+            merchId = _settings.MerchId.Value;
+        }
+        else
+        {
+            var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(organization.OrganizationId, officeId);
+            if (accountingOffice?.MerchId is not > 0)
+                throw new InvalidOperationException("The Number Merchant ID is not set up for this office. Add it in the accounting office's Client Billing Methods.");
+            merchId = accountingOffice.MerchId.Value;
+        }
 
         // The stored procedure deletes a key once its ExpiresOn passes, so a null read means sign in again.
         var credential = await _accountingRepository.GetNumberCredentialByOfficeIdAsync(organization.OrganizationId, officeId);
