@@ -65,9 +65,10 @@ vendor is required.
 | address1               | Yes          | String                    | Property street address.                                                                                                                          |
 | address2               | No           | String \| null            | Additional address information.                                                                                                                   |
 | suite                  | No           | String \| null            | Suite / unit / apartment.                                                                                                                         |
-| city                   | Yes          | String                    | City.                                                                                                                                             |
-| state                  | Yes          | String                    | State: 2-letter US code or full state name. |
-| zip                    | Yes          | String                    | ZIP / postal code. Max 10 characters. |
+| city                   | Yes\*        | String                    | City. <span class="new">\*Not required when isInternational = true.</span> |
+| state                  | Yes\*        | String                    | State: 2-letter US code or full state name. <span class="new">\*Not required or checked when isInternational = true.</span> |
+| zip                    | Yes\*        | String                    | ZIP / postal code. Max 10 characters. <span class="new">\*Not required when isInternational = true.</span> |
+| <span class="new">isInternational</span> | No | Boolean \| null | International property. Defaults to false on POST; if omitted on PUT, the current value is kept. <span class="new">When true, the address is international: only address1 (and optional address2) is used. city, state and zip are not required, are not checked, and are saved blank.</span> Not returned by GET. |
 | bedrooms               | Yes          | Integer                   | Number of bedrooms. Defaults to 0 if omitted on POST. |
 | bathrooms              | Yes          | Decimal                   | Number of bathrooms; decimals supported. Defaults to 0 if omitted on POST. |
 | accommodates           | Yes          | Integer                   | Maximum occupants accommodated. Defaults to 0 if omitted on POST. |
@@ -79,7 +80,7 @@ vendor is required.
 | departureFee           | No           | Decimal \| null           | Departure fee.                                                                                                                                    |
 | maidServiceFee         | No           | Decimal \| null           | Maid service fee.                                                                                                                                 |
 | petFee                 | No           | Decimal \| null           | Pet fee.                                                                                                                                          |
-| <span class="new">monthlyUtilityAllowance</span> | No          | Decimal \| null           | Monthly utility allowance. Must be 0 or higher. If omitted on POST, defaults to the office's utility allowance for the property's bedrooms (0 or 1 bedroom uses the 1-bedroom rate, 2-4 bedrooms use the matching rate, House or 5+ bedrooms use the house rate). If omitted on PUT, the current value is kept. |
+| monthlyUtilityAllowance | No          | Decimal \| null           | Monthly utility allowance. Must be 0 or higher. If omitted on POST, defaults to the office's utility allowance for the property's bedrooms (0 or 1 bedroom uses the 1-bedroom rate, 2-4 bedrooms use the matching rate, House or 5+ bedrooms use the house rate). If omitted on PUT, the current value is kept. |
 | agreementType          | No           | Integer / Enum \| null    | Agreement type: 0 = FlatRate; 1 = Percentage; 2 = Minimum.                                                                                        |
 | agreementOwnerFlatRate | No           | Decimal \| null           | Owner flat-rate amount.                                                                                                                           |
 | agreementOwnerSplit    | No           | Decimal \| null           | Owner percentage split, 0–100. When both splits are supplied they must add up to 100. |
@@ -171,7 +172,7 @@ Payment card fields are not accepted on contacts and are ignored; cards are adde
 | ownerTypeId | No | Integer / Enum \| null | Owner type: 0 = Individual; 1 = Company. |
 | vendorTypeId | No | Integer / Enum \| null | Vendor type: 0 = Individual; 1 = Company. |
 | companyName | Conditional | String \| null | Required when ownerTypeId = 1 (Company). Optional otherwise. |
-| isInternational | No | Boolean \| null | Whether this is an international contact. Defaults to false. |
+| <span class="new">isInternational</span> | No | Boolean \| null | Whether this is an international contact. Defaults to false. <span class="new">When true, the address is international: only address1 (and optional address2) is used. city, state and zip are not required, are not checked, and are saved blank.</span> |
 | isActive | No | Boolean \| null | Whether the contact is active. Defaults to true. |
 | propertyManagedBy | No | Integer / Enum \| null | Property managed by: 0 = Owner; 1 = PropertyManagementCompany. |
 | dateOfBirth | No | String \| null | Date of birth in YYYY-MM-DD format. |

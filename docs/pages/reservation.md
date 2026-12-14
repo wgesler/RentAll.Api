@@ -34,8 +34,8 @@ The external fields propertyCode, contact, agentCode, hasPets, and depositTypeId
 | reservationTypeId | Yes | Integer / Enum | Reservation type: 0 = Individual; 1 = Corporate; 2 = Owner; 3 = Platform. Use Owner when an owner blocks the property. |
 | reservationStatusId | Yes | Integer / Enum | Reservation status: 0 = PreBooking; 1 = Confirmed; 2 = CheckedIn; 3 = MonthToMonth; 4 = GaveNotice; 5 = FirstRightOfRefusal; 6 = EarlyMoveOut; 7 = Maintenance; 8 = OwnerBlocked; 9 = ArrivalDeparture; 10 = Offline; 11 = CheckedOut. |
 | reservationNoticeId | Yes | Integer / Enum | Reservation notice: 0 = ThirtyDays; 1 = FifteenDays; 2 = FourteenDays; 3 = SixtyDays; 4 = FirmEndDate. |
-| contact | Yes | Contact | Required primary Contact. For reservationTypeId 0 (Individual), 1 (Corporate) or 3 (Platform), entityTypeId must be 5 (Tenant). For reservationTypeId 2 (Owner), entityTypeId must be 4 (Owner). Corporate and Platform reservations also require <span class="new">companyContact</span>. |
-| <span class="new">companyContact</span> | Conditional | Contact \| null | Required when reservationTypeId is 1 (Corporate) or 3 (Platform). entityTypeId must be 3 (Company). |
+| contact | Yes | Contact | Required primary Contact. For reservationTypeId 0 (Individual), 1 (Corporate) or 3 (Platform), entityTypeId must be 5 (Tenant). For reservationTypeId 2 (Owner), entityTypeId must be 4 (Owner). Corporate and Platform reservations also require companyContact. |
+| companyContact | Conditional | Contact \| null | Required when reservationTypeId is 1 (Corporate) or 3 (Platform). entityTypeId must be 3 (Company). |
 | arrivalDate | Yes | Date | Required arrival date in YYYY-MM-DD format. |
 | departureDate | Yes | Date | Required departure date in YYYY-MM-DD format. |
 | billingStartDate | No | Date \| null | Optional billing start date. |
@@ -55,7 +55,7 @@ The external fields propertyCode, contact, agentCode, hasPets, and depositTypeId
 | propertyProtectionFee | No | Decimal \| null | Property protection fee. Must be 0 or higher. Defaults to 0. |
 | administrativeFee | No | Decimal \| null | Administrative fee. Must be 0 or higher. Defaults to 0. |
 | applicationFee | No | Decimal \| null | Application fee. Must be 0 or higher. Defaults to 0. |
-| <span class="new">monthlyUtilityAllowance</span> | No | Decimal \| null | Monthly utility allowance. Must be 0 or higher. If omitted on a new reservation, defaults to the property's monthlyUtilityAllowance. If omitted when updating an existing reservation, the current value is kept. |
+| monthlyUtilityAllowance | No | Decimal \| null | Monthly utility allowance. Must be 0 or higher. If omitted on a new reservation, defaults to the property's monthlyUtilityAllowance. If omitted when updating an existing reservation, the current value is kept. |
 | referenceNo | No | String \| null | Optional external reference number. |
 | lockBoxCode | No | String \| null | Optional lock-box access code. |
 | unitTenantCode | No | String \| null | Optional unit access code for the tenant. |
@@ -86,11 +86,11 @@ The external fields propertyCode, contact, agentCode, hasPets, and depositTypeId
 
 ### Reservation Contact Rules
 
-The contact and <span class="new">companyContact</span> fields use the Contact Object defined below. For an Individual reservation, contact must be a Tenant Contact (entityTypeId 5). For an Owner reservation, contact must be an Owner Contact (entityTypeId 4). Corporate and Platform reservations require a Tenant contact (entityTypeId 5) and a <span class="new">companyContact</span> (entityTypeId 3). The tenantName field contains the full list of names for everyone staying.
+The contact and companyContact fields use the Contact Object defined below. For an Individual reservation, contact must be a Tenant Contact (entityTypeId 5). For an Owner reservation, contact must be an Owner Contact (entityTypeId 4). Corporate and Platform reservations require a Tenant contact (entityTypeId 5) and a companyContact (entityTypeId 3). The tenantName field contains the full list of names for everyone staying.
 
 ### Contact Object
 
-Used by the Reservation contact and <span class="new">companyContact</span> fields. The contact field is required. The <span class="new">companyContact</span> field is required for Corporate and Platform reservations. Contacts are matched to existing contacts of the same type by externalRefNo, then email. Payment card fields are not accepted on reservation contacts and are ignored; cards are added through the payment interface.
+Used by the Reservation contact and companyContact fields. The contact field is required. The companyContact field is required for Corporate and Platform reservations. Contacts are matched to existing contacts of the same type by externalRefNo, then email. Payment card fields are not accepted on reservation contacts and are ignored; cards are added through the payment interface.
 
 | Parameter | Required | Format/Type | Description |
 |---|---|---|---|
@@ -356,7 +356,7 @@ Returned by GET and in each POST result. Field names match the request. Contacts
 | billingTypeId, billingRate, billingMethodId, prorateTypeId | Integer / Decimal | See the request fields. |
 | depositTypeId, deposit | Integer / Decimal | See the request fields. |
 | departureFee, propertyProtectionFee, administrativeFee, applicationFee, taxes | Decimal | Fees. |
-| <span class="new">monthlyUtilityAllowance</span> | Decimal | Monthly utility allowance. |
+| monthlyUtilityAllowance | Decimal | Monthly utility allowance. |
 | hasPets, petFee, petSecurityDeposit, numberOfPets, petDescription | Mixed | Pet details. |
 | maidService, maidServiceFee, frequencyId, maidStartDate | Mixed | Maid service details. maidStartDate is null when maidService is false. |
 | allowExtensions, billedToEmployer, collapseCharges | Boolean | See the request fields. |

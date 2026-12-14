@@ -22,6 +22,7 @@ public class CreateExternalPropertyDto
     public string City { get; set; } = string.Empty;
     public string State { get; set; } = string.Empty;
     public string Zip { get; set; } = string.Empty;
+    public bool? IsInternational { get; set; }
 
     public int Bedrooms { get; set; }
     public decimal Bathrooms { get; set; }
@@ -155,16 +156,19 @@ public class CreateExternalPropertyDto
             errors.Add($"externalRefNo is {ExternalRefNo.Trim().Length} characters; max is 100.");
         if (string.IsNullOrWhiteSpace(Address1))
             errors.Add("address1 is required.");
-        if (string.IsNullOrWhiteSpace(City))
-            errors.Add("city is required.");
-        if (string.IsNullOrWhiteSpace(State))
-            errors.Add("state is required.");
-        else if (!UsStateCode.IsRecognized(State))
-            errors.Add($"state must be a 2-letter US code or full state name. Received \"{State}\".");
-        if (string.IsNullOrWhiteSpace(Zip))
-            errors.Add("zip is required.");
-        else if (Zip.Trim().Length > 10)
-            errors.Add($"zip is {Zip.Trim().Length} characters; max is 10. Received \"{Zip.Trim()}\".");
+        if (IsInternational != true)
+        {
+            if (string.IsNullOrWhiteSpace(City))
+                errors.Add("city is required.");
+            if (string.IsNullOrWhiteSpace(State))
+                errors.Add("state is required.");
+            else if (!UsStateCode.IsRecognized(State))
+                errors.Add($"state must be a 2-letter US code or full state name. Received \"{State}\".");
+            if (string.IsNullOrWhiteSpace(Zip))
+                errors.Add("zip is required.");
+            else if (Zip.Trim().Length > 10)
+                errors.Add($"zip is {Zip.Trim().Length} characters; max is 10. Received \"{Zip.Trim()}\".");
+        }
 
         if (Bedrooms < 0)
             errors.Add($"bedrooms must be >= 0. Received {Bedrooms}.");
@@ -285,9 +289,10 @@ public class CreateExternalPropertyDto
             Address1 = Address1.Trim(),
             Address2 = TrimOrNull(Address2),
             Suite = TrimOrNull(Suite),
-            City = City.Trim(),
-            State = UsStateCode.Normalize(State) ?? string.Empty,
-            Zip = Zip.Trim(),
+            City = IsInternational == true ? string.Empty : City.Trim(),
+            State = IsInternational == true ? string.Empty : UsStateCode.Normalize(State) ?? string.Empty,
+            Zip = IsInternational == true ? string.Empty : Zip.Trim(),
+            IsInternational = IsInternational ?? false,
             Neighborhood = TrimOrNull(Neighborhood),
             CrossStreet = TrimOrNull(CrossStreet),
             View = TrimOrNull(View),
@@ -391,9 +396,10 @@ public class CreateExternalPropertyDto
         updateDto.Address1 = Address1.Trim();
         updateDto.Address2 = TrimOrNull(Address2);
         updateDto.Suite = TrimOrNull(Suite);
-        updateDto.City = City.Trim();
-        updateDto.State = UsStateCode.Normalize(State) ?? string.Empty;
-        updateDto.Zip = Zip.Trim();
+        updateDto.IsInternational = IsInternational ?? updateDto.IsInternational;
+        updateDto.City = updateDto.IsInternational ? string.Empty : City.Trim();
+        updateDto.State = updateDto.IsInternational ? string.Empty : UsStateCode.Normalize(State) ?? string.Empty;
+        updateDto.Zip = updateDto.IsInternational ? string.Empty : Zip.Trim();
         updateDto.Neighborhood = TrimOrNull(Neighborhood);
         updateDto.CrossStreet = TrimOrNull(CrossStreet);
         updateDto.View = TrimOrNull(View);

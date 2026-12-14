@@ -8,8 +8,9 @@ public static class ExternalPropertyIntakeErrors
 {
     private static readonly string[] IntegerFields = ["bedrooms", "accommodates", "squareFeet", "minStay", "maxStay"];
     private static readonly string[] DecimalFields = ["bathrooms", "monthlyRate", "dailyRate", "departureFee", "maidServiceFee", "petFee", "monthlyUtilityAllowance", "agreementOwnerFlatRate", "agreementOwnerSplit", "agreementOfficeSplit"];
-    private static readonly string[] BooleanFields = ["isActive", "unfurnished", "heating", "ac", "elevator", "security", "gated", "petsAllowed", "dogsOkay", "catsOkay", "smoking", "parking", "kitchen", "oven", "refrigerator", "microwave", "dishwasher", "bathtub", "washerDryerInUnit", "washerDryerInBldg", "tv", "cable", "dvd", "streaming", "fastInternet", "deck", "patio", "yard", "garden", "commonPool", "privatePool", "jacuzzi", "sauna", "gym"];
+    private static readonly string[] BooleanFields = ["isActive", "isInternational", "unfurnished", "heating", "ac", "elevator", "security", "gated", "petsAllowed", "dogsOkay", "catsOkay", "smoking", "parking", "kitchen", "oven", "refrigerator", "microwave", "dishwasher", "bathtub", "washerDryerInUnit", "washerDryerInBldg", "tv", "cable", "dvd", "streaming", "fastInternet", "deck", "patio", "yard", "garden", "commonPool", "privatePool", "jacuzzi", "sauna", "gym"];
     private static readonly string[] RequiredStringFields = ["propertyCode", "address1", "city", "state", "zip", "description"];
+    private static readonly string[] UsAddressFields = ["city", "state", "zip"];
 
     public static string Join(IEnumerable<string> errors) => string.Join("\n", errors.Where(error => !string.IsNullOrWhiteSpace(error)).Distinct());
 
@@ -62,7 +63,7 @@ public static class ExternalPropertyIntakeErrors
 
         if (requireCreateFields)
         {
-            foreach (var field in RequiredStringFields)
+            foreach (var field in RequiredStringFields.Where(field => !IsInternational(propertyElement) || !UsAddressFields.Contains(field)))
                 CollectRequiredString(propertyElement, prefix, field, errors);
         }
 
@@ -84,10 +85,13 @@ public static class ExternalPropertyIntakeErrors
         CollectBedroomId(propertyElement, prefix, "bedroomId2", errors);
         CollectBedroomId(propertyElement, prefix, "bedroomId3", errors);
         CollectBedroomId(propertyElement, prefix, "bedroomId4", errors);
-        CollectState(propertyElement, prefix, "state", errors);
-        CollectMaxLength(propertyElement, prefix, "zip", 10, errors);
+        if (!IsInternational(propertyElement))
+        {
+            CollectState(propertyElement, prefix, "state", errors);
+            CollectMaxLength(propertyElement, prefix, "zip", 10, errors);
+            CollectMaxLength(propertyElement, prefix, "city", 100, errors);
+        }
         CollectMaxLength(propertyElement, prefix, "address1", 100, errors);
-        CollectMaxLength(propertyElement, prefix, "city", 100, errors);
         CollectContact(propertyElement, prefix, "owner1", errors);
         CollectContact(propertyElement, prefix, "owner2", errors);
         CollectContact(propertyElement, prefix, "owner3", errors);
@@ -203,6 +207,9 @@ public static class ExternalPropertyIntakeErrors
             errors.Add($"{prefix}.{field} must be 0-7 (0=Unknown, 1=King, 2=Queen, 3=Double, 4=Twin, 5=TwoTwins, 6=DayBed, 7=SofaBed). Received {value}.");
     }
 
+    // International addresses use address1/address2 only; city, state and zip are not required, checked or saved.
+    private static bool IsInternational(JsonElement body) => ExternalPropertyIntakeJson.TryGetProperty(body, "isInternational", out var element) && element.ValueKind == JsonValueKind.True;
+
     private static void CollectState(JsonElement body, string prefix, string field, List<string> errors)
     {
         if (!ExternalPropertyIntakeJson.TryGetProperty(body, field, out var element) || element.ValueKind != JsonValueKind.String)
@@ -268,11 +275,14 @@ public static class ExternalPropertyIntakeErrors
         }
         if (!ownerOnly)
             CollectRequiredContactEntityType(element, contactPrefix, errors);
-        CollectState(element, contactPrefix, "state", errors);
-        CollectMaxLength(element, contactPrefix, "zip", 10, errors);
+        if (!IsInternational(element))
+        {
+            CollectState(element, contactPrefix, "state", errors);
+            CollectMaxLength(element, contactPrefix, "zip", 10, errors);
+            CollectMaxLength(element, contactPrefix, "city", 100, errors);
+        }
         CollectMaxLength(element, contactPrefix, "phone", 25, errors);
         CollectMaxLength(element, contactPrefix, "address1", 100, errors);
-        CollectMaxLength(element, contactPrefix, "city", 100, errors);
         CollectEnum<OwnerType>(element, contactPrefix, "ownerTypeId", errors, "0=Individual or 1=Company");
         if (!ownerOnly)
             CollectEnum<VendorType>(element, contactPrefix, "vendorTypeId", errors, "0=Individual or 1=Company");

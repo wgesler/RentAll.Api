@@ -80,9 +80,9 @@ public class ExternalContact
             Notes = TrimOrNull(Notes),
             Address1 = TrimOrNull(Address1),
             Address2 = TrimOrNull(Address2),
-            City = TrimOrNull(City),
-            State = UsStateCode.Normalize(TrimOrNull(State)),
-            Zip = TrimOrNull(Zip),
+            City = IsInternational == true ? null : TrimOrNull(City),
+            State = IsInternational == true ? null : UsStateCode.Normalize(TrimOrNull(State)),
+            Zip = IsInternational == true ? null : TrimOrNull(Zip),
             DateOfBirth = DateOfBirth,
             FederalTaxClassification = DefinedEnum<FederalTaxType>(FederalTaxClassificationId),
             OwnerIdType = DefinedEnum<OwnerIdType>(OwnerIdTypeId),
@@ -138,9 +138,9 @@ public class ExternalContact
             Notes = TrimOrNull(Notes),
             Address1 = TrimOrNull(Address1),
             Address2 = TrimOrNull(Address2),
-            City = TrimOrNull(City),
-            State = UsStateCode.Normalize(TrimOrNull(State)),
-            Zip = TrimOrNull(Zip),
+            City = IsInternational == true ? null : TrimOrNull(City),
+            State = IsInternational == true ? null : UsStateCode.Normalize(TrimOrNull(State)),
+            Zip = IsInternational == true ? null : TrimOrNull(Zip),
             DateOfBirth = DateOfBirth,
             FederalTaxClassification = DefinedEnum<FederalTaxType>(FederalTaxClassificationId),
             OwnerIdType = DefinedEnum<OwnerIdType>(OwnerIdTypeId),
@@ -170,6 +170,7 @@ public class ExternalContact
         contact.City = TrimOrNull(City) ?? contact.City;
         contact.State = UsStateCode.Normalize(TrimOrNull(State)) ?? contact.State;
         contact.Zip = TrimOrNull(Zip) ?? contact.Zip;
+        ClearUsAddressWhenInternational(contact);
         ApplyOwnerProfile(contact);
         if (!string.IsNullOrWhiteSpace(CompanyName))
             contact.CompanyName = CompanyName.Trim();
@@ -196,6 +197,7 @@ public class ExternalContact
         contact.City = TrimOrNull(City) ?? contact.City;
         contact.State = UsStateCode.Normalize(TrimOrNull(State)) ?? contact.State;
         contact.Zip = TrimOrNull(Zip) ?? contact.Zip;
+        ClearUsAddressWhenInternational(contact);
         ApplyOwnerProfile(contact);
         var ownerType = ResolveOwnerType(required: false);
         if (ownerType.HasValue)
@@ -247,6 +249,17 @@ public class ExternalContact
             contact.IsActive = IsActive.Value;
         if (IsInternational.HasValue)
             contact.IsInternational = IsInternational.Value;
+    }
+
+    // International addresses use Address1/Address2 only, the same as the contact screen.
+    private static void ClearUsAddressWhenInternational(Contact contact)
+    {
+        if (!contact.IsInternational)
+            return;
+
+        contact.City = null;
+        contact.State = null;
+        contact.Zip = null;
     }
 
     private void ApplyOwnerProfile(Contact contact)

@@ -20,7 +20,7 @@ A request can carry 1–50 records. Each record is handled on its own: the respo
 
 ## Payment cards
 
-<span class="new">Payment card information (cardTypeId, cardName, cardNumber, contactCard) has been removed from every API. Card fields sent on any contact (property owners and vendors, owners, contacts, reservation contacts) are ignored and not saved. Cards are added through the payment interface.</span>
+Payment card information (cardTypeId, cardName, cardNumber, contactCard) has been removed from every API. Card fields sent on any contact (property owners and vendors, owners, contacts, reservation contacts) are ignored and not saved. Cards are added through the payment interface.
 
 ## Reference
 

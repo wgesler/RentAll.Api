@@ -24,6 +24,8 @@ public static class ExternalPropertyPatchMerger
         var updateDto = UpdatePropertyDto.FromProperty(existing);
         updateDto.OfficeId = keys.OfficeId;
 
+        ApplyBoolPatch(body, presentFields, "isInternational", value => updateDto.IsInternational = value, errors);
+
         if (presentFields.Contains("address1"))
         {
             if (!TryGetTrimmedString(body, "address1", out var address1) || string.IsNullOrWhiteSpace(address1))
@@ -38,32 +40,41 @@ public static class ExternalPropertyPatchMerger
         if (presentFields.Contains("suite"))
             updateDto.Suite = TryGetTrimmedString(body, "suite", out var suite) ? TrimOrNull(suite) : null;
 
-        if (presentFields.Contains("city"))
+        if (!updateDto.IsInternational)
         {
-            if (!TryGetTrimmedString(body, "city", out var city) || string.IsNullOrWhiteSpace(city))
-                errors.Add($"city cannot be empty when provided. Received {ExternalPropertyIntakeErrors.DescribeField(body, "city")}.");
+            if (presentFields.Contains("city"))
+            {
+                if (!TryGetTrimmedString(body, "city", out var city) || string.IsNullOrWhiteSpace(city))
+                    errors.Add($"city cannot be empty when provided. Received {ExternalPropertyIntakeErrors.DescribeField(body, "city")}.");
 
-            updateDto.City = city;
+                updateDto.City = city;
+            }
+
+            if (presentFields.Contains("state"))
+            {
+                if (!TryGetTrimmedString(body, "state", out var state) || string.IsNullOrWhiteSpace(state))
+                    errors.Add($"state cannot be empty when provided. Received {ExternalPropertyIntakeErrors.DescribeField(body, "state")}.");
+                else if (!UsStateCode.IsRecognized(state))
+                    errors.Add($"state must be a 2-letter US code or full state name. Received \"{state}\".");
+                else
+                    updateDto.State = UsStateCode.Normalize(state) ?? state;
+            }
+
+            if (presentFields.Contains("zip"))
+            {
+                if (!TryGetTrimmedString(body, "zip", out var zip) || string.IsNullOrWhiteSpace(zip))
+                    errors.Add($"zip cannot be empty when provided. Received {ExternalPropertyIntakeErrors.DescribeField(body, "zip")}.");
+                else if (zip.Length > 10)
+                    errors.Add($"zip is {zip.Length} characters; max is 10. Received \"{zip}\".");
+
+                updateDto.Zip = zip;
+            }
         }
-
-        if (presentFields.Contains("state"))
+        else
         {
-            if (!TryGetTrimmedString(body, "state", out var state) || string.IsNullOrWhiteSpace(state))
-                errors.Add($"state cannot be empty when provided. Received {ExternalPropertyIntakeErrors.DescribeField(body, "state")}.");
-            else if (!UsStateCode.IsRecognized(state))
-                errors.Add($"state must be a 2-letter US code or full state name. Received \"{state}\".");
-            else
-                updateDto.State = UsStateCode.Normalize(state) ?? state;
-        }
-
-        if (presentFields.Contains("zip"))
-        {
-            if (!TryGetTrimmedString(body, "zip", out var zip) || string.IsNullOrWhiteSpace(zip))
-                errors.Add($"zip cannot be empty when provided. Received {ExternalPropertyIntakeErrors.DescribeField(body, "zip")}.");
-            else if (zip.Length > 10)
-                errors.Add($"zip is {zip.Length} characters; max is 10. Received \"{zip}\".");
-
-            updateDto.Zip = zip;
+            updateDto.City = string.Empty;
+            updateDto.State = string.Empty;
+            updateDto.Zip = string.Empty;
         }
 
         if (presentFields.Contains("bedrooms"))

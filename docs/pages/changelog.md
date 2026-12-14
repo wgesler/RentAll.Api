@@ -2,6 +2,13 @@
 
 Newest first. Items marked **Breaking** need a change on your side.
 
+## 2026-12-14
+
+**International addresses (Property, Contact and Owner APIs)**
+
+- Property POST/PUT accept a new optional `isInternational` (boolean). It is not returned by GET.
+- On properties and on every contact (property owners and vendor, the Contact API and the Owner API), `isInternational = true` means only `address1` (and optional `address2`) is used: `city`, `state` and `zip` are not required, are not checked, and are saved blank. A Company contact that is international needs `address1` but not `city`, `state` or `zip`.
+
 ## 2026-12-10
 
 **Property API**

@@ -50,7 +50,7 @@ Request-level values apply to the entire owners array and are not repeated insid
 | extension | No | String | Phone extension. Max 20 characters. |
 | email | Yes | String | Email address. |
 | notes | No | String | Additional contact notes. Max 250 characters. |
-| isInternational | No | Boolean | Whether this is an international contact. Defaults to false. |
+| <span class="new">isInternational</span> | No | Boolean | Whether this is an international contact. Defaults to false. <span class="new">When true, the address is international: only address1 (and optional address2) is used. city, state and zip are not required, are not checked, and are saved blank.</span> |
 | propertyManagedBy | No | Integer | Property managed by: 0 = Owner; 1 = PropertyManagementCompany. |
 | dateOfBirth | No | String | Date of birth in YYYY-MM-DD format. |
 | federalTaxClassificationId | No | Integer | Federal tax classification: 0 = IndividualProprietor; 1 = CCorporation; 2 = SCorporation; 3 = Partnership; 4 = TrustEstate. |

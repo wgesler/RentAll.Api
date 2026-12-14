@@ -393,6 +393,8 @@ public static class ExternalPropertyIntakeJson
         contact.City = TryGetTrimmedString(contactElement, "city");
         contact.State = TryGetTrimmedString(contactElement, "state");
         contact.Zip = TryGetTrimmedString(contactElement, "zip");
+        if (TryGetProperty(contactElement, "isInternational", out var internationalElement) && internationalElement.ValueKind is JsonValueKind.True or JsonValueKind.False)
+            contact.IsInternational = internationalElement.GetBoolean();
         contact.CompanyName = TryGetTrimmedString(contactElement, "companyName");
         contact.BankName = TryGetTrimmedString(contactElement, "bankName");
         contact.RoutingNumber = TryGetTrimmedString(contactElement, "routingNumber");

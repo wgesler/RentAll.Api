@@ -56,7 +56,7 @@
 | phone | By type | String | Telephone number. Max 25 characters. |
 | extension | No | String | Phone extension. Max 20 characters. |
 | notes | No | String | Additional contact notes. Max 250 characters. |
-| isInternational | No | Boolean | Whether this is an international contact. Defaults to false. |
+| <span class="new">isInternational</span> | No | Boolean | Whether this is an international contact. Defaults to false. <span class="new">When true, the address is international: only address1 (and optional address2) is used. city, state and zip are not required, are not checked, and are saved blank.</span> |
 | propertyManagedBy | No | Integer | Property managed by: 0 = Owner; 1 = PropertyManagementCompany. |
 | dateOfBirth | No | String | Date of birth in YYYY-MM-DD format. |
 | federalTaxClassificationId | No | Integer | Federal tax classification: 0 = IndividualProprietor; 1 = CCorporation; 2 = SCorporation; 3 = Partnership; 4 = TrustEstate. |
@@ -77,7 +77,7 @@
 
 | Type | Required |
 |---|---|
-| 3 = Company | email, companyName, phone, address1, city, state, zip |
+| 3 = Company | email, companyName, phone, address1, city, state, zip. <span class="new">When isInternational = true: email, companyName, phone, address1 (city, state and zip are not required).</span> |
 | 4 = Owner | email, firstName, lastName; companyName when ownerTypeId = 1 |
 | 5 = Tenant | email, firstName, lastName |
 | 6 = Vendor | email, vendorTypeId; companyName when vendorTypeId = 1 (Company); firstName and lastName when vendorTypeId = 0 (Individual) |

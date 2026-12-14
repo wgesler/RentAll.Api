@@ -100,9 +100,9 @@ public class ExternalPropertyContactDto
         }
         if (string.IsNullOrWhiteSpace(Email))
             errors.Add($"{fieldLabel}.email is required.");
-        if (!string.IsNullOrWhiteSpace(State) && !UsStateCode.IsRecognized(State))
+        if (IsInternational != true && !string.IsNullOrWhiteSpace(State) && !UsStateCode.IsRecognized(State))
             errors.Add($"{fieldLabel}.state must be a 2-letter US code or full state name. Received \"{State}\".");
-        if (!string.IsNullOrWhiteSpace(Zip) && Zip.Trim().Length > 10)
+        if (IsInternational != true && !string.IsNullOrWhiteSpace(Zip) && Zip.Trim().Length > 10)
             errors.Add($"{fieldLabel}.zip is {Zip.Trim().Length} characters; max is 10. Received \"{Zip.Trim()}\".");
         if (!string.IsNullOrWhiteSpace(Phone) && Phone.Trim().Length > 25)
             errors.Add($"{fieldLabel}.phone is {Phone.Trim().Length} characters; max is 25. Received \"{Phone.Trim()}\".");
@@ -150,9 +150,12 @@ public class ExternalPropertyContactDto
                 AddRequired(errors, fieldLabel, "companyName", CompanyName);
                 AddRequired(errors, fieldLabel, "phone", Phone);
                 AddRequired(errors, fieldLabel, "address1", Address1);
-                AddRequired(errors, fieldLabel, "city", City);
-                AddRequired(errors, fieldLabel, "state", State);
-                AddRequired(errors, fieldLabel, "zip", Zip);
+                if (IsInternational != true)
+                {
+                    AddRequired(errors, fieldLabel, "city", City);
+                    AddRequired(errors, fieldLabel, "state", State);
+                    AddRequired(errors, fieldLabel, "zip", Zip);
+                }
                 break;
         }
     }
