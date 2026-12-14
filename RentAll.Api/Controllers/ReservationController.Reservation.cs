@@ -22,6 +22,30 @@ namespace RentAll.Api.Controllers
             }
         }
 
+        [HttpPost("search")]
+        public async Task<IActionResult> SearchReservations([FromBody] GetReservationsDto dto)
+        {
+            if (dto == null)
+                return BadRequest("Reservation search criteria is required");
+
+            var (isValid, errorMessage) = dto.IsValid();
+            if (!isValid)
+                return BadRequest(errorMessage ?? "Invalid request data");
+
+            try
+            {
+                var criteria = dto.ToCriteria(CurrentOrganizationId, CurrentOfficeAccess);
+                var list = await _reservationRepository.GetReservationListByCriteriaAsync(criteria);
+                var response = list.Select(r => new ReservationListResponseDto(r));
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching reservations");
+                return ServerError("An error occurred while retrieving reservations");
+            }
+        }
+
         [HttpGet("active-list")]
         public async Task<IActionResult> GetReservationActiveListByOfficeIdAsync()
         {

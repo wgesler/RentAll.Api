@@ -14,5 +14,8 @@ public class ReservationCodes
     public string? CompanyName { get; set; }
     public string TenantName { get; set; } = string.Empty;
     public int ReservationTypeId { get; set; }
+    public int ReservationStatusId { get; set; }
+    public DateOnly ArrivalDate { get; set; }
+    public DateOnly DepartureDate { get; set; }
     public bool IsActive { get; set; }
 }

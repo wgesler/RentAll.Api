@@ -14,6 +14,9 @@ public class ReservationCodeResponseDto
     public string? CompanyName { get; set; }
     public string TenantName { get; set; } = string.Empty;
     public int ReservationTypeId { get; set; }
+    public int ReservationStatusId { get; set; }
+    public DateOnly ArrivalDate { get; set; }
+    public DateOnly DepartureDate { get; set; }
     public bool IsActive { get; set; }
 
     public ReservationCodeResponseDto(ReservationCodes reservationCode)
@@ -30,6 +33,9 @@ public class ReservationCodeResponseDto
         CompanyName = reservationCode.CompanyName;
         TenantName = reservationCode.TenantName;
         ReservationTypeId = reservationCode.ReservationTypeId;
+        ReservationStatusId = reservationCode.ReservationStatusId;
+        ArrivalDate = reservationCode.ArrivalDate;
+        DepartureDate = reservationCode.DepartureDate;
         IsActive = reservationCode.IsActive;
     }
 }

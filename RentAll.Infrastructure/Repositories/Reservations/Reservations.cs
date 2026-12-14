@@ -23,6 +23,23 @@ namespace RentAll.Infrastructure.Repositories.Reservations
             return res.Select(ConvertEntityToModel);
         }
 
+        public async Task<IEnumerable<ReservationList>> GetReservationListByCriteriaAsync(ReservationGetCriteria criteria)
+        {
+            await using var db = new SqlConnection(_dbConnectionString);
+            var res = await db.DapperProcQueryAsync<ReservationListEntity>("Property.Reservation_GetListByCriteria", new
+            {
+                OrganizationId = criteria.OrganizationId,
+                Offices = criteria.Offices,
+                StartDate = criteria.StartDate,
+                EndDate = criteria.EndDate
+            });
+
+            if (res == null || !res.Any())
+                return Enumerable.Empty<ReservationList>();
+
+            return res.Select(ConvertEntityToModel);
+        }
+
         public async Task<IEnumerable<ReservationDeparture>> GetMonthlyDepartedReservationsAsync(Guid organizationId, string officeAccess, DateOnly? startDate = null, DateOnly? endDate = null)
         {
             await using var db = new SqlConnection(_dbConnectionString);
