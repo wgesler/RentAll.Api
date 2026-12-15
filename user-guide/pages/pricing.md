@@ -4,27 +4,31 @@ roles: [SuperAdmin]
 
 # Pricing
 
-**Purpose:** set RentAll's monthly subscription prices and see what each organization pays at those prices. Only super administrators see this page and the **Pricing** menu item. The page isn't included in the User Guide PDF.
+## Feature prices
 
-Open it from **Pricing** in the menu, below **Billing**.
+| Feature | Monthly price |
+|---|---|
+| Main Program | $250 |
+| Accounting | $200 |
+| Property Management | $150 |
+| Owners | $100 |
+| Leasing | $100 |
+| Leads | $50 |
+| Ticketing | $50 |
+| Partner Integration | $30 |
+| DocuSign | $25 |
+| QuickBooks | $25 |
 
-## What the page shows
+These are the starting prices. The Pricing page always shows the current ones.
 
-- **Feature Prices (monthly):** the monthly price of each feature: Main Program, Ticketing, DocuSign, QuickBooks, Accounting, Leads, Owners, Management, Partner Integration and Leasing.
-- **Properties and Offices:** how many properties and offices are included in the subscription, and the monthly price of each one over that.
-- **Organizations, Monthly revenue and Annual revenue:** how many organizations are priced, and what they pay together each month and each year.
-- **Organizations table:** one column per organization, plus a **Total** column. The rows are:
-  - each feature's price, or **—** when the organization doesn't have that feature;
-  - **Feature subtotal**;
-  - **Active properties** and **Property fees**;
-  - **Active offices** and **Office fees**;
-  - **Monthly subscription** and **Annual subscription**.
+## Pricing rules
 
-The counts and features are read live each time the page opens:
-
-- **Organizations:** every active organization, except RentAll's own.
-- **Features:** the features turned on for the organization under **Organizations**. Every organization pays for the Main Program.
-- **Active properties and active offices:** only active ones count. Inactive properties and offices are free.
+| Component | Rate |
+|---|---|
+| First 10 properties | Included |
+| Each additional property | $5 |
+| First office | Included |
+| Each additional office | $100 |
 
 ## How a subscription is worked out
 
