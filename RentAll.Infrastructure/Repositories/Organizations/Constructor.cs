@@ -335,6 +335,42 @@ public partial class OrganizationRepository : IOrganizationRepository
     }
     #endregion
 
+    #region Pricing
+    private Pricing ConvertEntityToModel(PricingEntity e)
+    {
+        return new Pricing
+        {
+            IncludedProperties = e.IncludedProperties,
+            PropertyPrice = e.PropertyPrice,
+            IncludedOffices = e.IncludedOffices,
+            OfficePrice = e.OfficePrice
+        };
+    }
+
+    private PricingFeature ConvertEntityToModel(PricingFeatureEntity e)
+    {
+        return new PricingFeature
+        {
+            FeatureTypeId = (FeatureType)e.FeatureTypeId,
+            FeatureCode = e.FeatureCode,
+            FeatureTypeDescription = e.FeatureTypeDescription,
+            MonthlyPrice = e.MonthlyPrice
+        };
+    }
+
+    private PricingOrganization ConvertEntityToModel(PricingOrganizationEntity e)
+    {
+        return new PricingOrganization
+        {
+            OrganizationId = e.OrganizationId,
+            OrganizationCode = e.OrganizationCode,
+            Name = e.Name,
+            ActiveProperties = e.ActiveProperties,
+            ActiveOffices = e.ActiveOffices
+        };
+    }
+    #endregion
+
     #region ReservationStatusSettings
     private ReservationStatusSetting ConvertEntityToModel(ReservationStatusSettingEntity e)
     {

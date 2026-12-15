@@ -44,6 +44,9 @@ plugins:
       cover_subtitle: "User Guide — Property Management • Reservations • Operations • Accounting"
       toc_title: Contents
       toc_level: 2
+      # Pricing is for super administrators only, and Admins can download the PDF, so it stays out of the PDF.
+      exclude_pages:
+        - pricing/
 
 markdown_extensions:
   - tables
@@ -210,6 +213,7 @@ nav:
   - Complete a Bank Reconciliation: workflows/bank-reconciliation.md
   - Month-End Accounting Review: workflows/month-end-review.md
   - Set Up a New User: workflows/new-user.md
+- Pricing: pricing.md
 - Glossary: glossary.md
 - Download PDF: https://api.rentallexchange.com/docs/guide/pdf/RentAll-User-Guide.pdf
 - API reference: https://api.rentallexchange.com/docs/api/

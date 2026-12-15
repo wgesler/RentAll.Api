@@ -92,4 +92,38 @@ public class OrganizationManager : IOrganizationManager
         return allForms;
     }
     #endregion
+
+    #region Pricing
+    /// <summary>The SuperAdmin Pricing page: rules, feature prices, and each active organization's active properties, active offices and features.</summary>
+    public async Task<PricingOverview> GetPricingOverviewAsync()
+    {
+        var pricing = await _organizationRepository.GetPricingAsync() ?? new Pricing();
+        var features = await _organizationRepository.GetPricingFeaturesAsync();
+        var organizations = (await _organizationRepository.GetPricingOrganizationsAsync()).ToList();
+        var featuresByOrganization = (await _organizationRepository.GetFeaturesWithAccessAsync())
+            .Where(feature => feature.HasAccess)
+            .GroupBy(feature => feature.OrganizationId)
+            .ToDictionary(group => group.Key, group => group.Select(feature => feature.FeatureTypeId).Distinct().OrderBy(featureType => featureType).ToList());
+
+        foreach (var organization in organizations)
+            organization.FeatureTypeIds = featuresByOrganization.TryGetValue(organization.OrganizationId, out var featureTypeIds) ? featureTypeIds : new List<FeatureType>();
+
+        return new PricingOverview
+        {
+            Pricing = pricing,
+            Features = features.ToList(),
+            Organizations = organizations
+        };
+    }
+
+    /// <summary>Saves the rules and every feature price sent, then returns the refreshed Pricing page data.</summary>
+    public async Task<PricingOverview> UpdatePricingAsync(Pricing pricing, IReadOnlyList<PricingFeature> features, Guid modifiedBy)
+    {
+        await _organizationRepository.UpdatePricingAsync(pricing, modifiedBy);
+        foreach (var feature in features)
+            await _organizationRepository.UpsertPricingFeatureAsync(feature, modifiedBy);
+
+        return await GetPricingOverviewAsync();
+    }
+    #endregion
 }

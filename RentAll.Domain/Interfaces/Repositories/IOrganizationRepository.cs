@@ -87,6 +87,15 @@ public interface IOrganizationRepository
     Task DeleteFeatureByIdAsync(int featureId);
     #endregion
 
+    #region Pricing
+    Task<Pricing?> GetPricingAsync();
+    Task<IEnumerable<PricingFeature>> GetPricingFeaturesAsync();
+    Task<IEnumerable<PricingOrganization>> GetPricingOrganizationsAsync();
+    Task<IEnumerable<Feature>> GetFeaturesWithAccessAsync();
+    Task<Pricing> UpdatePricingAsync(Pricing pricing, Guid modifiedBy);
+    Task<PricingFeature> UpsertPricingFeatureAsync(PricingFeature pricingFeature, Guid modifiedBy);
+    #endregion
+
     #region Partner Sharing
     Task<IEnumerable<OrganizationPartnerOption>> GetOrganizationsWithPartnerFeatureAsync(Guid organizationId);
     Task<IEnumerable<Guid>> GetPartnersInByOrganizationIdAsync(Guid organizationId);

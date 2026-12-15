@@ -14,6 +14,7 @@ global using RentAll.Api.Dtos.Organizations.Colors;
 global using RentAll.Api.Dtos.Organizations.Features;
 global using RentAll.Api.Dtos.Organizations.Offices;
 global using RentAll.Api.Dtos.Organizations.Organizations;
+global using RentAll.Api.Dtos.Organizations.Pricings;
 global using RentAll.Api.Dtos.Organizations.Regions;
 global using RentAll.Api.Dtos.Organizations.Terminologies;
 global using RentAll.Api.Dtos.Organizations.Trackers;
