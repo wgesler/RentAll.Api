@@ -10,13 +10,14 @@ roles: [SuperAdmin]
 |---|---|
 | Main Program | $250 |
 | Accounting | $200 |
-| Property Management | $150 |
-| Owners | $100 |
+| Inspections/Maintenance | $200 |
 | Leasing | $100 |
+| Owners | $100 |
 | Leads | $50 |
 | Ticketing | $50 |
 | Partner Integration | $30 |
 | DocuSign | $25 |
+| EasyPay Integration | $25 |
 | QuickBooks | $25 |
 
 These are the starting prices. The Pricing page always shows the current ones.
