@@ -8,6 +8,9 @@ public static class UsStateCode
         ["Alaska"] = "AK",
         ["Arizona"] = "AZ",
         ["Arkansas"] = "AR",
+        ["Armed Forces Americas"] = "AA",
+        ["Armed Forces Europe"] = "AE",
+        ["Armed Forces Pacific"] = "AP",
         ["American Samoa"] = "AS",
         ["California"] = "CA",
         ["Colorado"] = "CO",
@@ -66,7 +69,7 @@ public static class UsStateCode
         ["Wyoming"] = "WY"
     };
 
-    private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase) { "AL", "AK", "AZ", "AR", "AS", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "GU", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "MP", "OH", "OK", "OR", "PA", "PR", "RI", "SC", "SD", "TN", "TX", "TT", "UT", "VT", "VI", "VA", "WA", "WV", "WI", "WY" };
+    private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase) { "AA", "AE", "AP", "AL", "AK", "AZ", "AR", "AS", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "GU", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "MP", "OH", "OK", "OR", "PA", "PR", "RI", "SC", "SD", "TN", "TX", "TT", "UT", "VT", "VI", "VA", "WA", "WV", "WI", "WY" };
 
     public static string? Normalize(string? value)
     {
