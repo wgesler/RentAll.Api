@@ -7,6 +7,8 @@ hideForPartner: true
 
 Accounting settings establish the financial configuration used to record transactions, manage bank accounts, process payments, print checks, and control accounting periods. Each office has an **accounting office** record.
 
+Office administrators see and change only their own offices: the ones in their **Office Access**.
+
 ## Accounting office
 
 - Company details for financial documents: name, address, phone, email, website, and logo.

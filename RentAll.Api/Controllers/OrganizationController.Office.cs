@@ -41,6 +41,9 @@ namespace RentAll.Api.Controllers
             if (officeId <= 0)
                 return BadRequest("Office ID is required");
 
+            if (!CanViewOfficeSettings(officeId))
+                return OfficeSettingsDenied();
+
             try
             {
                 var office = await _organizationRepository.GetOfficeByIdAsync(officeId, CurrentOrganizationId);
@@ -66,6 +69,9 @@ namespace RentAll.Api.Controllers
         {
             if (dto == null)
                 return BadRequest("Office data is required");
+
+            if (!IsSuperAdmin() && !IsAdmin() && !HasUserGroup(RoleType.PartnerAdmin))
+                return StatusCode(StatusCodes.Status403Forbidden, "Only an administrator can add an office.");
 
             var organizationId = IsSuperAdmin() ? dto.OrganizationId : CurrentOrganizationId;
             var (isValid, errorMessage) = dto.IsValid(await RequireOfficeManagementContactAsync(organizationId));
@@ -106,6 +112,9 @@ namespace RentAll.Api.Controllers
         {
             if (dto == null)
                 return BadRequest("Office data is required");
+
+            if (!CanEditOfficeSettings(dto.OfficeId))
+                return OfficeSettingsDenied();
 
             var organizationId = IsSuperAdmin() ? dto.OrganizationId : CurrentOrganizationId;
             var (isValid, errorMessage) = dto.IsValid(await RequireOfficeManagementContactAsync(organizationId));
@@ -152,6 +161,9 @@ namespace RentAll.Api.Controllers
         {
             if (officeId <= 0)
                 return BadRequest("Office ID is required");
+
+            if (!IsSuperAdmin() && !IsAdmin())
+                return StatusCode(StatusCodes.Status403Forbidden, "Only an administrator can delete an office.");
 
             try
             {

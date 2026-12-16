@@ -12,7 +12,7 @@ Leads is available to super administrators, administrators, agents, and agent ad
 ## Tabs
 
 - [Rental](leads/rental.md): prospective tenants.
-- [Owner](leads/owner.md): prospective management relationships (owner administrators, administrators, and office administrators).
+- [Owner](leads/owner.md): prospective management relationships (administrators, and office or owner administrators who also have a role that opens Leads).
 - [General](leads/general.md): other inquiries.
 - [Partner](leads/partner.md): prospective business partners.
 - [Reports](leads/reports.md): open and closed lead activity.

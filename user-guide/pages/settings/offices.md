@@ -6,6 +6,8 @@ roles: [Admin, SuperAdmin, OfficeAdmin, PartnerAdmin]
 
 Office settings establish the operational and financial defaults for an office's rental activity.
 
+Office administrators see and change only their own offices: the ones in their **Office Access**. Only administrators can add an office.
+
 ## Office information
 
 Office code, name, address, phone, fax, website, logo, and the property link used on listings. **Maintenance Email**, **After Hours Phone**, and **After Hours Instructions** are the tenant-facing maintenance contacts.

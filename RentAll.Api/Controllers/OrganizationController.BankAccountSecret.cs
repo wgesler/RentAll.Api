@@ -7,6 +7,8 @@ public partial class OrganizationController
     {
         if (officeId <= 0)
             return BadRequest("Office ID is required");
+        if (!CanViewOfficeSettings(officeId))
+            return OfficeSettingsDenied();
 
         try
         {
@@ -28,6 +30,8 @@ public partial class OrganizationController
     {
         if (officeId <= 0)
             return BadRequest("Office ID is required");
+        if (!CanViewOfficeSettings(officeId))
+            return OfficeSettingsDenied();
         if (bankId <= 0)
             return BadRequest("Bank ID is required");
 

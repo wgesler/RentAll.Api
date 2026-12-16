@@ -8,20 +8,23 @@ The table shows which roles can open each area. Within an area, some actions and
 |------|-------|
 | Dashboard, Boards, Reservations, Properties, Maintenance, Owners, Documents, Contacts | All company users (Owners also requires Owner Admin, Admin, or Office Admin) |
 | Leads | Super Admin, Admin, Agent, Agent Admin |
-| Accounting | Accounting, Accounting Admin, Office Admin, Admin |
-| Accounting: Owners, Reports, General Ledger | Admin |
-| Emails, Tickets | All users |
+| Accounting, including Owners and Reports | Accounting, Accounting Admin, Office Admin, Admin |
+| Accounting: General Ledger | Admin |
+| Emails | All company users |
+| Tickets | All company users. Facilities, Housekeeping, and Inspector users without an office role see only their own tickets (see [Tickets](../tickets.md)). The RentAll ticket tabs: Admin and IT Admin |
 | Users | Super Admin, Admin, Office Admin |
 | Settings | Admin, Super Admin, Office Admin, Agent, Agent Admin, Property Manager, Property Manager Admin, Partner Admin (sections vary; see [Settings](../settings.md)) |
 | Logs | Super Admin, Admin |
-| Organizations, Billing, Admin | Super Admin |
+| Organizations, Billing, Pricing, Admin | Super Admin |
 
 ## Action-level rules
 
 - **Dashboard Commissions:** Super Admin, Admin, Agent, and Agent Admin (not property managers who are not agents). Accounting users and administrators see all agents.
-- **Owner leads:** Owner Admin, Admin, and Office Admin.
+- **Owner leads** (the Owner tab in Leads): Admin, and Office Admins or Owner Admins who also have a role that opens Leads.
 - **Reservation and owner Information tabs:** Admin, Super Admin, and Office Admin.
 - **User Guide pages** follow the same rules.
+
+- **Office Admin settings:** every section of Settings except Colors. Offices and Accounting show only their own offices, and Partners is view only.
 
 ## All roles
 

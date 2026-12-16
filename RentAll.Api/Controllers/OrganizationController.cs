@@ -58,6 +58,20 @@ namespace RentAll.Api.Controllers
             return features.Any(feature => feature.FeatureTypeId == featureType && feature.HasAccess);
         }
 
+        private bool HasOfficeAccess(int officeId)
+            => CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Contains(officeId.ToString());
+
+        /// <summary>Office Admins see the Office and Accounting Office settings of their own offices only.</summary>
+        private bool CanViewOfficeSettings(int officeId)
+            => IsSuperAdmin() || IsAdmin() || !IsOfficeAdmin() || HasOfficeAccess(officeId);
+
+        /// <summary>Admins change any office; Office Admins and Partner Admins change their own offices only.</summary>
+        private bool CanEditOfficeSettings(int officeId)
+            => IsSuperAdmin() || IsAdmin() || ((IsOfficeAdmin() || HasUserGroup(RoleType.PartnerAdmin)) && HasOfficeAccess(officeId));
+
+        private ObjectResult OfficeSettingsDenied()
+            => StatusCode(StatusCodes.Status403Forbidden, "You can only open and change the settings of your own office.");
+
         private async Task<bool> RequireOfficeManagementContactAsync(Guid organizationId)
         {
             if (await IsPartnerOrganizationAsync(organizationId))

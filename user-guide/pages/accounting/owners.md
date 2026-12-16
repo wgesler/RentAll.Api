@@ -1,10 +1,10 @@
 ---
-roles: [Admin]
+roles: [Accounting, AccountingAdmin, OfficeAdmin, Admin]
 ---
 
 # Owners
 
-The Owners accounting group manages the financial relationship between the organization and property owners: owner proceeds, owner expenses, outstanding obligations, escrow positions, and distributions. It distinguishes amounts **invoiced** on an owner's behalf, amounts **collected**, amounts **owed** to the owner, and funds **available for distribution**. These pages are available to administrators.
+The Owners accounting group manages the financial relationship between the organization and property owners: owner proceeds, owner expenses, outstanding obligations, escrow positions, and distributions. It distinguishes amounts **invoiced** on an owner's behalf, amounts **collected**, amounts **owed** to the owner, and funds **available for distribution**. These pages are available to accounting staff, accounting administrators, office administrators, and administrators. Accounting staff, accounting administrators, and office administrators can view a journal entry opened from these pages but not change it; only administrators can.
 
 | Page | Use it to |
 |------|-----------|

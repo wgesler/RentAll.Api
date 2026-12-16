@@ -12,7 +12,7 @@ Access to RentAll is determined by four layers:
 | Feature | Enables |
 |---------|---------|
 | Main Program | RentAll itself. |
-| Management | Property management: Maintenance, the Dashboard's inventory and service tabs, Trackers, and management documents. |
+| Inspections/Maintenance | Property management: Maintenance, the Dashboard's inventory and service tabs, Trackers, and management documents. |
 | Accounting | Accounting. |
 | Leads | Leads, and new-lead indicators. |
 | Owners | The Owners area and State Forms. |

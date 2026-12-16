@@ -4,7 +4,7 @@ roles: [Admin, OwnerAdmin, OfficeAdmin]
 
 # Owner
 
-Owner leads represent prospective property management relationships. Use this tab to document an owner's objectives, property characteristics, anticipated availability, furnishing requirements, and management expectations before establishing a formal relationship. It is available to owner administrators, administrators, and office administrators.
+Owner leads represent prospective property management relationships. Use this tab to document an owner's objectives, property characteristics, anticipated availability, furnishing requirements, and management expectations before establishing a formal relationship. It is available to administrators, and to office administrators and owner administrators who also have a role that opens [Leads](../leads.md).
 
 ## Lead information
 

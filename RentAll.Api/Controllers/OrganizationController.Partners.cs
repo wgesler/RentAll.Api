@@ -68,6 +68,10 @@ public partial class OrganizationController
         if (resolvedOrganizationId == null)
             return Unauthorized();
 
+        // Office Admins can see partner sharing; it applies to the whole organization, so only its administrators change it.
+        if (!IsAdmin() && !IsSuperAdmin() && !HasUserGroup(RoleType.PartnerAdmin))
+            return StatusCode(StatusCodes.Status403Forbidden, "Only an administrator can change partner sharing.");
+
         if (partnerOrganizationId == Guid.Empty || partnerOrganizationId == resolvedOrganizationId)
             return BadRequest("PartnerOrganizationId is required");
 
@@ -85,7 +89,7 @@ public partial class OrganizationController
 
     private Guid? ResolvePartnerSettingsOrganizationId(Guid organizationId)
     {
-        if (!IsAdmin() && !IsSuperAdmin() && !HasUserGroup(RoleType.PartnerAdmin))
+        if (!IsAdmin() && !IsSuperAdmin() && !HasUserGroup(RoleType.PartnerAdmin) && !IsOfficeAdmin())
             return null;
 
         if (IsSuperAdmin())

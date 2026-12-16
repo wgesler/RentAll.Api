@@ -9,7 +9,7 @@ The Accounting module provides an integrated financial environment for rental op
 
 Not every record produces a journal entry: draft receipts, Non Expense receipt splits, Company work orders, and other records with no financial effect do not.
 
-Accounting is available to accounting staff, accounting administrators, office administrators, and administrators. The **Owners**, **Reports**, and **General Ledger** groups are available to administrators only. Use the buttons in the title bar to move between groups, and select the office (and, where shown, property and dates).
+Accounting is available to accounting staff, accounting administrators, office administrators, and administrators. The **General Ledger** group is available to administrators only. Use the buttons in the title bar to move between groups, and select the office (and, where shown, property and dates).
 
 ## The Rental Accounting Lifecycle
 

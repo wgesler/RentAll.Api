@@ -17,6 +17,6 @@ Trackers are configurable operational checkpoints shown as columns on the Dashbo
 | Property Direct Online / Offline | Online / Offline, for Direct properties |
 | Property Third Party Online / Offline | Online / Offline, for Third Party properties |
 
-Tracker values are saved on the reservation or property they belong to. Clear **IsActive** to stop showing a tracker. Available when the organization has the **Management** feature.
+Tracker values are saved on the reservation or property they belong to. Clear **IsActive** to stop showing a tracker. Available when the organization has the **Inspections/Maintenance** feature.
 
 <!-- Screenshot: A tracker record. -->

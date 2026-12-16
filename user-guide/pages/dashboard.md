@@ -32,8 +32,8 @@ The summary indicators at the top provide an immediate overview of upcoming arri
 
 ### Availability by user
 
-- **Online, Offline, Occupied, and Vacant** require your organization's **Management** feature.
-- **Maintenance, Maid Service, and Schedules** also require Management and are not shown to agents who are not also property managers.
+- **Online, Offline, Occupied, and Vacant** require your organization's **Inspections/Maintenance** feature.
+- **Maintenance, Maid Service, and Schedules** also require Inspections/Maintenance and are not shown to agents who are not also property managers.
 - **Commissions** is available to super administrators, administrators, agents, and agent administrators, except property managers who are not also agents.
 
 ## Service assignments

@@ -1,5 +1,5 @@
 ---
-roles: [Admin]
+roles: [Accounting, AccountingAdmin, OfficeAdmin, Admin]
 features: [Accounting, Owners]
 ---
 

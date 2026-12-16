@@ -10,6 +10,8 @@ namespace RentAll.Api.Controllers
         {
             if (officeId <= 0)
                 return BadRequest("Office ID is required");
+            if (!CanViewOfficeSettings(officeId))
+                return OfficeSettingsDenied();
 
             if (bankCardId <= 0)
                 return BadRequest("Bank card ID is required");
@@ -41,6 +43,8 @@ namespace RentAll.Api.Controllers
         {
             if (officeId <= 0)
                 return BadRequest("Office ID is required");
+            if (!CanViewOfficeSettings(officeId))
+                return OfficeSettingsDenied();
 
             if (dto == null)
                 return BadRequest("Bank card data is required");
@@ -72,6 +76,8 @@ namespace RentAll.Api.Controllers
         {
             if (officeId <= 0)
                 return BadRequest("Office ID is required");
+            if (!CanViewOfficeSettings(officeId))
+                return OfficeSettingsDenied();
 
             if (bankCardId <= 0)
                 return BadRequest("Bank card ID is required");
@@ -110,6 +116,8 @@ namespace RentAll.Api.Controllers
         {
             if (officeId <= 0)
                 return BadRequest("Office ID is required");
+            if (!CanViewOfficeSettings(officeId))
+                return OfficeSettingsDenied();
 
             if (bankCardId <= 0)
                 return BadRequest("Bank card ID is required");

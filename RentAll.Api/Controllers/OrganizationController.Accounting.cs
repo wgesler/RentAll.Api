@@ -50,6 +50,9 @@ namespace RentAll.Api.Controllers
             if (officeId <= 0)
                 return BadRequest("Office ID is required");
 
+            if (!CanViewOfficeSettings(officeId))
+                return OfficeSettingsDenied();
+
             try
             {
                 var accountingOffice = await LoadAccountingOfficeWithBankCardsAsync(officeId);
@@ -81,6 +84,9 @@ namespace RentAll.Api.Controllers
         {
             if (dto == null)
                 return BadRequest("Accounting office data is required");
+
+            if (!CanEditOfficeSettings(dto.OfficeId))
+                return OfficeSettingsDenied();
 
             var organizationId = ResolveAccountingOrganizationId(dto.OrganizationId);
             var (isValid, errorMessage) = dto.IsValid(await RequiresAccountingBankInformationAsync(organizationId));
@@ -256,6 +262,9 @@ namespace RentAll.Api.Controllers
             if (dto == null)
                 return BadRequest("Accounting office data is required");
 
+            if (!CanEditOfficeSettings(dto.OfficeId))
+                return OfficeSettingsDenied();
+
             var organizationId = ResolveAccountingOrganizationId(dto.OrganizationId);
             var (isValid, errorMessage) = dto.IsValid(await RequiresAccountingBankInformationAsync(organizationId));
             if (!isValid)
@@ -376,6 +385,9 @@ namespace RentAll.Api.Controllers
             if (officeId <= 0)
                 return BadRequest("Office ID is required");
 
+            if (!CanEditOfficeSettings(officeId))
+                return OfficeSettingsDenied();
+
             if (dto == null)
                 return BadRequest("Resync request is required");
 
@@ -418,6 +430,9 @@ namespace RentAll.Api.Controllers
         {
             if (officeId <= 0)
                 return BadRequest("Office ID is required");
+
+            if (!CanEditOfficeSettings(officeId))
+                return OfficeSettingsDenied();
 
             try
             {
