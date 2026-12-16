@@ -419,6 +419,31 @@ public class OwnerReportScenarioTests
         Assert.Equal("Rental Fee (11/01-11/30) (12%)", charges[2].Description);
     }
 
+    [Theory]
+    [InlineData("ACH - 11/05-12/04")]
+    [InlineData("Check #1001")]
+    [InlineData("11/05-12/04")]
+    [InlineData("ACH (second half)")]
+    public async Task CashReport_GrossRent_StopsAtTheRentDatesAndTheManagementFeeShowsThem(string paymentDescription)
+    {
+        var november = new DateOnly(2026, 11, 1);
+        const string invoice = "R-000000708-001";
+        var lines = new List<JournalEntryRecapLine>
+        {
+            GrossOwnerActualLine(invoice, november, 3719.33m, 0m, 3719.33m, $"R-000000708-001: Owner: Actual: Rental Fee (11/05-11/30) ({paymentDescription})"),
+            GrossOwnerActualLine(invoice, november, -929.83m, 929.83m, 0m, "R-000000708-001: Owner: Management Fee")
+        };
+        var context = ReportManagerTestSupport.CreateContext(lines);
+
+        var report = await context.GetCashReportAsync(november, new DateOnly(2026, 11, 30));
+
+        var income = Assert.Single(report.PropertyActivityLines, line => line.ReceivedIncome != 0);
+        Assert.Equal("Rental Fee (11/05-11/30)", income.Description);
+        var fee = Assert.Single(report.PropertyActivityLines, line => line.Expenses != 0);
+        Assert.Equal(929.83m, fee.Expenses);
+        Assert.Equal("Management Fee (11/05-11/30)", fee.Description);
+    }
+
     private static JournalEntryRecapLine GrossOwnerActualLine(
         string invoice,
         DateOnly november,

@@ -7,6 +7,7 @@ The Reservation tab is the primary workspace for establishing and maintaining th
 Occupancy dates determine when the property is reserved and drive arrival and departure activity. The tenant, contact, and company may be different parties: the **tenant** (occupant) is the person staying at the property, while the **contact** or **company** may carry the contractual or financial obligations.
 
 - **Required:** property, tenant name, contact, reservation type, status, notice, arrival date, departure date, check-in time, and check-out time.
+- **Tenant Name(s)** is the full list of everyone staying, up to 200 characters. RentAll fills it with the names of the selected contacts, separated by commas, and you can edit it.
 - Check-in defaults to **4 PM**, check-out to **11 AM**, and notice to **30 Days**. Notice options are 30 Days, 15 Days, 14 Days, 60 Days, and Firm End Date.
 - The departure date must be after the arrival date.
 - Once a reservation has started (today is on or after the arrival date), the **arrival date** is locked unless the reservation is still **Pre-Booking**. RentAll requests confirmation to override it.

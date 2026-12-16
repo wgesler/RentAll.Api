@@ -94,6 +94,8 @@ public class CreateExternalReservationDto
             errors.Add("externalRefNo must be 100 characters or fewer.");
         if (string.IsNullOrWhiteSpace(TenantName))
             errors.Add("tenantName is required.");
+        else if (TenantName.Trim().Length > 200)
+            errors.Add("tenantName must be 200 characters or fewer.");
         if (!ReservationTypeId.HasValue)
             errors.Add("reservationTypeId is required.");
         else if (!Enum.IsDefined(typeof(ReservationType), ReservationTypeId.Value))

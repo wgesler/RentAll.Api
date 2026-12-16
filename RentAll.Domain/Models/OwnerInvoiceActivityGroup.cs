@@ -21,6 +21,7 @@ internal sealed class OwnerInvoiceActivityGroup
     public decimal OwnerExpenseValue { get; set; }
     public string OwnerRentMemo { get; set; } = string.Empty;
     public string OwnerExpenseMemo { get; set; } = string.Empty;
+    public string ManagementFeeServiceDates { get; set; } = string.Empty;
     public string OwnerPaymentMemo { get; set; } = string.Empty;
     public string PaymentMemo { get; set; } = string.Empty;
     public string OwnerRentJournalEntryCode { get; set; } = string.Empty;

@@ -111,7 +111,7 @@ Owner Payable and Rent Expense both end at $4,399.12, the owner's share.
 ### Owner statements and reports
 
 - The **cash** owner statement and report use Owner Actual entries; the **accrual** owner report uses Owner Expected entries.
-- With the Gross method, the owner's income shows the full rent, and the Management Fee appears once as a charge: from the Owner Actual on the cash statement and from the Owner Expected on the accrual report. On the cash statement, each Charge Owner line fee is its own charge.
+- With the Gross method, the owner's income shows the full rent, and the Management Fee appears once as a charge, with the dates of the rent it was taken from: from the Owner Actual on the cash statement and from the Owner Expected on the accrual report. On the cash statement, each Charge Owner line fee is its own charge.
 - Changing the IRS Method Type affects owner entries created afterward. An existing invoice's owner entries are rebuilt in the new method when the invoice is saved again (and, for a deposited payment, when the payment is saved), or when the invoice health fix runs.
 
 ## Accounting period controls

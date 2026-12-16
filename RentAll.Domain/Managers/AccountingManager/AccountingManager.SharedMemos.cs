@@ -20,6 +20,8 @@ public partial class AccountingManager
     private static readonly Regex OwnerBillMemoPattern = new(@"^RC-[^:]+: Owner: .+$", RegexOptions.Compiled);
     private static readonly Regex OwnerWorkOrderMemoPattern = new(@"^WO-[^:]+: Owner: .+$", RegexOptions.Compiled);
     private static readonly Regex OwnerGrossPercentFeeMemoPattern = new(@"\(\d+(\.\d+)?%\)$", RegexOptions.Compiled);
+    // The first service date range in a description, for example the (04/01-04/30) of Rental Fee (04/01-04/30) (ACH - 04/05-05/04).
+    private static readonly Regex ServiceDatesPattern = new(@"\(\d{1,2}/\d{1,2}(?:/\d{2,4})?\s*-\s*\d{1,2}/\d{1,2}(?:/\d{2,4})?\)", RegexOptions.Compiled);
     private static readonly Regex TrailingParenPattern = new(@"^(.*) \(([^)]+)\)$", RegexOptions.Compiled);
 
     #region Invoice Memo
@@ -942,12 +944,25 @@ public partial class AccountingManager
         if (detail.StartsWith("Expected: ", StringComparison.Ordinal))
             detail = detail["Expected: ".Length..].Trim();
         else if (detail.StartsWith("Actual: ", StringComparison.Ordinal))
-            detail = detail["Actual: ".Length..].Trim();
+            return StripPaymentDescription(detail["Actual: ".Length..].Trim());
         else if (detail.StartsWith("Payment: ", StringComparison.Ordinal))
             detail = detail["Payment: ".Length..].Trim();
 
         return StripTrailingPaymentLabel(detail);
     }
+
+    // Owner Actual memos end with the payment's description, which can hold dates of its own: stop at the rent dates. Fee lines keep their percentage.
+    private static string StripPaymentDescription(string detail)
+    {
+        if (OwnerGrossPercentFeeMemoPattern.IsMatch(detail))
+            return detail;
+
+        var serviceDates = ServiceDatesPattern.Match(detail);
+        return serviceDates.Success ? detail[..(serviceDates.Index + serviceDates.Length)].Trim() : StripTrailingPaymentLabel(detail);
+    }
+
+    /// <summary>The service dates of a rent memo, with their parentheses, or blank when it has none.</summary>
+    public static string GetServiceDatesForDisplay(string? memo) => ServiceDatesPattern.Match(memo ?? string.Empty).Value;
 
     private static string StripTrailingPaymentLabel(string detail)
     {

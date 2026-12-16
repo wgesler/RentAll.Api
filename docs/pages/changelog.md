@@ -4,6 +4,10 @@ Newest first. Items marked **Breaking** need a change on your side.
 
 ## 2026-12-16
 
+**Reservation API**
+
+- `tenantName` now holds up to 200 characters (it was 100, and longer names were cut off). A longer name is returned as an error on that reservation.
+
 **Tenant company name (Reservation and Contact APIs)**
 
 - A `companyName` of `N/A` on a Tenant contact is no longer saved. If an existing Tenant contact still has `N/A`, the next update clears it, even when `companyName` is not sent. `contactName` then returns the tenant's name. Leave `companyName` out when there is no company.

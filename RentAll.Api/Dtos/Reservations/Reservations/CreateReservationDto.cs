@@ -98,6 +98,9 @@ public class CreateReservationDto
         if (string.IsNullOrWhiteSpace(TenantName))
             return (false, "TenantName is required");
 
+        if (TenantName.Trim().Length > 200)
+            return (false, "TenantName must be 200 characters or fewer");
+
         if (ContactIds == null || !ContactIds.Any())
             return (false, "At least one ContactId is required");
 

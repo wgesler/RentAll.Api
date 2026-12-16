@@ -286,6 +286,7 @@ public partial class ReportManager : IReportManager
         var invoiceOwnerIncomeByKey = GetInvoiceOwnerIncomeTotalsByInvoiceKey(invoiceOwnerIncomeLines);
         var prepaymentPaymentSourceIds = GetPrepaymentPaymentSourceIds(allLines);
         var invoiceAccountingPeriodByKey = GetInvoiceAccountingPeriodByInvoiceKey(allLines);
+        var rentServiceDatesByJournalEntryCode = GetRentServiceDatesByJournalEntryCode(allLines);
         var groups = new Dictionary<string, OwnerInvoiceActivityGroup>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var line in activityLines)
@@ -335,6 +336,8 @@ public partial class ReportManager : IReportManager
             }
 
             RollupAmountsForOwnerInvoiceGroup(group, line, category, grossFeeCharge);
+            if (AccountingManager.IsOwnerManagementFeeMemo(line.Description) && rentServiceDatesByJournalEntryCode.TryGetValue((line.JournalEntryCode ?? string.Empty).Trim(), out var rentServiceDates))
+                group.ManagementFeeServiceDates = rentServiceDates;
             RollupOwnerInvoiceGroupBySourceAndDates(group, line);
         }
 
@@ -916,6 +919,26 @@ public partial class ReportManager : IReportManager
         return false;
     }
 
+    // The Management Fee shows the dates of the rent it was taken from: the rent line of the same journal entry.
+    private static Dictionary<string, string> GetRentServiceDatesByJournalEntryCode(IEnumerable<JournalEntryRecapLine> lines)
+    {
+        var datesByCode = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var line in lines)
+        {
+            var category = (line.RecapCategory ?? string.Empty).Trim();
+            if (!string.Equals(category, "OwnerRent", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(category, "OwnerRentActual", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var journalEntryCode = (line.JournalEntryCode ?? string.Empty).Trim();
+            var serviceDates = AccountingManager.GetServiceDatesForDisplay(line.Description);
+            if (journalEntryCode.Length > 0 && serviceDates.Length > 0)
+                datesByCode.TryAdd(journalEntryCode, serviceDates);
+        }
+
+        return datesByCode;
+    }
+
     private static Dictionary<string, InvoiceOwnerIncomeTotals> GetInvoiceOwnerIncomeTotalsByInvoiceKey(IEnumerable<JournalEntryRecapLine> lines)
     {
         var totalsByKey = new Dictionary<string, InvoiceOwnerIncomeTotals>(StringComparer.OrdinalIgnoreCase);
@@ -1140,6 +1163,8 @@ public partial class ReportManager : IReportManager
     private static string GetOwnerExpenseActivityDescription(OwnerInvoiceActivityGroup group)
     {
         var memo = (group.OwnerExpenseMemo ?? string.Empty).Trim();
+        if (AccountingManager.IsOwnerManagementFeeMemo(memo))
+            return $"{StripOwnerMemoPrefixForDisplay(memo)} {group.ManagementFeeServiceDates}".Trim();
         if (!string.IsNullOrWhiteSpace(memo))
             return StripOwnerMemoPrefixForDisplay(memo);
 

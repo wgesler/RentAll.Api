@@ -50,7 +50,7 @@ The external fields propertyCode, contact, agentCode, hasPets, and depositTypeId
 | depositTypeId | Yes | Integer / Enum | Required deposit type. Values: 0 = Deposit; 1 = CLR (Corporate Letter of Responsibility); 2 = SDW (Security Deposit Waiver). |
 | deposit | Conditional | Decimal | Required when depositTypeId is 0 (Deposit) or 2 (SDW). When depositTypeId is 1 (CLR), deposit must be 0. |
 | departureFee | Yes | Decimal | Departure fee. Must be 0 or higher. |
-| tenantName | Yes | String | Required full list of names for everyone staying at the property. |
+| tenantName | Yes | String | Required full list of names for everyone staying at the property. Max 200 characters. |
 | agentCode | Conditional | String | Your agent code in RentAll. Required unless reservationTypeId is 2 (Owner); ignored for Owner reservations. |
 | propertyProtectionFee | No | Decimal \| null | Property protection fee. Must be 0 or higher. Defaults to 0. |
 | administrativeFee | No | Decimal \| null | Administrative fee. Must be 0 or higher. Defaults to 0. |
