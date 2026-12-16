@@ -22,6 +22,7 @@ public class CreateUserDto
     public decimal CommissionRate { get; set; }
     public Guid? DocuSignUserId { get; set; }
     public bool IsActive { get; set; }
+    public bool AbleToChangeRoles { get; set; }
 
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
@@ -85,6 +86,7 @@ public class CreateUserDto
             DefaultPageSize = DefaultPageSize,
             DefaultOfficeId = DefaultOfficeId,
             IsActive = IsActive,
+            AbleToChangeRoles = AbleToChangeRoles,
             CreatedBy = currentUser
         };
     }

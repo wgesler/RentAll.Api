@@ -108,6 +108,7 @@ public partial class AuthController
 
             var passwordHash = _passwordHasher.HashPassword(dto.Password);
             var user = dto.ToModel(passwordHash, CurrentUser);
+            user.AbleToChangeRoles = IsSuperAdmin() && dto.AbleToChangeRoles;
 
             user.ProfilePath = await _fileAttachmentHelper.SaveImageIfPresentAsync(dto.OrganizationId, await ResolveProfileOfficeNameAsync(dto.OrganizationId, user.DefaultOfficeId), dto.FileDetails, ImageType.Profiles);
 
@@ -152,6 +153,9 @@ public partial class AuthController
             if (isDefaultAdminSelf && !IsSuperAdmin() && (!dto.IsActive || !string.Equals(existingUser.Email, dto.Email, StringComparison.OrdinalIgnoreCase)))
                 return BadRequest("The default organization admin can't change its own email or deactivate itself.");
 
+            if (existingUser.UserId == CurrentUser && existingUser.AbleToChangeRoles && !IsSuperAdmin() && !dto.IsActive)
+                return BadRequest("You can't deactivate your own user.");
+
             if (existingUser.Email != dto.Email && await _userRepository.ExistsByEmailAsync(dto.Email))
                 return Conflict("Email already exists");
 
@@ -163,6 +167,7 @@ public partial class AuthController
 
             var user = dto.ToModel(dto, passwordHash, CurrentUser);
             user.ContactId = dto.ContactId ?? existingUser.ContactId;
+            user.AbleToChangeRoles = IsSuperAdmin() ? dto.AbleToChangeRoles : existingUser.AbleToChangeRoles;
 
             user.ProfilePath = await _fileAttachmentHelper.ResolveImagePathForUpdateAsync(
                 dto.OrganizationId, await ResolveProfileOfficeNameAsync(dto.OrganizationId, user.DefaultOfficeId), dto.FileDetails, ImageType.Profiles, existingUser.ProfilePath, dto.ProfilePath);

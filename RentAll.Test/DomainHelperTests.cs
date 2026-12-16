@@ -93,6 +93,15 @@ public class DomainHelperTests
         Assert.Equal(expected, DefaultOrgAdmin.IsDefaultOrgAdmin(new User { Email = email }));
     }
 
+    [Theory]
+    [InlineData("admin@rentall.com", false, true)]
+    [InlineData("joe@rentall.com", true, true)]
+    [InlineData("joe@rentall.com", false, false)]
+    public void DefaultOrgAdmin_CanChangeOwnAccess_AllowsDefaultAdminAndMarkedUsers(string email, bool ableToChangeRoles, bool expected)
+    {
+        Assert.Equal(expected, DefaultOrgAdmin.CanChangeOwnAccess(new User { Email = email, AbleToChangeRoles = ableToChangeRoles }));
+    }
+
     #endregion
 
     #region TicketAccess

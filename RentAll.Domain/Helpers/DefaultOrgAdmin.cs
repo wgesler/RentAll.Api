@@ -9,4 +9,7 @@ namespace RentAll.Domain.Helpers;
 public static class DefaultOrgAdmin
 {
     public static bool IsDefaultOrgAdmin(User user) => !string.IsNullOrWhiteSpace(user.Email) && user.Email.StartsWith("admin@", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Users who may always change their own roles and offices: the default admin, and anyone a SuperAdmin marked AbleToChangeRoles.</summary>
+    public static bool CanChangeOwnAccess(User user) => IsDefaultOrgAdmin(user) || user.AbleToChangeRoles;
 }

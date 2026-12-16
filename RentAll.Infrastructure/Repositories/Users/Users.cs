@@ -132,6 +132,7 @@ namespace RentAll.Infrastructure.Repositories.Users
                     DefaultPageSize = user.DefaultPageSize,
                     DefaultOfficeId = user.DefaultOfficeId,
                     DocuSignUserId = user.DocuSignUserId,
+                    AbleToChangeRoles = user.AbleToChangeRoles,
                     CreatedBy = user.CreatedBy
                 });
 
@@ -206,6 +207,7 @@ namespace RentAll.Infrastructure.Repositories.Users
                 DefaultOfficeId = user.DefaultOfficeId,
                 DocuSignUserId = user.DocuSignUserId,
                 IsActive = user.IsActive,
+                AbleToChangeRoles = user.AbleToChangeRoles,
                 ModifiedBy = user.ModifiedBy
             });
 

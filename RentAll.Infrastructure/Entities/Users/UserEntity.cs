@@ -26,6 +26,7 @@ public class UserEntity
     public DateTimeOffset? LastLogoutOn { get; set; }
     public bool IsLoggedIn { get; set; }
     public bool IsActive { get; set; }
+    public bool AbleToChangeRoles { get; set; }
     public DateTimeOffset CreatedOn { get; set; }
     public Guid CreatedBy { get; set; }
     public DateTimeOffset ModifiedOn { get; set; }

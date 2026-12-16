@@ -23,9 +23,17 @@ The table shows which roles can open each area. Within an area, some actions and
 - **Owner leads** (the Owner tab in Leads): Admin, and Office Admins or Owner Admins who also have a role that opens Leads.
 - **Reservation and owner Information tabs:** Admin, Super Admin, and Office Admin.
 - **User Guide pages** follow the same rules.
-
 - **Office Admin settings:** every section of Settings except Colors. Offices and Accounting show only their own offices, and Partners is view only.
 
 ## All roles
 
 Super Admin, Admin, Office Admin, Accounting, Accounting Admin, Agent, Agent Admin, Property Manager, Property Manager Admin, Partner Admin, Rent Roll Admin, Owner Admin, IT Admin, Facilities, Housekeeping, Inspector, Realtor, Company, Vendor, Tenant, and Owner.
+
+**User Groups** lists only the roles that apply to the organization:
+
+- **Office Admin** appears only when the organization has more than one active office.
+- **Owner** and **Owner Admin** need the Owners feature.
+- **Facilities, Housekeeping, Inspector, Property Manager Admin, Agent Admin, Realtor, Company, Vendor,** and **Tenant** need the Management feature.
+- Partner and Property Provider organizations have only **Admin** and **Partner Admin**. **Partner Admin** doesn't appear for Property Management organizations.
+- Only super administrators can assign **Super Admin**.
+- The organization's **admin@** account and users with **AbleToChangeRoles** are the exception: in their own profile they always see every role except Super Admin. See [User Management](user-management.md#letting-an-administrator-change-their-own-roles).

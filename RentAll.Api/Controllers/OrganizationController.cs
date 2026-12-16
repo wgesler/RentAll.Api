@@ -44,11 +44,11 @@ namespace RentAll.Api.Controllers
             return office?.Name;
         }
 
-        // The default admin picks its own office access from every office, whatever role it has switched to.
-        private async Task<bool> IsDefaultOrgAdminUserAsync()
+        // A user who can change its own access picks from every office, whatever role it has switched to.
+        private async Task<bool> CanChangeOwnAccessAsync()
         {
             var user = await _userRepository.GetUserByIdAsync(CurrentUser);
-            return user != null && DefaultOrgAdmin.IsDefaultOrgAdmin(user);
+            return user != null && DefaultOrgAdmin.CanChangeOwnAccess(user);
         }
 
         private async Task<bool> IsPartnerOrganizationAsync(Guid organizationId)

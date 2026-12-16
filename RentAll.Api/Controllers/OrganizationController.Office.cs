@@ -14,7 +14,7 @@ namespace RentAll.Api.Controllers
                 IEnumerable<Office> offices;
                 if (IsSuperAdmin())
                     offices = await _organizationRepository.GetOfficesByOrganizationIdAsync(organizationId);
-                else if (IsAdmin() || (forOwnAccess && await IsDefaultOrgAdminUserAsync()))
+                else if (IsAdmin() || (forOwnAccess && await CanChangeOwnAccessAsync()))
                     offices = await _organizationRepository.GetOfficesByOrganizationIdAsync(CurrentOrganizationId);
                 else
                     offices = await _organizationRepository.GetOfficesByOfficeIdsAsync(CurrentOrganizationId, CurrentOfficeAccess);

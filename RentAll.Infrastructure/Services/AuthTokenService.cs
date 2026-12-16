@@ -63,6 +63,7 @@ public class AuthTokenService : IAuthTokenService
             defaultPageSize = user.DefaultPageSize,
             defaultOfficeId = user.DefaultOfficeId,
             docuSignUserId = user.DocuSignUserId?.ToString(),
+            ableToChangeRoles = user.AbleToChangeRoles,
             enabledFeatures = enabledFeatures ?? string.Empty
         };
 

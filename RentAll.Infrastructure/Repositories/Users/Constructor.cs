@@ -77,6 +77,7 @@ namespace RentAll.Infrastructure.Repositories.Users
                 Phone = e.Phone,
                 PasswordHash = e.PasswordHash,
                 IsActive = e.IsActive,
+                AbleToChangeRoles = e.AbleToChangeRoles,
                 UserGroups = userGroups,
                 OfficeAccess = officeAccess,
                 Properties = properties,

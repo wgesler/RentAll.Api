@@ -25,6 +25,7 @@ public class UpdateUserDto
     public decimal CommissionRate { get; set; }
     public Guid? DocuSignUserId { get; set; }
     public bool IsActive { get; set; }
+    public bool AbleToChangeRoles { get; set; }
 
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
@@ -80,6 +81,7 @@ public class UpdateUserDto
             DefaultPageSize = d.DefaultPageSize,
             DefaultOfficeId = d.DefaultOfficeId,
             IsActive = d.IsActive,
+            AbleToChangeRoles = d.AbleToChangeRoles,
             ModifiedBy = currentUser
         };
     }

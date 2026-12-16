@@ -29,6 +29,7 @@ public class UserResponseDto
     public int DefaultPageSize { get; set; }
     public int? DefaultOfficeId { get; set; }
     public bool IsActive { get; set; }
+    public bool AbleToChangeRoles { get; set; }
     public DateTimeOffset CreatedOn { get; set; }
     public Guid CreatedBy { get; set; }
     public DateTimeOffset ModifiedOn { get; set; }
@@ -60,6 +61,7 @@ public class UserResponseDto
         DefaultPageSize = user.DefaultPageSize;
         DefaultOfficeId = user.DefaultOfficeId;
         IsActive = user.IsActive;
+        AbleToChangeRoles = user.AbleToChangeRoles;
         CreatedOn = user.CreatedOn;
         CreatedBy = user.CreatedBy;
         ModifiedOn = user.ModifiedOn;

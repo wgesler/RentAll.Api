@@ -19,6 +19,16 @@ When access is no longer required, clear **IsActive**. Deactivating keeps the us
 
 The user audit shows each user's sign-in status, last sign-in, last activity, and last sign-out.
 
+## Letting an administrator change their own roles
+
+**AbleToChangeRoles**, next to **IsActive**, appears on the record of a user with the **Admin** role. It is off by default, and only a super administrator can change it. Other users see it but can't change it.
+
+A user who has it can open their own profile (select the name in the top right corner), change **User Groups** and **Office Access**, and save. RentAll reloads with those roles and offices. Every role except Super Admin and every active office stays listed, whatever role they have switched to, so they can always switch back. They can't deactivate their own user.
+
+- It takes effect right away. If the user's profile is already open, they close it and open it again. Nobody needs to sign out.
+- The checkbox stays visible while it is on, even after the user switches to a role other than Admin. Removing someone's Admin role doesn't turn it off, so clear it too if they shouldn't be able to switch back.
+- The organization's **admin@** account can always do this, so its record doesn't show the checkbox.
+
 Related: [Set Up a New User](../workflows/new-user.md).
 
 ![A new user on the Employees tab](images/new-user.png)
