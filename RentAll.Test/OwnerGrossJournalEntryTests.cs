@@ -143,7 +143,8 @@ public class OwnerGrossJournalEntryTests
         Assert.Equal(0m, Sum(entry, AccountingManagerJournalEntryTestSupport.TenantIncomeAccountId, line => line.Debit + line.Credit));
         Assert.Equal(rent, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerAccountsPayableAccountId, line => line.Credit));
         Assert.Equal(fee, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerAccountsPayableAccountId, line => line.Debit));
-        Assert.Equal(fee, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerIncomeAccountId, line => line.Credit));
+        Assert.Equal(fee, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerRentExpenseAccountId, line => line.Credit));
+        Assert.Equal(0m, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerIncomeAccountId, line => line.Debit + line.Credit));
     }
 
     private static void AssertGrossOwnerPartialLines(JournalEntry entry, decimal rentReceived, decimal ownerShare)

@@ -2,7 +2,7 @@ using RentAll.Domain.Enums;
 
 namespace RentAll.Domain.Models;
 
-/// <summary>A prospective client's New Client Form: the organization's business details, logo, the features it wants, and its property and office counts.</summary>
+/// <summary>A prospective client's Get Started form: the organization's business details, logo, the features it wants, and its property and office counts.</summary>
 public class ClientRequest
 {
     public Guid ClientRequestId { get; set; }
@@ -19,8 +19,10 @@ public class ClientRequest
     public bool IsInternational { get; set; }
     public string Phone { get; set; } = string.Empty;
     public string? Fax { get; set; }
-    public string ContactName { get; set; } = string.Empty;
+    public string ContactFirstName { get; set; } = string.Empty;
+    public string ContactLastName { get; set; } = string.Empty;
     public string ContactEmail { get; set; } = string.Empty;
+    public string? ContactPhone { get; set; }
     public string? Website { get; set; }
     public string? LogoPath { get; set; }
     public int PropertyCount { get; set; }

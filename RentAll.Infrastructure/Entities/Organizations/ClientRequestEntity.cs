@@ -16,8 +16,10 @@ public class ClientRequestEntity
     public bool IsInternational { get; set; }
     public string Phone { get; set; } = string.Empty;
     public string? Fax { get; set; }
-    public string ContactName { get; set; } = string.Empty;
+    public string ContactFirstName { get; set; } = string.Empty;
+    public string ContactLastName { get; set; } = string.Empty;
     public string ContactEmail { get; set; } = string.Empty;
+    public string? ContactPhone { get; set; }
     public string? Website { get; set; }
     public string? LogoPath { get; set; }
     public int PropertyCount { get; set; }

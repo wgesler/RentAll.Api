@@ -18,8 +18,10 @@ public class ClientRequestResponseDto
     public bool IsInternational { get; set; }
     public string Phone { get; set; } = string.Empty;
     public string? Fax { get; set; }
-    public string ContactName { get; set; } = string.Empty;
+    public string ContactFirstName { get; set; } = string.Empty;
+    public string ContactLastName { get; set; } = string.Empty;
     public string ContactEmail { get; set; } = string.Empty;
+    public string? ContactPhone { get; set; }
     public string? Website { get; set; }
     public int PropertyCount { get; set; }
     public int OfficeCount { get; set; }
@@ -46,8 +48,10 @@ public class ClientRequestResponseDto
         IsInternational = clientRequest.IsInternational;
         Phone = clientRequest.Phone;
         Fax = clientRequest.Fax;
-        ContactName = clientRequest.ContactName;
+        ContactFirstName = clientRequest.ContactFirstName;
+        ContactLastName = clientRequest.ContactLastName;
         ContactEmail = clientRequest.ContactEmail;
+        ContactPhone = clientRequest.ContactPhone;
         Website = clientRequest.Website;
         PropertyCount = clientRequest.PropertyCount;
         OfficeCount = clientRequest.OfficeCount;

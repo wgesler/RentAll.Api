@@ -3,7 +3,7 @@ using RentAll.Domain.Models.Common;
 
 namespace RentAll.Api.Dtos.Organizations.ClientRequests;
 
-/// <summary>The public New Client Form on the RentAll home page.</summary>
+/// <summary>The public Get Started form on the RentAll home page.</summary>
 public class ClientRequestCreateDto
 {
     private const int MaxLogoBytes = 2_000_000;
@@ -21,8 +21,10 @@ public class ClientRequestCreateDto
     public bool IsInternational { get; set; }
     public string Phone { get; set; } = string.Empty;
     public string? Fax { get; set; }
-    public string ContactName { get; set; } = string.Empty;
+    public string ContactFirstName { get; set; } = string.Empty;
+    public string ContactLastName { get; set; } = string.Empty;
     public string ContactEmail { get; set; } = string.Empty;
+    public string? ContactPhone { get; set; }
     public string? Website { get; set; }
     public int PropertyCount { get; set; }
     public int OfficeCount { get; set; } = 1;
@@ -63,10 +65,14 @@ public class ClientRequestCreateDto
             return (false, "Phone is required (25 characters or less)");
         if (!IsOptional(Fax, 25))
             return (false, "Fax must be 25 characters or less");
-        if (!IsRequired(ContactName, 250))
-            return (false, "Contact name is required (250 characters or less)");
+        if (!IsRequired(ContactFirstName, 100))
+            return (false, "Contact first name is required (100 characters or less)");
+        if (!IsRequired(ContactLastName, 100))
+            return (false, "Contact last name is required (100 characters or less)");
         if (!IsRequired(ContactEmail, 250))
             return (false, "Contact email is required (250 characters or less)");
+        if (!IsOptional(ContactPhone, 25))
+            return (false, "Contact phone must be 25 characters or less");
         if (!IsOptional(Website, 250))
             return (false, "Website must be 250 characters or less");
         if (PropertyCount < 0 || PropertyCount > MaxCount)
@@ -109,8 +115,10 @@ public class ClientRequestCreateDto
             IsInternational = IsInternational,
             Phone = Phone.Trim(),
             Fax = TrimOrNull(Fax),
-            ContactName = ContactName.Trim(),
+            ContactFirstName = ContactFirstName.Trim(),
+            ContactLastName = ContactLastName.Trim(),
             ContactEmail = ContactEmail.Trim(),
+            ContactPhone = TrimOrNull(ContactPhone),
             Website = TrimOrNull(Website),
             PropertyCount = PropertyCount,
             OfficeCount = OfficeCount,

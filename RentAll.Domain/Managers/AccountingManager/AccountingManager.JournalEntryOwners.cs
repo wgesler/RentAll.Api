@@ -243,7 +243,7 @@ public partial class AccountingManager
         return [ownerExpenseLine, ownerPayableLine];
     }
 
-    // Gross: owner gets the full rent, then a Management Fee (full rent - owner share) moves from Owner A/P to Owner Income.
+    // Gross: owner gets the full rent, then a Management Fee (full rent - owner share) moves from Owner A/P back to the same furnished / unfurnished Rent Expense account.
     // Charge Owner (Prorate / One-Time) lines go to the owner in full, less the office % fee on each line.
     private List<JournalEntryLine> BuildJournalEntryLinesForOwnerGross(Invoice invoice, decimal fullRent, decimal ownerShare, IReadOnlyList<GrossOwnerPortion> chargePortions, bool isActual, Property property, List<ChartOfAccount> chartOfAccounts, AccountingOffice? accountingOffice, Office? office, IReadOnlyDictionary<int, CostCode> costCodeById, Guid propertyId, string memo, Guid currentUser)
     {
@@ -261,7 +261,6 @@ public partial class AccountingManager
             ContactName = null
         };
         var ownerAccountsPayableId = GetDefaultOwnerAccountsPayable(chartOfAccounts, invoice.OfficeId, accountingOffice);
-        var ownerIncomeAccountId = GetDefaultOwnerIncome(chartOfAccounts, invoice.OfficeId, accountingOffice);
         var ownerRentExpenseCostCodeId = isFurnished ? office?.FurnishedRentExpenseCcId : office?.UnfurnishedRentExpenseCcId;
         var ownerRentExpenseAccountId = isFurnished
             ? GetDefaultFurnishedRentExpense(chartOfAccounts, invoice.OfficeId, office, costCodeById, accountingOffice)
@@ -272,7 +271,7 @@ public partial class AccountingManager
         AddOwnerGrossLine(lines, ownerRentExpenseAccountId, rentalLine.CostCodeId, fullRent, debitWhenPositive: true, lineContext, memo, currentUser);
         AddOwnerGrossLine(lines, ownerAccountsPayableId, ownerRentExpenseCostCodeId is > 0 ? ownerRentExpenseCostCodeId : null, fullRent, debitWhenPositive: false, lineContext, memo, currentUser);
         AddOwnerGrossLine(lines, ownerAccountsPayableId, null, fee, debitWhenPositive: true, lineContext, feeMemo, currentUser);
-        AddOwnerGrossLine(lines, ownerIncomeAccountId, null, fee, debitWhenPositive: false, lineContext, feeMemo, currentUser);
+        AddOwnerGrossLine(lines, ownerRentExpenseAccountId, null, fee, debitWhenPositive: false, lineContext, feeMemo, currentUser);
 
         var chargeTotal = Math.Round(chargePortions.Sum(portion => portion.Amount), 2, MidpointRounding.AwayFromZero);
         var chargeOwnerShare = Math.Round(chargeTotal - chargePortions.Sum(portion => portion.OfficeAmount), 2, MidpointRounding.AwayFromZero);

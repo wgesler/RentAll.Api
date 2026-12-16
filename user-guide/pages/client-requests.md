@@ -4,20 +4,20 @@ roles: [SuperAdmin]
 
 # Client Requests
 
-Prospective clients fill in the **New Client** form on the RentAll home page (the public site, no login). Each form is saved as a client request for Super Admins to review, and an email goes to the RentAll Exchange contact address (the same address as Contact Us).
+Prospective clients fill in the **Get Started** form on the RentAll home page (the public site, no login). Each form is saved as a client request for Super Admins to review, and an email goes to the RentAll Exchange contact address (the same address as Contact Us).
 
-## The New Client form
+## The Get Started form
 
 The form asks for:
 
-- **Organization:** name, display name, organization type, website, phone and fax.
-- **Contact:** contact name and email.
+- **Organization:** name, nickname (the Organization's display name, up to 25 characters), website, phone and fax.
+- **Contact** (first on the form): first name, last name, email, and phone (optional).
 - **Address:** Address 1 and 2, plus suite, city, state and zip. With **Is International**, only Address 1 and 2 are used.
 - **Size:** number of properties and number of offices.
 - **Features:** each feature with a short description and a checkbox. The Main Program is always included.
 - **Logo:** an optional image.
 
-Required: organization name, organization type, phone, contact name and email, Address 1, the number of properties and offices, and (unless international) city, state and zip. The form is limited to 5 submissions an hour from the same address, and submissions from bots are ignored.
+Required: organization name, phone, contact first name, last name and email, Address 1, the number of properties and offices, and (unless international) city, state and zip. The form is limited to 5 submissions an hour from the same address, and submissions from bots are ignored.
 
 ## Review a request
 

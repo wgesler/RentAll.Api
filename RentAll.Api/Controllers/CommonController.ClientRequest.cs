@@ -8,7 +8,7 @@ namespace RentAll.Api.Controllers
         private const int ClientRequestMaxPerWindow = 5;
         private static readonly TimeSpan ClientRequestWindow = TimeSpan.FromHours(1);
 
-        /// <summary>Saves the public New Client Form for Super Admin review and emails the RentAll Exchange contact address (SendGridSettings:ContactUsToEmail).</summary>
+        /// <summary>Saves the public Get Started form for Super Admin review and emails the RentAll Exchange contact address (SendGridSettings:ContactUsToEmail).</summary>
         [HttpPost("client-request")]
         public async Task<IActionResult> SubmitClientRequest([FromBody] ClientRequestCreateDto dto)
         {

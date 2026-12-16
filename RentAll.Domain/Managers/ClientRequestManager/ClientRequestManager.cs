@@ -5,7 +5,7 @@ using RentAll.Domain.Interfaces.Services;
 namespace RentAll.Domain.Managers;
 
 /// <summary>
-/// New Client Form requests: saved with the logo, announced to RentAll by email, and reviewed by Super Admins, who convert them into Organizations or decline them.
+/// Get Started form requests: saved with the logo, announced to RentAll by email, and reviewed by Super Admins, who convert them into Organizations or decline them.
 /// </summary>
 public partial class ClientRequestManager : IClientRequestManager
 {

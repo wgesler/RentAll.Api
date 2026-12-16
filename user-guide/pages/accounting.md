@@ -58,7 +58,6 @@ Owner entries are created only for **Property Management** properties with a pro
 
 - **Rent Expense:** the office's furnished or unfurnished rent expense account, depending on the property.
 - **Owner Payable:** the accounting office's **Owner A/P** account ([Accounting settings](settings/accounting.md)).
-- **Owner Income:** the accounting office's **Owner Income** account (Gross only).
 
 ### IRS Net Method
 
@@ -84,7 +83,7 @@ Example: rent of $4,999.00 with an 88% owner split records $4,399.12 to Owner Pa
 | Rent | Rent Expense | Full rent | |
 | Rent | Owner Payable | | Full rent |
 | Management Fee | Owner Payable | Rent less the owner's share | |
-| Management Fee | Owner Income | | Rent less the owner's share |
+| Management Fee | Rent Expense | | Rent less the owner's share |
 | Each Charge Owner line | Owner Payable | | Full line amount |
 | Each Charge Owner line | Owner Payable | Office % of the line | |
 | Charge Owner lines | Rent Expense | Owner's share of those lines | |
@@ -105,9 +104,9 @@ Example: rent of $4,999.00 with an 88% / 12% Percentage agreement records:
 | Rent Expense | $4,999.00 | |
 | Owner Payable | | $4,999.00 |
 | Owner Payable (Management Fee) | $599.88 | |
-| Owner Income (Management Fee) | | $599.88 |
+| Rent Expense (Management Fee) | | $599.88 |
 
-Owner Payable ends at $4,399.12.
+Owner Payable and Rent Expense both end at $4,399.12, the owner's share.
 
 ### Owner statements and reports
 

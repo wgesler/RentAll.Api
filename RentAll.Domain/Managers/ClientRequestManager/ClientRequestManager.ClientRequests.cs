@@ -71,8 +71,9 @@ public partial class ClientRequestManager
             ("Organization", clientRequest.Name),
             ("Display name", clientRequest.DisplayName ?? string.Empty),
             ("Type", clientRequest.OrganizationType.ToString()),
-            ("Contact", clientRequest.ContactName),
+            ("Contact", $"{clientRequest.ContactFirstName} {clientRequest.ContactLastName}".Trim()),
             ("Email", clientRequest.ContactEmail),
+            ("Contact phone", clientRequest.ContactPhone ?? string.Empty),
             ("Phone", clientRequest.Phone),
             ("Fax", clientRequest.Fax ?? string.Empty),
             ("Website", clientRequest.Website ?? string.Empty),
@@ -83,17 +84,17 @@ public partial class ClientRequestManager
             ("Logo", string.IsNullOrWhiteSpace(clientRequest.LogoPath) ? "No" : "Yes")
         };
 
-        var html = "<p>A New Client Form was submitted on rentallexchange.com. Review it under Client Requests.</p><p>"
+        var html = "<p>A Get Started form was submitted on rentallexchange.com. Review it under Client Requests.</p><p>"
             + string.Join("<br>", rows.Where(row => !string.IsNullOrWhiteSpace(row.Value)).Select(row => $"<strong>{row.Label}:</strong> {WebUtility.HtmlEncode(row.Value)}"))
             + "</p>";
-        var text = "A New Client Form was submitted on rentallexchange.com. Review it under Client Requests.\n\n"
+        var text = "A Get Started form was submitted on rentallexchange.com. Review it under Client Requests.\n\n"
             + string.Join("\n", rows.Where(row => !string.IsNullOrWhiteSpace(row.Value)).Select(row => $"{row.Label}: {row.Value}"));
 
         return new EmailMessage
         {
-            FromRecipient = new EmailAddress { Email = toEmail, Name = "RentAll Exchange New Client" },
+            FromRecipient = new EmailAddress { Email = toEmail, Name = "RentAll Exchange Get Started" },
             ToRecipients = [new EmailAddress { Email = toEmail }],
-            Subject = $"New Client Form: {clientRequest.Name}",
+            Subject = $"Get Started: {clientRequest.Name}",
             PlainTextContent = text,
             HtmlContent = html
         };
