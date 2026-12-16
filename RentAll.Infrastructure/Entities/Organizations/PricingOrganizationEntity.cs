@@ -6,5 +6,6 @@ public class PricingOrganizationEntity
     public string OrganizationCode { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public int ActiveProperties { get; set; }
+    public int InactiveProperties { get; set; }
     public int ActiveOffices { get; set; }
 }

@@ -2,25 +2,27 @@ namespace RentAll.Api.Dtos.Organizations.Pricings;
 
 public class PricingUpdateDto
 {
-    public int IncludedProperties { get; set; }
-    public decimal PropertyPrice { get; set; }
+    public Guid OrganizationId { get; set; }
     public int IncludedOffices { get; set; }
     public decimal OfficePrice { get; set; }
+    public decimal NegotiatedDiscount { get; set; }
     public List<PricingFeatureUpdateDto> Features { get; set; } = new();
+    public List<PricingMaintenanceTierUpdateDto> MaintenanceTiers { get; set; } = new();
+    public List<PricingPropertyTierUpdateDto> PropertyTiers { get; set; } = new();
 
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
-        if (IncludedProperties < 0)
-            return (false, "Included properties can't be negative");
+        if (OrganizationId == Guid.Empty)
+            return (false, "OrganizationId is required");
 
         if (IncludedOffices < 0)
             return (false, "Included offices can't be negative");
 
-        if (!IsValidPrice(PropertyPrice))
-            return (false, "Property price must be zero or more, with at most 2 decimals");
-
         if (!IsValidPrice(OfficePrice))
             return (false, "Office price must be zero or more, with at most 2 decimals");
+
+        if (!IsValidPrice(NegotiatedDiscount))
+            return (false, "Negotiated discount must be zero or more, with at most 2 decimals");
 
         if (Features == null)
             return (false, "Features are required");
@@ -40,6 +42,18 @@ public class PricingUpdateDto
         if (Features.Select(f => f.FeatureTypeId).Distinct().Count() != Features.Count)
             return (false, "Each feature can only be priced once");
 
+        if (MaintenanceTiers == null || MaintenanceTiers.Any(t => t == null) || !IsValidTierStarts(MaintenanceTiers.Select(t => t.FromProperties).ToList()))
+            return (false, "Maintenance tiers must start at 1 property, and each tier needs its own start");
+
+        if (MaintenanceTiers.Any(t => !IsValidPrice(t.MonthlyPrice)))
+            return (false, "Maintenance tier prices must be zero or more, with at most 2 decimals");
+
+        if (PropertyTiers == null || PropertyTiers.Any(t => t == null) || !IsValidTierStarts(PropertyTiers.Select(t => t.FromProperties).ToList()))
+            return (false, "Property tiers must start at 1 property, and each tier needs its own start");
+
+        if (PropertyTiers.Any(t => !IsValidPrice(t.PropertyPrice) || !IsValidPrice(t.InactivePropertyPrice)))
+            return (false, "Property tier prices must be zero or more, with at most 2 decimals");
+
         return (true, null);
     }
 
@@ -47,20 +61,47 @@ public class PricingUpdateDto
     {
         return new Pricing
         {
-            IncludedProperties = IncludedProperties,
-            PropertyPrice = PropertyPrice,
+            OrganizationId = OrganizationId,
             IncludedOffices = IncludedOffices,
-            OfficePrice = OfficePrice
+            OfficePrice = OfficePrice,
+            NegotiatedDiscount = NegotiatedDiscount,
+            Features = ToFeatureModels(),
+            MaintenanceTiers = ToMaintenanceTierModels(),
+            PropertyTiers = ToPropertyTierModels()
         };
     }
 
-    public List<PricingFeature> ToFeatureModels()
+    private List<PricingFeature> ToFeatureModels()
     {
         return Features.Select(f => new PricingFeature
         {
             FeatureTypeId = (FeatureType)f.FeatureTypeId,
             MonthlyPrice = f.MonthlyPrice
         }).ToList();
+    }
+
+    private List<PricingMaintenanceTier> ToMaintenanceTierModels()
+    {
+        return MaintenanceTiers.Select(t => new PricingMaintenanceTier
+        {
+            FromProperties = t.FromProperties,
+            MonthlyPrice = t.MonthlyPrice
+        }).ToList();
+    }
+
+    private List<PricingPropertyTier> ToPropertyTierModels()
+    {
+        return PropertyTiers.Select(t => new PricingPropertyTier
+        {
+            FromProperties = t.FromProperties,
+            PropertyPrice = t.PropertyPrice,
+            InactivePropertyPrice = t.InactivePropertyPrice
+        }).ToList();
+    }
+
+    private static bool IsValidTierStarts(List<int> starts)
+    {
+        return starts.Count > 0 && starts.Min() == 1 && starts.Distinct().Count() == starts.Count;
     }
 
     private static bool IsValidPrice(decimal price)

@@ -12,5 +12,5 @@ public enum FeatureType
     Management = 7,
     PartnerIntegration = 8,
     Leasing = 9,
-    EasyPayIntegration = 10
+    PaymentIntegration = 10
 }

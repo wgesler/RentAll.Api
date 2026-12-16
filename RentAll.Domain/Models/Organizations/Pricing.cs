@@ -1,10 +1,13 @@
 namespace RentAll.Domain.Models;
 
-/// <summary>SuperAdmin pricing rules: properties and offices included in the subscription, and the monthly price of each one over that.</summary>
+/// <summary>One organization's pricing (the system organization's is the default): feature prices, tiers, offices included in the subscription, the monthly price of each office over that, and the negotiated monthly discount.</summary>
 public class Pricing
 {
-    public int IncludedProperties { get; set; }
-    public decimal PropertyPrice { get; set; }
+    public Guid OrganizationId { get; set; }
     public int IncludedOffices { get; set; }
     public decimal OfficePrice { get; set; }
+    public decimal NegotiatedDiscount { get; set; }
+    public List<PricingFeature> Features { get; set; } = new();
+    public List<PricingMaintenanceTier> MaintenanceTiers { get; set; } = new();
+    public List<PricingPropertyTier> PropertyTiers { get; set; } = new();
 }

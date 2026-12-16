@@ -6,8 +6,10 @@ public class PricingOrganizationResponseDto
     public string OrganizationCode { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public int ActiveProperties { get; set; }
+    public int InactiveProperties { get; set; }
     public int ActiveOffices { get; set; }
     public List<int> FeatureTypeIds { get; set; } = new();
+    public PricingResponseDto Pricing { get; set; }
 
     public PricingOrganizationResponseDto(PricingOrganization organization)
     {
@@ -15,7 +17,9 @@ public class PricingOrganizationResponseDto
         OrganizationCode = organization.OrganizationCode;
         Name = organization.Name;
         ActiveProperties = organization.ActiveProperties;
+        InactiveProperties = organization.InactiveProperties;
         ActiveOffices = organization.ActiveOffices;
         FeatureTypeIds = organization.FeatureTypeIds.Select(f => (int)f).ToList();
+        Pricing = new PricingResponseDto(organization.Pricing);
     }
 }

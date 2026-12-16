@@ -88,12 +88,10 @@ public interface IOrganizationRepository
     #endregion
 
     #region Pricing
-    Task<Pricing?> GetPricingAsync();
-    Task<IEnumerable<PricingFeature>> GetPricingFeaturesAsync();
+    Task<Pricing?> GetPricingByOrganizationIdAsync(Guid organizationId);
     Task<IEnumerable<PricingOrganization>> GetPricingOrganizationsAsync();
     Task<IEnumerable<Feature>> GetFeaturesWithAccessAsync();
-    Task<Pricing> UpdatePricingAsync(Pricing pricing, Guid modifiedBy);
-    Task<PricingFeature> UpsertPricingFeatureAsync(PricingFeature pricingFeature, Guid modifiedBy);
+    Task UpdatePricingAsync(Pricing pricing, Guid modifiedBy);
     #endregion
 
     #region Partner Sharing

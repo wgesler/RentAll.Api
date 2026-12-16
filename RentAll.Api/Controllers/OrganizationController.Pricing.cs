@@ -15,7 +15,7 @@ namespace RentAll.Api.Controllers
             try
             {
                 var overview = await _organizationManager.GetPricingOverviewAsync();
-                return Ok(new PricingResponseDto(overview));
+                return Ok(new PricingOverviewResponseDto(overview));
             }
             catch (Exception ex)
             {
@@ -43,8 +43,8 @@ namespace RentAll.Api.Controllers
 
             try
             {
-                var overview = await _organizationManager.UpdatePricingAsync(dto.ToModel(), dto.ToFeatureModels(), CurrentUser);
-                return Ok(new PricingResponseDto(overview));
+                var overview = await _organizationManager.UpdatePricingAsync(dto.ToModel(), CurrentUser);
+                return Ok(new PricingOverviewResponseDto(overview));
             }
             catch (Exception ex)
             {

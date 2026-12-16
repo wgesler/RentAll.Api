@@ -1,3 +1,4 @@
+using RentAll.Domain.Constants;
 using RentAll.Domain.Enums;
 using RentAll.Domain.Helpers;
 using RentAll.Domain.Interfaces.Managers;
@@ -94,11 +95,10 @@ public class OrganizationManager : IOrganizationManager
     #endregion
 
     #region Pricing
-    /// <summary>The SuperAdmin Pricing page: rules, feature prices, and each active organization's active properties, active offices and features.</summary>
+    /// <summary>The SuperAdmin Pricing page: the default pricing, and each active organization's pricing (its own, or the default when it has none), active and inactive properties, active offices and features.</summary>
     public async Task<PricingOverview> GetPricingOverviewAsync()
     {
-        var pricing = await _organizationRepository.GetPricingAsync() ?? new Pricing();
-        var features = await _organizationRepository.GetPricingFeaturesAsync();
+        var defaultPricing = await _organizationRepository.GetPricingByOrganizationIdAsync(SystemConstants.SystemOrganizationId) ?? new Pricing { OrganizationId = SystemConstants.SystemOrganizationId };
         var organizations = (await _organizationRepository.GetPricingOrganizationsAsync()).ToList();
         var featuresByOrganization = (await _organizationRepository.GetFeaturesWithAccessAsync())
             .Where(feature => feature.HasAccess)
@@ -106,22 +106,22 @@ public class OrganizationManager : IOrganizationManager
             .ToDictionary(group => group.Key, group => group.Select(feature => feature.FeatureTypeId).Distinct().OrderBy(featureType => featureType).ToList());
 
         foreach (var organization in organizations)
+        {
             organization.FeatureTypeIds = featuresByOrganization.TryGetValue(organization.OrganizationId, out var featureTypeIds) ? featureTypeIds : new List<FeatureType>();
+            organization.Pricing = await _organizationRepository.GetPricingByOrganizationIdAsync(organization.OrganizationId) ?? defaultPricing;
+        }
 
         return new PricingOverview
         {
-            Pricing = pricing,
-            Features = features.ToList(),
+            DefaultPricing = defaultPricing,
             Organizations = organizations
         };
     }
 
-    /// <summary>Saves the rules and every feature price sent, then returns the refreshed Pricing page data.</summary>
-    public async Task<PricingOverview> UpdatePricingAsync(Pricing pricing, IReadOnlyList<PricingFeature> features, Guid modifiedBy)
+    /// <summary>Saves one organization's pricing (the system organization's is the default), then returns the refreshed Pricing page data.</summary>
+    public async Task<PricingOverview> UpdatePricingAsync(Pricing pricing, Guid modifiedBy)
     {
         await _organizationRepository.UpdatePricingAsync(pricing, modifiedBy);
-        foreach (var feature in features)
-            await _organizationRepository.UpsertPricingFeatureAsync(feature, modifiedBy);
 
         return await GetPricingOverviewAsync();
     }

@@ -7,26 +7,38 @@ namespace RentAll.Infrastructure.Repositories.Organizations;
 public partial class OrganizationRepository
 {
     #region Selects
-    public async Task<Pricing?> GetPricingAsync()
+    public async Task<Pricing?> GetPricingByOrganizationIdAsync(Guid organizationId)
     {
         await using var db = new SqlConnection(_dbConnectionString);
-        var res = await db.DapperProcQueryAsync<PricingEntity>("Organization.Pricing_Get", new { });
+        var res = await db.DapperProcQueryAsync<PricingEntity>("Organization.Pricing_GetByOrganizationId", new
+        {
+            OrganizationId = organizationId
+        });
 
         if (res == null || !res.Any())
             return null;
 
-        return ConvertEntityToModel(res.FirstOrDefault()!);
-    }
+        var pricing = ConvertEntityToModel(res.FirstOrDefault()!);
 
-    public async Task<IEnumerable<PricingFeature>> GetPricingFeaturesAsync()
-    {
-        await using var db = new SqlConnection(_dbConnectionString);
-        var res = await db.DapperProcQueryAsync<PricingFeatureEntity>("Organization.PricingFeature_GetAll", new { });
+        var features = await db.DapperProcQueryAsync<PricingFeatureEntity>("Organization.PricingFeature_GetByOrganizationId", new
+        {
+            OrganizationId = pricing.OrganizationId
+        });
+        pricing.Features = (features ?? []).Select(ConvertEntityToModel).ToList();
 
-        if (res == null || !res.Any())
-            return Enumerable.Empty<PricingFeature>();
+        var maintenanceTiers = await db.DapperProcQueryAsync<PricingMaintenanceTierEntity>("Organization.PricingMaintenanceTier_GetByOrganizationId", new
+        {
+            OrganizationId = pricing.OrganizationId
+        });
+        pricing.MaintenanceTiers = (maintenanceTiers ?? []).Select(ConvertEntityToModel).ToList();
 
-        return res.Select(ConvertEntityToModel);
+        var propertyTiers = await db.DapperProcQueryAsync<PricingPropertyTierEntity>("Organization.PricingPropertyTier_GetByOrganizationId", new
+        {
+            OrganizationId = pricing.OrganizationId
+        });
+        pricing.PropertyTiers = (propertyTiers ?? []).Select(ConvertEntityToModel).ToList();
+
+        return pricing;
     }
 
     public async Task<IEnumerable<PricingOrganization>> GetPricingOrganizationsAsync()
@@ -53,38 +65,94 @@ public partial class OrganizationRepository
     #endregion
 
     #region Updates
-    public async Task<Pricing> UpdatePricingAsync(Pricing pricing, Guid modifiedBy)
+    public async Task UpdatePricingAsync(Pricing pricing, Guid modifiedBy)
     {
         await using var db = new SqlConnection(_dbConnectionString);
-        var res = await db.DapperProcQueryAsync<PricingEntity>("Organization.Pricing_Update", new
+        await db.OpenAsync();
+        await using var transaction = await db.BeginTransactionAsync();
+
+        try
         {
-            IncludedProperties = pricing.IncludedProperties,
-            PropertyPrice = pricing.PropertyPrice,
-            IncludedOffices = pricing.IncludedOffices,
-            OfficePrice = pricing.OfficePrice,
-            ModifiedBy = modifiedBy
-        });
+            await db.DapperProcExecuteAsync("Organization.Pricing_UpsertByOrganizationId", new
+            {
+                OrganizationId = pricing.OrganizationId,
+                IncludedOffices = pricing.IncludedOffices,
+                OfficePrice = pricing.OfficePrice,
+                NegotiatedDiscount = pricing.NegotiatedDiscount,
+                ModifiedBy = modifiedBy
+            }, transaction: transaction);
 
-        if (res == null || !res.Any())
-            throw new Exception("Pricing not updated");
+            foreach (var feature in pricing.Features)
+            {
+                await db.DapperProcExecuteAsync("Organization.PricingFeature_Upsert", new
+                {
+                    OrganizationId = pricing.OrganizationId,
+                    FeatureTypeId = (int)feature.FeatureTypeId,
+                    MonthlyPrice = feature.MonthlyPrice,
+                    ModifiedBy = modifiedBy
+                }, transaction: transaction);
+            }
 
-        return ConvertEntityToModel(res.FirstOrDefault()!);
-    }
+            var currentMaintenanceTiers = await db.DapperProcQueryAsync<PricingMaintenanceTierEntity>("Organization.PricingMaintenanceTier_GetByOrganizationId", new
+            {
+                OrganizationId = pricing.OrganizationId
+            }, transaction: transaction);
 
-    public async Task<PricingFeature> UpsertPricingFeatureAsync(PricingFeature pricingFeature, Guid modifiedBy)
-    {
-        await using var db = new SqlConnection(_dbConnectionString);
-        var res = await db.DapperProcQueryAsync<PricingFeatureEntity>("Organization.PricingFeature_Upsert", new
+            foreach (var tier in pricing.MaintenanceTiers)
+            {
+                await db.DapperProcExecuteAsync("Organization.PricingMaintenanceTier_Upsert", new
+                {
+                    OrganizationId = pricing.OrganizationId,
+                    FromProperties = tier.FromProperties,
+                    MonthlyPrice = tier.MonthlyPrice,
+                    ModifiedBy = modifiedBy
+                }, transaction: transaction);
+            }
+
+            var maintenanceTiersToDelete = (currentMaintenanceTiers ?? []).Select(tier => tier.FromProperties).Except(pricing.MaintenanceTiers.Select(tier => tier.FromProperties)).ToList();
+            foreach (var fromProperties in maintenanceTiersToDelete)
+            {
+                await db.DapperProcExecuteAsync("Organization.PricingMaintenanceTier_Delete", new
+                {
+                    OrganizationId = pricing.OrganizationId,
+                    FromProperties = fromProperties
+                }, transaction: transaction);
+            }
+
+            var currentPropertyTiers = await db.DapperProcQueryAsync<PricingPropertyTierEntity>("Organization.PricingPropertyTier_GetByOrganizationId", new
+            {
+                OrganizationId = pricing.OrganizationId
+            }, transaction: transaction);
+
+            foreach (var tier in pricing.PropertyTiers)
+            {
+                await db.DapperProcExecuteAsync("Organization.PricingPropertyTier_Upsert", new
+                {
+                    OrganizationId = pricing.OrganizationId,
+                    FromProperties = tier.FromProperties,
+                    PropertyPrice = tier.PropertyPrice,
+                    InactivePropertyPrice = tier.InactivePropertyPrice,
+                    ModifiedBy = modifiedBy
+                }, transaction: transaction);
+            }
+
+            var propertyTiersToDelete = (currentPropertyTiers ?? []).Select(tier => tier.FromProperties).Except(pricing.PropertyTiers.Select(tier => tier.FromProperties)).ToList();
+            foreach (var fromProperties in propertyTiersToDelete)
+            {
+                await db.DapperProcExecuteAsync("Organization.PricingPropertyTier_Delete", new
+                {
+                    OrganizationId = pricing.OrganizationId,
+                    FromProperties = fromProperties
+                }, transaction: transaction);
+            }
+
+            await transaction.CommitAsync();
+        }
+        catch
         {
-            FeatureTypeId = (int)pricingFeature.FeatureTypeId,
-            MonthlyPrice = pricingFeature.MonthlyPrice,
-            ModifiedBy = modifiedBy
-        });
-
-        if (res == null || !res.Any())
-            throw new Exception("Pricing feature not updated");
-
-        return ConvertEntityToModel(res.FirstOrDefault()!);
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
     #endregion
 }

@@ -340,10 +340,10 @@ public partial class OrganizationRepository : IOrganizationRepository
     {
         return new Pricing
         {
-            IncludedProperties = e.IncludedProperties,
-            PropertyPrice = e.PropertyPrice,
+            OrganizationId = e.OrganizationId,
             IncludedOffices = e.IncludedOffices,
-            OfficePrice = e.OfficePrice
+            OfficePrice = e.OfficePrice,
+            NegotiatedDiscount = e.NegotiatedDiscount
         };
     }
 
@@ -358,6 +358,25 @@ public partial class OrganizationRepository : IOrganizationRepository
         };
     }
 
+    private PricingMaintenanceTier ConvertEntityToModel(PricingMaintenanceTierEntity e)
+    {
+        return new PricingMaintenanceTier
+        {
+            FromProperties = e.FromProperties,
+            MonthlyPrice = e.MonthlyPrice
+        };
+    }
+
+    private PricingPropertyTier ConvertEntityToModel(PricingPropertyTierEntity e)
+    {
+        return new PricingPropertyTier
+        {
+            FromProperties = e.FromProperties,
+            PropertyPrice = e.PropertyPrice,
+            InactivePropertyPrice = e.InactivePropertyPrice
+        };
+    }
+
     private PricingOrganization ConvertEntityToModel(PricingOrganizationEntity e)
     {
         return new PricingOrganization
@@ -366,6 +385,7 @@ public partial class OrganizationRepository : IOrganizationRepository
             OrganizationCode = e.OrganizationCode,
             Name = e.Name,
             ActiveProperties = e.ActiveProperties,
+            InactiveProperties = e.InactiveProperties,
             ActiveOffices = e.ActiveOffices
         };
     }

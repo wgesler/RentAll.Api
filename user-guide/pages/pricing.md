@@ -10,14 +10,14 @@ roles: [SuperAdmin]
 |---|---|
 | Main Program | $250 |
 | Accounting | $200 |
-| Inspections/Maintenance | $200 |
+| Inspections/Maintenance | By tier (below) |
 | Leasing | $100 |
 | Owners | $100 |
 | Leads | $50 |
 | Ticketing | $50 |
 | Partner Integration | $30 |
 | DocuSign | $25 |
-| EasyPay Integration | $25 |
+| Payment Integration | $25 |
 | QuickBooks | $25 |
 
 These are the starting prices. The Pricing page always shows the current ones.
@@ -26,32 +26,64 @@ These are the starting prices. The Pricing page always shows the current ones.
 
 | Component | Rate |
 |---|---|
-| First 10 properties | Included |
-| Each additional property | $5 |
 | First office | Included |
 | Each additional office | $100 |
+
+Deleted properties aren't counted.
+
+**Inspections/Maintenance** is one flat monthly price, set by the organization's active properties:
+
+| Active properties | Monthly price |
+|---|---|
+| 1–50 | $100 |
+| 51–150 | $150 |
+| 151–250 | $200 |
+| 251 and up | $250 |
+
+**Properties** are each charged at the price of the tier they fall in. Active and inactive properties are counted separately:
+
+| Properties | Each active | Each inactive |
+|---|---|---|
+| 1–25 | Included | $0.50 |
+| 26–150 | $5 | $0.50 |
+| 151 and up | $4 | $0.50 |
 
 ## How a subscription is worked out
 
 | Part | Amount |
 |---|---|
-| Features | The prices of the organization's features, including the Main Program |
-| Property fees | (Active properties − Included Properties) × Each Additional Property, or nothing when at or under the included number |
+| Features | The prices of the organization's features, including the Main Program and its Inspections/Maintenance tier |
+| Property fees | The active properties in each tier × that tier's price |
+| Inactive property fees | The inactive properties in each tier × that tier's inactive price |
 | Office fees | (Active offices − Included Offices) × Each Additional Office, or nothing when at or under the included number |
-| Monthly subscription | Features + Property fees + Office fees |
-| Annual subscription | Monthly subscription × 12 |
+| Monthly subscription | Features + Property fees + Inactive property fees + Office fees |
+| Negotiated discount | The organization's agreed monthly discount, in dollars |
+| Final monthly pricing | Monthly subscription − Negotiated discount, never below zero |
+| Annual subscription | Final monthly pricing × 12 |
 
-**Example:** with 10 properties and 1 office included, $5 for each additional property and $100 for each additional office, an organization with 237 active properties and 6 active offices pays:
+**Example:** at the starting prices, an organization with 233 active properties, 115 inactive properties and 6 active offices pays:
 
-- (237 − 10) × $5 = **$1,135** in property fees;
+- 125 × $5 + 83 × $4 = **$957** in property fees;
+- 115 × $0.50 = **$57.50** in inactive property fees;
 - (6 − 1) × $100 = **$500** in office fees;
-- its features on top of that.
+- its features on top of that, with Inspections/Maintenance at **$200**.
+
+## Default and organization pricing
+
+Choose the pricing with **Organization** in the title bar:
+
+- **All Organizations** shows the default pricing, used by every organization that has no pricing of its own. The table lists every organization, each at its own pricing or the default.
+- **One organization** shows that organization's pricing, or the default if it has none. **Save** keeps the prices as that organization's own.
+
+Choose an organization to enter its **Negotiated Discount**; saving it gives the organization its own pricing.
+
+Once an organization has its own pricing, later changes to the default don't change it.
 
 ## Change the prices
 
-1. Type the new prices or included counts. The table and totals change as you type, so you can try prices before keeping them.
-2. Select **Save** to keep the new prices. Leave the page without saving to discard them.
+1. Type the new prices, counts or tier starts. A tier ends where the next one starts; use **Add Tier** or the delete button to change how many there are. The table and totals change as you type, so you can try prices before keeping them.
+2. Select **Save** to keep the new prices. Leave the page or choose another organization without saving to discard them.
 
-Prices take up to 2 decimals. Included properties and offices take whole numbers.
+Prices take up to 2 decimals. Included offices and tier starts take whole numbers. The first tier always starts at 1.
 
 Changing prices here doesn't change any invoice already created in **Billing**.
