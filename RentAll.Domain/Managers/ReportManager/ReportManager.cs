@@ -294,6 +294,9 @@ public partial class ReportManager : IReportManager
                 continue;
 
             var category = (line.RecapCategory ?? string.Empty).Trim();
+            if (IsManagementFeeLineForOtherReportMode(line, mode))
+                continue;
+
             decimal? grossFeeCharge = null;
             if (IsOwnerActualChargeDebit(line, category))
             {
@@ -530,6 +533,16 @@ public partial class ReportManager : IReportManager
     #endregion
 
     #region Rollup
+
+    // Gross Management Fee posts on both Owner Expected and Owner Actual: accrual shows the expected fee, cash shows the actual fee.
+    private static bool IsManagementFeeLineForOtherReportMode(JournalEntryRecapLine line, OwnerReportActivityMode mode)
+    {
+        if (!AccountingManager.IsOwnerManagementFeeMemo(line.Description))
+            return false;
+
+        var otherModeKind = mode == OwnerReportActivityMode.Cash ? JournalEntryKind.OwnerExpected : JournalEntryKind.OwnerActual;
+        return line.JournalEntryKindId == (int)otherModeKind;
+    }
 
     private static bool IsOwnerActualChargeDebit(JournalEntryRecapLine line, string category)
     {
