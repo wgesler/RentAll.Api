@@ -94,6 +94,8 @@ Use this account for setup, and give the organization's people their own users i
 
 **See RentAll as another role:** signed in as **admin@**, select the name in the top right corner to open its profile, change **User Groups** (for example, to only Accounting) and save. RentAll reloads with that role's menus and screens. To switch back, open the profile the same way and select **Admin** again. This works whatever role it has. Its email and active state can't be changed there, so it can't lock itself out.
 
+**See RentAll with other offices:** in the same profile, change **Office Access** to the offices you want, set the **Default Office** if needed, and save. RentAll reloads showing only those offices. Every office in the organization stays in the list, so you can add any of them back later, whatever role the account has.
+
 ### 5. Finish the main office
 
 Open **Settings**, choose the organization at the top, and open [Offices](../settings/offices.md).

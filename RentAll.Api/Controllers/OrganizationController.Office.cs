@@ -7,14 +7,14 @@ namespace RentAll.Api.Controllers
 
         #region Get
         [HttpGet("office/{organizationId:guid}")]
-        public async Task<IActionResult> GetAllOffices(Guid organizationId)
+        public async Task<IActionResult> GetAllOffices(Guid organizationId, [FromQuery] bool forOwnAccess = false)
         {
             try
             {
                 IEnumerable<Office> offices;
                 if (IsSuperAdmin())
                     offices = await _organizationRepository.GetOfficesByOrganizationIdAsync(organizationId);
-                else if (IsAdmin())
+                else if (IsAdmin() || (forOwnAccess && await IsDefaultOrgAdminUserAsync()))
                     offices = await _organizationRepository.GetOfficesByOrganizationIdAsync(CurrentOrganizationId);
                 else
                     offices = await _organizationRepository.GetOfficesByOfficeIdsAsync(CurrentOrganizationId, CurrentOfficeAccess);

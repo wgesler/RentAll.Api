@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using RentAll.Domain.Helpers;
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
@@ -41,6 +42,13 @@ namespace RentAll.Api.Controllers
                 return null;
             var office = await _organizationRepository.GetOfficeByIdAsync(officeId.Value, CurrentOrganizationId);
             return office?.Name;
+        }
+
+        // The default admin picks its own office access from every office, whatever role it has switched to.
+        private async Task<bool> IsDefaultOrgAdminUserAsync()
+        {
+            var user = await _userRepository.GetUserByIdAsync(CurrentUser);
+            return user != null && DefaultOrgAdmin.IsDefaultOrgAdmin(user);
         }
 
         private async Task<bool> IsPartnerOrganizationAsync(Guid organizationId)

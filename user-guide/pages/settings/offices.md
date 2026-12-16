@@ -27,7 +27,7 @@ The cost codes RentAll uses for each standard charge and expense: furnished and 
 
 ## Accounting method
 
-**IRS Method Type** selects **IRS Net Method** or **IRS Gross Method** for recording owner proceeds. See [Owner accounting methods](../accounting.md#owner-accounting-methods). Changing it affects entries created afterward.
+**IRS Method Type**, at the top of the office's **Billing and Fees** section, selects **IRS Net Method** or **IRS Gross Method** for recording owner proceeds. See [Owner accounting methods](../accounting.md#owner-accounting-methods). Changing it affects entries created afterward. Partner organizations don't have this section.
 
 ## Quotes
 
