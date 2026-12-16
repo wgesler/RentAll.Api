@@ -110,7 +110,10 @@ public partial class AccountingManager
 
         List<JournalEntryLine>? journalEntryLines = [];
         if (property.PropertyLeaseType == PropertyLeaseType.PropertyManagement)
-            journalEntryLines = BuildJournalEntryLinesForOwnerGross(invoice, rentPlus4000Base, ownerAmount.Value, property, chartOfAccounts, accountingOffice, office, costCodeById, propertyId.Value, BuildOwnerExpectedRentMemo(invoice), currentUser);
+        {
+            var chargePortions = await BuildGrossOwnerPortionsAsync(invoice, propertyAgreement, costCodeById);
+            journalEntryLines = BuildJournalEntryLinesForOwnerGross(invoice, rentPlus4000Base, ownerAmount.Value, chargePortions, isActual: false, property, chartOfAccounts, accountingOffice, office, costCodeById, propertyId.Value, BuildOwnerExpectedRentMemo(invoice), currentUser);
+        }
 
         if (journalEntryLines == null || journalEntryLines.Count == 0)
         {
@@ -241,13 +244,14 @@ public partial class AccountingManager
     }
 
     // Gross: owner gets the full rent, then a Management Fee (full rent - owner share) moves from Owner A/P to Owner Income.
-    private List<JournalEntryLine> BuildJournalEntryLinesForOwnerGross(Invoice invoice, decimal fullRent, decimal ownerShare, Property property, List<ChartOfAccount> chartOfAccounts, AccountingOffice? accountingOffice, Office? office, IReadOnlyDictionary<int, CostCode> costCodeById, Guid propertyId, string memo, Guid currentUser)
+    // Charge Owner (Prorate / One-Time) lines go to the owner in full, less the office % fee on each line.
+    private List<JournalEntryLine> BuildJournalEntryLinesForOwnerGross(Invoice invoice, decimal fullRent, decimal ownerShare, IReadOnlyList<GrossOwnerPortion> chargePortions, bool isActual, Property property, List<ChartOfAccount> chartOfAccounts, AccountingOffice? accountingOffice, Office? office, IReadOnlyDictionary<int, CostCode> costCodeById, Guid propertyId, string memo, Guid currentUser)
     {
         if (!TryGetInvoiceRentalLedgerLine(invoice, out var rentalLine))
             return [];
 
         var fee = Math.Round(fullRent - ownerShare, 2, MidpointRounding.AwayFromZero);
-        if (fullRent == 0 && fee == 0)
+        if (fullRent == 0 && fee == 0 && chargePortions.Count == 0)
             return [];
 
         var isFurnished = !property.Unfurnished;
@@ -269,8 +273,78 @@ public partial class AccountingManager
         AddOwnerGrossLine(lines, ownerAccountsPayableId, ownerRentExpenseCostCodeId is > 0 ? ownerRentExpenseCostCodeId : null, fullRent, debitWhenPositive: false, lineContext, memo, currentUser);
         AddOwnerGrossLine(lines, ownerAccountsPayableId, null, fee, debitWhenPositive: true, lineContext, feeMemo, currentUser);
         AddOwnerGrossLine(lines, ownerIncomeAccountId, null, fee, debitWhenPositive: false, lineContext, feeMemo, currentUser);
+
+        var chargeTotal = Math.Round(chargePortions.Sum(portion => portion.Amount), 2, MidpointRounding.AwayFromZero);
+        var chargeOwnerShare = Math.Round(chargeTotal - chargePortions.Sum(portion => portion.OfficeAmount), 2, MidpointRounding.AwayFromZero);
+        AddOwnerGrossLine(lines, ownerRentExpenseAccountId, ownerRentExpenseCostCodeId is > 0 ? ownerRentExpenseCostCodeId : null, chargeOwnerShare, debitWhenPositive: true, lineContext, memo, currentUser);
+        AddOwnerGrossLine(lines, ownerAccountsPayableId, null, chargeTotal, debitWhenPositive: false, lineContext, memo, currentUser);
+        foreach (var portion in chargePortions)
+            AddOwnerGrossLine(lines, ownerAccountsPayableId, portion.CostCodeId, portion.OfficeAmount, debitWhenPositive: true, lineContext, BuildOwnerGrossFeeMemo(invoice.InvoiceCode, portion.Description, portion.OfficePercent, isActual), currentUser);
+
         return lines;
     }
+
+    private async Task<List<GrossOwnerPortion>> BuildGrossOwnerPortionsAsync(Invoice invoice, PropertyAgreement propertyAgreement, IReadOnlyDictionary<int, CostCode> costCodeById)
+    {
+        var lines = GetGrossOwnerInvoiceLines(invoice, costCodeById);
+        if (lines.Count == 0)
+            return [];
+
+        var officePercent = await ResolveGrossOfficePercentAsync(invoice, propertyAgreement);
+        return lines
+            .Select(line =>
+            {
+                var amount = Math.Round(line.Amount, 2, MidpointRounding.AwayFromZero);
+                var officeAmount = Math.Round(amount * officePercent / 100m, 2, MidpointRounding.AwayFromZero);
+                return new GrossOwnerPortion(amount, officeAmount, line.CostCodeId, line.Description ?? string.Empty, officePercent);
+            })
+            .ToList();
+    }
+
+    // The rent line is left out: it carries the rent Management Fee.
+    private static List<LedgerLine> GetGrossOwnerInvoiceLines(Invoice invoice, IReadOnlyDictionary<int, CostCode> costCodeById)
+    {
+        var hasRentalLine = TryGetInvoiceRentalLedgerLine(invoice, out var rentalLine);
+        return invoice.LedgerLines
+            .Where(line => line.Amount != 0)
+            .Where(line => !hasRentalLine || !ReferenceEquals(line, rentalLine))
+            .Where(line =>
+            {
+                if (!costCodeById.TryGetValue(line.CostCodeId, out var costCode) || IsPaymentLedgerLine(costCode))
+                    return false;
+
+                return costCode.TransactionType is TransactionType.ChargeOwnerProrate or TransactionType.ChargeOwnerOneTime;
+            })
+            .OrderBy(line => line.LineNumber)
+            .ToList();
+    }
+
+    private async Task<decimal> ResolveGrossOfficePercentAsync(Invoice invoice, PropertyAgreement propertyAgreement)
+    {
+        var feeType = propertyAgreement.ManagementFeeType;
+        var revenueSplitOwner = propertyAgreement.RevenueSplitOwner;
+        var revenueSplitOffice = propertyAgreement.RevenueSplitOffice;
+        if (invoice.ReservationId is { } reservationId && reservationId != Guid.Empty)
+        {
+            var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, invoice.OrganizationId);
+            if (reservation is { OverrideOwnerPayout: true, ManagementFeeType: { } reservationFeeType })
+            {
+                feeType = reservationFeeType;
+                revenueSplitOwner = reservation.RevenueSplitOwner ?? 0m;
+                revenueSplitOffice = reservation.RevenueSplitOffice ?? 0m;
+            }
+        }
+
+        if (feeType != ManagementFeeType.Percentage)
+            return 0m;
+
+        if (revenueSplitOffice != 0m)
+            return revenueSplitOffice;
+
+        return 100m - revenueSplitOwner;
+    }
+
+    private readonly record struct GrossOwnerPortion(decimal Amount, decimal OfficeAmount, int? CostCodeId, string Description, decimal OfficePercent);
 
     // Owner A/P carries the owner share; scale it back up to the full rent it came from.
     private static decimal ScaleOwnerShareToFullRent(decimal ownerShareAmount, decimal fullRent, decimal ownerShare)
@@ -489,21 +563,31 @@ public partial class AccountingManager
         if (fullRent == 0 || !ownerShare.HasValue || ownerShare.Value == 0)
             return null;
 
-        var prior = await SumPriorOwnerActualAmountAsync(ownerShareInvoice, sourceInvoice, paymentLedgerLine, workingEntries);
-        var fullRentReceived = ScaleOwnerShareToFullRent(prior + incremental.Value, fullRent, ownerShare.Value) - ScaleOwnerShareToFullRent(prior, fullRent, ownerShare.Value);
-
         var accountContextTask = LoadAccountContextAsync(invoice.OrganizationId, invoice.OfficeId);
         var officeCostCodeContextTask = LoadOfficeCostCodeContextAsync(invoice.OrganizationId, invoice.OfficeId);
         await Task.WhenAll(accountContextTask, officeCostCodeContextTask);
         var (chartOfAccounts, accountingOffice) = await accountContextTask;
         var (office, costCodeById) = await officeCostCodeContextTask;
 
+        var chargePortions = await BuildGrossOwnerPortionsAsync(ownerShareInvoice, propertyAgreement, costCodeById);
+        var chargeOwnerShare = Math.Round(chargePortions.Sum(portion => portion.Amount - portion.OfficeAmount), 2, MidpointRounding.AwayFromZero);
+        var prior = await SumPriorOwnerActualAmountAsync(ownerShareInvoice, sourceInvoice, paymentLedgerLine, workingEntries);
+        var through = prior + incremental.Value;
+        var rentShareBefore = Math.Min(prior, ownerShare.Value);
+        var rentShareThrough = Math.Min(through, ownerShare.Value);
+        var fullRentReceived = ScaleOwnerShareToFullRent(rentShareThrough, fullRent, ownerShare.Value) - ScaleOwnerShareToFullRent(rentShareBefore, fullRent, ownerShare.Value);
+        var chargeShareBefore = prior - rentShareBefore;
+        var chargeShareReceived = Math.Round(through - rentShareThrough - chargeShareBefore, 2, MidpointRounding.AwayFromZero);
+        var chargesPaidInFull = chargeShareReceived != 0 && Math.Abs(chargeShareBefore) <= 0.005m && Math.Abs(chargeShareReceived - chargeOwnerShare) <= 0.005m;
+
         var memo = BuildOwnerActualRentMemo(invoice, paymentLedgerLine);
         var ownerActualDate = invoice.AccountingPeriod != default
             ? invoice.AccountingPeriod
             : transactionDate;
 
-        var journalEntryLines = BuildJournalEntryLinesForOwnerGross(invoice, fullRentReceived, incremental.Value, property, chartOfAccounts, accountingOffice, office, costCodeById, propertyId.Value, memo, currentUser);
+        var journalEntryLines = BuildJournalEntryLinesForOwnerGross(invoice, fullRentReceived, rentShareThrough - rentShareBefore, chargesPaidInFull ? chargePortions : [], isActual: true, property, chartOfAccounts, accountingOffice, office, costCodeById, propertyId.Value, memo, currentUser);
+        if (chargeShareReceived != 0 && !chargesPaidInFull)
+            journalEntryLines.AddRange(BuildJournalEntryLinesForOwnerNet(invoice, chargeShareReceived, property, chartOfAccounts, accountingOffice, office, costCodeById, propertyId.Value, memo, currentUser));
         if (journalEntryLines.Count == 0)
             return null;
 
