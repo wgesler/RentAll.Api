@@ -53,6 +53,38 @@ namespace RentAll.Api.Controllers
 
         #region Put
 
+        [HttpPut("client-requests/{clientRequestId:guid}")]
+        public async Task<IActionResult> UpdateClientRequestAsync(Guid clientRequestId, [FromBody] ClientRequestUpdateDto dto)
+        {
+            if (!IsSuperAdmin())
+                return Unauthorized("NoAccess");
+
+            if (dto == null)
+                return BadRequest("Client request is required");
+
+            var (isValid, errorMessage) = dto.IsValid();
+            if (!isValid)
+                return BadRequest(errorMessage ?? "Invalid request data");
+
+            try
+            {
+                var clientRequest = await _clientRequestManager.UpdateClientRequestAsync(dto.ToModel(clientRequestId), dto.Logo, CurrentUser);
+                if (clientRequest == null)
+                    return NotFound("Client request not found");
+
+                var response = new ClientRequestResponseDto(clientRequest);
+                if (!string.IsNullOrWhiteSpace(clientRequest.LogoPath))
+                    response.Logo = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(SystemOrganizationId, null, clientRequest.LogoPath, ImageType.Logos);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating client request {ClientRequestId}", clientRequestId);
+                return ServerError("An error occurred while updating the client request");
+            }
+        }
+
         [HttpPut("client-requests/{clientRequestId:guid}/status")]
         public async Task<IActionResult> UpdateClientRequestStatusAsync(Guid clientRequestId, [FromBody] ClientRequestStatusUpdateDto dto)
         {

@@ -21,8 +21,8 @@ public class ClientRequestResponseDto
     public string ContactFirstName { get; set; } = string.Empty;
     public string ContactLastName { get; set; } = string.Empty;
     public string ContactEmail { get; set; } = string.Empty;
-    public string? ContactPhone { get; set; }
-    public string? Website { get; set; }
+    public string ContactPhone { get; set; } = string.Empty;
+    public string Website { get; set; } = string.Empty;
     public int PropertyCount { get; set; }
     public int OfficeCount { get; set; }
     public Guid? OrganizationId { get; set; }

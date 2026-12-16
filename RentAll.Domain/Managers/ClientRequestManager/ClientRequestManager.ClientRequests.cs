@@ -28,6 +28,13 @@ public partial class ClientRequestManager
         return await _organizationRepository.GetClientRequestByIdAsync(clientRequestId);
     }
 
+    /// <summary>Super Admin corrections. A new logo replaces the old one; no logo keeps the current one.</summary>
+    public async Task<ClientRequest?> UpdateClientRequestAsync(ClientRequest clientRequest, FileDetails? logo, Guid currentUser)
+    {
+        clientRequest.LogoPath = await _fileAttachmentHelper.SaveImageIfPresentAsync(SystemConstants.SystemOrganizationId, null, logo, ImageType.Logos);
+        return await _organizationRepository.UpdateClientRequestAsync(clientRequest, currentUser);
+    }
+
     /// <summary>Converted records the Organization the request became; New and Declined keep any Organization already recorded.</summary>
     public async Task<ClientRequest?> UpdateClientRequestStatusAsync(Guid clientRequestId, ClientRequestStatus clientRequestStatus, Guid? organizationId, Guid currentUser)
     {
@@ -73,10 +80,10 @@ public partial class ClientRequestManager
             ("Type", clientRequest.OrganizationType.ToString()),
             ("Contact", $"{clientRequest.ContactFirstName} {clientRequest.ContactLastName}".Trim()),
             ("Email", clientRequest.ContactEmail),
-            ("Contact phone", clientRequest.ContactPhone ?? string.Empty),
+            ("Contact phone", clientRequest.ContactPhone),
             ("Phone", clientRequest.Phone),
             ("Fax", clientRequest.Fax ?? string.Empty),
-            ("Website", clientRequest.Website ?? string.Empty),
+            ("Website", clientRequest.Website),
             ("Address", address),
             ("Properties", clientRequest.PropertyCount.ToString()),
             ("Offices", clientRequest.OfficeCount.ToString()),

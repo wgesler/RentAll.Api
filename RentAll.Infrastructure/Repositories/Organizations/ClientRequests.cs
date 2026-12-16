@@ -58,6 +58,38 @@ public partial class OrganizationRepository
         return ConvertEntityToModel(entity);
     }
 
+    public async Task<ClientRequest?> UpdateClientRequestAsync(ClientRequest clientRequest, Guid modifiedBy)
+    {
+        await using var db = new SqlConnection(_dbConnectionString);
+        var res = await db.DapperProcQueryAsync<ClientRequestEntity>("Organization.ClientRequest_UpdateById", new
+        {
+            ClientRequestId = clientRequest.ClientRequestId,
+            Name = clientRequest.Name,
+            DisplayName = clientRequest.DisplayName,
+            Address1 = clientRequest.Address1,
+            Address2 = clientRequest.Address2,
+            Suite = clientRequest.Suite,
+            City = clientRequest.City,
+            State = clientRequest.State,
+            Zip = clientRequest.Zip,
+            IsInternational = clientRequest.IsInternational,
+            Phone = clientRequest.Phone,
+            Fax = clientRequest.Fax,
+            ContactFirstName = clientRequest.ContactFirstName,
+            ContactLastName = clientRequest.ContactLastName,
+            ContactEmail = clientRequest.ContactEmail,
+            ContactPhone = clientRequest.ContactPhone,
+            Website = clientRequest.Website,
+            LogoPath = clientRequest.LogoPath,
+            PropertyCount = clientRequest.PropertyCount,
+            OfficeCount = clientRequest.OfficeCount,
+            FeatureTypeIds = string.Join(",", clientRequest.FeatureTypes.Select(featureType => (int)featureType)),
+            ModifiedBy = modifiedBy
+        });
+        var entity = res?.FirstOrDefault();
+        return entity == null ? null : ConvertEntityToModel(entity);
+    }
+
     public async Task<ClientRequest?> UpdateClientRequestStatusAsync(Guid clientRequestId, ClientRequestStatus clientRequestStatus, Guid? organizationId, Guid modifiedBy)
     {
         await using var db = new SqlConnection(_dbConnectionString);

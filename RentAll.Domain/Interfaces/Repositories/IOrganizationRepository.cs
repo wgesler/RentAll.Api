@@ -92,6 +92,7 @@ public interface IOrganizationRepository
     Task<IEnumerable<ClientRequest>> GetClientRequestsAsync();
     Task<ClientRequest?> GetClientRequestByIdAsync(Guid clientRequestId);
     Task<ClientRequest> CreateClientRequestAsync(ClientRequest clientRequest);
+    Task<ClientRequest?> UpdateClientRequestAsync(ClientRequest clientRequest, Guid modifiedBy);
     Task<ClientRequest?> UpdateClientRequestStatusAsync(Guid clientRequestId, ClientRequestStatus clientRequestStatus, Guid? organizationId, Guid modifiedBy);
     #endregion
 

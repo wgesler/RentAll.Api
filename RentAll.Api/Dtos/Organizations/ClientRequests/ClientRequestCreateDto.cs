@@ -24,8 +24,8 @@ public class ClientRequestCreateDto
     public string ContactFirstName { get; set; } = string.Empty;
     public string ContactLastName { get; set; } = string.Empty;
     public string ContactEmail { get; set; } = string.Empty;
-    public string? ContactPhone { get; set; }
-    public string? Website { get; set; }
+    public string ContactPhone { get; set; } = string.Empty;
+    public string Website { get; set; } = string.Empty;
     public int PropertyCount { get; set; }
     public int OfficeCount { get; set; } = 1;
     public List<int> FeatureTypeIds { get; set; } = new();
@@ -39,42 +39,42 @@ public class ClientRequestCreateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!IsRequired(Name, 250))
-            return (false, "Organization name is required (250 characters or less)");
+            return (false, "Organization name is required");
         if (!IsOptional(DisplayName, 25))
-            return (false, "Display name must be 25 characters or less");
+            return (false, "Organization nickname is too long");
         if (!Enum.IsDefined(typeof(OrganizationType), OrganizationTypeId) || OrganizationTypeId == (int)OrganizationType.Unknown)
             return (false, $"Invalid OrganizationTypeId value: {OrganizationTypeId}");
         if (!IsRequired(Address1, 100))
-            return (false, "Address 1 is required (100 characters or less)");
+            return (false, "Address 1 is required");
         if (!IsOptional(Address2, 100))
-            return (false, "Address 2 must be 100 characters or less");
+            return (false, "Address 2 is too long");
         if (!IsOptional(Suite, 10))
-            return (false, "Suite must be 10 characters or less");
+            return (false, "Suite is too long");
 
         if (!IsInternational)
         {
             if (!IsRequired(City, 100))
-                return (false, "City is required (100 characters or less)");
+                return (false, "City is required");
             if (string.IsNullOrWhiteSpace(State) || !UsStateCode.IsRecognized(State))
                 return (false, "State must be a 2-letter US code or full state name");
             if (!IsRequired(Zip, 10))
-                return (false, "Zip is required (10 characters or less)");
+                return (false, "Zip is required");
         }
 
         if (!IsRequired(Phone, 25))
-            return (false, "Phone is required (25 characters or less)");
+            return (false, "Phone is required");
         if (!IsOptional(Fax, 25))
-            return (false, "Fax must be 25 characters or less");
+            return (false, "Fax is too long");
         if (!IsRequired(ContactFirstName, 100))
-            return (false, "Contact first name is required (100 characters or less)");
+            return (false, "Contact first name is required");
         if (!IsRequired(ContactLastName, 100))
-            return (false, "Contact last name is required (100 characters or less)");
+            return (false, "Contact last name is required");
         if (!IsRequired(ContactEmail, 250))
-            return (false, "Contact email is required (250 characters or less)");
-        if (!IsOptional(ContactPhone, 25))
-            return (false, "Contact phone must be 25 characters or less");
-        if (!IsOptional(Website, 250))
-            return (false, "Website must be 250 characters or less");
+            return (false, "Contact email is required");
+        if (!IsRequired(ContactPhone, 25))
+            return (false, "Contact phone is required");
+        if (!IsRequired(Website, 250))
+            return (false, "Website is required");
         if (PropertyCount < 0 || PropertyCount > MaxCount)
             return (false, "Number of properties must be between 0 and 100,000");
         if (OfficeCount < 1 || OfficeCount > MaxCount)
@@ -118,8 +118,8 @@ public class ClientRequestCreateDto
             ContactFirstName = ContactFirstName.Trim(),
             ContactLastName = ContactLastName.Trim(),
             ContactEmail = ContactEmail.Trim(),
-            ContactPhone = TrimOrNull(ContactPhone),
-            Website = TrimOrNull(Website),
+            ContactPhone = ContactPhone.Trim(),
+            Website = Website.Trim(),
             PropertyCount = PropertyCount,
             OfficeCount = OfficeCount,
             FeatureTypes = (FeatureTypeIds ?? []).Distinct().Select(featureTypeId => (FeatureType)featureTypeId).ToList()
