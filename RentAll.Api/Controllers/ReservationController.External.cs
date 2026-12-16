@@ -212,9 +212,12 @@ public partial class ReservationController
 
         if (existing != null)
         {
+            var oldArrival = existing.ArrivalDate;
+            var oldDeparture = existing.DepartureDate;
             dto.ApplyToExisting(existing, property, contactIds, companyId, agentId);
             existing.ModifiedBy = SystemUserId;
             var updated = await _reservationRepository.UpdateByIdAsync(existing);
+            await TrySendReservationChangeNotificationAsync(updated, false, updated.ArrivalDate != oldArrival, updated.DepartureDate != oldDeparture);
             return (true, true, updated, null);
         }
 
@@ -229,7 +232,23 @@ public partial class ReservationController
         model.ExternalRefNo = dto.ExternalRefNo.Trim();
         model.ExtraFeeLines = dto.ToExtraFeeLines();
         var created = await _reservationManager.CreateExternalReservationAsync(model);
+        await TrySendReservationChangeNotificationAsync(created, true, false, false);
         return (true, false, created, null);
+    }
+
+    /// <summary>Emails the office's Email List for Reservations like the Reservation screen does. A failed email never fails the save.</summary>
+    private async Task TrySendReservationChangeNotificationAsync(Reservation? reservation, bool isNewReservation, bool arrivalDateChanged, bool departureDateChanged)
+    {
+        if (reservation == null)
+            return;
+        try
+        {
+            await _emailManager.SendReservationChangeNotificationAsync(reservation, isNewReservation, arrivalDateChanged, departureDateChanged);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[ExternalReservationTrace] Reservation change email failed ReservationId={ReservationId}", reservation.ReservationId);
+        }
     }
 
     private async Task<(bool Success, Guid? ContactId, string? ErrorMessage)> ResolveExternalContactAsync(

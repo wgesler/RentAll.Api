@@ -26,6 +26,7 @@ namespace RentAll.Api.Controllers
         private readonly IPropertyUploadLogManager _propertyUploadLogManager;
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
         private readonly IFileService _fileService;
+        private readonly IEmailManager _emailManager;
         private readonly ILogger<ReservationController> _logger;
 
         public ReservationController(
@@ -41,6 +42,7 @@ namespace RentAll.Api.Controllers
             IPropertyUploadLogManager propertyUploadLogManager,
             IFileAttachmentHelper fileAttachmentHelper,
             IFileService fileService,
+            IEmailManager emailManager,
             ILogger<ReservationController> logger)
         {
             _organizationManager = organizationManager;
@@ -55,6 +57,7 @@ namespace RentAll.Api.Controllers
             _propertyUploadLogManager = propertyUploadLogManager;
             _fileAttachmentHelper = fileAttachmentHelper;
             _fileService = fileService;
+            _emailManager = emailManager;
             _logger = logger;
         }
     }

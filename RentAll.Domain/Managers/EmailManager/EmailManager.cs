@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Options;
+using RentAll.Domain.Configuration;
 using RentAll.Domain.Constants;
 using RentAll.Domain.Enums;
 using RentAll.Domain.Interfaces.Managers;
@@ -17,19 +19,22 @@ public class EmailManager : IEmailManager
     private readonly IFileService _fileService;
     private readonly IDocumentRepository _documentRepository;
     private readonly IOrganizationRepository _organizationRepository;
+    private readonly AppSettings _appSettings;
 
     public EmailManager(
         IEmailRepository emailRepository,
         IEmailService emailService,
         IFileService fileService,
         IDocumentRepository documentRepository,
-        IOrganizationRepository organziationRepository)
+        IOrganizationRepository organziationRepository,
+        IOptions<AppSettings> appSettings)
     {
         _emailRepository = emailRepository;
         _emailService = emailService;
         _fileService = fileService;
         _documentRepository = documentRepository;
         _organizationRepository = organziationRepository;
+        _appSettings = appSettings.Value;
     }
 
     public async Task<Email> SendEmail(string? sendGridName, Email email)
@@ -182,6 +187,53 @@ public class EmailManager : IEmailManager
             if (ticket.TicketStateType == TicketStateType.Closed)
                 await _emailRepository.DeleteAlertByIdAsync(alert.AlertId, alert.OrganizationId);
         }
+    }
+
+    /// <summary>
+    /// Same email the Reservation screen sends to the office's Email List for Reservations, for changes that don't come from the screen (external API).
+    /// Only a new reservation or a changed arrival/departure date sends it, like the screen.
+    /// </summary>
+    public async Task SendReservationChangeNotificationAsync(Reservation reservation, bool isNewReservation, bool arrivalDateChanged, bool departureDateChanged)
+    {
+        if (!isNewReservation && !arrivalDateChanged && !departureDateChanged)
+            return;
+
+        var office = await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, reservation.OrganizationId);
+        var toRecipients = (office?.EmailListForReservations ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(e => EmailAddress.Create(e, null)).ToList();
+        if (toRecipients.Count == 0)
+            return;
+
+        var reason = isNewReservation ? "A new reservation was created."
+            : arrivalDateChanged && departureDateChanged ? "Reservation arrival and departure dates were updated."
+            : arrivalDateChanged ? "Reservation arrival date was updated."
+            : "Reservation departure date was updated.";
+        var name = !string.IsNullOrWhiteSpace(reservation.ContactName) ? reservation.ContactName.Trim() : (reservation.TenantName ?? string.Empty).Trim();
+        var label = string.IsNullOrWhiteSpace(name) ? reservation.ReservationCode : $"{reservation.ReservationCode}: {name}";
+        var arrival = $"{reservation.ArrivalDate.Month}/{reservation.ArrivalDate.Day}/{reservation.ArrivalDate.Year}";
+        var departure = $"{reservation.DepartureDate.Month}/{reservation.DepartureDate.Day}/{reservation.DepartureDate.Year}";
+        var status = System.Text.RegularExpressions.Regex.Replace(reservation.ReservationStatus.ToString(), "(?<=[a-z])(?=[A-Z])", " ");
+        var url = $"{(_appSettings.PublicAppBaseUrl ?? string.Empty).Trim().TrimEnd('/')}/auth/reservations/{reservation.ReservationId}";
+
+        var email = new Email
+        {
+            OrganizationId = reservation.OrganizationId,
+            OfficeId = reservation.OfficeId,
+            PropertyId = reservation.PropertyId,
+            ReservationId = reservation.ReservationId,
+            FromRecipient = EmailAddress.Create(SystemConstants.SystemUserOutboundEmail, SystemConstants.SystemUserOutboundName),
+            ToRecipients = toRecipients,
+            CcRecipients = [],
+            BccRecipients = [],
+            Subject = $"Reservation Update: {label}",
+            PlainTextContent = $"{reason}\n\nPropertyCode: {reservation.PropertyCode}\nReservation: {label}\nArrival Date: {arrival}\nDeparture Date: {departure}\nReservation Status: {status}\nLink: {url}",
+            HtmlContent = $"<p>{reason}</p><p><strong>PropertyCode:</strong> {EscapeHtml(reservation.PropertyCode)}<br><strong>Reservation:</strong> {EscapeHtml(label)}<br><strong>Arrival Date:</strong> {arrival}<br><strong>Departure Date:</strong> {departure}<br><strong>Reservation Status:</strong> {status}</p><p><a href=\"{url}\">{url}</a></p>",
+            EmailType = EmailType.Reservation,
+            EmailStatus = EmailStatus.Attempting,
+            CreatedBy = SystemConstants.SystemUserId
+        };
+
+        var organization = await _organizationRepository.GetOrganizationByIdAsync(reservation.OrganizationId);
+        await SendEmail(organization?.GetSendGridKeyVaultSecretName(), email);
     }
 
     private static void ApplySystemUserOutboundSender(Email email)
