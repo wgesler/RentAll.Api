@@ -289,6 +289,15 @@ public partial class AccountingManager
         return $"{invoiceCode.Trim()}: Owner: {kind}: {description} ({percentText}%)";
     }
 
+    // Example: R-000000421-001: Owner: Management Fee
+    public static string BuildOwnerManagementFeeMemo(Invoice invoice)
+    {
+        if (string.IsNullOrWhiteSpace(invoice.InvoiceCode))
+            throw new ArgumentException("Invoice code is required.", nameof(invoice));
+
+        return $"{invoice.InvoiceCode.Trim()}: Owner: Management Fee";
+    }
+
     public static bool IsOwnerManagementFeeMemo(string? memo)
     {
         var normalizedMemo = (memo ?? string.Empty).Trim();

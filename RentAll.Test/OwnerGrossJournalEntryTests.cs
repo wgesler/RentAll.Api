@@ -61,15 +61,15 @@ public class OwnerGrossJournalEntryTests
             .OrderBy(entry => entry.TransactionDate)
             .ToList();
         Assert.Equal(2, ownerActuals.Count);
-        AssertGrossOwnerPartialLines(ownerActuals[0], OwnerShare(firstAmount));
-        AssertGrossOwnerPartialLines(ownerActuals[1], OwnerShare(rent) - OwnerShare(firstAmount));
+        AssertGrossOwnerPartialLines(ownerActuals[0], firstAmount, OwnerShare(firstAmount));
+        AssertGrossOwnerPartialLines(ownerActuals[1], secondAmount, OwnerShare(rent) - OwnerShare(firstAmount));
 
         var ownerPayableCredit = ownerActuals.Sum(entry =>
             Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerAccountsPayableAccountId, line => line.Credit));
         var ownerPayableDebit = ownerActuals.Sum(entry =>
             Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerAccountsPayableAccountId, line => line.Debit));
-        Assert.Equal(OwnerShare(rent), ownerPayableCredit);
-        Assert.Equal(0m, ownerPayableDebit);
+        Assert.Equal(rent, ownerPayableCredit);
+        Assert.Equal(rent - OwnerShare(rent), ownerPayableDebit);
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public class OwnerGrossJournalEntryTests
         Assert.Equal(new DateOnly(2026, 4, 1), ownerActual.TransactionDate);
         Assert.Equal(new DateOnly(2026, 4, 1), ownerActual.AccountingPeriod);
         AssertGrossOwnerExpectedLines(ownerExpected, 3000m, 2100m);
-        AssertGrossOwnerPartialLines(ownerActual, OwnerShare(collectedRent));
+        AssertGrossOwnerPartialLines(ownerActual, collectedRent, OwnerShare(collectedRent));
     }
 
     private static async Task<(Invoice Invoice, AccountingManagerJournalEntryFeeTestSupport.FeeJournalEntryTestContext Context, decimal Rent)> CreateGrossRentInvoiceAsync()
@@ -139,22 +139,15 @@ public class OwnerGrossJournalEntryTests
         var debits = entry.JournalEntryLines.Sum(line => line.Debit);
         var credits = entry.JournalEntryLines.Sum(line => line.Credit);
         Assert.Equal(debits, credits);
-        Assert.Equal(ownerShare, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerRentExpenseAccountId, line => line.Debit));
+        Assert.Equal(rent, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerRentExpenseAccountId, line => line.Debit));
         Assert.Equal(0m, Sum(entry, AccountingManagerJournalEntryTestSupport.TenantIncomeAccountId, line => line.Debit + line.Credit));
         Assert.Equal(rent, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerAccountsPayableAccountId, line => line.Credit));
         Assert.Equal(fee, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerAccountsPayableAccountId, line => line.Debit));
+        Assert.Equal(fee, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerIncomeAccountId, line => line.Credit));
     }
 
-    private static void AssertGrossOwnerPartialLines(JournalEntry entry, decimal ownerShare)
-    {
-        var debits = entry.JournalEntryLines.Sum(line => line.Debit);
-        var credits = entry.JournalEntryLines.Sum(line => line.Credit);
-        Assert.Equal(debits, credits);
-        Assert.Equal(ownerShare, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerRentExpenseAccountId, line => line.Debit));
-        Assert.Equal(ownerShare, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerAccountsPayableAccountId, line => line.Credit));
-        Assert.Equal(0m, Sum(entry, AccountingManagerJournalEntryFeeTestSupport.OwnerAccountsPayableAccountId, line => line.Debit));
-        Assert.Equal(0m, Sum(entry, AccountingManagerJournalEntryTestSupport.TenantIncomeAccountId, line => line.Debit + line.Credit));
-    }
+    private static void AssertGrossOwnerPartialLines(JournalEntry entry, decimal rentReceived, decimal ownerShare)
+        => AssertGrossOwnerExpectedLines(entry, rentReceived, ownerShare);
 
     private static decimal Sum(JournalEntry entry, int accountId, Func<JournalEntryLine, decimal> amount)
         => entry.JournalEntryLines.Where(line => line.ChartOfAccountId == accountId).Sum(amount);
