@@ -5,6 +5,6 @@ namespace RentAll.Domain.Interfaces.Managers;
 
 public interface IOfficeManager
 {
-    Task CreateMainOfficeForNewOrganizationAsync(Organization organization, FileDetails? fileDetails, Guid currentUser);
+    Task CreateMainOfficeForNewOrganizationAsync(Organization organization, FileDetails? fileDetails, string adminPassword, Guid currentUser);
     Task SyncPublicOfficeLogoAsync(Guid organizationId, string? officeName, string? logoPath, FileDetails? uploadedFile);
 }

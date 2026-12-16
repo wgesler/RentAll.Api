@@ -1,5 +1,6 @@
 using Moq;
 using RentAll.Domain.Enums;
+using RentAll.Domain.Interfaces.Auth;
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
@@ -16,6 +17,7 @@ public class OfficeManagerTests
 {
     private static readonly Guid OrganizationId = Guid.NewGuid();
     private static readonly Guid CurrentUser = Guid.NewGuid();
+    private const string AdminPassword = "Test-Password-1";
 
     private readonly Mock<IOrganizationRepository> _organizationRepository = new();
     private readonly Mock<IUserRepository> _userRepository = new();
@@ -24,12 +26,14 @@ public class OfficeManagerTests
     private readonly Mock<IAccountingManager> _accountingManager = new();
     private readonly Mock<IFileAttachmentHelper> _fileAttachmentHelper = new();
     private readonly Mock<IFileService> _fileService = new();
+    private readonly Mock<IPasswordHasher> _passwordHasher = new();
     private Office? _createdOffice;
 
     public OfficeManagerTests()
     {
         _organizationRepository.Setup(r => r.CreateAsync(It.IsAny<Office>())).ReturnsAsync((Office office) => { office.OfficeId = 12; _createdOffice = office; return office; });
         _contactManager.Setup(m => m.GenerateContactCodeAsync(OrganizationId, (int)EntityType.Vendor)).ReturnsAsync("CV-000000001");
+        _passwordHasher.Setup(h => h.HashPassword(AdminPassword)).Returns("hashed");
     }
 
     #region New Organization
@@ -41,14 +45,14 @@ public class OfficeManagerTests
         _fileAttachmentHelper.Setup(h => h.SaveImageIfPresentAsync(OrganizationId, "Denver", logo, ImageType.Logos, It.IsAny<string?>())).ReturnsAsync("org/Denver/logos/logo.png");
         var organization = new Organization { OrganizationId = OrganizationId, OrganizationType = OrganizationType.PropertyManagement, City = " Denver ", Phone = "303-555-0100", IsActive = true };
 
-        await CreateManager().CreateMainOfficeForNewOrganizationAsync(organization, logo, CurrentUser);
+        await CreateManager().CreateMainOfficeForNewOrganizationAsync(organization, logo, AdminPassword, CurrentUser);
 
         Assert.NotNull(_createdOffice);
         Assert.Equal("Denver", _createdOffice!.Name);
         Assert.Equal("DENVER", _createdOffice.OfficeCode);
         Assert.Equal("org/Denver/logos/logo.png", _createdOffice.LogoPath);
         _accountingManager.Verify(m => m.CreateDefaultCostCodeAsync(OrganizationId, 12), Times.Once);
-        _userRepository.Verify(r => r.AddDefaultAdminAsync(OrganizationId, 12, "303-555-0100", RoleType.Admin, CurrentUser), Times.Once);
+        _userRepository.Verify(r => r.AddDefaultAdminAsync(OrganizationId, 12, "303-555-0100", RoleType.Admin, "hashed", CurrentUser), Times.Once);
         _contactRepository.Verify(r => r.CreateAsync(It.IsAny<Contact>()), Times.Never);
     }
 
@@ -57,7 +61,7 @@ public class OfficeManagerTests
     {
         var organization = new Organization { OrganizationId = OrganizationId, OrganizationType = OrganizationType.PropertyManagement, City = null, Phone = "1" };
 
-        await CreateManager().CreateMainOfficeForNewOrganizationAsync(organization, null, CurrentUser);
+        await CreateManager().CreateMainOfficeForNewOrganizationAsync(organization, null, AdminPassword, CurrentUser);
 
         Assert.Equal("Main", _createdOffice!.Name);
         Assert.Equal("MAIN", _createdOffice.OfficeCode);
@@ -68,7 +72,7 @@ public class OfficeManagerTests
     {
         var organization = new Organization { OrganizationId = OrganizationId, OrganizationType = OrganizationType.Partner, Name = "Corporate Housing By Owner", City = "Austin", Domain = "chbo.com", ContactEmail = null, ContactName = "Eric", Phone = "512-555-0100" };
 
-        await CreateManager().CreateMainOfficeForNewOrganizationAsync(organization, null, CurrentUser);
+        await CreateManager().CreateMainOfficeForNewOrganizationAsync(organization, null, AdminPassword, CurrentUser);
 
         _contactRepository.Verify(r => r.CreateAsync(It.Is<Contact>(c =>
             c.EntityType == EntityType.Vendor
@@ -79,7 +83,7 @@ public class OfficeManagerTests
             && c.Email == "admin@chbo.com"
             && c.FirstName == "Eric"
             && c.CreatedBy == CurrentUser)), Times.Once);
-        _userRepository.Verify(r => r.AddDefaultAdminAsync(OrganizationId, 12, "512-555-0100", RoleType.PartnerAdmin, CurrentUser), Times.Once);
+        _userRepository.Verify(r => r.AddDefaultAdminAsync(OrganizationId, 12, "512-555-0100", RoleType.PartnerAdmin, "hashed", CurrentUser), Times.Once);
     }
 
     #endregion
@@ -134,7 +138,7 @@ public class OfficeManagerTests
 
     private OfficeManager CreateManager()
     {
-        return new OfficeManager(_organizationRepository.Object, _userRepository.Object, _contactRepository.Object, _contactManager.Object, _accountingManager.Object, _fileAttachmentHelper.Object, _fileService.Object);
+        return new OfficeManager(_organizationRepository.Object, _userRepository.Object, _contactRepository.Object, _contactManager.Object, _accountingManager.Object, _fileAttachmentHelper.Object, _fileService.Object, _passwordHasher.Object);
     }
 
     #endregion

@@ -26,6 +26,7 @@ public class CreateOrganizationDto
     public string? SuffixKeyName { get; set; }
     public bool IsActive { get; set; }
     public bool IsDemo { get; set; }
+    public string AdminPassword { get; set; } = string.Empty;
 
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
@@ -46,6 +47,12 @@ public class CreateOrganizationDto
 
         if (string.IsNullOrWhiteSpace(Domain))
             return (false, "Domain is required");
+
+        if (string.IsNullOrWhiteSpace(AdminPassword))
+            return (false, "Admin Password is required");
+
+        if (AdminPassword.Length < 8)
+            return (false, "Admin Password must be at least 8 characters");
 
         return (true, null);
     }

@@ -44,9 +44,10 @@ plugins:
       cover_subtitle: "User Guide — Property Management • Reservations • Operations • Accounting"
       toc_title: Contents
       toc_level: 2
-      # Pricing is for super administrators only, and Admins can download the PDF, so it stays out of the PDF.
+      # These pages are for super administrators only, and Admins can download the PDF, so they stay out of the PDF.
       exclude_pages:
         - pricing/
+        - workflows/onboard-organization/
 
 markdown_extensions:
   - tables
@@ -189,6 +190,7 @@ nav:
   - Partners: settings/partners.md
 - Common Workflows:
   - Overview: workflows.md
+  - Onboard a New Organization: workflows/onboard-organization.md
   - Onboard a Managed Property: workflows/onboard-managed-property.md
   - Convert an Owner Lead: workflows/convert-owner-lead.md
   - Prepare and Send a Rental Quote: workflows/send-rental-quote.md

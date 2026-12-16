@@ -21,6 +21,7 @@ Access to RentAll is determined by four layers:
 | DocuSign | Electronic signature, and the DocuSign User Id on users. |
 | QuickBooks | QuickBooks settings on offices and invoice export. |
 | Partner Integration | Property sharing with partner organizations. |
+| Payment Integration | The Client Billing Methods section of the accounting office. |
 
 ![Organization features](images/features.png)
 

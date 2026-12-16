@@ -1,4 +1,5 @@
 using RentAll.Domain.Enums;
+using RentAll.Domain.Interfaces.Auth;
 using RentAll.Domain.Interfaces.Managers;
 using RentAll.Domain.Interfaces.Repositories;
 using RentAll.Domain.Interfaces.Services;
@@ -19,8 +20,9 @@ public class OfficeManager : IOfficeManager
     private readonly IAccountingManager _accountingManager;
     private readonly IFileAttachmentHelper _fileAttachmentHelper;
     private readonly IFileService _fileService;
+    private readonly IPasswordHasher _passwordHasher;
 
-    public OfficeManager(IOrganizationRepository organizationRepository, IUserRepository userRepository, IContactRepository contactRepository, IContactManager contactManager, IAccountingManager accountingManager, IFileAttachmentHelper fileAttachmentHelper, IFileService fileService)
+    public OfficeManager(IOrganizationRepository organizationRepository, IUserRepository userRepository, IContactRepository contactRepository, IContactManager contactManager, IAccountingManager accountingManager, IFileAttachmentHelper fileAttachmentHelper, IFileService fileService, IPasswordHasher passwordHasher)
     {
         _organizationRepository = organizationRepository;
         _userRepository = userRepository;
@@ -29,6 +31,7 @@ public class OfficeManager : IOfficeManager
         _accountingManager = accountingManager;
         _fileAttachmentHelper = fileAttachmentHelper;
         _fileService = fileService;
+        _passwordHasher = passwordHasher;
     }
 
     #region New Organization
@@ -36,7 +39,7 @@ public class OfficeManager : IOfficeManager
     /// Every new organization gets a main office (named for its city, with the logo if one was uploaded), that office's
     /// cost codes and a default admin; a Partner organization also gets a default vendor contact for itself.
     /// </summary>
-    public async Task CreateMainOfficeForNewOrganizationAsync(Organization organization, FileDetails? fileDetails, Guid currentUser)
+    public async Task CreateMainOfficeForNewOrganizationAsync(Organization organization, FileDetails? fileDetails, string adminPassword, Guid currentUser)
     {
         var cityName = string.IsNullOrWhiteSpace(organization.City) ? "Main" : organization.City.Trim();
         var office = new Office
@@ -71,7 +74,7 @@ public class OfficeManager : IOfficeManager
 
         // Create a new admin/user for this organizaiton
         var adminType = organization.OrganizationType == OrganizationType.Partner ? RoleType.PartnerAdmin : RoleType.Admin;
-        await _userRepository.AddDefaultAdminAsync(createdOffice.OrganizationId, createdOffice.OfficeId, organization.Phone, adminType, currentUser);
+        await _userRepository.AddDefaultAdminAsync(createdOffice.OrganizationId, createdOffice.OfficeId, organization.Phone, adminType, _passwordHasher.HashPassword(adminPassword), currentUser);
     }
 
     private async Task CreateDefaultVendorContactAsync(Organization organization, Office office, Guid currentUser)

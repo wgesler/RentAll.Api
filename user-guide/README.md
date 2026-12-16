@@ -2,7 +2,7 @@
 
 The User Guide is at https://api.rentallexchange.com/docs/guide/ (the RentAll logo in the app opens it), next to the API reference at https://api.rentallexchange.com/docs/api/, which is open to everyone. The guide is behind the RentAll login (`/docs/login`, any active RentAll user); the API serves it (`RentAll.Api/Services/DocsSite.cs`). Push to `main` to publish: `.github/workflows/deploy-rentall-api.yml` builds both sites (and their PDFs) into the API image. The old address, docs.rentallexchange.com, redirects there.
 
-- `pages/` holds one Markdown page per topic; `mkdocs.yml` sets the menu. Pages listed under `exclude_docs` (logs and super-admin pages) are left out of the site. `pricing.md` is the exception: it is on the site for SuperAdmin only (`roles: [SuperAdmin]`) and the `to-pdf` plugin's `exclude_pages` keeps it out of the PDF, which Admins can download.
+- `pages/` holds one Markdown page per topic; `mkdocs.yml` sets the menu. Pages listed under `exclude_docs` (logs and super-admin pages) are left out of the site. `pricing.md` and `workflows/onboard-organization.md` are the exceptions: they are on the site for SuperAdmin only (`roles: [SuperAdmin]`) and the `to-pdf` plugin's `exclude_pages` keeps them out of the PDF, which Admins can download.
 - Access: like the app's menus, a page can limit who sees it with front matter at the top:
 
       ---

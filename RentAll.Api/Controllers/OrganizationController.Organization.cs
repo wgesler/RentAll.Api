@@ -69,9 +69,14 @@ namespace RentAll.Api.Controllers
 
             var organizationId = Guid.NewGuid();
             string? savedLogoPath = null;
+            var needsCleanup = false;
 
             try
             {
+                var adminEmail = $"admin@{dto.Domain.Trim()}";
+                if (await _userRepository.ExistsByEmailAsync(adminEmail))
+                    return Conflict($"The login {adminEmail} already exists. Use a different domain.");
+
                 var code = await _organizationManager.GenerateEntityCodeAsync();
                 var model = dto.ToModel(code, CurrentUser);
                 model.OrganizationId = organizationId;
@@ -92,9 +97,11 @@ namespace RentAll.Api.Controllers
 
                 model.LogoPath = savedLogoPath;
 
+                needsCleanup = true;
                 var created = await _organizationRepository.CreateAsync(model);
                 await _organizationRepository.CreateFeatureAsync(new Feature { OrganizationId = created.OrganizationId, FeatureTypeId = FeatureType.MainProgram, HasAccess = true });
-                await _officeManager.CreateMainOfficeForNewOrganizationAsync(created, dto.FileDetails, CurrentUser);
+                await _officeManager.CreateMainOfficeForNewOrganizationAsync(created, dto.FileDetails, dto.AdminPassword, CurrentUser);
+                needsCleanup = false;
                 var response = new OrganizationResponseDto(created);
                 response.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(
                     created.OrganizationId, null, created.LogoPath, ImageType.Logos);
@@ -103,6 +110,18 @@ namespace RentAll.Api.Controllers
             }
             catch (Exception ex)
             {
+                if (needsCleanup)
+                {
+                    try
+                    {
+                        await _organizationRepository.DeleteOrganizationByIdAsync(organizationId);
+                    }
+                    catch (Exception cleanupEx)
+                    {
+                        _logger.LogWarning(cleanupEx, "Failed to clean up organization after create failure: {OrganizationId}", organizationId);
+                    }
+                }
+
                 if (!string.IsNullOrWhiteSpace(savedLogoPath))
                 {
                     try
@@ -127,6 +146,9 @@ namespace RentAll.Api.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdateOrganization([FromBody] UpdateOrganizationDto dto)
         {
+            if (!IsSuperAdmin())
+                return Unauthorized("NoAccess");
+
             if (dto == null)
                 return BadRequest("Organization data is required");
 
@@ -169,6 +191,9 @@ namespace RentAll.Api.Controllers
         [HttpDelete("{organizationId}")]
         public async Task<IActionResult> DeleteOrganizationByIdAsync(Guid organizationId)
         {
+            if (!IsSuperAdmin())
+                return Unauthorized("NoAccess");
+
             if (organizationId == Guid.Empty)
                 return BadRequest("OrganizationId is required");
 

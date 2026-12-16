@@ -148,7 +148,7 @@ namespace RentAll.Infrastructure.Repositories.Users
 
         }
 
-        public async Task<User> AddDefaultAdminAsync(Guid organizationId, int officeId, string phone, RoleType userGroup, Guid createdBy)
+        public async Task<User> AddDefaultAdminAsync(Guid organizationId, int officeId, string phone, RoleType userGroup, string passwordHash, Guid createdBy)
         {
             await using var db = new SqlConnection(_dbConnectionString);
             var res = await db.DapperProcQueryAsync<UserEntity>("User.User_AddDefaultAdmin", new
@@ -157,6 +157,7 @@ namespace RentAll.Infrastructure.Repositories.Users
                 OfficeId = officeId,
                 Phone = phone,
                 UserGroup = (int)userGroup,
+                PasswordHash = passwordHash,
                 CreatedBy = createdBy
             });
 

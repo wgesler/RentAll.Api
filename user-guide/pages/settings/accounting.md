@@ -30,6 +30,8 @@ The company cards used to pay for receipts, each linked to its chart of account.
 
 ## Payment integration
 
+The **Client Billing Methods** section appears only when the organization has the **Payment Integration** feature.
+
 - **Client Billing Methods:** the billing methods offered on reservations.
 - **Payment Integration:** **None** or the processor used to charge cards and ACH debits. With **Number**, the **Merchant ID** is required.
 - **Credit Card Fees:** the surcharge percentage for Visa, Mastercard, American Express, Discover, and ACH Debit, added when a payment is charged unless the card has Disable Surcharge.
