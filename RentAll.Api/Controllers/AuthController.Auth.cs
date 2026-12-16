@@ -16,12 +16,18 @@ public partial class AuthController
 
         var (isValid, errorMessage) = loginDto.IsValid();
         if (!isValid)
+        {
+            LogFailedLogin(loginDto.Username, null, "The email or password was blank");
             return BadRequest(errorMessage ?? "Username and password are required");
+        }
 
-        var (success, user, accessToken, refreshToken) = await _authManager.LoginAsync(loginDto.Username, loginDto.Password);
+        var (success, user, accessToken, refreshToken, failureReason) = await _authManager.LoginAsync(loginDto.Username, loginDto.Password);
 
         if (!success || user == null || accessToken == null || refreshToken == null)
+        {
+            LogFailedLogin(loginDto.Username, user, failureReason ?? "The sign-in could not be created");
             return Unauthorized("Invalid username or password");
+        }
 
         var expiresIn = GetExpiresInSeconds();
         var response = new AuthResponseDto(accessToken, refreshToken, expiresIn);
@@ -154,4 +160,26 @@ public partial class AuthController
     }
 
     #endregion
+
+    /// <summary>Records a refused login in the Application Log, with the device it came from. Never the password.</summary>
+    private void LogFailedLogin(string email, User? user, string reason)
+    {
+        if (user != null)
+            SetApplicationLogContext(user.OrganizationId);
+
+        // An unknown email has no organization, so every administrator can see its entry: show only enough to recognize it.
+        var shownEmail = user?.Email ?? MaskEmail(email);
+        var device = Request.Headers.UserAgent.ToString();
+        _logger.LogError("Login failed for {Email}: {Reason}. Device: {Device}", shownEmail, reason, string.IsNullOrWhiteSpace(device) ? "unknown" : device[..Math.Min(device.Length, 300)]);
+    }
+
+    private static string MaskEmail(string? email)
+    {
+        var clean = (email ?? string.Empty).Trim();
+        if (clean.Length == 0)
+            return "(blank)";
+
+        var at = clean.LastIndexOf('@');
+        return at <= 0 ? "(not an email address)" : $"{clean[..Math.Min(2, at)]}***{clean[at..]}";
+    }
 }

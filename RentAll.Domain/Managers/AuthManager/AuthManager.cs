@@ -27,18 +27,19 @@ public class AuthManager : IAuthManager
         _tokenService = tokenService;
     }
 
-    public async Task<(bool Success, User? User, string? AccessToken, string? RefreshToken)> LoginAsync(string email, string password)
+    public async Task<(bool Success, User? User, string? AccessToken, string? RefreshToken, string? ErrorMessage)> LoginAsync(string email, string password)
     {
         var user = await _userRepository.GetUserByEmailAsync(email);
 
+        // The reason is for the log only; the person signing in always gets the same message. The user comes back on a failure so the log knows the organization.
         if (user == null)
-            return (false, null, null, null);
+            return (false, null, null, null, "No user has this email");
 
         if (!VerifyPasswordAllowingEntityCodePadding(password, user.PasswordHash))
-            return (false, null, null, null);
+            return (false, user, null, null, "The password is wrong");
 
         if (!user.IsActive)
-            return (false, null, null, null);
+            return (false, user, null, null, "The user is not active");
 
         var enabledFeatures = await GetEnabledFeaturesClaimAsync(user.OrganizationId);
         var accessToken = _tokenService.GenerateToken(user, enabledFeatures);
@@ -46,7 +47,7 @@ public class AuthManager : IAuthManager
         var now = DateTimeOffset.UtcNow;
         await _userRepository.UpdateAuthActivityByIdAsync(user.UserId, lastLoginOn: now, lastSeenOn: now);
 
-        return (true, user, accessToken, refreshToken);
+        return (true, user, accessToken, refreshToken, null);
     }
 
     public async Task<(bool Success, User? User, string? AccessToken, string? RefreshToken, string? ErrorMessage)> RegisterAsync(Guid organizationId, string firstName, string lastName, string email, string password)

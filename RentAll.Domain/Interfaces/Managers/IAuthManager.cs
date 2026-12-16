@@ -4,7 +4,7 @@ namespace RentAll.Domain.Interfaces.Managers;
 
 public interface IAuthManager
 {
-    Task<(bool Success, User? User, string? AccessToken, string? RefreshToken)> LoginAsync(string email, string password);
+    Task<(bool Success, User? User, string? AccessToken, string? RefreshToken, string? ErrorMessage)> LoginAsync(string email, string password);
     Task<(bool Success, User? User, string? AccessToken, string? RefreshToken, string? ErrorMessage)> RegisterAsync(Guid organizationId, string firstName, string lastName, string email, string password);
     Task<(bool Success, User? User, string? AccessToken, string? RefreshToken, string? ErrorMessage)> RefreshTokenAsync(string refreshToken);
     Task<bool> LogoutAsync(string refreshToken);
