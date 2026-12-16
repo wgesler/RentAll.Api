@@ -5,6 +5,7 @@ public class PricingOrganizationResponseDto
     public Guid OrganizationId { get; set; }
     public string OrganizationCode { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
+    public string? DisplayName { get; set; }
     public bool IsDemo { get; set; }
     public int ActiveProperties { get; set; }
     public int InactiveProperties { get; set; }
@@ -17,6 +18,7 @@ public class PricingOrganizationResponseDto
         OrganizationId = organization.OrganizationId;
         OrganizationCode = organization.OrganizationCode;
         Name = organization.Name;
+        DisplayName = organization.DisplayName;
         IsDemo = organization.IsDemo;
         ActiveProperties = organization.ActiveProperties;
         InactiveProperties = organization.InactiveProperties;

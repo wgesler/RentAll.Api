@@ -385,6 +385,7 @@ public partial class OrganizationRepository : IOrganizationRepository
             OrganizationId = e.OrganizationId,
             OrganizationCode = e.OrganizationCode,
             Name = e.Name,
+            DisplayName = e.DisplayName,
             IsDemo = e.IsDemo,
             ActiveProperties = e.ActiveProperties,
             InactiveProperties = e.InactiveProperties,
