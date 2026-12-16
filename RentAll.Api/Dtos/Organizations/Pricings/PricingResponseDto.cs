@@ -6,6 +6,7 @@ public class PricingResponseDto
     public int IncludedOffices { get; set; }
     public decimal OfficePrice { get; set; }
     public decimal NegotiatedDiscount { get; set; }
+    public decimal? FixedMonthlyFee { get; set; }
     public List<PricingFeatureResponseDto> Features { get; set; } = new();
     public List<PricingMaintenanceTierResponseDto> MaintenanceTiers { get; set; } = new();
     public List<PricingPropertyTierResponseDto> PropertyTiers { get; set; } = new();
@@ -16,6 +17,7 @@ public class PricingResponseDto
         IncludedOffices = pricing.IncludedOffices;
         OfficePrice = pricing.OfficePrice;
         NegotiatedDiscount = pricing.NegotiatedDiscount;
+        FixedMonthlyFee = pricing.FixedMonthlyFee;
         Features = pricing.Features.Select(f => new PricingFeatureResponseDto(f)).ToList();
         MaintenanceTiers = pricing.MaintenanceTiers.Select(t => new PricingMaintenanceTierResponseDto(t)).ToList();
         PropertyTiers = pricing.PropertyTiers.Select(t => new PricingPropertyTierResponseDto(t)).ToList();

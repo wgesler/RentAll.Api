@@ -79,6 +79,7 @@ public partial class OrganizationRepository
                 IncludedOffices = pricing.IncludedOffices,
                 OfficePrice = pricing.OfficePrice,
                 NegotiatedDiscount = pricing.NegotiatedDiscount,
+                FixedMonthlyFee = pricing.FixedMonthlyFee,
                 ModifiedBy = modifiedBy
             }, transaction: transaction);
 

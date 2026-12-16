@@ -26,13 +26,13 @@ Definitions as the terms are used in RentAll.
 
 **Escrow:** bank accounts holding funds that belong to others, such as owners (owner escrow) and tenants (security deposits).
 
-**Gross Owner Accounting (IRS Gross Method):** recording the full owner rent charge to Owner Payable with the management fee as a separate deduction. Set per office.
+**Gross Owner Accounting (IRS Gross Method):** recording the full rent to Owner Payable, with the management fee taken out as a separate Management Fee line credited to Owner Income; Charge Owner lines carry their own percentage fee. Set per office. See [Owner accounting methods](accounting.md#owner-accounting-methods).
 
 **Management Agreement:** the agreement between the organization and an owner, generated in the Owners area; its financial terms are set in the property's Property Agreements.
 
 **Management Fee:** the organization's compensation for managing a property: Flat Rate, Percentage, or Minimum, as set in the Property Agreements or overridden on a reservation.
 
-**Net Owner Accounting (IRS Net Method):** recording only the owner's share of rent to Owner Payable. Set per office.
+**Net Owner Accounting (IRS Net Method):** recording only the owner's share of rent to Owner Payable. Set per office. See [Owner accounting methods](accounting.md#owner-accounting-methods).
 
 **Owner Actual:** the owner's share of rent actually collected, recorded when the payment is received. Cash-only; excluded from standard financial reports.
 

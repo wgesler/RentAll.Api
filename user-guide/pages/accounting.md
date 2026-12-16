@@ -41,18 +41,79 @@ RentAll records deposits, transfers, and payments to owners and vendors; it does
 
 ## Owner accounting methods
 
-Each office records owner proceeds using its **IRS Method Type** ([Settings → Offices](settings/offices.md)):
+Each office records owner proceeds using its **IRS Method Type** ([Settings → Offices](settings/offices.md)): **IRS Net Method** or **IRS Gross Method**. Both methods leave the owner with the same amount. They differ in what the owner's records show: Net shows only the owner's share, and Gross shows the full rent with the management fee taken out as a separate line. The method is separate from the accrual and cash views, which determine *when* income is reported.
 
-- **IRS Net Method:** the invoice credits Owner Payable with the owner's share of rent only, and records the same amount as a rent expense. The management fee is never part of the owner's figures.
-- **IRS Gross Method:** the invoice credits Owner Payable with the full owner rent charge and then debits Owner Payable with the management fee (the office percentage) as a separate line. The owner's records show gross rent less the fee; the owner's share is recorded as a rent expense.
+Owner entries are created only for **Property Management** properties with a property agreement.
 
-The method affects how owner proceeds are presented. It is separate from the accrual and cash views, which determine *when* income is reported.
+**Amounts used**
 
-The owner's share is determined by the property agreement, or the reservation's override:
+- **Rent:** the invoice lines that post to a rental income account.
+- **Owner's share of rent:** set by the property agreement, or the reservation's override:
+    - **Flat Rate:** a fixed monthly amount, prorated for partial months.
+    - **Percentage:** the Revenue Split (Owner) % of rent.
+    - **Minimum:** the greater of the percentage share and the prorated minimum.
+- **Charge Owner lines** (Gross only): invoice lines whose cost code has the Transaction Type **Charge Owner Prorate** or **Charge Owner One Time** ([Cost Codes](settings/cost-codes.md)).
 
-- **Flat Rate:** a fixed monthly amount, prorated for partial months.
-- **Percentage:** the Revenue Split (Owner) % of rent.
-- **Minimum:** the greater of the percentage share and the prorated minimum.
+**Accounts used**
+
+- **Rent Expense:** the office's furnished or unfurnished rent expense account, depending on the property.
+- **Owner Payable:** the accounting office's **Owner A/P** account ([Accounting settings](settings/accounting.md)).
+- **Owner Income:** the accounting office's **Owner Income** account (Gross only).
+
+### IRS Net Method
+
+**Owner Expected** (created with the invoice):
+
+| Account | Debit | Credit |
+|---------|-------|--------|
+| Rent Expense | Owner's share of rent | |
+| Owner Payable | | Owner's share of rent |
+
+The management fee never appears in the owner's figures. Charge Owner lines are not included.
+
+**Owner Actual** (created with each payment, cash-only): payments are applied in date order to the security deposit first, then rent, then fees. Each Owner Actual records the owner's share of the rent paid so far, less the Owner Actuals already recorded for earlier payments. Once the rent is paid in full, the Owner Actuals add up to the Owner Expected. The lines are the same two as Owner Expected.
+
+Example: rent of $4,999.00 with an 88% owner split records $4,399.12 to Owner Payable.
+
+### IRS Gross Method
+
+**Owner Expected** (created with the invoice):
+
+| Part | Account | Debit | Credit |
+|------|---------|-------|--------|
+| Rent | Rent Expense | Full rent | |
+| Rent | Owner Payable | | Full rent |
+| Management Fee | Owner Payable | Rent less the owner's share | |
+| Management Fee | Owner Income | | Rent less the owner's share |
+| Each Charge Owner line | Owner Payable | | Full line amount |
+| Each Charge Owner line | Owner Payable | Office % of the line | |
+| Charge Owner lines | Rent Expense | Owner's share of those lines | |
+
+- **Management Fee:** the rent less the owner's share, so it follows the agreement's fee type. For Percentage it is the office's share of rent; for Flat Rate and Minimum it is the rent less the flat or minimum amount. Its lines are described **Owner: Management Fee**.
+- **Charge Owner line fee:** the agreement's **Revenue Split (Office) %** (or 100% less the owner's %, or the reservation's override), applied to each line separately. It applies to Percentage agreements only; Flat Rate and Minimum agreements have no fee on these lines. Each fee line is described with the line and the percentage, for example **Pet Fee (12%)**.
+- For the rent, Owner Payable ends at the owner's share, the same amount the Net method records.
+
+**Owner Actual** (created with each payment, cash-only):
+
+- **Rent:** each payment records the same rent and Management Fee lines for the rent it covers, in proportion to the owner's share collected so far. Once the rent is paid in full, the Owner Actuals add up to the Owner Expected.
+- **Charge Owner lines:** recorded with their fee lines once the payments reach the owner's share of those lines. A partial amount is recorded without the fee lines.
+
+Example: rent of $4,999.00 with an 88% / 12% Percentage agreement records:
+
+| Account | Debit | Credit |
+|---------|-------|--------|
+| Rent Expense | $4,999.00 | |
+| Owner Payable | | $4,999.00 |
+| Owner Payable (Management Fee) | $599.88 | |
+| Owner Income (Management Fee) | | $599.88 |
+
+Owner Payable ends at $4,399.12.
+
+### Owner statements and reports
+
+- The **cash** owner statement and report use Owner Actual entries; the **accrual** owner report uses Owner Expected entries.
+- With the Gross method, the owner's income shows the full rent, and the Management Fee appears once as a charge: from the Owner Actual on the cash statement and from the Owner Expected on the accrual report. On the cash statement, each Charge Owner line fee is its own charge.
+- Changing the IRS Method Type affects owner entries created afterward. An existing invoice's owner entries are rebuilt in the new method when the invoice is saved again (and, for a deposited payment, when the payment is saved), or when the invoice health fix runs.
 
 ## Accounting period controls
 

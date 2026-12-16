@@ -57,8 +57,9 @@ Deleted properties aren't counted.
 | Inactive property fees | The inactive properties in each tier × that tier's inactive price |
 | Office fees | (Active offices − Included Offices) × Each Additional Office, or nothing when at or under the included number |
 | Monthly subscription | Features + Property fees + Inactive property fees + Office fees |
-| Negotiated discount | The organization's agreed monthly discount, in dollars: −200 takes $200 off, and 200 adds $200 |
-| Final monthly pricing | Monthly subscription + Negotiated discount, never below zero |
+| Fixed monthly fee | Optional. An agreed monthly price for the organization; when set, the final monthly pricing is this fee |
+| Negotiated discount | The organization's agreed monthly discount, in dollars: −200 takes $200 off, and 200 adds $200. With a fixed monthly fee it is worked out as Fixed monthly fee − Monthly subscription |
+| Final monthly pricing | Monthly subscription + Negotiated discount, never below zero (with a fixed monthly fee, the fee itself) |
 | Annual subscription | Final monthly pricing × 12 |
 
 **Example:** at the starting prices, an organization with 233 active properties, 115 inactive properties and 6 active offices pays:
@@ -75,7 +76,9 @@ Choose the pricing with **Organization** in the title bar:
 - **All Organizations** shows the default pricing, used by every organization that has no pricing of its own. The table lists every organization, each at its own pricing or the default. Organizations marked **IsDemo** are left out of the table and its totals.
 - **One organization** shows that organization's pricing, or the default if it has none. **Save** keeps the prices as that organization's own.
 
-Choose an organization to enter its **Negotiated Discount**; saving it gives the organization its own pricing.
+Choose an organization to enter its **Negotiated Discount** or its **Fixed Monthly Fee**; saving either gives the organization its own pricing.
+
+With a **Fixed Monthly Fee**, the organization's price stays the same as its properties, offices and features change: the Negotiated Discount is worked out from the fee and can't be typed, and it goes down when the subscription goes up and up when the subscription goes down. If the subscription falls below the fee, the discount is positive, so the organization still pays the fee. Clear the fee to type a discount again.
 
 Once an organization has its own pricing, later changes to the default don't change it.
 

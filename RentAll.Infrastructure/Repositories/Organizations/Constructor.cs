@@ -344,7 +344,8 @@ public partial class OrganizationRepository : IOrganizationRepository
             OrganizationId = e.OrganizationId,
             IncludedOffices = e.IncludedOffices,
             OfficePrice = e.OfficePrice,
-            NegotiatedDiscount = e.NegotiatedDiscount
+            NegotiatedDiscount = e.NegotiatedDiscount,
+            FixedMonthlyFee = e.FixedMonthlyFee
         };
     }
 

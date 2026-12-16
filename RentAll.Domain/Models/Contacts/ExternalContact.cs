@@ -112,6 +112,7 @@ public class ExternalContact
         contact.EntityType = EntityType.Tenant;
         contact.OwnerType = OwnerType.Individual;
         contact.VendorType = VendorType.Individual;
+        ClearTenantCompanyPlaceholder(contact);
         return contact;
     }
 
@@ -204,6 +205,7 @@ public class ExternalContact
             contact.OwnerType = ownerType.Value;
         if (!string.IsNullOrWhiteSpace(CompanyName))
             contact.CompanyName = CompanyName.Trim();
+        ClearTenantCompanyPlaceholder(contact);
         if (VendorTypeId.HasValue && Enum.IsDefined(typeof(VendorType), VendorTypeId.Value))
             contact.VendorType = (VendorType)VendorTypeId.Value;
         contact.ModifiedBy = modifiedBy;
@@ -250,6 +252,20 @@ public class ExternalContact
         if (IsInternational.HasValue)
             contact.IsInternational = IsInternational.Value;
     }
+
+    // Clients have sent "N/A" as a tenant's company. Saved, it would show in place of the tenant's name everywhere.
+    private static void ClearTenantCompanyPlaceholder(Contact contact)
+    {
+        if (contact.EntityType != EntityType.Tenant)
+            return;
+
+        if (IsNotApplicable(contact.CompanyName))
+            contact.CompanyName = null;
+        if (IsNotApplicable(contact.DisplayName))
+            contact.DisplayName = null;
+    }
+
+    private static bool IsNotApplicable(string? value) => string.Equals(value?.Trim(), "N/A", StringComparison.OrdinalIgnoreCase);
 
     // International addresses use Address1/Address2 only, the same as the contact screen.
     private static void ClearUsAddressWhenInternational(Contact contact)

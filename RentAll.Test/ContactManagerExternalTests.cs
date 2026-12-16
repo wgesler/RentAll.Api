@@ -127,6 +127,37 @@ public class ContactManagerExternalTests
         _contactRepository.Verify(r => r.CreateAsync(It.IsAny<Contact>()), Times.Never);
     }
 
+    [Theory]
+    [InlineData("N/A", null, null)]
+    [InlineData("n/a ", "N/A", null)]
+    [InlineData("Acme Inc", null, "Acme Inc")]
+    [InlineData("Acme Inc", "N/A", null)]
+    [InlineData("N/A", "Acme Inc", "Acme Inc")]
+    public async Task UpsertReservationContact_ExistingTenant_DropsTheNotApplicableCompany(string savedCompany, string? sentCompany, string? expectedCompany)
+    {
+        var existing = new Contact { ContactId = Guid.NewGuid(), OrganizationId = OrganizationId, EntityType = EntityType.Tenant, Email = "ann@x.com", CompanyName = savedCompany, DisplayName = "N/A" };
+        _contactRepository.Setup(r => r.GetContactsByEmailAndEntityTypeAsync(OrganizationId, "ann@x.com", (int)EntityType.Tenant)).ReturnsAsync(new List<Contact> { existing });
+        var tenant = new ExternalContact { FirstName = "Ann", LastName = "Lee", Email = "ann@x.com", CompanyName = sentCompany };
+
+        var (success, _, error) = await CreateManager().UpsertExternalReservationContactAsync(tenant, EntityType.Tenant, "contact", OrganizationId, OfficeId, CurrentUser);
+
+        Assert.True(success);
+        Assert.Null(error);
+        Assert.Equal(expectedCompany, existing.CompanyName);
+        Assert.Null(existing.DisplayName);
+    }
+
+    [Fact]
+    public async Task UpsertReservationContact_NewTenant_DropsTheNotApplicableCompany()
+    {
+        var tenant = new ExternalContact { FirstName = "Ann", LastName = "Lee", Email = "ann@x.com", CompanyName = "N/A" };
+
+        var (success, _, _) = await CreateManager().UpsertExternalReservationContactAsync(tenant, EntityType.Tenant, "contact", OrganizationId, OfficeId, CurrentUser);
+
+        Assert.True(success);
+        _contactRepository.Verify(r => r.CreateAsync(It.Is<Contact>(c => c.CompanyName == null && c.FirstName == "Ann")), Times.Once);
+    }
+
     [Fact]
     public async Task UpsertVendor_DocumentDownloadFailureStopsTheSave()
     {
