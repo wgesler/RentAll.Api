@@ -147,6 +147,11 @@ public partial class AuthController
             if (!IsSuperAdmin() && dto.OrganizationId != CurrentOrganizationId)
                 return Unauthorized("You are not authorized to update users for this organization.");
 
+            // The default admin can switch its own roles; keeping its email and active state means it can always switch back.
+            var isDefaultAdminSelf = existingUser.UserId == CurrentUser && DefaultOrgAdmin.IsDefaultOrgAdmin(existingUser);
+            if (isDefaultAdminSelf && !IsSuperAdmin() && (!dto.IsActive || !string.Equals(existingUser.Email, dto.Email, StringComparison.OrdinalIgnoreCase)))
+                return BadRequest("The default organization admin can't change its own email or deactivate itself.");
+
             if (existingUser.Email != dto.Email && await _userRepository.ExistsByEmailAsync(dto.Email))
                 return Conflict("Email already exists");
 

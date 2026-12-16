@@ -92,6 +92,8 @@ Sign in as **admin@** the organization's domain with the **Admin Password** you 
 
 Use this account for setup, and give the organization's people their own users in step 8. It doesn't appear in the organization's user list. Only super administrators, and the account itself, can see it there. It can be assigned RentAll tickets, but not the organization's own tickets.
 
+**See RentAll as another role:** signed in as **admin@**, select the name in the top right corner to open its profile, change **User Groups** (for example, to only Accounting) and save. RentAll reloads with that role's menus and screens. To switch back, open the profile the same way and select **Admin** again. This works whatever role it has. Its email and active state can't be changed there, so it can't lock itself out.
+
 ### 5. Finish the main office
 
 Open **Settings**, choose the organization at the top, and open [Offices](../settings/offices.md).
