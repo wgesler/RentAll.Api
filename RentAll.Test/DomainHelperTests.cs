@@ -95,6 +95,34 @@ public class DomainHelperTests
 
     #endregion
 
+    #region TicketAccess
+
+    [Theory]
+    [InlineData("Housekeeping", true)]
+    [InlineData("Inspector", true)]
+    [InlineData("Facilities", true)]
+    [InlineData("Facilities, Housekeeping", true)]
+    [InlineData("Inspector,Agent", false)]
+    [InlineData("Facilities,Admin", false)]
+    [InlineData("Vendor", false)]
+    [InlineData("", false)]
+    public void TicketAccess_SeesOnlyOwnTickets_FieldStaffWithoutOfficeRole(string userGroups, bool expected)
+    {
+        Assert.Equal(expected, TicketAccess.SeesOnlyOwnTickets(userGroups));
+    }
+
+    [Fact]
+    public void TicketAccess_IsOwnTicket_AssignedOrOpenedAndUnassigned()
+    {
+        var user = Guid.NewGuid();
+        Assert.True(TicketAccess.IsOwnTicket(new Ticket { AssigneeId = user, CreatedBy = Guid.NewGuid() }, user));
+        Assert.True(TicketAccess.IsOwnTicket(new Ticket { AssigneeId = null, CreatedBy = user }, user));
+        Assert.False(TicketAccess.IsOwnTicket(new Ticket { AssigneeId = Guid.NewGuid(), CreatedBy = user }, user));
+        Assert.False(TicketAccess.IsOwnTicket(new Ticket { AssigneeId = null, CreatedBy = Guid.NewGuid() }, user));
+    }
+
+    #endregion
+
     #region BankAccountNumber
 
     [Theory]

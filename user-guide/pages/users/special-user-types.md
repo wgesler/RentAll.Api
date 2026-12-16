@@ -4,8 +4,8 @@ Specialized accounts give participants who do not need the full employee applica
 
 | User type | Access |
 |-----------|--------|
-| Housekeeping and carpet cleaners | Their own Dashboard, listing only the services assigned to them. |
-| Inspectors | Their own Dashboard, Maintenance (inspections and receipts), and the ability to create and open individual work orders. Inspector-only users do not see the Maintenance **Work Orders** list tab. |
+| Housekeeping and carpet cleaners | Their own Dashboard, listing only the services assigned to them, and their own [tickets](../tickets.md). |
+| Inspectors | Their own Dashboard, Maintenance (inspections and receipts), and the ability to create and open individual work orders. Inspector-only users do not see the Maintenance **Work Orders** list tab. They also see their own [tickets](../tickets.md). |
 | Owners | The owner Dashboard: their properties, current reservations, and past reservations. |
 | Realtors | The Dashboard and the Boards. |
 | Partner organizations | Boards, Properties, Contacts, and Settings. Partner administrators also have Users, and organization administrators have Logs. |

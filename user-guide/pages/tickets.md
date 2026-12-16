@@ -24,6 +24,10 @@ The list identifies each ticket's property, reservation, dates, state, assignee,
 
 Selecting an assignee sets the state to **Assigned**; clearing the assignee returns it to **Created**.
 
+A ticket can be assigned to active company users, and to Facilities, Housekeeping, and Inspector users, with access to its office. Tickets marked **For RentAll** can be assigned only to administrators.
+
+Facilities, Housekeeping, and Inspector users see only **My Tickets** and **Closed**, with just their own tickets: the ones assigned to them, and the ones they opened that haven't been assigned yet. A user who also has an office role, such as Agent, sees every ticket in their offices.
+
 ## The ticket
 
 - Office, property, reservation, state, assignee, and title.

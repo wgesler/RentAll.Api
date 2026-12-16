@@ -12,7 +12,7 @@ public partial class TicketController
         try
         {
             var records = await _ticketRepository.GetTicketsByOfficeIdsAsync(CurrentOrganizationId, CurrentOfficeAccess);
-            var response = records.Select(o => new TicketResponseDto(o));
+            var response = records.Where(CanAccessTicket).Select(o => new TicketResponseDto(o));
             return Ok(response);
         }
         catch (Exception ex)
@@ -31,7 +31,7 @@ public partial class TicketController
         try
         {
             var records = await _ticketRepository.GetTicketsByPropertyIdAsync(propertyId, CurrentOrganizationId, CurrentOfficeAccess);
-            var response = records.Select(o => new TicketResponseDto(o));
+            var response = records.Where(CanAccessTicket).Select(o => new TicketResponseDto(o));
             return Ok(response);
         }
         catch (Exception ex)
@@ -50,7 +50,7 @@ public partial class TicketController
         try
         {
             var record = await _ticketRepository.GetTicketByIdAsync(ticketId, CurrentOrganizationId);
-            if (record == null)
+            if (record == null || !CanAccessTicket(record))
                 return NotFound("Ticket record not found");
 
             return Ok(new TicketResponseDto(record));
@@ -117,6 +117,9 @@ public partial class TicketController
 
         try
         {
+            if (!await CanChangeTicketAsync(dto.TicketId))
+                return NotFound("Ticket record not found");
+
             dto.Description = TicketHtml.PrepareForSave(dto.Description);
             if (dto.Notes != null)
             {
@@ -152,6 +155,9 @@ public partial class TicketController
 
         try
         {
+            if (!await CanChangeTicketAsync(ticketId))
+                return NotFound("Ticket record not found");
+
             await _ticketRepository.DeleteTicketByIdAsync(ticketId, CurrentOrganizationId, CurrentUser);
             return NoContent();
         }
@@ -160,6 +166,20 @@ public partial class TicketController
             _logger.LogError(ex, "Error deleting ticket: {TicketId}", ticketId);
             return ServerError("An error occurred while deleting the ticket");
         }
+    }
+    #endregion
+
+    #region Private Methods
+    private bool CanAccessTicket(Ticket ticket)
+        => !TicketAccess.SeesOnlyOwnTickets(CurrentUserGroups) || TicketAccess.IsOwnTicket(ticket, CurrentUser);
+
+    private async Task<bool> CanChangeTicketAsync(Guid ticketId)
+    {
+        if (!TicketAccess.SeesOnlyOwnTickets(CurrentUserGroups))
+            return true;
+
+        var existing = await _ticketRepository.GetTicketByIdAsync(ticketId, CurrentOrganizationId);
+        return existing != null && CanAccessTicket(existing);
     }
     #endregion
 }
