@@ -12,6 +12,7 @@ namespace RentAll.Api.Controllers
     public partial class OrganizationController : BaseController
     {
         private readonly IOrganizationManager _organizationManager;
+        private readonly IClientRequestManager _clientRequestManager;
         private readonly IOfficeManager _officeManager;
         private readonly IAccountingManager _accountingManager;
         private readonly IAccountingRepository _accountingRepository;
@@ -22,9 +23,10 @@ namespace RentAll.Api.Controllers
         private readonly IBankAccountManager _bankAccountManager;
         private readonly ILogger<OrganizationController> _logger;
 
-        public OrganizationController(IOrganizationManager organizationManager, IOfficeManager officeManager, IAccountingManager accountingManager, IAccountingRepository accountingRepository, IOrganizationRepository organizationRepository, IUserRepository userRepository, IFileService fileService, IFileAttachmentHelper fileAttachmentHelper, IBankAccountManager bankAccountManager, ILogger<OrganizationController> logger)
+        public OrganizationController(IOrganizationManager organizationManager, IClientRequestManager clientRequestManager, IOfficeManager officeManager, IAccountingManager accountingManager, IAccountingRepository accountingRepository, IOrganizationRepository organizationRepository, IUserRepository userRepository, IFileService fileService, IFileAttachmentHelper fileAttachmentHelper, IBankAccountManager bankAccountManager, ILogger<OrganizationController> logger)
         {
             _organizationManager = organizationManager;
+            _clientRequestManager = clientRequestManager;
             _officeManager = officeManager;
             _accountingManager = accountingManager;
             _accountingRepository = accountingRepository;

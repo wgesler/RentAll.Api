@@ -336,6 +336,40 @@ public partial class OrganizationRepository : IOrganizationRepository
     }
     #endregion
 
+    #region Client Requests
+    private ClientRequest ConvertEntityToModel(ClientRequestEntity e)
+    {
+        return new ClientRequest
+        {
+            ClientRequestId = e.ClientRequestId,
+            ClientRequestStatus = (ClientRequestStatus)e.ClientRequestStatusId,
+            Name = e.Name,
+            DisplayName = e.DisplayName,
+            OrganizationType = (OrganizationType)e.OrganizationTypeId,
+            Address1 = e.Address1,
+            Address2 = e.Address2,
+            Suite = e.Suite,
+            City = e.City,
+            State = e.State,
+            Zip = e.Zip,
+            IsInternational = e.IsInternational,
+            Phone = e.Phone,
+            Fax = e.Fax,
+            ContactName = e.ContactName,
+            ContactEmail = e.ContactEmail,
+            Website = e.Website,
+            LogoPath = e.LogoPath,
+            PropertyCount = e.PropertyCount,
+            OfficeCount = e.OfficeCount,
+            OrganizationId = e.OrganizationId,
+            FeatureTypes = (e.FeatureTypeIds ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(id => (FeatureType)int.Parse(id)).ToList(),
+            CreatedOn = e.CreatedOn,
+            ModifiedOn = e.ModifiedOn,
+            ModifiedBy = e.ModifiedBy
+        };
+    }
+    #endregion
+
     #region Pricing
     private Pricing ConvertEntityToModel(PricingEntity e)
     {

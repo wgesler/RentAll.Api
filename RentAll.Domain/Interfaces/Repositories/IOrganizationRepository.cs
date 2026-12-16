@@ -1,3 +1,4 @@
+using RentAll.Domain.Enums;
 using RentAll.Domain.Models;
 
 namespace RentAll.Domain.Interfaces.Repositories;
@@ -85,6 +86,13 @@ public interface IOrganizationRepository
     Task<Feature> CreateFeatureAsync(Feature feature);
     Task<Feature> UpdateFeatureByIdAsync(Feature feature);
     Task DeleteFeatureByIdAsync(int featureId);
+    #endregion
+
+    #region Client Requests
+    Task<IEnumerable<ClientRequest>> GetClientRequestsAsync();
+    Task<ClientRequest?> GetClientRequestByIdAsync(Guid clientRequestId);
+    Task<ClientRequest> CreateClientRequestAsync(ClientRequest clientRequest);
+    Task<ClientRequest?> UpdateClientRequestStatusAsync(Guid clientRequestId, ClientRequestStatus clientRequestStatus, Guid? organizationId, Guid modifiedBy);
     #endregion
 
     #region Pricing

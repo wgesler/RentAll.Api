@@ -47,6 +47,7 @@ plugins:
       # These pages are for super administrators only, and Admins can download the PDF, so they stay out of the PDF.
       exclude_pages:
         - pricing/
+        - client-requests/
         - workflows/onboard-organization/
 
 markdown_extensions:
@@ -216,6 +217,7 @@ nav:
   - Month-End Accounting Review: workflows/month-end-review.md
   - Set Up a New User: workflows/new-user.md
 - Pricing: pricing.md
+- Client Requests: client-requests.md
 - Glossary: glossary.md
 - Download PDF: https://api.rentallexchange.com/docs/guide/pdf/RentAll-User-Guide.pdf
 - API reference: https://api.rentallexchange.com/docs/api/

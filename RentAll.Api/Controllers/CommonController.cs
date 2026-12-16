@@ -24,6 +24,7 @@ namespace RentAll.Api.Controllers
         private readonly IPropertyManager _propertyManager;
         private readonly IOrganizationRepository _organizationRepository;
         private readonly IOrganizationManager _organizationManager;
+        private readonly IClientRequestManager _clientRequestManager;
         private readonly IPropertyRepository _propertyRepository;
         private readonly IFileAttachmentHelper _fileAttachmentHelper;
         private readonly IPdfGenerationService _pdfGenerationService;
@@ -44,6 +45,7 @@ namespace RentAll.Api.Controllers
             IPropertyManager propertyManager,
             IOrganizationRepository organizationRepository,
             IOrganizationManager organizationManager,
+            IClientRequestManager clientRequestManager,
             ICalendarManager calendarManager,
             IPropertyRepository propertyRepository,
             IFileAttachmentHelper fileAttachmentHelper,
@@ -64,6 +66,7 @@ namespace RentAll.Api.Controllers
             _propertyManager = propertyManager;
             _organizationRepository = organizationRepository;
             _organizationManager = organizationManager;
+            _clientRequestManager = clientRequestManager;
             _calendarManager = calendarManager;
             _propertyRepository = propertyRepository;
             _fileAttachmentHelper = fileAttachmentHelper;
