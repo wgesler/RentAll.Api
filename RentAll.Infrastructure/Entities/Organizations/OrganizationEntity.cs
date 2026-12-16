@@ -25,6 +25,7 @@ public class OrganizationEntity
     public string? SendGridName { get; set; }
     public string? SuffixKeyName { get; set; }
     public bool IsActive { get; set; }
+    public bool IsDemo { get; set; }
     public DateTimeOffset CreatedOn { get; set; }
     public Guid CreatedBy { get; set; }
     public DateTimeOffset ModifiedOn { get; set; }

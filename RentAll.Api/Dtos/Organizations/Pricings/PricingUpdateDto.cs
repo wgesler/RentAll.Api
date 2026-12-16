@@ -21,8 +21,8 @@ public class PricingUpdateDto
         if (!IsValidPrice(OfficePrice))
             return (false, "Office price must be zero or more, with at most 2 decimals");
 
-        if (!IsValidPrice(NegotiatedDiscount))
-            return (false, "Negotiated discount must be zero or more, with at most 2 decimals");
+        if (decimal.Round(NegotiatedDiscount, 2) != NegotiatedDiscount)
+            return (false, "Negotiated discount can have at most 2 decimals");
 
         if (Features == null)
             return (false, "Features are required");

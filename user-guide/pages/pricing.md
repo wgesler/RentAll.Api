@@ -16,8 +16,8 @@ roles: [SuperAdmin]
 | Leads | $50 |
 | Ticketing | $50 |
 | Partner Integration | $30 |
-| DocuSign | $25 |
 | Payment Integration | $25 |
+| DocuSign | $25 |
 | QuickBooks | $25 |
 
 These are the starting prices. The Pricing page always shows the current ones.
@@ -57,8 +57,8 @@ Deleted properties aren't counted.
 | Inactive property fees | The inactive properties in each tier × that tier's inactive price |
 | Office fees | (Active offices − Included Offices) × Each Additional Office, or nothing when at or under the included number |
 | Monthly subscription | Features + Property fees + Inactive property fees + Office fees |
-| Negotiated discount | The organization's agreed monthly discount, in dollars |
-| Final monthly pricing | Monthly subscription − Negotiated discount, never below zero |
+| Negotiated discount | The organization's agreed monthly discount, in dollars: −200 takes $200 off, and 200 adds $200 |
+| Final monthly pricing | Monthly subscription + Negotiated discount, never below zero |
 | Annual subscription | Final monthly pricing × 12 |
 
 **Example:** at the starting prices, an organization with 233 active properties, 115 inactive properties and 6 active offices pays:
@@ -72,7 +72,7 @@ Deleted properties aren't counted.
 
 Choose the pricing with **Organization** in the title bar:
 
-- **All Organizations** shows the default pricing, used by every organization that has no pricing of its own. The table lists every organization, each at its own pricing or the default.
+- **All Organizations** shows the default pricing, used by every organization that has no pricing of its own. The table lists every organization, each at its own pricing or the default. Organizations marked **IsDemo** are left out of the table and its totals.
 - **One organization** shows that organization's pricing, or the default if it has none. **Save** keeps the prices as that organization's own.
 
 Choose an organization to enter its **Negotiated Discount**; saving it gives the organization its own pricing.

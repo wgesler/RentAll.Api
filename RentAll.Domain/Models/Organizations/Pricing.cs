@@ -1,6 +1,6 @@
 namespace RentAll.Domain.Models;
 
-/// <summary>One organization's pricing (the system organization's is the default): feature prices, tiers, offices included in the subscription, the monthly price of each office over that, and the negotiated monthly discount.</summary>
+/// <summary>One organization's pricing (the system organization's is the default): feature prices, tiers, offices included in the subscription, the monthly price of each office over that, and the negotiated monthly discount (a negative amount lowers the price).</summary>
 public class Pricing
 {
     public Guid OrganizationId { get; set; }

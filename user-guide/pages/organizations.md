@@ -4,4 +4,4 @@ roles: [SuperAdmin]
 
 # Organizations
 
-Organizations lists every organization using RentAll, for super administrators. Use it to add an organization, maintain its details and logo, and enable or disable its features (see [Features & Permissions](users/features-permissions.md)).
+Organizations lists every organization using RentAll, for super administrators. Use it to add an organization, maintain its details and logo, and enable or disable its features (see [Features & Permissions](users/features-permissions.md)). Select **IsDemo** for a demonstration organization: it is left out of the All Organizations table on the [Pricing](pricing.md) page and works normally everywhere else.

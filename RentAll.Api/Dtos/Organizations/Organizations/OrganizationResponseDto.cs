@@ -28,6 +28,7 @@ public class OrganizationResponseDto
     public string? SendGridName { get; set; }
     public string? SuffixKeyName { get; set; }
     public bool IsActive { get; set; }
+    public bool IsDemo { get; set; }
     public List<CodeSequenceResponseDto> CodeSequences { get; set; } = [];
 
     public OrganizationResponseDto(Organization org)
@@ -56,5 +57,6 @@ public class OrganizationResponseDto
         SendGridName = org.SendGridName;
         SuffixKeyName = org.SuffixKeyName;
         IsActive = org.IsActive;
+        IsDemo = org.IsDemo;
     }
 }

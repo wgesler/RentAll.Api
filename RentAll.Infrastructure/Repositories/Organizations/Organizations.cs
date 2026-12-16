@@ -87,6 +87,7 @@ public partial class OrganizationRepository
             SendGridName = organization.SendGridName,
             SuffixKeyName = organization.SuffixKeyName,
             IsActive = organization.IsActive,
+            IsDemo = organization.IsDemo,
             CreatedBy = organization.CreatedBy
         });
 
@@ -126,6 +127,7 @@ public partial class OrganizationRepository
             SendGridName = organization.SendGridName,
             SuffixKeyName = organization.SuffixKeyName,
             IsActive = organization.IsActive,
+            IsDemo = organization.IsDemo,
             ModifiedBy = organization.ModifiedBy
         });
 

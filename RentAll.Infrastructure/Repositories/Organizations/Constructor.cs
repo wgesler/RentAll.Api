@@ -43,6 +43,7 @@ public partial class OrganizationRepository : IOrganizationRepository
             SendGridName = e.SendGridName,
             SuffixKeyName = e.SuffixKeyName,
             IsActive = e.IsActive,
+            IsDemo = e.IsDemo,
             CreatedOn = e.CreatedOn,
             CreatedBy = e.CreatedBy,
             ModifiedOn = e.ModifiedOn,
@@ -384,6 +385,7 @@ public partial class OrganizationRepository : IOrganizationRepository
             OrganizationId = e.OrganizationId,
             OrganizationCode = e.OrganizationCode,
             Name = e.Name,
+            IsDemo = e.IsDemo,
             ActiveProperties = e.ActiveProperties,
             InactiveProperties = e.InactiveProperties,
             ActiveOffices = e.ActiveOffices
