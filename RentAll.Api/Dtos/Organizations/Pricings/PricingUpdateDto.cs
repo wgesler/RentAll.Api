@@ -6,7 +6,7 @@ public class PricingUpdateDto
     public int IncludedOffices { get; set; }
     public decimal OfficePrice { get; set; }
     public decimal NegotiatedDiscount { get; set; }
-    public decimal? FixedMonthlyFee { get; set; }
+    public decimal FixedMonthlyFee { get; set; }
     public List<PricingFeatureUpdateDto> Features { get; set; } = new();
     public List<PricingMaintenanceTierUpdateDto> MaintenanceTiers { get; set; } = new();
     public List<PricingPropertyTierUpdateDto> PropertyTiers { get; set; } = new();
@@ -25,7 +25,7 @@ public class PricingUpdateDto
         if (decimal.Round(NegotiatedDiscount, 2) != NegotiatedDiscount)
             return (false, "Negotiated discount can have at most 2 decimals");
 
-        if (FixedMonthlyFee.HasValue && !IsValidPrice(FixedMonthlyFee.Value))
+        if (!IsValidPrice(FixedMonthlyFee))
             return (false, "Fixed monthly fee must be zero or more, with at most 2 decimals");
 
         if (Features == null)

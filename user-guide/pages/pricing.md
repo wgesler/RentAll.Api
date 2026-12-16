@@ -57,7 +57,7 @@ Deleted properties aren't counted.
 | Inactive property fees | The inactive properties in each tier × that tier's inactive price |
 | Office fees | (Active offices − Included Offices) × Each Additional Office, or nothing when at or under the included number |
 | Monthly subscription | Features + Property fees + Inactive property fees + Office fees |
-| Fixed monthly fee | Optional. An agreed monthly price for the organization; when set, the final monthly pricing is this fee |
+| Fixed monthly fee | An agreed monthly price for the organization, 0.00 when there is none; when more than 0.00, the final monthly pricing is this fee |
 | Negotiated discount | The organization's agreed monthly discount, in dollars: −200 takes $200 off, and 200 adds $200. With a fixed monthly fee it is worked out as Fixed monthly fee − Monthly subscription |
 | Final monthly pricing | Monthly subscription + Negotiated discount, never below zero (with a fixed monthly fee, the fee itself) |
 | Annual subscription | Final monthly pricing × 12 |
@@ -78,7 +78,7 @@ Choose the pricing with **Organization** in the title bar:
 
 Choose an organization to enter its **Negotiated Discount** or its **Fixed Monthly Fee**; saving either gives the organization its own pricing.
 
-With a **Fixed Monthly Fee**, the organization's price stays the same as its properties, offices and features change: the Negotiated Discount is worked out from the fee and can't be typed, and it goes down when the subscription goes up and up when the subscription goes down. If the subscription falls below the fee, the discount is positive, so the organization still pays the fee. Clear the fee to type a discount again.
+With a **Fixed Monthly Fee**, the organization's price stays the same as its properties, offices and features change: the Negotiated Discount is worked out from the fee and can't be typed, and it goes down when the subscription goes up and up when the subscription goes down. If the subscription falls below the fee, the discount is positive, so the organization still pays the fee. Set the fee back to 0.00 to type a discount again.
 
 Once an organization has its own pricing, later changes to the default don't change it.
 

@@ -6,7 +6,7 @@ public class PricingResponseDto
     public int IncludedOffices { get; set; }
     public decimal OfficePrice { get; set; }
     public decimal NegotiatedDiscount { get; set; }
-    public decimal? FixedMonthlyFee { get; set; }
+    public decimal FixedMonthlyFee { get; set; }
     public List<PricingFeatureResponseDto> Features { get; set; } = new();
     public List<PricingMaintenanceTierResponseDto> MaintenanceTiers { get; set; } = new();
     public List<PricingPropertyTierResponseDto> PropertyTiers { get; set; } = new();

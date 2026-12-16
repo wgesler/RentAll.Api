@@ -6,5 +6,5 @@ public class PricingEntity
     public int IncludedOffices { get; set; }
     public decimal OfficePrice { get; set; }
     public decimal NegotiatedDiscount { get; set; }
-    public decimal? FixedMonthlyFee { get; set; }
+    public decimal FixedMonthlyFee { get; set; }
 }
