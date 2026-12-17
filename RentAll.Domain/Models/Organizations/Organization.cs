@@ -30,6 +30,7 @@ public class Organization
     public string? SuffixKeyName { get; set; }
     public bool IsActive { get; set; }
     public bool IsDemo { get; set; }
+    public bool SingleOffice { get; set; }
     public DateTimeOffset CreatedOn { get; set; }
     public Guid CreatedBy { get; set; }
     public DateTimeOffset ModifiedOn { get; set; }

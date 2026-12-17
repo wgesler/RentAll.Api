@@ -9,7 +9,7 @@ features: [Accounting]
 
 ## Checklist
 
-1. **Billing:** run the Missing Invoice Report; create or intentionally ignore each item.
+1. **Billing:** run the Missing Invoice Report with its dates cleared (it opens on the current month); create or intentionally ignore each item.
 2. **Collections:** record all payments received; review AR Aging.
 3. **Bank:** clear Undeposited Funds and Untransferred Funds for activity completed at the bank; confirm Transfer Reports are in balance.
 4. **Expenses:** finalize draft receipts; match card statements; create owner and tenant work orders.

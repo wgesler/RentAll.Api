@@ -44,6 +44,7 @@ public partial class OrganizationRepository : IOrganizationRepository
             SuffixKeyName = e.SuffixKeyName,
             IsActive = e.IsActive,
             IsDemo = e.IsDemo,
+            SingleOffice = e.SingleOffice,
             CreatedOn = e.CreatedOn,
             CreatedBy = e.CreatedBy,
             ModifiedOn = e.ModifiedOn,

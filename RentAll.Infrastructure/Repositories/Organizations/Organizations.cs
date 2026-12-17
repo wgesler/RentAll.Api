@@ -88,6 +88,7 @@ public partial class OrganizationRepository
             SuffixKeyName = organization.SuffixKeyName,
             IsActive = organization.IsActive,
             IsDemo = organization.IsDemo,
+            SingleOffice = organization.SingleOffice,
             CreatedBy = organization.CreatedBy
         });
 
@@ -128,6 +129,7 @@ public partial class OrganizationRepository
             SuffixKeyName = organization.SuffixKeyName,
             IsActive = organization.IsActive,
             IsDemo = organization.IsDemo,
+            SingleOffice = organization.SingleOffice,
             ModifiedBy = organization.ModifiedBy
         });
 

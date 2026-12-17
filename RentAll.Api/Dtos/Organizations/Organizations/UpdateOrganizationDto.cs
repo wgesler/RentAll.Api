@@ -29,6 +29,7 @@ public class UpdateOrganizationDto
     public string? SuffixKeyName { get; set; }
     public bool IsActive { get; set; }
     public bool IsDemo { get; set; }
+    public bool SingleOffice { get; set; }
 
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
@@ -91,6 +92,7 @@ public class UpdateOrganizationDto
             SuffixKeyName = SuffixKeyName,
             IsActive = IsActive,
             IsDemo = IsDemo,
+            SingleOffice = SingleOffice,
             ModifiedBy = currentUser
         };
     }

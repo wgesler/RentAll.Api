@@ -15,7 +15,7 @@ features: [Accounting]
 2. Review each expected invoice's rate, period, and lines; correct the reservation where needed.
 3. Select the rows and create the invoices.
 4. Distribute them from **Invoices** (Email or Print) according to each client's invoice method.
-5. Run the **Missing Invoice Report** to confirm no earlier period was missed; Ignore only intentional exclusions.
+5. Run the **Missing Invoice Report** with **Start Date** and **End Date** cleared (it opens on the current month) to confirm no earlier period was missed; Ignore only intentional exclusions.
 
 ## Consequences
 

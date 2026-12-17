@@ -26,6 +26,7 @@ public class CreateOrganizationDto
     public string? SuffixKeyName { get; set; }
     public bool IsActive { get; set; }
     public bool IsDemo { get; set; }
+    public bool SingleOffice { get; set; }
     public string AdminPassword { get; set; } = string.Empty;
 
     public (bool IsValid, string? ErrorMessage) IsValid()
@@ -84,6 +85,7 @@ public class CreateOrganizationDto
             SuffixKeyName = SuffixKeyName,
             IsActive = IsActive,
             IsDemo = IsDemo,
+            SingleOffice = SingleOffice,
             CreatedBy = currentUser
         };
     }
