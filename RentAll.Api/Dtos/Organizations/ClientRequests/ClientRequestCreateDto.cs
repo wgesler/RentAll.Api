@@ -31,7 +31,7 @@ public class ClientRequestCreateDto
     public List<int> FeatureTypeIds { get; set; } = new();
     public FileDetails? Logo { get; set; }
 
-    /// <summary>Hidden field people never see; bots that fill it in are ignored.</summary>
+    /// <summary>Hidden field people never see; bots that fill it in are ignored. remove me.</summary>
     public string? HomePage { get; set; }
 
     public bool IsBot => !string.IsNullOrWhiteSpace(HomePage);
