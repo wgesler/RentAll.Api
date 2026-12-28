@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      AZURE_WEBAPP_NAME: rentall-api-linux
-      AZURE_RESOURCE_GROUP: rentall-api-linux_group
+      AZURE_WEBAPP_NAME: rentall-api-prod
+      AZURE_RESOURCE_GROUP: rg-rentall-prod
       ACR_NAME: rentallacr7918
       IMAGE_NAME: rentall-api
       IMAGE_TAG: latest
