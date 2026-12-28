@@ -29,6 +29,16 @@ public class SendGridSettings
     public string? TemplateEmailTestOverrideFromName { get; set; }
 
     /// <summary>
+    /// When set, every email (template or not) goes only to this address: To is replaced, CC and BCC are dropped. The sender is unchanged.
+    /// </summary>
+    public string? OverrideRecipient { get; set; }
+
+    /// <summary>
+    /// When true (staging), nothing is sent unless OverrideRecipient is set.
+    /// </summary>
+    public bool OverrideRecipientRequired { get; set; }
+
+    /// <summary>
     /// Where the public Contact Us form on the home page is sent.
     /// </summary>
     public string? ContactUsToEmail { get; set; }

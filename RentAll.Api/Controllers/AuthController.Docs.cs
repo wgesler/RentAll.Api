@@ -29,7 +29,7 @@ public partial class AuthController
                 var previewGuideUrl = (_configuration["DocsSettings:LocalPreviewGuideUrl"] ?? string.Empty).Trim().TrimEnd('/');
                 if (previewGuideUrl.Length > 0 && await IsLocalDocsPreviewRunningAsync(previewGuideUrl + "/welcome/"))
                     return Ok(new { url = previewGuideUrl + guideUrl[(DocsSite.BasePath + "/guide").Length..] });
-                return Ok(new { url = DocsSite.DeployedDocsBaseUrl + guideUrl });
+                return Ok(new { url = DocsSite.GetDeployedDocsBaseUrl(_configuration) + guideUrl });
             }
 
             var baseUrl = (_appSettings.PublicApiBaseUrl ?? string.Empty).Trim().TrimEnd('/');

@@ -28,10 +28,20 @@ public static class DocsSite
     private static readonly string SiteRoot = Path.Combine(AppContext.BaseDirectory, "DocsSite");
     private static readonly Lazy<Dictionary<string, List<GuidePageRule>>> GuideAccess = new(LoadGuideAccess);
     private const string SsoPurpose = "RentAll.Docs.Sso";
-    /// <summary>Where the docs are deployed; an API without the docs built in (for example running locally) sends the logo there.</summary>
-    public const string DeployedDocsBaseUrl = "https://api.rentallexchange.com";
+    /// <summary>Production docs address: used when DocsSettings:DeployedDocsBaseUrl is not set (production and local).</summary>
+    public const string DefaultDeployedDocsBaseUrl = "https://api.rentallexchange.com";
     public static bool IsBuilt => Directory.Exists(SiteRoot);
     private static readonly TimeSpan SsoLifetime = TimeSpan.FromMinutes(2);
+
+    /// <summary>
+    /// Where this environment's docs are deployed; an API without the docs built in (for example running locally) sends people there.
+    /// Staging sets DocsSettings:DeployedDocsBaseUrl so it never falls back to production.
+    /// </summary>
+    public static string GetDeployedDocsBaseUrl(IConfiguration configuration)
+    {
+        var configured = (configuration["DocsSettings:DeployedDocsBaseUrl"] ?? string.Empty).Trim().TrimEnd('/');
+        return configured.Length > 0 ? configured : DefaultDeployedDocsBaseUrl;
+    }
 
     public static AuthenticationBuilder AddDocsSiteCookie(this AuthenticationBuilder builder)
     {

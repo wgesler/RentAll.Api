@@ -51,6 +51,11 @@ public class SendGridEmailService : IEmailService
         if (string.IsNullOrWhiteSpace(fromEmail))
             throw new InvalidOperationException("FromRecipient.Email is required either in EmailMessage or SendGridSettings.");
 
+        // Staging requires an override recipient; without one nothing is sent (checked before any Key Vault or SendGrid call).
+        var overrideRecipient = _settings.OverrideRecipient?.Trim();
+        if (_settings.OverrideRecipientRequired && string.IsNullOrWhiteSpace(overrideRecipient))
+            throw new InvalidOperationException("Email not sent: SendGridSettings:OverrideRecipient is required in this environment.");
+
         var apiKey = await GetApiKeyFromKeyVaultAsync(sendGridName, cancellationToken);
         var client = new SendGridClient(apiKey);
 
@@ -58,7 +63,12 @@ public class SendGridEmailService : IEmailService
         var toRecipients = message.ToRecipients
             .Select(recipient => ToSendGridAddress(recipient.Email, recipient.Name))
             .ToList();
-        if (usesTemplate && !string.IsNullOrWhiteSpace(_settings.TemplateEmailTestOverrideTo))
+        if (!string.IsNullOrWhiteSpace(overrideRecipient))
+        {
+            toRecipients = [ToSendGridAddress(overrideRecipient, "Test Recipient")];
+            _logger.LogWarning("[SendGridOverride] Every recipient replaced with {ToEmail} Subject={Subject}", overrideRecipient, message.Subject);
+        }
+        else if (usesTemplate && !string.IsNullOrWhiteSpace(_settings.TemplateEmailTestOverrideTo))
         {
             toRecipients =
             [
@@ -94,12 +104,13 @@ public class SendGridEmailService : IEmailService
         if (!_settings.EnableSendGridClickTracking)
             mail.SetClickTracking(false, false);
 
-        foreach (var recipient in message.CcRecipients.Where(recipient => !string.IsNullOrWhiteSpace(recipient.Email)))
+        // With an override recipient, CC and BCC are dropped so only the test address receives the email.
+        foreach (var recipient in message.CcRecipients.Where(recipient => string.IsNullOrWhiteSpace(overrideRecipient) && !string.IsNullOrWhiteSpace(recipient.Email)))
         {
             mail.AddCc(ToSendGridAddress(recipient.Email, recipient.Name));
         }
 
-        foreach (var recipient in message.BccRecipients.Where(recipient => !string.IsNullOrWhiteSpace(recipient.Email)))
+        foreach (var recipient in message.BccRecipients.Where(recipient => string.IsNullOrWhiteSpace(overrideRecipient) && !string.IsNullOrWhiteSpace(recipient.Email)))
         {
             mail.AddBcc(ToSendGridAddress(recipient.Email, recipient.Name));
         }

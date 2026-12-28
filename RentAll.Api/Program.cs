@@ -116,7 +116,10 @@ builder.Services.AddHealthChecks()
 
 // Configure JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var secretKey = jwtSettings["SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey is not configured");
+// No fallback key: User Secrets locally, JwtSettings__SecretKey (Key Vault reference) in Azure. Missing or blank stops startup.
+var secretKey = jwtSettings["SecretKey"];
+if (string.IsNullOrWhiteSpace(secretKey))
+    throw new InvalidOperationException("JwtSettings:SecretKey is not configured. Set it in User Secrets (local) or as the JwtSettings__SecretKey app setting (Azure).");
 
 builder.Services.AddAuthentication(options =>
 {
