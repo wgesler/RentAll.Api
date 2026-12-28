@@ -1,0 +1,87 @@
+name: Deploy RentAll API - Stage
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      AZURE_WEBAPP_NAME: rentall-api-stage
+      AZURE_RESOURCE_GROUP: rg-rentall-stage
+      ACR_NAME: rentallacr7918
+      IMAGE_NAME: rentall-api
+      IMAGE_TAG: stage
+      SUBSCRIPTION_ID: 3ff60d51-9b1d-4cbd-ac89-6a02df0da443
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The User Guide and API reference are served by the API at /docs (behind the RentAll login).
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # WeasyPrint (used for the PDFs) needs Pango.
+      - name: Install PDF libraries
+        run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libfontconfig1
+
+      - name: Install MkDocs
+        run: pip install -r docs/requirements.txt -r user-guide/requirements.txt
+
+      - name: Build docs and PDFs into docs-build
+        env:
+          ENABLE_PDF_EXPORT: 1
+        run: |
+          mkdocs build --strict -f docs/mkdocs.yml -d "$GITHUB_WORKSPACE/docs-build/api"
+          mkdocs build --strict -f user-guide/mkdocs.yml -d "$GITHUB_WORKSPACE/docs-build/guide"
+          echo '<html><head><meta http-equiv="refresh" content="0;url=welcome/"></head></html>' > docs-build/guide/index.html
+          cp -r docs-site/. docs-build/
+          python user-guide/build_access.py user-guide/pages docs-build/guide-access.json
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Build and Push Image to ACR
+        run: |
+          az acr build \
+            --registry $ACR_NAME \
+            --image $IMAGE_NAME:$IMAGE_TAG \
+            --file Dockerfile \
+            .
+
+      - name: Point App Service to image
+        run: |
+          az webapp config container set \
+            --name $AZURE_WEBAPP_NAME \
+            --resource-group $AZURE_RESOURCE_GROUP \
+            --container-image-name $ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG \
+            --container-registry-url https://$ACR_NAME.azurecr.io
+
+      - name: Enable managed identity pull from ACR
+        run: |
+          az resource update \
+            --ids /subscriptions/$SUBSCRIPTION_ID/resourceGroups/$AZURE_RESOURCE_GROUP/providers/Microsoft.Web/sites/$AZURE_WEBAPP_NAME/config/web \
+            --set properties.acrUseManagedIdentityCreds=true
+
+      - name: Enforce required app settings
+        run: |
+          az webapp config appsettings set \
+            --name $AZURE_WEBAPP_NAME \
+            --resource-group $AZURE_RESOURCE_GROUP \
+            --settings \
+              WEBSITES_PORT=8080 \
+              ASPNETCORE_URLS=http://0.0.0.0:8080
+
+      - name: Restart App Service
+        run: |
+          az webapp restart \
+            --name $AZURE_WEBAPP_NAME \
+            --resource-group $AZURE_RESOURCE_GROUP
