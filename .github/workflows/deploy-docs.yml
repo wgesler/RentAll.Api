@@ -1,7 +1,7 @@
 name: Deploy docs redirect (docs.rentallexchange.com to api.rentallexchange.com/docs)
 
 # The User Guide and API reference moved behind the RentAll login, served by the API at
-# https://api.rentallexchange.com/docs/ (see deploy-rentall-api.yml). This site only redirects
+# https://api.rentallexchange.com/docs/ (see deploy-rentall-api-prod.yml). This site only redirects
 # old links there, keeping the rest of the address (for example /guide/welcome/).
 
 on:
