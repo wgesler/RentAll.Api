@@ -324,6 +324,19 @@ app.UseSwaggerUI(c =>
 app.UseMiddleware<GlobalExceptionLoggingMiddleware>();
 
 // Map Health Check endpoints
+app.MapGet("/version", (HttpContext context) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+
+    var path = Path.Combine(
+        AppContext.BaseDirectory, "build-version.json");
+
+    if (!File.Exists(path))
+        return Results.NotFound();
+
+    return Results.File(path, "application/json");
+}).AllowAnonymous();
+
 app.MapHealthChecks("/health");
 app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {

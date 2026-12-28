@@ -24,6 +24,12 @@ COPY --from=build /app/publish .
 # The User Guide and API reference, served at /docs (the deploy builds them into docs-build).
 COPY docs-build/ ./DocsSite/
 
+# Embed deployment version information
+ARG BUILD_VERSION_BASE64
+RUN if [ -n "$BUILD_VERSION_BASE64" ]; then \
+    echo "$BUILD_VERSION_BASE64" | base64 -d > /app/build-version.json; \
+    fi
+
 ENV ASPNETCORE_URLS=http://0.0.0.0:8080
 
 ENTRYPOINT ["dotnet", "RentAll.Api.dll"]

@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # The User Guide and API reference are served by the API at /docs (behind the RentAll login).
       - name: Set up Python
@@ -49,9 +51,26 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
+      - name: Calculate release version
+        run: python3 .github/version.py
+
       - name: Build and Push Image to ACR
         run: |
+          BUILD_VERSION_BASE64=$(jq -cn \
+            --arg build "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg commit "$GITHUB_SHA" \
+            --arg shortCommit "${GITHUB_SHA:0:8}" \
+            --arg branch "$GITHUB_REF_NAME" \
+            --arg workflow "$GITHUB_WORKFLOW" \
+            --arg buildNumber "$GITHUB_RUN_NUMBER" \
+            --arg environment "Stage" \
+            '{version:env.RENTALL_VERSION,build:$build,commit:$commit,shortCommit:$shortCommit,branch:$branch,workflow:$workflow,buildNumber:$buildNumber,environment:$environment}' \
+            | base64 -w 0)
+
+          test -n "$BUILD_VERSION_BASE64"
+
           az acr build \
+            --build-arg "BUILD_VERSION_BASE64=$BUILD_VERSION_BASE64" \
             --registry $ACR_NAME \
             --image $IMAGE_NAME:$IMAGE_TAG \
             --file Dockerfile \
