@@ -1,10 +1,10 @@
-using Microsoft.Data.SqlClient;
+using RentAll.Domain.Constants;
 
 namespace RentAll.Api.Logging;
 
 /// <summary>
 /// Default in-app error sink. Use when an error is not already written to
-/// Database Error Log (SQL) or Accounting Log (LogAccountingErrorAsync).
+/// Database Error Log (stored procedure failures) or Accounting Log (LogAccountingErrorAsync).
 /// </summary>
 public static class ApplicationErrorLogger
 {
@@ -55,7 +55,7 @@ public static class ApplicationErrorLogger
     {
         for (var current = exception; current != null; current = current.InnerException)
         {
-            if (current is SqlException)
+            if (current.Data.Contains(DatabaseErrorConstants.LoggedKey))
                 return true;
         }
 

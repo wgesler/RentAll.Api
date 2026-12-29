@@ -52,6 +52,10 @@ namespace RentAll.Api.Controllers
                 }
             }
 
+            // Database failures are in the Database Error Log. The user never sees the procedure name or the database's own text.
+            if (message != null && message.Contains(DatabaseErrorConstants.ProcedureErrorText, StringComparison.Ordinal))
+                message = DatabaseErrorConstants.UserMessage;
+
             return new ErrorResponseDto
             {
                 Controller = controllerName,

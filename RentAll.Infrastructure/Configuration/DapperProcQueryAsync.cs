@@ -1,5 +1,6 @@
 using Dapper;
 using Microsoft.Data.SqlClient;
+using RentAll.Domain.Constants;
 using System.Data;
 using System.Reflection;
 
@@ -7,7 +8,18 @@ namespace RentAll.Infrastructure.Configuration;
 
 public static class SqlConnectionExtensions
 {
+    private static string? _errorLogConnectionString;
+
     static SqlConnectionExtensions() => DapperDateOnlyTypeHandlers.EnsureRegistered();
+
+    /// <summary>
+    /// The connection the Database Error Log is written with, set at startup. A connection that has been opened no longer returns its password,
+    /// so its own connection string cannot be reused with a SQL login. The separate application name gives the log its own connection pool.
+    /// </summary>
+    public static void UseErrorLogConnection(string connectionString)
+    {
+        _errorLogConnectionString = new SqlConnectionStringBuilder(connectionString) { ApplicationName = "RentAll Database Error Log" }.ConnectionString;
+    }
 
     public static async Task<IEnumerable<T>?> DapperProcQueryAsync<T>(
         this SqlConnection connection,
@@ -28,19 +40,10 @@ public static class SqlConnectionExtensions
 
             return result;
         }
-        catch (SqlException ex)
-        {
-            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
-        }
         catch (Exception ex)
         {
-            // Re-throw the exception with additional context
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
+            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
+            throw new InvalidOperationException($"{DatabaseErrorConstants.ProcedureErrorText} '{procedureName}': {ex.Message}", ex);
         }
     }
 
@@ -63,19 +66,10 @@ public static class SqlConnectionExtensions
 
             return result;
         }
-        catch (SqlException ex)
-        {
-            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
-        }
         catch (Exception ex)
         {
-            // Re-throw the exception with additional context
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
+            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
+            throw new InvalidOperationException($"{DatabaseErrorConstants.ProcedureErrorText} '{procedureName}': {ex.Message}", ex);
         }
     }
 
@@ -106,18 +100,10 @@ public static class SqlConnectionExtensions
 
             return (first, second);
         }
-        catch (SqlException ex)
-        {
-            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
-        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
+            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
+            throw new InvalidOperationException($"{DatabaseErrorConstants.ProcedureErrorText} '{procedureName}': {ex.Message}", ex);
         }
     }
 
@@ -151,18 +137,10 @@ public static class SqlConnectionExtensions
 
             return (first, second, third);
         }
-        catch (SqlException ex)
-        {
-            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
-        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
+            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
+            throw new InvalidOperationException($"{DatabaseErrorConstants.ProcedureErrorText} '{procedureName}': {ex.Message}", ex);
         }
     }
 
@@ -199,18 +177,10 @@ public static class SqlConnectionExtensions
 
             return (first, second, third, fourth);
         }
-        catch (SqlException ex)
-        {
-            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
-        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
+            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
+            throw new InvalidOperationException($"{DatabaseErrorConstants.ProcedureErrorText} '{procedureName}': {ex.Message}", ex);
         }
     }
 
@@ -251,18 +221,10 @@ public static class SqlConnectionExtensions
 
             return (first, second, third, fourth, fifth);
         }
-        catch (SqlException ex)
-        {
-            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
-        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
+            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
+            throw new InvalidOperationException($"{DatabaseErrorConstants.ProcedureErrorText} '{procedureName}': {ex.Message}", ex);
         }
     }
 
@@ -306,18 +268,10 @@ public static class SqlConnectionExtensions
 
             return (first, second, third, fourth, fifth, sixth);
         }
-        catch (SqlException ex)
-        {
-            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
-        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
+            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
+            throw new InvalidOperationException($"{DatabaseErrorConstants.ProcedureErrorText} '{procedureName}': {ex.Message}", ex);
         }
     }
 
@@ -364,18 +318,10 @@ public static class SqlConnectionExtensions
 
             return (first, second, third, fourth, fifth, sixth, seventh);
         }
-        catch (SqlException ex)
-        {
-            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
-        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
+            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
+            throw new InvalidOperationException($"{DatabaseErrorConstants.ProcedureErrorText} '{procedureName}': {ex.Message}", ex);
         }
     }
 
@@ -396,30 +342,21 @@ public static class SqlConnectionExtensions
                 transaction: transaction
             );
         }
-        catch (SqlException ex)
-        {
-            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
-        }
         catch (Exception ex)
         {
-            // Re-throw the exception with additional context
-            throw new InvalidOperationException(
-                $"Error executing stored procedure '{procedureName}': {ex.Message}",
-                ex);
+            await TryLogDatabaseErrorAsync(connection, procedureName, parameters, ex);
+            throw new InvalidOperationException($"{DatabaseErrorConstants.ProcedureErrorText} '{procedureName}': {ex.Message}", ex);
         }
     }
 
-    private static async Task TryLogDatabaseErrorAsync(SqlConnection connection, string procedureName, object? parameters, SqlException exception)
+    private static async Task TryLogDatabaseErrorAsync(SqlConnection connection, string procedureName, object? parameters, Exception exception)
     {
         if (procedureName.Equals("Logging.DatabaseErrorLog_Add", StringComparison.OrdinalIgnoreCase))
             return;
 
         try
         {
-            await using var loggingConnection = new SqlConnection(connection.ConnectionString);
+            await using var loggingConnection = new SqlConnection(_errorLogConnectionString ?? connection.ConnectionString);
             await loggingConnection.ExecuteAsync(
                 sql: "Logging.DatabaseErrorLog_Add",
                 param: new
@@ -428,14 +365,15 @@ public static class SqlConnectionExtensions
                     OfficeId = ResolveOfficeId(parameters),
                     TableName = ResolveTableName(procedureName),
                     Message = TruncateMessage(exception.Message),
-                    Exception = exception.ToString()
+                    Exception = $"Stored procedure: {procedureName}{Environment.NewLine}{exception}"
                 },
                 commandType: CommandType.StoredProcedure
             );
+            exception.Data[DatabaseErrorConstants.LoggedKey] = true;
         }
         catch
         {
-            // Ignore logging failures to avoid masking the original SQL error.
+            // Never mask the original error. It is not marked as logged, so ApplicationErrorLogger writes it to the Application Log.
         }
     }
 
