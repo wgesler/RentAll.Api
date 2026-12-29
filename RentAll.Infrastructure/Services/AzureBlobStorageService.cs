@@ -103,7 +103,7 @@ public class AzureBlobStorageService : IFileService
         var containerName = WritableContainerName();
         var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
 
-        await containerClient.CreateIfNotExistsAsync(PublicAccessType.None).ConfigureAwait(false);
+        await CreateContainerInProductionAsync(containerClient, PublicAccessType.None).ConfigureAwait(false);
         var fileNameOnly = Path.GetFileNameWithoutExtension(originalFileName);
         if (!string.IsNullOrEmpty(fileNameOnly))
             fileNameOnly = Uri.UnescapeDataString(fileNameOnly);
@@ -195,7 +195,7 @@ public class AzureBlobStorageService : IFileService
         EnsurePublicBlobWritable(blobName);
 
         var containerClient = _blobServiceClient.GetBlobContainerClient(StoragePathBuilder.PublicContainerName);
-        await containerClient.CreateIfNotExistsAsync(PublicAccessType.Blob).ConfigureAwait(false);
+        await CreateContainerInProductionAsync(containerClient, PublicAccessType.Blob).ConfigureAwait(false);
 
         var blobClient = containerClient.GetBlobClient(blobName);
         var uploadContentType = string.IsNullOrWhiteSpace(contentType) ? "image/png" : contentType;
@@ -268,7 +268,7 @@ public class AzureBlobStorageService : IFileService
         {
             var containerName = WritableContainerName();
             var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
-            await containerClient.CreateIfNotExistsAsync(PublicAccessType.None);
+            await CreateContainerInProductionAsync(containerClient, PublicAccessType.None);
 
             var uniqueFileName = $"{fileNameOnly}-{Guid.NewGuid()}{fileExtension}";
             var blobName = $"{BuildBlobDirectory(organizationId, officeName, documentType.ToString().ToLowerInvariant())}/{uniqueFileName}";
@@ -418,6 +418,14 @@ public class AzureBlobStorageService : IFileService
     private bool IsProtectedContainer(string containerName) =>
         !IsProductionEnvironment && !string.Equals(containerName, WritableContainerName(), StringComparison.OrdinalIgnoreCase);
 
+    // Production creates a missing container as before. Dev and staging never create containers (they already exist), so their
+    // container- and path-scoped Azure roles are enough.
+    private async Task CreateContainerInProductionAsync(BlobContainerClient containerClient, PublicAccessType accessType)
+    {
+        if (IsProductionEnvironment)
+            await containerClient.CreateIfNotExistsAsync(accessType).ConfigureAwait(false);
+    }
+
     // Public container: production keeps its paths; dev and staging write only under public/dev/ or public/stage/.
     private string? PublicWritePrefix => IsProductionEnvironment ? null : WritableContainerName();
 
@@ -484,7 +492,7 @@ public class AzureBlobStorageService : IFileService
             ? containerClient
             : _blobServiceClient.GetBlobContainerClient(targetContainerName);
         if (!string.Equals(targetContainerName, containerName, StringComparison.OrdinalIgnoreCase))
-            await targetContainerClient.CreateIfNotExistsAsync(PublicAccessType.None).ConfigureAwait(false);
+            await CreateContainerInProductionAsync(targetContainerClient, PublicAccessType.None).ConfigureAwait(false);
 
         var targetClient = targetContainerClient.GetBlobClient(targetBlobName);
         var newPath = BuildUrl(targetContainerName, targetBlobName, targetClient.Uri);
@@ -632,7 +640,7 @@ public class AzureBlobStorageService : IFileService
             ? containerClient
             : _blobServiceClient.GetBlobContainerClient(targetContainerName);
         if (!string.Equals(targetContainerName, containerName, StringComparison.OrdinalIgnoreCase))
-            await targetContainerClient.CreateIfNotExistsAsync(PublicAccessType.None).ConfigureAwait(false);
+            await CreateContainerInProductionAsync(targetContainerClient, PublicAccessType.None).ConfigureAwait(false);
         var targetClient = targetContainerClient.GetBlobClient(targetBlobName);
         var newPath = BuildUrl(targetContainerName, targetBlobName, targetClient.Uri);
         if (newPath.Length > maxPathLength)

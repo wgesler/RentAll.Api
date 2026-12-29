@@ -1,5 +1,3 @@
-using Azure.Identity;
-using Azure.Storage.Blobs;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -188,28 +186,18 @@ if (string.Equals(storageProvider, "AzureBlob", StringComparison.OrdinalIgnoreCa
     var baseUrl = storageConfig["AzureBlobBaseUrl"];
     var accountName = storageConfig["AzureBlobAccountName"];
 
-    builder.Services.AddSingleton(sp =>
+    if (builder.Environment.IsDevelopment())
     {
-        // Prefer connection string locally (or whenever provided) - avoids DefaultAzureCredential issues
-        if (!string.IsNullOrWhiteSpace(connectionString))
-        {
-            return new BlobServiceClient(connectionString);
-        }
-
-        // Otherwise fall back to managed identity / DefaultAzureCredential
-        // Extract account name from BaseUrl if not explicitly provided
-        if (string.IsNullOrWhiteSpace(accountName) && !string.IsNullOrWhiteSpace(baseUrl))
-        {
-            var uri = new Uri(baseUrl);
-            accountName = uri.Host.Split('.')[0];
-        }
-
-        if (string.IsNullOrWhiteSpace(accountName))
-            throw new InvalidOperationException("AzureBlobAccountName or AzureBlobBaseUrl is required when using managed identity.");
-
-        var blobUri = new Uri($"https://{accountName}.blob.core.windows.net");
-        return new BlobServiceClient(blobUri, new DefaultAzureCredential());
-    });
+        // Development: rentall-identity-dev certificate only (User Secrets DevelopmentBlobAuth). Checked now, so a bad setting stops startup.
+        var developmentAuth = builder.Configuration.GetSection(DevelopmentBlobAuthSettings.SectionName).Get<DevelopmentBlobAuthSettings>();
+        var developmentBlobAuth = BlobStorageAuthFactory.Resolve(isDevelopment: true, connectionString, baseUrl, accountName, developmentAuth);
+        builder.Services.AddSingleton(_ => developmentBlobAuth.CreateClient());
+    }
+    else
+    {
+        // Staging and Production: connection string when set, otherwise managed identity / DefaultAzureCredential (unchanged).
+        builder.Services.AddSingleton(_ => BlobStorageAuthFactory.Resolve(isDevelopment: false, connectionString, baseUrl, accountName, null).CreateClient());
+    }
 
     // Register Azure Blob Storage Service
     builder.Services.AddScoped<IFileService, AzureBlobStorageService>();

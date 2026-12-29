@@ -360,6 +360,37 @@ public class AzureBlobStorageServiceStorageGuardTests
     }
     #endregion
 
+    #region Container creation
+    [Theory]
+    [MemberData(nameof(NonProductionEnvironments))]
+    public async Task NonProduction_NeverCreatesContainers(string environment, string container)
+    {
+        var store = new FakeBlobStore();
+        store.Add("prod", ProdReceiptBlob);
+        var service = CreateService(store, environment, container);
+
+        await service.SaveDocumentAsync(OrganizationId, "Main", new MemoryStream([1, 2, 3]), "lease.pdf", "application/pdf", DocumentType.Agreements);
+        await service.SavePublicOfficeLogoAsync(OrganizationId, "Main", new MemoryStream([7]), "image/png");
+        await service.RelocateStoredImageAsync(ProdReceiptPath, OrganizationId, "Main", "receipts", "RC-0001", 2048);
+        await service.CopyToCorrectOfficeFolderAsync($"{BaseUrl}/prod/11111111222233334444555555555555/Main Office/receipts/receipt-1.png", 2048);
+
+        Assert.DoesNotContain(store.Changes, change => change.Kind == "CreateContainer");
+        Assert.Equal(3, store.Changes.Count(change => change.Kind == "Upload"));
+    }
+
+    [Fact]
+    public async Task Production_CreatesMissingContainersAsBefore()
+    {
+        var store = new FakeBlobStore();
+        var service = CreateService(store, "Production", "prod");
+
+        await service.SaveDocumentAsync(OrganizationId, "Main", new MemoryStream([1, 2, 3]), "lease.pdf", "application/pdf", DocumentType.Agreements);
+        await service.SavePublicOfficeLogoAsync(OrganizationId, "Main", new MemoryStream([7]), "image/png");
+
+        Assert.Equal(["prod", "public"], store.Changes.Where(change => change.Kind == "CreateContainer").Select(change => change.Container));
+    }
+    #endregion
+
     #region Utility
     private static AzureBlobStorageService CreateService(FakeBlobStore store, string environment, string container)
     {
@@ -396,7 +427,11 @@ public class AzureBlobStorageServiceStorageGuardTests
             var client = new Mock<BlobContainerClient>();
             client.SetupGet(c => c.Name).Returns(container);
             client.Setup(c => c.CreateIfNotExistsAsync(It.IsAny<PublicAccessType>(), It.IsAny<IDictionary<string, string>>(), It.IsAny<BlobContainerEncryptionScopeOptions>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(Response.FromValue(BlobsModelFactory.BlobContainerInfo(ETag.All, DateTimeOffset.UtcNow), Mock.Of<Response>()));
+                .ReturnsAsync(() =>
+                {
+                    Changes.Add(new BlobChange(container, string.Empty, "CreateContainer"));
+                    return Response.FromValue(BlobsModelFactory.BlobContainerInfo(ETag.All, DateTimeOffset.UtcNow), Mock.Of<Response>());
+                });
             client.Setup(c => c.GetBlobClient(It.IsAny<string>())).Returns((string blob) => CreateBlobClient(container, blob));
             return client.Object;
         }

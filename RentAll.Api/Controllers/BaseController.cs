@@ -62,7 +62,7 @@ namespace RentAll.Api.Controllers
                 HttpMethod = httpMethod,
                 ActionName = actionName,
                 Route = route,
-                Message = message
+                Message = message ?? string.Empty
             };
         }
 
