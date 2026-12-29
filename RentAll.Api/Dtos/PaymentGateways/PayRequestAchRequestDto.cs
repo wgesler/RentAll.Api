@@ -29,24 +29,24 @@ public class PayRequestAchRequestDto
 
         var routing = Digits(RoutingNumber);
         if (routing.Length != 9 || !IsValidRoutingChecksum(routing))
-            return (false, "Enter a valid 9-digit routing number.");
+            return (false, "Please enter a valid 9-digit routing number.");
 
         var account = Digits(AccountNumber);
         if (account.Length < 4 || account.Length > 17 || account.Length != (AccountNumber ?? string.Empty).Trim().Length)
-            return (false, "Enter a valid account number (4 to 17 digits).");
+            return (false, "Please enter a valid account number (4 to 17 digits).");
         if (account != Digits(ConfirmAccountNumber))
-            return (false, "The account numbers don't match.");
+            return (false, "Account numbers do not match.");
 
         if (!Enum.IsDefined(typeof(NumberAchAccountType), AccountType))
-            return (false, "Choose the account type.");
+            return (false, "Please choose the account type.");
 
         var name = (NameOnAccount ?? string.Empty).Trim();
         if (name.Length < 2 || name.Length > 100)
-            return (false, "Enter the name on the account.");
+            return (false, "Please enter the name on the account.");
 
         var bankName = (BankName ?? string.Empty).Trim();
         if (bankName.Length < 2 || bankName.Length > 250)
-            return (false, "Enter the bank name.");
+            return (false, "Please enter the bank name.");
 
         if (!Authorized)
             return (false, "Please accept the ACH authorization.");

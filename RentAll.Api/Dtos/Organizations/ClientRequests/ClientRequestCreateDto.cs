@@ -39,46 +39,46 @@ public class ClientRequestCreateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!IsRequired(Name, 250))
-            return (false, "Organization name is required");
+            return (false, "Organization name is required.");
         if (!IsOptional(DisplayName, 25))
-            return (false, "Organization nickname is too long");
+            return (false, "Organization nickname is too long.");
         if (!Enum.IsDefined(typeof(OrganizationType), OrganizationTypeId) || OrganizationTypeId == (int)OrganizationType.Unknown)
             return (false, $"Invalid OrganizationTypeId value: {OrganizationTypeId}");
         if (!IsRequired(Address1, 100))
-            return (false, "Address 1 is required");
+            return (false, "Address 1 is required.");
         if (!IsOptional(Address2, 100))
-            return (false, "Address 2 is too long");
+            return (false, "Address 2 is too long.");
         if (!IsOptional(Suite, 10))
-            return (false, "Suite is too long");
+            return (false, "Suite is too long.");
 
         if (!IsInternational)
         {
             if (!IsRequired(City, 100))
-                return (false, "City is required");
+                return (false, "City is required.");
             if (string.IsNullOrWhiteSpace(State) || !UsStateCode.IsRecognized(State))
-                return (false, "State must be a 2-letter US code or full state name");
+                return (false, "State must be a 2-letter US code or full state name.");
             if (!IsRequired(Zip, 10))
-                return (false, "Zip is required");
+                return (false, "Zip is required.");
         }
 
         if (!IsRequired(Phone, 25))
-            return (false, "Phone is required");
+            return (false, "Phone is required.");
         if (!IsOptional(Fax, 25))
-            return (false, "Fax is too long");
+            return (false, "Fax is too long.");
         if (!IsRequired(ContactFirstName, 100))
-            return (false, "Contact first name is required");
+            return (false, "Contact first name is required.");
         if (!IsRequired(ContactLastName, 100))
-            return (false, "Contact last name is required");
+            return (false, "Contact last name is required.");
         if (!IsRequired(ContactEmail, 250))
-            return (false, "Contact email is required");
+            return (false, "Contact email is required.");
         if (!IsRequired(ContactPhone, 25))
-            return (false, "Contact phone is required");
+            return (false, "Contact phone is required.");
         if (!IsRequired(Website, 250))
-            return (false, "Website is required");
+            return (false, "Website is required.");
         if (PropertyCount < 0 || PropertyCount > MaxCount)
-            return (false, "Number of properties must be between 0 and 100,000");
+            return (false, "Number of properties must be between 0 and 100,000.");
         if (OfficeCount < 1 || OfficeCount > MaxCount)
-            return (false, "Number of offices must be between 1 and 100,000");
+            return (false, "Number of offices must be between 1 and 100,000.");
 
         foreach (var featureTypeId in FeatureTypeIds ?? [])
         {
@@ -89,9 +89,9 @@ public class ClientRequestCreateDto
         if (Logo != null && !string.IsNullOrWhiteSpace(Logo.File))
         {
             if (!(Logo.ContentType ?? string.Empty).StartsWith("image/", StringComparison.OrdinalIgnoreCase))
-                return (false, "The logo must be an image");
+                return (false, "The logo must be an image.");
             if (Logo.File.Length / 4 * 3 > MaxLogoBytes)
-                return (false, "The logo must be 2 MB or smaller");
+                return (false, "The logo must be 2 MB or smaller.");
         }
 
         return (true, null);

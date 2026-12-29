@@ -22,7 +22,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting tracker responses by ReservationId: {ReservationId}", reservationId);
-                return ServerError("An error occurred while retrieving tracker responses");
+                return ServerError("The trackers could not be loaded.");
             }
         }
 
@@ -45,7 +45,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting tracker response options by ReservationId: {ReservationId}", reservationId);
-                return ServerError("An error occurred while retrieving tracker response options");
+                return ServerError("The trackers could not be loaded.");
             }
         }
 
@@ -77,7 +77,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting tracker responses by reservation ids");
-                return ServerError("An error occurred while retrieving tracker responses");
+                return ServerError("The trackers could not be loaded.");
             }
         }
         #endregion
@@ -118,7 +118,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating tracker response for ReservationId: {ReservationId}", dto.ReservationId);
-                return ServerError("An error occurred while creating tracker response");
+                return ServerError("The tracker could not be updated.");
             }
         }
 
@@ -152,7 +152,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating tracker response option for TrackerResponseId: {TrackerResponseId}", dto.TrackerResponseId);
-                return ServerError("An error occurred while creating tracker response option");
+                return ServerError("The tracker could not be updated.");
             }
         }
         #endregion
@@ -198,7 +198,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating tracker response: {TrackerResponseId}", dto.TrackerResponseId);
-                return ServerError("An error occurred while updating tracker response");
+                return ServerError("The tracker could not be updated.");
             }
         }
 
@@ -231,7 +231,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating tracker response option for TrackerResponseId: {TrackerResponseId}", dto.TrackerResponseId);
-                return ServerError("An error occurred while updating tracker response option");
+                return ServerError("The tracker could not be updated.");
             }
         }
         #endregion
@@ -262,7 +262,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting tracker response: {TrackerResponseId}", trackerResponseId);
-                return ServerError("An error occurred while deleting tracker response");
+                return ServerError("The tracker could not be updated.");
             }
         }
 
@@ -294,7 +294,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting tracker response option for TrackerResponseId: {TrackerResponseId}", trackerResponseId);
-                return ServerError("An error occurred while deleting tracker response option");
+                return ServerError("The tracker could not be updated.");
             }
         }
         #endregion

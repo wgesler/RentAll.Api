@@ -23,7 +23,7 @@ namespace RentAll.Api.Controllers
             if (!isValid)
                 return BadRequest(errorMessage ?? "Invalid client details");
             if (!IsValidEmail(dto.ContactEmail.Trim()))
-                return BadRequest("Enter a valid contact email");
+                return BadRequest("Please enter a valid contact email.");
 
             if (!RequestRateLimiter.TryRecord("client-request", GetClientIp(), ClientRequestMaxPerWindow, ClientRequestWindow))
                 return StatusCode(StatusCodes.Status429TooManyRequests, ErrorResponse("Too many requests. Please try again later."));

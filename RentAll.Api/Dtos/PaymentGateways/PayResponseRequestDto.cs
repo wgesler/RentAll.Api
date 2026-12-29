@@ -20,9 +20,9 @@ public class PayResponseRequestDto
         if (!tokenValid)
             return (false, tokenError);
         if (TxId < 0 || ConsentId < 0)
-            return (false, "TXID and CID cannot be negative.");
+            return (false, "Your card could not be confirmed. Please contact us.");
         if (TxId == 0 && ConsentId == 0)
-            return (false, "Number sent no TXID or CID.");
+            return (false, "Your card could not be confirmed. Please contact us.");
         return (true, null);
     }
 }

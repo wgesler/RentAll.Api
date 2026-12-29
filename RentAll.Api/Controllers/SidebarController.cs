@@ -33,7 +33,7 @@ public sealed class SidebarController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error loading sidebar attention summary");
-            return ServerError("An error occurred while loading sidebar attention indicators");
+            return ServerError("The menu alerts could not be loaded.");
         }
     }
 

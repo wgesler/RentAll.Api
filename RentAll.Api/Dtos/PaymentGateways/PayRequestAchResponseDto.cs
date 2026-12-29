@@ -33,9 +33,8 @@ public class PayRequestAchResponseDto
         ConsentId = result.BankId;
         NumberCode = result.ErrCode;
         NumberMessage = NumberResponseCodes.Readable(result.ErrMsg) ?? NumberResponseCodes.Readable(result.RespMsg);
-        Message = string.IsNullOrWhiteSpace(NumberMessage)
-            ? "Your bank account could not be saved. Please check the details and try again."
-            : $"Your bank account could not be saved: {NumberMessage}";
+        // Number's own text is in the Application Log (BankAccountNotSaved), not shown to the payer.
+        Message = "Your bank account could not be saved. Please check the details and try again.";
     }
 
     public static string AccountTypeLabel(BankAccountType type) => type switch

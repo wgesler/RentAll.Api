@@ -182,7 +182,7 @@ public partial class PaymentGatewayController : BaseController
         catch (Exception ex)
         {
             LogApplicationError(ex, "GetPayRequest", null);
-            return ServerError("The payment request could not be loaded.");
+            return ServerError("This payment request could not be loaded. Please try again later, or contact us.");
         }
     }
 
@@ -275,7 +275,7 @@ public partial class PaymentGatewayController : BaseController
     {
         var link = await _accountingRepository.GetPaymentLinkByTokenAsync(token);
         if (link == null)
-            return (null, null, null, NotFound("This payment link is not valid."));
+            return (null, null, null, NotFound("This payment link is not valid. Please ask for a new one."));
         // The payer isn't signed in: tag this request's log rows (including the Number request and response rows) with the link's organization so they show in its Application Log.
         SetApplicationLogContext(link.OrganizationId, link.OfficeId);
         if (link.ExpiresOn < DateTimeOffset.UtcNow)
@@ -286,7 +286,7 @@ public partial class PaymentGatewayController : BaseController
         {
             reservation = await _reservationRepository.GetReservationByIdAsync(linkReservationId);
             if (reservation == null || reservation.OrganizationId != link.OrganizationId)
-                return (link, null, null, NotFound("This payment link is not valid."));
+                return (link, null, null, NotFound("This payment link is not valid. Please ask for a new one."));
         }
         else
         {
@@ -295,13 +295,13 @@ public partial class PaymentGatewayController : BaseController
                 ? await _contactRepository.GetContactByIdAsync(payerContactId)
                 : null;
             if (payer == null || payer.OrganizationId != link.OrganizationId)
-                return (link, null, null, NotFound("This payment link is not valid."));
+                return (link, null, null, NotFound("This payment link is not valid. Please ask for a new one."));
             reservation = BuildContactOnlyPaymentReservation(payer, link.OfficeId);
         }
 
         var organization = await _organizationRepository.GetOrganizationByIdAsync(link.OrganizationId);
         if (organization == null)
-            return (link, reservation, null, NotFound("This payment link is not valid."));
+            return (link, reservation, null, NotFound("This payment link is not valid. Please ask for a new one."));
 
         // A link for the Tenant Incidentals tenant: every step of this request pays as that contact.
         if (link.ContactId is { } payerId && payerId != Guid.Empty)

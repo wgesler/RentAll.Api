@@ -107,7 +107,7 @@ public partial class PaymentGatewayController
         catch (Exception ex)
         {
             LogApplicationError(ex, "ReceivePayResponse", null);
-            return ServerError("The payment response could not be processed.");
+            return ServerError("Your card could not be confirmed. Please contact us.");
         }
     }
 

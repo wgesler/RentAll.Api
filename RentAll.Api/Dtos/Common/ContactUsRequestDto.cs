@@ -18,17 +18,17 @@ public class ContactUsRequestDto
         var comments = (Comments ?? string.Empty).Trim();
 
         if (name.Length == 0)
-            return (false, "Name is required");
+            return (false, "Name is required.");
         if (name.Length > 100)
-            return (false, "Name must be 100 characters or less");
+            return (false, "Name must be 100 characters or less.");
         if (string.IsNullOrWhiteSpace(Email))
-            return (false, "Email is required");
+            return (false, "Email is required.");
         if (Email.Trim().Length > 254)
-            return (false, "Email must be 254 characters or less");
+            return (false, "Email must be 254 characters or less.");
         if (comments.Length == 0)
-            return (false, "Comments are required");
+            return (false, "Comments are required.");
         if (comments.Length > 4000)
-            return (false, "Comments must be 4000 characters or less");
+            return (false, "Comments must be 4000 characters or less.");
 
         return (true, null);
     }

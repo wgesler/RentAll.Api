@@ -19,7 +19,7 @@ public class PayRequestRequestDto
     public static (bool IsValid, string? ErrorMessage) ValidateToken(string token)
     {
         if (string.IsNullOrWhiteSpace(token) || token.Length > 64 || !token.All(c => char.IsAsciiLetterOrDigit(c) || c == '-' || c == '_'))
-            return (false, "This payment link is not valid.");
+            return (false, "This payment link is not valid. Please ask for a new one.");
         return (true, null);
     }
 }

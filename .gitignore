@@ -34,6 +34,7 @@ bld/
 [Ll]ogs/
 !/RentAll.Api/Dtos/Logs/
 !/RentAll.Api/Dtos/Logs/*.cs
+!/user-guide/pages/logs/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
