@@ -22,7 +22,7 @@ public partial class ReservationController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting rent history by ReservationId: {ReservationId}", reservationId);
-            return ServerError("An error occurred while retrieving rent history");
+            return ServerError("The rent history could not be loaded.");
         }
     }
 
@@ -56,7 +56,7 @@ public partial class ReservationController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating rent history");
-            return ServerError("An error occurred while creating the rent history");
+            return ServerError("The rent history could not be saved.");
         }
     }
 
@@ -86,7 +86,7 @@ public partial class ReservationController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error applying reservation rent change: {ReservationId}", dto.ReservationId);
-            return ServerError("An error occurred while applying the rent change");
+            return ServerError("The rent change could not be saved.");
         }
     }
 
@@ -124,7 +124,7 @@ public partial class ReservationController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating rent history: {RentHistoryId}", dto.RentHistoryId);
-            return ServerError("An error occurred while updating the rent history");
+            return ServerError("The rent history could not be saved.");
         }
     }
 
@@ -150,7 +150,7 @@ public partial class ReservationController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting rent history: {RentHistoryId}", rentHistoryId);
-            return ServerError("An error occurred while deleting the rent history");
+            return ServerError("The rent history could not be deleted.");
         }
     }
 

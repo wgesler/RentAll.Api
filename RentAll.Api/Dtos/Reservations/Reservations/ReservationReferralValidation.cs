@@ -11,7 +11,7 @@ internal static class ReservationReferralValidation
             return (true, null);
 
         if (!IsReferralFeeAllowedForProperty(propertyLeaseType.Value))
-            return (false, "Referral fee is only available for Direct or Third Party properties");
+            return (false, "A referral fee is only available for Direct or Third Party properties.");
 
         return (true, null);
     }

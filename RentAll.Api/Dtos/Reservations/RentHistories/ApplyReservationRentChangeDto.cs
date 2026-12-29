@@ -9,10 +9,10 @@ public class ApplyReservationRentChangeDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReservationId == Guid.Empty)
-            return (false, "ReservationId is required");
+            return (false, "Reservation is required.");
 
         if (NewAmount <= 0)
-            return (false, "NewAmount must be greater than zero");
+            return (false, "Rent amount must be greater than zero.");
 
         return (true, null);
     }

@@ -73,7 +73,7 @@ public partial class PaymentGatewayController : BaseController
         catch (Exception ex)
         {
             LogApplicationError(ex, "SendPaymentRequestEmail", reservation?.OfficeId);
-            return ServerError("An error occurred while sending the payment request email");
+            return ServerError("The payment request email could not be sent.");
         }
     }
 
@@ -114,7 +114,7 @@ public partial class PaymentGatewayController : BaseController
         catch (Exception ex)
         {
             LogApplicationError(ex, "SendContactPaymentRequestEmail", officeId);
-            return ServerError("An error occurred while sending the payment request email");
+            return ServerError("The payment request email could not be sent.");
         }
     }
 
@@ -129,7 +129,11 @@ public partial class PaymentGatewayController : BaseController
         if (outcome.EmailStatus == EmailStatus.Succeeded)
             return Ok(new PaymentLinkResponseDto(outcome.PaymentUrl));
         if (outcome.EmailStatus == EmailStatus.Failed)
-            return BadRequest(string.IsNullOrWhiteSpace(outcome.LastError) ? "Payment request email failed." : outcome.LastError);
+        {
+            // The mail service's own text is for the log, not the user.
+            _logger.LogError("Payment request email failed. ReservationId={ReservationId} LastError={LastError}", reservation.ReservationId, outcome.LastError);
+            return BadRequest("The payment request email could not be sent. Please try again later, or contact your administrator.");
+        }
         return Accepted(new PaymentLinkResponseDto(outcome.PaymentUrl));
     }
 
@@ -337,7 +341,7 @@ public partial class PaymentGatewayController : BaseController
         catch (Exception ex)
         {
             LogApplicationError(ex, "GetPaymentMethodsOnFile", officeId);
-            return ServerError("An error occurred while loading the payment methods on file");
+            return ServerError("The payment methods on file could not be loaded.");
         }
     }
 
@@ -385,7 +389,7 @@ public partial class PaymentGatewayController : BaseController
         catch (Exception ex)
         {
             LogApplicationError(ex, "GetChargeCardOnFileOptions", officeId);
-            return ServerError("An error occurred while loading the cards on file");
+            return ServerError("The cards on file could not be loaded.");
         }
     }
 
@@ -426,8 +430,8 @@ public partial class PaymentGatewayController : BaseController
                 : cards.FirstOrDefault(item => item.IsDefault) ?? cards.FirstOrDefault();
             if (card == null)
                 return BadRequest(dto.ContactCardId is > 0
-                    ? "That card isn't on file for this reservation's tenant."
-                    : "This reservation's tenant has no card on file from Number.");
+                    ? "That card is not on file for this reservation's tenant."
+                    : "This tenant does not have a card on file.");
 
             var outcome = await _paymentGatewayManager.ChargeCardOnFileAsync(organization, reservation, card, amount, dto.InvoiceIds, TenantPayerContactId(reservation), CurrentUser, HttpContext.RequestAborted);
             if (outcome.ErrorMessage != null)
@@ -483,7 +487,7 @@ public partial class PaymentGatewayController : BaseController
 
             var (consentId, bankLabel) = await _paymentGatewayManager.GetBankOnFileAsync(reservation, PayerContactId);
             if (consentId is not > 0)
-                return BadRequest("This reservation's tenant has no bank account saved with Number.");
+                return BadRequest("This tenant does not have a bank account on file.");
 
             var outcome = await _paymentGatewayManager.ChargeBankOnFileAsync(organization, reservation, consentId.Value, bankLabel, amount, dto.InvoiceIds, TenantPayerContactId(reservation), CurrentUser, HttpContext.RequestAborted);
             if (outcome.ErrorMessage != null)

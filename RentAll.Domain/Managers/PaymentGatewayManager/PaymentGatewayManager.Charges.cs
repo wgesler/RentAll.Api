@@ -20,7 +20,7 @@ public partial class PaymentGatewayManager
         // Check everything needed to record the payment before charging, so a card is never
         // charged for money that can't be applied.
         if (await ResolveCreditCardPaymentCostCodeAsync(reservation.OrganizationId, reservation.OfficeId) == null)
-            return PaymentGatewayChargeOutcome.Error("This office has no active Payment cost code for credit cards.");
+            return PaymentGatewayChargeOutcome.Error("This office has no active Payment cost code for credit cards. Please contact your administrator.");
         var plan = await _accountingManager.PlanCardSurchargeAsync(reservation, amount, (CardType)card.CardTypeId, card.DisableSurcharge, payerContactId, invoiceIds);
         if (plan.Items.Count == 0)
             return PaymentGatewayChargeOutcome.Error("This reservation has no unpaid invoices to apply the charge to.");
@@ -93,11 +93,11 @@ public partial class PaymentGatewayManager
             _logger.LogError(recordEx, "[Number ChargeNotRecorded] ReservationId={ReservationId} TxID={TxId} Approved={Approved} Reason={Reason}",
                 reservation.ReservationId, result.TxId, approved, recordEx.Message);
             payment = null;
-            note = $"Number approved transaction {result.TxId} for {approved:0.00}, but the payment could not be recorded ({recordEx.Message}). Record it by hand.";
+            note = $"Number approved transaction {result.TxId} for {approved:0.00}, but the payment could not be recorded. Please record it by hand.";
         }
 
         outcome.Payment = payment;
-        outcome.Message = payment == null ? (note ?? $"Number approved transaction {result.TxId} for {approved:0.00}, but the payment could not be recorded. Record it by hand.") : note;
+        outcome.Message = payment == null ? (note ?? $"Number approved transaction {result.TxId} for {approved:0.00}, but the payment could not be recorded. Please record it by hand.") : note;
 
         _logger.LogError("[Number CardCharged] ReservationId={ReservationId} TxID={TxId} ContactCardId={ContactCardId} Charges={Charges} Surcharge={Surcharge} Requested={Requested} Approved={Approved} PaymentId={PaymentId}",
             reservation.ReservationId, result.TxId, card.ContactCardId, plan.ChargeAmount, plan.SurchargeAmount, total, approved, payment?.PaymentId);
@@ -113,7 +113,7 @@ public partial class PaymentGatewayManager
         // Check everything needed to record the payment before debiting, so an account is never debited for
         // money that can't be applied.
         if (await ResolveAchPaymentCostCodeAsync(reservation.OrganizationId, reservation.OfficeId) == null)
-            return PaymentGatewayChargeOutcome.Error("This office has no active Payment cost code for ACH.");
+            return PaymentGatewayChargeOutcome.Error("This office has no active Payment cost code for ACH. Please contact your administrator.");
         if ((await GetUnpaidInvoiceIdsAsync(reservation, payerContactId, invoiceIds)).Count == 0)
             return PaymentGatewayChargeOutcome.Error("This reservation has no unpaid invoices to apply the debit to.");
 

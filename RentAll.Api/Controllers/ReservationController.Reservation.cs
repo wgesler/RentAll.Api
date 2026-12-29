@@ -18,7 +18,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting reservations");
-                return ServerError("An error occurred while retrieving reservations");
+                return ServerError("The reservations could not be loaded.");
             }
         }
 
@@ -42,7 +42,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error searching reservations");
-                return ServerError("An error occurred while retrieving reservations");
+                return ServerError("The reservations could not be loaded.");
             }
         }
 
@@ -58,7 +58,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting reservations");
-                return ServerError("An error occurred while retrieving reservations");
+                return ServerError("The reservations could not be loaded.");
             }
         }
 
@@ -74,7 +74,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting reservation codes");
-                return ServerError("An error occurred while retrieving reservation codes");
+                return ServerError("The reservations could not be loaded.");
             }
         }
 
@@ -93,7 +93,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting reservations by PropertyId: {PropertyId}", propertyId);
-                return ServerError("An error occurred while retrieving reservations");
+                return ServerError("The reservations could not be loaded.");
             }
         }
 
@@ -112,7 +112,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting reservations by PropertyId: {PropertyId}", propertyId);
-                return ServerError("An error occurred while retrieving reservations");
+                return ServerError("The reservations could not be loaded.");
             }
         }
 
@@ -131,7 +131,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting reservations by OwnerId: {OwnerId}", ownerId);
-                return ServerError("An error occurred while retrieving reservations");
+                return ServerError("The reservations could not be loaded.");
             }
         }
 
@@ -153,7 +153,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting reservation by ID: {ReservationId}", reservationId);
-                return ServerError("An error occurred while retrieving the reservation");
+                return ServerError("The reservation could not be loaded.");
             }
         }
         #endregion
@@ -186,7 +186,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating reservation");
-                return ServerError("An error occurred while creating the reservation");
+                return ServerError("The reservation could not be saved.");
             }
         }
         #endregion
@@ -224,7 +224,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating reservation: {ReservationId}", dto.ReservationId);
-                return ServerError("An error occurred while updating the reservation");
+                return ServerError("The reservation could not be saved.");
             }
         }
 
@@ -249,7 +249,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deactivating reservation: {ReservationId}", reservationId);
-                return ServerError("An error occurred while deactivating the reservation");
+                return ServerError("The reservation could not be made inactive.");
             }
         }
 
@@ -271,7 +271,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error activating reservation: {ReservationId}", reservationId);
-                return ServerError("An error occurred while activating the reservation");
+                return ServerError("The reservation could not be made active.");
             }
         }
 
@@ -296,7 +296,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting reservation: {ReservationId}", reservationId);
-                return ServerError("An error occurred while deleting the reservation");
+                return ServerError("The reservation could not be deleted.");
             }
         }
 

@@ -1,3 +1,4 @@
+using RentAll.Domain.Constants;
 using RentAll.Domain.Enums;
 using RentAll.Domain.Models;
 using RentAll.Domain.Models.Accounting;
@@ -42,7 +43,7 @@ public partial class PaymentGatewayManager
     public async Task<(string RequestUrl, string ResponseUrl)> GetPaymentPagesAsync(Guid organizationId, int officeId)
     {
         var page = await _accountingRepository.GetPaymentPageByOfficeIdAsync(organizationId, officeId)
-            ?? throw new InvalidOperationException("No payment pages are set up (Accounting.PaymentPage has no system default).");
+            ?? throw new InvalidOperationException(PaymentGatewayConstants.SetupErrorMessage, new InvalidOperationException("No payment pages are set up (Accounting.PaymentPage has no system default)."));
 
         string Resolve(string url)
         {
@@ -51,7 +52,7 @@ public partial class PaymentGatewayManager
                 return url.TrimEnd('/');
             var baseUrl = _numberSettings.PaymentPagesBaseUrl?.Trim().TrimEnd('/');
             if (string.IsNullOrWhiteSpace(baseUrl))
-                throw new InvalidOperationException("NumberSettings:PaymentPagesBaseUrl is not set, so RentAll's payment pages have no address.");
+                throw new InvalidOperationException(PaymentGatewayConstants.SetupErrorMessage, new InvalidOperationException("NumberSettings:PaymentPagesBaseUrl is not set, so RentAll's payment pages have no address."));
             return baseUrl + "/" + url.TrimStart('/').TrimEnd('/');
         }
 
@@ -67,7 +68,7 @@ public partial class PaymentGatewayManager
         var storedTemplate = await _emailRepository.GetEmailTemplateByNameAsync(reservation.OrganizationId, reservation.OfficeId, EmailTemplateNames.PaymentRequest);
         var templateId = storedTemplate?.TemplateId?.Trim();
         if (string.IsNullOrWhiteSpace(templateId))
-            return new PaymentRequestEmailOutcome { ErrorMessage = "No Payment Request template is set. Add its SendGrid template ID in Settings > Email > SendGrid Templates." };
+            return new PaymentRequestEmailOutcome { ErrorMessage = "No Payment Request template is set. Please add its SendGrid template ID in Settings > Email > SendGrid Templates." };
 
         var organization = await _organizationRepository.GetOrganizationByIdAsync(reservation.OrganizationId);
         if (organization == null)
@@ -82,7 +83,7 @@ public partial class PaymentGatewayManager
 
         var toEmail = contact?.Email?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(toEmail))
-            return new PaymentRequestEmailOutcome { ErrorMessage = "The tenant does not have an email address." };
+            return new PaymentRequestEmailOutcome { ErrorMessage = "The tenant does not have an email address. Please add one and try again." };
 
         var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
         var (paymentUrl, validationToken) = await CreatePaymentLinkAsync(reservation, payerContactId, isContactOnly, currentUser);
@@ -145,7 +146,7 @@ public partial class PaymentGatewayManager
         var storedTemplate = await _emailRepository.GetEmailTemplateByNameAsync(reservation.OrganizationId, reservation.OfficeId, EmailTemplateNames.PaymentReceived);
         var templateId = storedTemplate?.TemplateId?.Trim();
         if (string.IsNullOrWhiteSpace(templateId))
-            throw new InvalidOperationException("No Payment Received template is set. Add its SendGrid template ID in Settings > Email > SendGrid Templates.");
+            throw new InvalidOperationException("No Payment Received template is set. Please add its SendGrid template ID in Settings > Email > SendGrid Templates.");
 
         var office = await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, reservation.OrganizationId);
         var referenceNo = office?.UseExternalRefNo == true ? reservation.ExternalRefNo : reservation.ReservationCode;

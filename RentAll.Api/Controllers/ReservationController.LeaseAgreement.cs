@@ -30,7 +30,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting lease agreement for ReservationId: {ReservationId}", reservationId);
-                return ServerError("An error occurred while retrieving the lease agreement");
+                return ServerError("The lease agreement could not be loaded.");
             }
         }
 
@@ -68,7 +68,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating lease agreement for ReservationId: {ReservationId}", reservationId);
-                return ServerError("An error occurred while saving the lease agreement");
+                return ServerError("The lease agreement could not be uploaded.");
             }
         }
 
@@ -96,7 +96,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting lease agreement for ReservationId: {ReservationId}", reservationId);
-                return ServerError("An error occurred while deleting the lease agreement");
+                return ServerError("The lease agreement could not be deleted.");
             }
         }
 

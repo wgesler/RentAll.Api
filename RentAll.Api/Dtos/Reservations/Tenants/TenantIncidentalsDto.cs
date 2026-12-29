@@ -25,19 +25,19 @@ public class TenantIncidentalsDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (TenantContactId == Guid.Empty)
-            return (false, "A tenant contact is required");
+            return (false, "Tenant contact is required.");
 
         if (!Enum.IsDefined(typeof(BillingMethod), BillingMethodId))
-            return (false, $"Invalid BillingMethodId value: {BillingMethodId}");
+            return (false, "Please select a valid billing method.");
 
         if (!Enum.IsDefined(typeof(BillingType), BillingTypeId))
-            return (false, $"Invalid BillingTypeId value: {BillingTypeId}");
+            return (false, "Please select a valid billing type.");
 
         if (!Enum.IsDefined(typeof(InvoiceMethod), InvoiceMethodId))
-            return (false, $"Invalid InvoiceMethodId value: {InvoiceMethodId}");
+            return (false, "Please select a valid invoice method.");
 
         if (BillingRate < 0)
-            return (false, "BillingRate cannot be negative");
+            return (false, "Billing rate cannot be negative.");
 
         return (true, null);
     }

@@ -11,16 +11,16 @@ public class UpdateRentHistoryDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (RentHistoryId <= 0)
-            return (false, "RentHistoryId is required");
+            return (false, "Rent history record is required.");
 
         if (ReservationId == Guid.Empty)
-            return (false, "ReservationId is required");
+            return (false, "Reservation is required.");
 
         if (Amount <= 0)
-            return (false, "Amount must be greater than zero");
+            return (false, "Rent amount must be greater than zero.");
 
         if (StartDate > EndDate)
-            return (false, "StartDate must be on or before EndDate");
+            return (false, "Start date must be on or before the end date.");
 
         return (true, null);
     }

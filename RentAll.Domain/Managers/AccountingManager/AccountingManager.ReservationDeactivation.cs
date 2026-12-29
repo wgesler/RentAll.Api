@@ -5,10 +5,10 @@ namespace RentAll.Domain.Managers;
 public partial class AccountingManager
 {
     public const string UnpaidInvoicesBlockReservationDeactivationMessage =
-        "Reservations with unpaid invoices may not be made inactive.";
+        "A reservation with unpaid invoices cannot be made inactive.";
 
     public const string SecurityDepositBlocksReservationDeactivationMessage =
-        "Reservations with a collected security deposit may not be made inactive until the deposit is returned and payment is processed.";
+        "A reservation with a collected security deposit cannot be made inactive until the deposit is returned and the payment is processed.";
 
     public async Task ValidateReservationDeactivationAllowedAsync(Guid organizationId, Guid reservationId)
     {
@@ -19,7 +19,7 @@ public partial class AccountingManager
             ?? throw new InvalidOperationException("Reservation not found.");
 
         if (reservation.OfficeId <= 0)
-            throw new InvalidOperationException("Reservation office is required.");
+            throw new InvalidOperationException("The reservation must have an office.");
 
         var collectedAmount = await GetSecurityDepositCollectedAmountAsync(organizationId, reservation.ReservationId, reservation.OfficeId);
         if (collectedAmount > 0m && (!reservation.DepositReturned || !reservation.PaymentProcessed))

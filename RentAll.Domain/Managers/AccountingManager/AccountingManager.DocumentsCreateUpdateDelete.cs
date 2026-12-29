@@ -154,7 +154,7 @@ public partial class AccountingManager
         })).ToList();
 
         if (invoices.Any(invoice => invoice.PaidAmount != 0))
-            throw new InvalidOperationException("This reservation has paid invoices applied to it. It may not be deleted.");
+            throw new InvalidOperationException("This reservation has paid invoices and cannot be deleted.");
 
         foreach (var invoice in invoices)
             await DeleteInvoiceAsync(invoice.InvoiceId, organizationId, currentUser);

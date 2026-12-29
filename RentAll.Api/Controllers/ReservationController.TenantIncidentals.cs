@@ -22,7 +22,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting tenant incidentals for ReservationId: {ReservationId}", reservationId);
-                return ServerError("An error occurred while retrieving the tenant incidentals");
+                return ServerError("The tenant incidentals could not be loaded.");
             }
         }
 
@@ -41,7 +41,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting tenant incidentals for ContactId: {ContactId}", contactId);
-                return ServerError("An error occurred while retrieving the tenant's reservations");
+                return ServerError("The tenant's reservations could not be loaded.");
             }
         }
 
@@ -63,15 +63,15 @@ namespace RentAll.Api.Controllers
                 if (reservation == null)
                     return NotFound("Reservation not found");
                 if (reservation.ReservationType != ReservationType.Corporate)
-                    return BadRequest("Tenant incidentals are only available on Corporate reservations");
+                    return BadRequest("Tenant incidentals are only available on Corporate reservations.");
 
                 var contact = await _contactRepository.GetContactByIdsAsync(dto.TenantContactId, CurrentOrganizationId);
                 if (contact == null)
-                    return BadRequest("Tenant contact not found");
+                    return BadRequest("The tenant contact could not be found.");
                 if (contact.EntityType != EntityType.Tenant)
-                    return BadRequest("The tenant contact must be a Tenant");
+                    return BadRequest("The tenant contact must be a Tenant.");
                 if (contact.OfficeId != reservation.OfficeId && !contact.OfficeAccess.Contains(reservation.OfficeId))
-                    return BadRequest("The tenant contact must belong to the reservation's office");
+                    return BadRequest("The tenant contact must belong to the reservation's office.");
 
                 var saved = await _reservationRepository.SaveTenantIncidentalsAsync(dto.ToModel(reservationId, CurrentOrganizationId), CurrentUser);
                 var response = new TenantIncidentalsResponseDto(saved);
@@ -80,7 +80,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error saving tenant incidentals for ReservationId: {ReservationId}", reservationId);
-                return ServerError("An error occurred while saving the tenant incidentals");
+                return ServerError("The tenant incidentals could not be saved.");
             }
         }
 
@@ -104,7 +104,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting tenant incidentals for ReservationId: {ReservationId}", reservationId);
-                return ServerError("An error occurred while deleting the tenant incidentals");
+                return ServerError("The tenant incidentals could not be removed.");
             }
         }
 

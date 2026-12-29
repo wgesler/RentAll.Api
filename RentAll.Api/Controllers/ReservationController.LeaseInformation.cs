@@ -23,7 +23,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting lease information by ID: {LeaseInformationId}", reservationId);
-                return ServerError("An error occurred while retrieving the lease information");
+                return ServerError("The lease information could not be loaded.");
             }
         }
 
@@ -49,7 +49,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting lease information by Property ID: {PropertyId}", propertyId);
-                return ServerError("An error occurred while retrieving the lease information");
+                return ServerError("The lease information could not be loaded.");
             }
         }
 
@@ -76,7 +76,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting lease information by scope: {OrganizationId}-{OfficeId}-{PropertyId}", CurrentOrganizationId, officeId, propertyId);
-                return ServerError("An error occurred while retrieving the lease information");
+                return ServerError("The lease information could not be loaded.");
             }
         }
 
@@ -116,7 +116,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating lease information");
-                return ServerError("An error occurred while creating the lease information");
+                return ServerError("The lease information could not be saved.");
             }
         }
 
@@ -165,7 +165,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating lease information: {OrganizationId}-{OfficeId}-{PropertyId}", dto.OrganizationId, dto.OfficeId, dto.PropertyId);
-                return ServerError("An error occurred while updating the lease information");
+                return ServerError("The lease information could not be saved.");
             }
         }
 
@@ -192,7 +192,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting lease information: {LeaseInformationId}", reservationId);
-                return ServerError("An error occurred while deleting the lease information");
+                return ServerError("The lease information could not be deleted.");
             }
         }
 

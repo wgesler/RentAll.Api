@@ -3,6 +3,7 @@ using Azure.Security.KeyVault.Secrets;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RentAll.Domain.Configuration;
+using RentAll.Domain.Constants;
 using RentAll.Domain.Interfaces.Services;
 using RentAll.Domain.Models.Accounting;
 using System.Globalization;
@@ -47,7 +48,7 @@ public class NumberService : INumberService
     private string NumberApiUrl(string route)
     {
         if (string.IsNullOrWhiteSpace(_settings.ApiBaseUrl))
-            throw new InvalidOperationException("NumberSettings:ApiBaseUrl is not set.");
+            throw new InvalidOperationException(PaymentGatewayConstants.SetupErrorMessage, new InvalidOperationException("NumberSettings:ApiBaseUrl is not set."));
         return _settings.ApiBaseUrl.TrimEnd('/') + "/" + route;
     }
 
@@ -617,14 +618,14 @@ public class NumberService : INumberService
     private async Task<string> ReadSecretAsync(string? secretName, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(secretName))
-            throw new InvalidOperationException("Number Key Vault secret name is not configured.");
+            throw new InvalidOperationException(PaymentGatewayConstants.SetupErrorMessage, new InvalidOperationException("Number Key Vault secret name is not configured."));
         if (string.IsNullOrWhiteSpace(_settings.KeyVaultUri))
-            throw new InvalidOperationException("NumberSettings:KeyVaultUri is not set.");
+            throw new InvalidOperationException(PaymentGatewayConstants.SetupErrorMessage, new InvalidOperationException("NumberSettings:KeyVaultUri is not set."));
 
         var client = new SecretClient(new Uri(_settings.KeyVaultUri), new DefaultAzureCredential());
         var secret = await client.GetSecretAsync(secretName, cancellationToken: cancellationToken);
         if (string.IsNullOrWhiteSpace(secret.Value.Value))
-            throw new InvalidOperationException($"Number Key Vault secret {secretName} is empty.");
+            throw new InvalidOperationException(PaymentGatewayConstants.SetupErrorMessage, new InvalidOperationException($"Number Key Vault secret {secretName} is empty."));
         return secret.Value.Value;
     }
 

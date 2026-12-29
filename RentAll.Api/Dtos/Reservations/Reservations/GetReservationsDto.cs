@@ -8,7 +8,7 @@ public class GetReservationsDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (StartDate.HasValue && EndDate.HasValue && EndDate.Value < StartDate.Value)
-            return (false, "EndDate must be on or after StartDate");
+            return (false, "End date must be on or after the start date.");
 
         return (true, null);
     }

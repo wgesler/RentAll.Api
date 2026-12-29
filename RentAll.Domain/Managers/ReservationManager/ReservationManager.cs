@@ -88,7 +88,7 @@ public class ReservationManager : IReservationManager
         {
             var current = existing.FirstOrDefault(p => p.StartDate <= effectiveDate && p.EndDate >= effectiveDate);
             if (current == null)
-                throw new InvalidOperationException("No rent history record covers the effective date.");
+                throw new InvalidOperationException("There is no rent history for the effective date. Please review the rent history dates.");
 
             if (effectiveDate > current.StartDate)
             {
@@ -129,7 +129,7 @@ public class ReservationManager : IReservationManager
         var billingEnd = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
 
         if (startDate > endDate)
-            return (false, "StartDate must be on or before EndDate");
+            return (false, "Start date must be on or before the end date.");
 
         if (startDate < billingStart || endDate > billingEnd)
             return (false, "Rent dates must fall within the reservation billing period.");

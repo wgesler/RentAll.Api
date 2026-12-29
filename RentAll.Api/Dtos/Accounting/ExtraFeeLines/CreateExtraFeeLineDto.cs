@@ -13,16 +13,16 @@ public class CreateExtraFeeLineDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReservationId == Guid.Empty)
-            return (false, "ReservationId is required");
+            return (false, "Reservation is required.");
 
         if (string.IsNullOrWhiteSpace(FeeDescription))
-            return (false, "FeeDescription is required");
+            return (false, "Fee description is required.");
 
         if (!Enum.IsDefined(typeof(FrequencyType), FeeFrequencyId))
-            return (false, $"Invalid FeeFrequencyId value: {FeeFrequencyId}");
+            return (false, "Please select a valid fee frequency.");
 
         if (CostCodeId <= 0)
-            return (false, "CostCodeId is required");
+            return (false, "Cost code is required.");
 
         return (true, null);
     }

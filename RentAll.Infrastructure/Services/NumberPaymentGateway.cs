@@ -208,7 +208,7 @@ public class NumberPaymentGateway : IPaymentGateway
         {
             var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(organization.OrganizationId, officeId);
             if (accountingOffice?.MerchId is not > 0)
-                throw new InvalidOperationException("The Number Merchant ID is not set up for this office. Add it in the accounting office's Client Billing Methods.");
+                throw new InvalidOperationException("The Number Merchant ID is not set up for this office. Please add it in the accounting office's Client Billing Methods.");
             merchId = accountingOffice.MerchId.Value;
         }
 

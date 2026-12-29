@@ -87,76 +87,76 @@ public class CreateReservationDto
     public (bool IsValid, string? ErrorMessage) IsValid(PropertyLeaseType? propertyLeaseType = null)
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (string.IsNullOrWhiteSpace(TenantName))
-            return (false, "TenantName is required");
+            return (false, "Tenant name is required.");
 
         if (TenantName.Trim().Length > 200)
-            return (false, "TenantName must be 200 characters or fewer");
+            return (false, "Tenant name must be 200 characters or fewer.");
 
         if (ContactIds == null || !ContactIds.Any())
-            return (false, "At least one ContactId is required");
+            return (false, "At least one contact is required.");
 
         if (ContactIds.Any(id => id == Guid.Empty))
-            return (false, "ContactId values must be non-empty");
+            return (false, "Please select a valid contact.");
 
         if (ArrivalDate >= DepartureDate)
-            return (false, "DepartureDate must be after ArrivalDate");
+            return (false, "Departure date must be after the arrival date.");
 
         if (BillingStartDate.HasValue && BillingEndDate.HasValue && BillingStartDate.Value >= BillingEndDate.Value)
-            return (false, "BillingEndDate must be after BillingStartDate");
+            return (false, "Billing end date must be after the billing start date.");
 
         if (BillingRate < 0)
-            return (false, "BillingRate must be zero or greater");
+            return (false, "Billing rate must be zero or greater.");
 
         if (NumberOfPeople < 0)
-            return (false, "NumberOfPeople must be zero or greater");
+            return (false, "Number of people must be zero or greater.");
 
         if (!Enum.IsDefined(typeof(ReservationType), ReservationTypeId))
-            return (false, $"Invalid ReservationTypeId value: {ReservationTypeId}");
+            return (false, "Please select a valid reservation type.");
 
         if (!Enum.IsDefined(typeof(ReservationStatus), ReservationStatusId))
-            return (false, $"Invalid ReservationStatusId value: {ReservationStatusId}");
+            return (false, "Please select a valid reservation status.");
 
         if (!Enum.IsDefined(typeof(ReservationNotice), ReservationNoticeId))
-            return (false, $"Invalid ReservationNoticeId value: {ReservationNoticeId}");
+            return (false, "Please select a valid reservation notice.");
 
         if (!Enum.IsDefined(typeof(CheckInTime), CheckInTimeId))
-            return (false, $"Invalid CheckInTimeId value: {CheckInTimeId}");
+            return (false, "Please select a valid check-in time.");
 
         if (!Enum.IsDefined(typeof(CheckOutTime), CheckOutTimeId))
-            return (false, $"Invalid CheckOutTimeId value: {CheckOutTimeId}");
+            return (false, "Please select a valid check-out time.");
 
         if (!Enum.IsDefined(typeof(BillingMethod), BillingMethodId))
-            return (false, $"Invalid BillingMethodId value: {BillingMethodId}");
+            return (false, "Please select a valid billing method.");
 
         if (!Enum.IsDefined(typeof(ProrateType), ProrateTypeId))
-            return (false, $"Invalid ProrateTypeId value: {ProrateTypeId}");
+            return (false, "Please select a valid prorate type.");
 
         if (!Enum.IsDefined(typeof(BillingType), BillingTypeId))
-            return (false, $"Invalid BillingTypeId value: {BillingTypeId}");
+            return (false, "Please select a valid billing type.");
 
         if (!Enum.IsDefined(typeof(InvoiceMethod), InvoiceMethodId))
-            return (false, $"Invalid InvoiceMethodId value: {InvoiceMethodId}");
+            return (false, "Please select a valid invoice method.");
 
         if (!Enum.IsDefined(typeof(Currency), CurrencyId))
-            return (false, $"Invalid CurrencyId value: {CurrencyId}");
+            return (false, "Please select a valid currency.");
 
         if (!Enum.IsDefined(typeof(DepositType), DepositTypeId))
-            return (false, $"Invalid DepositTypeId value: {DepositTypeId}");
+            return (false, "Please select a valid deposit type.");
 
         if (!Enum.IsDefined(typeof(FrequencyType), FrequencyId))
-            return (false, $"Invalid FrequencyId value: {FrequencyId}");
+            return (false, "Please select a valid frequency.");
 
         if (!Enum.IsDefined(typeof(ReferralMethodType), ReferralMethodId))
-            return (false, $"Invalid ReferralMethodId value: {ReferralMethodId}");
+            return (false, "Please select a valid referral method.");
 
         var referralLeaseCheck = ReservationReferralValidation.ValidateReferralFeeForPropertyLease(ReferralFee, propertyLeaseType);
         if (!referralLeaseCheck.IsValid)
@@ -165,33 +165,33 @@ public class CreateReservationDto
         if (ReferralFee)
         {
             if (ReferralMethodId == (int)ReferralMethodType.None)
-                return (false, "ReferralMethodId is required when ReferralFee is enabled");
+                return (false, "Referral method is required when there is a referral fee.");
 
             var hasReferralPercentage = ReferralPercentage > 0;
             var hasReferralFlatRate = ReferralFlatRate > 0;
             if (hasReferralPercentage && hasReferralFlatRate)
-                return (false, "Referral Percentage and Referral Flat Rate cannot both be set");
+                return (false, "Please enter a referral percentage or a referral flat rate, not both.");
             if (!hasReferralPercentage && !hasReferralFlatRate)
-                return (false, "Referral Percentage or Referral Flat Rate is required when ReferralFee is enabled");
+                return (false, "Referral percentage or referral flat rate is required when there is a referral fee.");
         }
 
         if (OverrideOwnerPayout)
         {
             if (ManagementFeeTypeId.HasValue && !Enum.IsDefined(typeof(ManagementFeeType), ManagementFeeTypeId.Value))
-                return (false, $"Invalid ManagementFeeType value: {ManagementFeeTypeId.Value}");
+                return (false, "Please select a valid management fee type.");
 
             if (FlatRateAmount.HasValue && FlatRateAmount.Value < 0)
-                return (false, "FlatRateAmount cannot be negative");
+                return (false, "Flat rate amount cannot be negative.");
 
             if (RevenueSplitOwner.HasValue && (RevenueSplitOwner.Value < 0 || RevenueSplitOwner.Value > 100))
-                return (false, "RevenueSplitOwner must be between 0 and 100");
+                return (false, "Owner revenue split must be between 0 and 100.");
 
             if (RevenueSplitOffice.HasValue && (RevenueSplitOffice.Value < 0 || RevenueSplitOffice.Value > 100))
-                return (false, "RevenueSplitOffice must be between 0 and 100");
+                return (false, "Office revenue split must be between 0 and 100.");
 
             if (RevenueSplitOwner.HasValue && RevenueSplitOffice.HasValue
                 && Math.Abs(RevenueSplitOwner.Value + RevenueSplitOffice.Value - 100m) > 0.01m)
-                return (false, "When both splits are provided, RevenueSplitOwner and RevenueSplitOffice must sum to 100");
+                return (false, "The owner and office revenue splits must add up to 100.");
         }
 
         if (ExtraFeeLines != null)
@@ -200,7 +200,7 @@ public class CreateReservationDto
             {
                 var (isValid, errorMessage) = line.IsValid();
                 if (!isValid)
-                    return (false, $"ExtraFeeLine validation failed: {errorMessage}");
+                    return (false, $"Extra fee line: {errorMessage}");
             }
         }
 
