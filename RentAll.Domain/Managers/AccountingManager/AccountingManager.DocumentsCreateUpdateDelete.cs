@@ -722,11 +722,28 @@ public partial class AccountingManager
 
     #region Transfer
 
+    /// <summary>
+    /// The transfer pre-save check: prepare the splits, then find any that are not linked. It only reads (nothing is written
+    /// until it returns), so each record it reads is read once (PrepareReadOnce).
+    /// </summary>
+    private async Task<IReadOnlyList<string>> CheckTransferForSaveAsync(Transfer transfer)
+    {
+        var startedReadOnce = BeginPrepareReadOnce();
+        try
+        {
+            await PrepareTransferForSaveAsync(transfer);
+            return await GetUnresolvedTransferSplitMessagesAsync(transfer);
+        }
+        finally
+        {
+            if (startedReadOnce)
+                EndPrepareReadOnce();
+        }
+    }
+
     public async Task<Transfer> CreateTransferAsync(Transfer transfer, Guid currentUser)
     {
-        await PrepareTransferForSaveAsync(transfer);
-
-        var unresolved = await GetUnresolvedTransferSplitMessagesAsync(transfer);
+        var unresolved = await CheckTransferForSaveAsync(transfer);
         if (unresolved.Count > 0)
         {
             var validationMessage = string.Join(" ", unresolved);
@@ -774,9 +791,7 @@ public partial class AccountingManager
         transfer.HasBeenTransfered = existing.HasBeenTransfered;
         transfer.PostingStatusId = await ApplySourceDocumentEditReconcileInvalidationAsync(existing.PostingStatusId, existing.OrganizationId, existing.OfficeId, transfer.TransferDate, transfer.AccountingPeriod, currentUser, () => LoadJournalEntriesForTransferDocumentAsync(existing.OrganizationId, existing));
 
-        await PrepareTransferForSaveAsync(transfer);
-
-        var unresolved = await GetUnresolvedTransferSplitMessagesAsync(transfer);
+        var unresolved = await CheckTransferForSaveAsync(transfer);
         if (unresolved.Count > 0)
         {
             var validationMessage = string.Join(" ", unresolved);

@@ -167,7 +167,7 @@ public partial class AccountingManager
         if (linkedSourceLine.JournalEntryId == Guid.Empty)
             return null;
 
-        var journalEntry = await _journalEntryRepository.GetJournalEntryByIdAsync(linkedSourceLine.JournalEntryId, organizationId);
+        var journalEntry = await ReadJournalEntryByIdAsync(linkedSourceLine.JournalEntryId, organizationId);
         if (journalEntry?.JournalEntryLines == null || journalEntry.JournalEntryLines.Count == 0)
             return null;
 

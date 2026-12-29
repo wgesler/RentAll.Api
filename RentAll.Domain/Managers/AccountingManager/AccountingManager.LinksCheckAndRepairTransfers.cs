@@ -200,13 +200,7 @@ public partial class AccountingManager
             ? _officeSyncCache.Deposits
                 .Where(deposit => deposit.OfficeId == transfer.OfficeId && deposit.IsActive != false && deposit.Splits is { Count: > 0 })
                 .ToList()
-            : (await _accountingRepository.GetDepositsByCriteriaAsync(new DepositGetCriteria
-            {
-                OrganizationId = transfer.OrganizationId,
-                OfficeIds = transfer.OfficeId.ToString(),
-                IsActive = true,
-                IncludeInactive = false
-            })).ToList();
+            : (await ReadActiveDepositsForOfficeAsync(transfer.OrganizationId, transfer.OfficeId)).ToList();
 
         var openGroups = splitGroups.ToList();
         foreach (var deposit in deposits)
@@ -319,7 +313,7 @@ public partial class AccountingManager
                 if (depositJournalEntry?.DepositId is not { } depositId || depositId == Guid.Empty)
                     continue;
 
-                var deposit = await _accountingRepository.GetDepositByIdAsync(depositId, transfer.OrganizationId)
+                var deposit = await ReadDepositByIdAsync(depositId, transfer.OrganizationId)
                     ?? _officeSyncCache?.DepositsById.GetValueOrDefault(depositId);
                 if (deposit?.Splits == null)
                     continue;
@@ -376,13 +370,7 @@ public partial class AccountingManager
             ? _officeSyncCache.Deposits
                 .Where(deposit => deposit.OfficeId == transfer.OfficeId && deposit.IsActive != false)
                 .ToList()
-            : (await _accountingRepository.GetDepositsByCriteriaAsync(new DepositGetCriteria
-            {
-                OrganizationId = transfer.OrganizationId,
-                OfficeIds = transfer.OfficeId.ToString(),
-                IsActive = true,
-                IncludeInactive = false
-            })).ToList();
+            : (await ReadActiveDepositsForOfficeAsync(transfer.OrganizationId, transfer.OfficeId)).ToList();
 
         foreach (var deposit in deposits)
         {
@@ -441,7 +429,7 @@ public partial class AccountingManager
             if (depositJournalEntry?.DepositId is not { } siblingDepositId || siblingDepositId == Guid.Empty)
                 continue;
 
-            var siblingDeposit = await _accountingRepository.GetDepositByIdAsync(siblingDepositId, transfer.OrganizationId);
+            var siblingDeposit = await ReadDepositByIdAsync(siblingDepositId, transfer.OrganizationId);
             if (siblingDeposit?.Splits == null)
                 continue;
 
@@ -569,7 +557,7 @@ public partial class AccountingManager
         if (payment?.DepositId is not { } linkedDepositId || linkedDepositId == Guid.Empty)
             return null;
 
-        var deposit = await _accountingRepository.GetDepositByIdAsync(linkedDepositId, transfer.OrganizationId);
+        var deposit = await ReadDepositByIdAsync(linkedDepositId, transfer.OrganizationId);
         if (deposit == null || deposit.IsActive == false)
             return null;
 
@@ -610,13 +598,7 @@ public partial class AccountingManager
                     && deposit.IsActive != false
                     && deposit.Splits is { Count: > 0 })
                 .ToList()
-            : (await _accountingRepository.GetDepositsByCriteriaAsync(new DepositGetCriteria
-            {
-                OrganizationId = transfer.OrganizationId,
-                OfficeIds = transfer.OfficeId.ToString(),
-                IsActive = true,
-                IncludeInactive = false
-            })).ToList();
+            : (await ReadActiveDepositsForOfficeAsync(transfer.OrganizationId, transfer.OfficeId)).ToList();
 
         var matches = new List<TransferDepositInvoiceEscrowMatch>();
         foreach (var deposit in deposits)
@@ -843,15 +825,7 @@ public partial class AccountingManager
         if (_officeSyncCache != null)
             return _officeSyncCache.GetOrBuildEscrowCandidates(transfer, escrowDepositAccountId);
 
-        var depositEntries = (await _journalEntryRepository.GetJournalEntriesAsync(new JournalEntryGetCriteria
-        {
-            OrganizationId = transfer.OrganizationId,
-            OfficeIds = transfer.OfficeId.ToString(),
-            SourceTypeId = (int)SourceType.Deposit,
-            // Rematch must see deposit JEs before the accounting-office start date.
-            StartDate = DateOnly.MinValue,
-            IncludeUnposted = true
-        })).ToList();
+        var depositEntries = (await ReadDepositJournalEntriesForOfficeAsync(transfer.OrganizationId, transfer.OfficeId)).ToList();
 
         var candidates = new List<EscrowDepositLineCandidate>();
         foreach (var depositEntry in depositEntries)
@@ -926,7 +900,7 @@ public partial class AccountingManager
         if (_officeSyncCache != null && _officeSyncCache.DepositsById.TryGetValue(depositId, out var cachedDeposit))
             return cachedDeposit.DepositDate;
 
-        var deposit = await _accountingRepository.GetDepositByIdAsync(depositId, organizationId);
+        var deposit = await ReadDepositByIdAsync(depositId, organizationId);
         return deposit?.DepositDate ?? default;
     }
 

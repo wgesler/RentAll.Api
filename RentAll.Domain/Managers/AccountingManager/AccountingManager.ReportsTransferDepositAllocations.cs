@@ -1149,11 +1149,11 @@ public partial class AccountingManager
         if (split.JournalEntryLineId is not { } lineId || lineId == Guid.Empty)
             return null;
 
-        var paymentLine = await _journalEntryRepository.GetJournalEntryLineByIdAsync(lineId);
+        var paymentLine = await ReadJournalEntryLineByIdAsync(lineId);
         if (paymentLine == null)
             return null;
 
-        var paymentJournalEntry = await _journalEntryRepository.GetJournalEntryByIdAsync(paymentLine.JournalEntryId, organizationId);
+        var paymentJournalEntry = await ReadJournalEntryByIdAsync(paymentLine.JournalEntryId, organizationId);
         if (paymentJournalEntry?.PaymentId is not { } paymentId || paymentId == Guid.Empty)
             return null;
 

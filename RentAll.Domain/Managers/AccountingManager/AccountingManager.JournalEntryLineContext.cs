@@ -585,7 +585,7 @@ public partial class AccountingManager
         Guid organizationId,
         JournalEntryLineLinkContextHints? hints)
     {
-        var deposit = await _accountingRepository.GetDepositByIdAsync(depositId, organizationId);
+        var deposit = await ReadDepositByIdAsync(depositId, organizationId);
         if (deposit?.Splits == null || deposit.Splits.Count == 0)
             return default;
 

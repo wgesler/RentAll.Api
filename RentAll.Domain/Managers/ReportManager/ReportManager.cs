@@ -1212,6 +1212,11 @@ public partial class ReportManager : IReportManager
         if (!string.IsNullOrWhiteSpace(memo))
             return StripOwnerMemoPrefixForDisplay(memo);
 
+        // Gross Owner Actual rent (no tenant payment line in the group): show the rent memo, stopped at the rent dates.
+        memo = (group.OwnerRentMemo ?? string.Empty).Trim();
+        if (!string.IsNullOrWhiteSpace(memo))
+            return StripOwnerMemoPrefixForDisplay(memo);
+
         return GetTenantPaymentDocumentCode(group);
     }
 

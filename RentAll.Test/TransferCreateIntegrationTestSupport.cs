@@ -843,6 +843,11 @@ internal static class TransferCreateIntegrationTestSupport
             };
         }
 
+        // Same place the API reads its connection locally: RentAll.Api user secrets (Manage User Secrets in Visual Studio).
+        var userSecretsConnections = LoadUserSecretsDbConnections();
+        if (userSecretsConnections.Count > 0)
+            return new AppSettings { DbConnections = userSecretsConnections };
+
         foreach (var path in GetAppsettingsCandidates())
         {
             if (!File.Exists(path))
@@ -852,38 +857,84 @@ internal static class TransferCreateIntegrationTestSupport
             if (!document.RootElement.TryGetProperty("AppSettings", out var appSettingsElement))
                 continue;
 
-            if (!appSettingsElement.TryGetProperty("DbConnections", out var connectionsElement)
-                || connectionsElement.ValueKind != JsonValueKind.Array)
-            {
-                continue;
-            }
-
-            var connections = new List<DbConnection>();
-            foreach (var connectionElement in connectionsElement.EnumerateArray())
-            {
-                var dbName = connectionElement.TryGetProperty("DbName", out var dbNameElement)
-                    ? dbNameElement.GetString()
-                    : null;
-                var configuredConnectionString = connectionElement.TryGetProperty("ConnectionString", out var connectionElementValue)
-                    ? connectionElementValue.GetString()
-                    : null;
-
-                if (string.IsNullOrWhiteSpace(dbName) || string.IsNullOrWhiteSpace(configuredConnectionString))
-                    continue;
-
-                connections.Add(new DbConnection
-                {
-                    DbName = dbName,
-                    ConnectionString = configuredConnectionString
-                });
-            }
-
+            var connections = ReadDbConnections(appSettingsElement);
             if (connections.Count > 0)
                 return new AppSettings { DbConnections = connections };
         }
 
         throw new InvalidOperationException(
-            "Could not load RentAll DB connection. Set RENTALL_DB_CONNECTION_STRING or ensure RentAll.Api/appsettings.json is present.");
+            "Could not load RentAll DB connection. Set RENTALL_DB_CONNECTION_STRING, add it to the RentAll.Api user secrets, or add it to RentAll.Api/appsettings.json.");
+    }
+
+    private const string ApiUserSecretsId = "b51632ea-14dc-4160-a474-c21746e1edf5";
+
+    private static List<DbConnection> LoadUserSecretsDbConnections()
+    {
+        var path = OperatingSystem.IsWindows()
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Microsoft", "UserSecrets", ApiUserSecretsId, "secrets.json")
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".microsoft", "usersecrets", ApiUserSecretsId, "secrets.json");
+        if (!File.Exists(path))
+            return [];
+
+        using var document = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        var root = document.RootElement;
+
+        // Nested form: { "AppSettings": { "DbConnections": [ { "DbName": "RentAll", "ConnectionString": "..." } ] } }
+        if (root.TryGetProperty("AppSettings", out var appSettingsElement))
+        {
+            var nested = ReadDbConnections(appSettingsElement);
+            if (nested.Count > 0)
+                return nested;
+        }
+
+        // Flat form: { "AppSettings:DbConnections:0:ConnectionString": "..." } (DbName defaults to RentAll, as in appsettings.json).
+        var connections = new List<DbConnection>();
+        for (var index = 0; index < 10; index++)
+        {
+            var prefix = $"AppSettings:DbConnections:{index}:";
+            if (!root.TryGetProperty(prefix + "ConnectionString", out var connectionStringElement))
+                continue;
+
+            var connectionString = connectionStringElement.GetString();
+            if (string.IsNullOrWhiteSpace(connectionString))
+                continue;
+
+            var dbName = root.TryGetProperty(prefix + "DbName", out var dbNameElement) ? dbNameElement.GetString() : null;
+            connections.Add(new DbConnection { DbName = string.IsNullOrWhiteSpace(dbName) ? "RentAll" : dbName, ConnectionString = connectionString });
+        }
+
+        return connections;
+    }
+
+    private static List<DbConnection> ReadDbConnections(JsonElement appSettingsElement)
+    {
+        var connections = new List<DbConnection>();
+        if (!appSettingsElement.TryGetProperty("DbConnections", out var connectionsElement)
+            || connectionsElement.ValueKind != JsonValueKind.Array)
+        {
+            return connections;
+        }
+
+        foreach (var connectionElement in connectionsElement.EnumerateArray())
+        {
+            var dbName = connectionElement.TryGetProperty("DbName", out var dbNameElement)
+                ? dbNameElement.GetString()
+                : null;
+            var configuredConnectionString = connectionElement.TryGetProperty("ConnectionString", out var connectionElementValue)
+                ? connectionElementValue.GetString()
+                : null;
+
+            if (string.IsNullOrWhiteSpace(dbName) || string.IsNullOrWhiteSpace(configuredConnectionString))
+                continue;
+
+            connections.Add(new DbConnection
+            {
+                DbName = dbName,
+                ConnectionString = configuredConnectionString
+            });
+        }
+
+        return connections;
     }
 
     private static IEnumerable<string> GetAppsettingsCandidates()
