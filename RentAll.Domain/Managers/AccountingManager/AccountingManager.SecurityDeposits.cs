@@ -1301,7 +1301,7 @@ public partial class AccountingManager
         if (officeIds.Count == 0)
             return transferredByReservation;
 
-        // One call for every office: Transfer_GetByCriteria builds a new plan on every call, so calling it per office is slow.
+        // One call for every office, not one call per office.
         var transfers = await _accountingRepository.GetTransfersByCriteriaAsync(new TransferGetCriteria
         {
             OrganizationId = organizationId,
