@@ -10,11 +10,21 @@ public partial class AccountingManager
     #region Prepare Deposit And Transfer For Save
     private async Task<Deposit> PrepareDepositForSaveAsync(Deposit deposit)
     {
-        await ValidateDepositSplitPaymentDatesAsync(deposit);
-        await ReconcileDepositSplitJournalEntryLineIdsAsync(deposit);
-        await EnrichDepositSplitsFromJournalEntryLinesAsync(deposit);
-        ApplyDepositHeaderContextFromSplits(deposit);
-        return deposit;
+        // This check only reads (nothing is written until it returns), so each record it reads is read once (PrepareReadOnce).
+        var startedReadOnce = BeginPrepareReadOnce();
+        try
+        {
+            await ValidateDepositSplitPaymentDatesAsync(deposit);
+            await ReconcileDepositSplitJournalEntryLineIdsAsync(deposit);
+            await EnrichDepositSplitsFromJournalEntryLinesAsync(deposit);
+            ApplyDepositHeaderContextFromSplits(deposit);
+            return deposit;
+        }
+        finally
+        {
+            if (startedReadOnce)
+                EndPrepareReadOnce();
+        }
     }
 
     /// <summary>
@@ -46,7 +56,7 @@ public partial class AccountingManager
             if (!reportedPaymentIds.Add(paymentId))
                 continue;
 
-            var payment = await _accountingRepository.GetPaymentByIdAsync(paymentId, deposit.OrganizationId);
+            var payment = await ReadPaymentByIdAsync(paymentId, deposit.OrganizationId);
             if (payment == null || payment.PaymentDate == default)
                 continue;
 
@@ -178,7 +188,7 @@ public partial class AccountingManager
             if (journalEntryLineId == Guid.Empty || sourceLines.ContainsKey(journalEntryLineId))
                 continue;
 
-            var sourceLine = await _journalEntryRepository.GetJournalEntryLineByIdAsync(journalEntryLineId);
+            var sourceLine = await ReadJournalEntryLineByIdAsync(journalEntryLineId);
             if (sourceLine != null)
                 sourceLines[journalEntryLineId] = sourceLine;
         }
@@ -613,10 +623,10 @@ public partial class AccountingManager
         if (_officeSyncCache != null && _officeSyncCache.PaymentsById.TryGetValue(paymentId, out var cachedPayment))
             payment = cachedPayment;
         else
-            payment = await _accountingRepository.GetPaymentByIdAsync(paymentId, deposit.OrganizationId);
+            payment = await ReadPaymentByIdAsync(paymentId, deposit.OrganizationId);
 
         // Payment.DepositId is deposit-owned; do not treat stamp mismatch as an invalid split line (health fix restamps).
-        var paymentJournalEntry = await _journalEntryRepository.GetJournalEntryByIdAsync(line.JournalEntryId, deposit.OrganizationId);
+        var paymentJournalEntry = await ReadJournalEntryByIdAsync(line.JournalEntryId, deposit.OrganizationId);
         if (paymentJournalEntry == null
             || payment?.PaymentDate is not { } paymentDate
             || !PaymentMatchesDepositTransactionDate(deposit, paymentDate))
@@ -1199,7 +1209,7 @@ public partial class AccountingManager
         if (paymentJournalEntry?.PaymentId is { } cachedPaymentId && cachedPaymentId != Guid.Empty)
             return true;
 
-        paymentJournalEntry = await _journalEntryRepository.GetJournalEntryByIdAsync(line.JournalEntryId, organizationId);
+        paymentJournalEntry = await ReadJournalEntryByIdAsync(line.JournalEntryId, organizationId);
         return paymentJournalEntry?.PaymentId is { } paymentId && paymentId != Guid.Empty;
     }
 
@@ -1218,7 +1228,7 @@ public partial class AccountingManager
         if (invoiceCodes.Count < 2 || paymentId == Guid.Empty)
             return false;
 
-        var payment = await _accountingRepository.GetPaymentByIdAsync(paymentId, deposit.OrganizationId);
+        var payment = await ReadPaymentByIdAsync(paymentId, deposit.OrganizationId);
         if (payment?.LedgerLines == null || payment.LedgerLines.Count == 0)
             return false;
 
@@ -1532,7 +1542,7 @@ public partial class AccountingManager
         if (_officeSyncCache != null && _officeSyncCache.PaymentsById.TryGetValue(paymentId, out var cachedPayment))
             return cachedPayment.PaymentDate;
 
-        var payment = await _accountingRepository.GetPaymentByIdAsync(paymentId, organizationId);
+        var payment = await ReadPaymentByIdAsync(paymentId, organizationId);
         return payment?.PaymentDate ?? default;
     }
 
@@ -1603,7 +1613,7 @@ public partial class AccountingManager
             if (knownPayment.LedgerLines is { Count: > 0 })
                 return knownPayment;
 
-            return await _accountingRepository.GetPaymentByIdAsync(knownPayment.PaymentId, deposit.OrganizationId);
+            return await ReadPaymentByIdAsync(knownPayment.PaymentId, deposit.OrganizationId);
         }
 
         var payments = _officeSyncCache != null
@@ -1621,7 +1631,7 @@ public partial class AccountingManager
             if (match != null)
                 return null;
 
-            match = await _accountingRepository.GetPaymentByIdAsync(payment.PaymentId, deposit.OrganizationId) ?? payment;
+            match = await ReadPaymentByIdAsync(payment.PaymentId, deposit.OrganizationId) ?? payment;
         }
 
         return match;

@@ -2,6 +2,10 @@
 
 The Application Log records errors that are not accounting or database errors, with their level, category, message, and time. Most entries begin with **ApplicationError:** followed by the operation that failed. This is the first log to review when an operation does not complete.
 
+## Slow requests
+
+Every request that takes longer than 3 seconds is recorded as a **Warning** that begins with **[SlowRequest]**, followed by the address, how long it took, and when it started, in UTC. Nothing failed: use these entries to see which part of RentAll was slow at a given time. Requests that prepare large reports or files can appear here normally.
+
 ## Failed logins
 
 Every refused login to RentAll is recorded as an **Error** that begins with **Login failed for**, followed by the email, the reason, and the device used:

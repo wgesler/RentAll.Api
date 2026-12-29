@@ -68,11 +68,7 @@ public partial class AccountingManager
             return loaded;
         }
 
-        return (await _journalEntryRepository.GetJournalEntriesByPaymentIdAsync(new JournalEntryGetByPaymentIdCriteria
-        {
-            OrganizationId = organizationId,
-            PaymentId = paymentId
-        })).ToList();
+        return await ReadJournalEntriesByPaymentIdAsync(organizationId, paymentId);
     }
 
     private async Task<IReadOnlyList<JournalEntry>> GetJournalEntriesByDepositIdCachedAsync(Guid organizationId, Guid depositId)
@@ -104,7 +100,7 @@ public partial class AccountingManager
         if (_officeSyncCache != null && _officeSyncCache.TryGetJournalEntry(journalEntryId, out var cached))
             return cached;
 
-        return await _journalEntryRepository.GetJournalEntryByIdAsync(journalEntryId, organizationId);
+        return await ReadJournalEntryByIdAsync(journalEntryId, organizationId);
     }
 
     private async Task<JournalEntryLine?> GetJournalEntryLineByIdCachedAsync(Guid journalEntryLineId)
@@ -112,7 +108,7 @@ public partial class AccountingManager
         if (_officeSyncCache != null && _officeSyncCache.TryGetJournalEntryLine(journalEntryLineId, out var cached))
             return cached;
 
-        return await _journalEntryRepository.GetJournalEntryLineByIdAsync(journalEntryLineId);
+        return await ReadJournalEntryLineByIdAsync(journalEntryLineId);
     }
 
     private Task<List<JournalEntry>> GetOwnerActualJournalEntriesForInvoiceAsync(Guid organizationId, int officeId, Guid invoiceId)

@@ -324,6 +324,7 @@ app.UseSwaggerUI(c =>
     c.DisplayRequestDuration();
 });
 
+app.UseMiddleware<SlowRequestLoggingMiddleware>();
 app.UseMiddleware<GlobalExceptionLoggingMiddleware>();
 
 // Map Health Check endpoints

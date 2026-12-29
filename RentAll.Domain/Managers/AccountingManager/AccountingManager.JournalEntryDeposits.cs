@@ -461,13 +461,13 @@ public partial class AccountingManager
         var sourceLine = await GetJournalEntryLineByIdCachedAsync(journalEntryLineId);
         if (sourceLine == null || sourceLine.JournalEntryId == Guid.Empty)
         {
-            sourceLine = await _journalEntryRepository.GetJournalEntryLineByIdAsync(journalEntryLineId);
+            sourceLine = await ReadJournalEntryLineByIdAsync(journalEntryLineId);
             if (sourceLine == null || sourceLine.JournalEntryId == Guid.Empty)
                 return Guid.Empty;
         }
 
         // Always load payment JE from DB — office sync cache entries may omit PaymentId.
-        var paymentJournalEntry = await _journalEntryRepository.GetJournalEntryByIdAsync(sourceLine.JournalEntryId, organizationId);
+        var paymentJournalEntry = await ReadJournalEntryByIdAsync(sourceLine.JournalEntryId, organizationId);
         if (paymentJournalEntry?.PaymentId is { } paymentId && paymentId != Guid.Empty)
             return paymentId;
 

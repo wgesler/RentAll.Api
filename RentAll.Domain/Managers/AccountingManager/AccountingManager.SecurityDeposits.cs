@@ -9,7 +9,11 @@ public partial class AccountingManager
 {
     #region Triggers
 
-    public async Task<UnreturnedSecurityDepositsResult> GetUnreturnedSecurityDepositsAsync(Guid organizationId, string officeAccess, int? officeId = null, bool includeCompleted = false)
+    /// <summary>
+    /// The outstanding security deposit rows without the escrow balance. The menu badge uses this: the escrow balance
+    /// reads every escrow journal entry line for each office, and only the report header shows it.
+    /// </summary>
+    private async Task<List<ReservationDeparture>> LoadUnreturnedSecurityDepositRowsAsync(Guid organizationId, string officeAccess, int? officeId = null, bool includeCompleted = false)
     {
         var data = await _accountingRepository.GetUnreturnedSecurityDepositDataAsync(organizationId, officeAccess, includeCompleted);
         var rows = data.Rows;
@@ -24,6 +28,12 @@ public partial class AccountingManager
                 || RoundSecurityDepositAmount(row.CollectedAmount) > 0m)
             .ToList();
 
+        return rows;
+    }
+
+    public async Task<UnreturnedSecurityDepositsResult> GetUnreturnedSecurityDepositsAsync(Guid organizationId, string officeAccess, int? officeId = null, bool includeCompleted = false)
+    {
+        var rows = await LoadUnreturnedSecurityDepositRowsAsync(organizationId, officeAccess, officeId, includeCompleted);
         var officeIds = ResolveSecurityDepositSummaryOfficeIds(officeAccess, officeId, rows);
         var totalDepositsOwed = RoundSecurityDepositAmount(rows
             .Where(row => !(row.DepositReturned && row.PaymentProcessed))
@@ -867,9 +877,9 @@ public partial class AccountingManager
     /// </summary>
     public async Task<int> CountSecurityDepositsNeedingAttentionAsync(Guid organizationId, string officeAccess)
     {
-        var deposits = await GetUnreturnedSecurityDepositsAsync(organizationId, officeAccess);
+        var rows = await LoadUnreturnedSecurityDepositRowsAsync(organizationId, officeAccess);
         var today = DateOnly.FromDateTime(DateTime.Today);
-        return deposits.Rows.Count(row => row.DepartureDate <= today
+        return rows.Count(row => row.DepartureDate <= today
             && !row.DepositReturned
             && (Math.Max(0m, row.BalanceAmount - row.ReturnedAmount) > 0.005m
                 || row.ToBeTransferredAmount > 0.005m));
@@ -1287,17 +1297,24 @@ public partial class AccountingManager
     private async Task<Dictionary<Guid, decimal>> GetSecurityDepositAllocationTransferredAmountsByReservationAsync(Guid organizationId, IList<ReservationDeparture> rows)
     {
         var transferredByReservation = new Dictionary<Guid, decimal>();
-        foreach (var officeId in rows.Select(row => row.OfficeId).Where(id => id > 0).Distinct())
+        var officeIds = rows.Select(row => row.OfficeId).Where(id => id > 0).Distinct().ToList();
+        if (officeIds.Count == 0)
+            return transferredByReservation;
+
+        // One call for every office: Transfer_GetByCriteria builds a new plan on every call, so calling it per office is slow.
+        var transfers = await _accountingRepository.GetTransfersByCriteriaAsync(new TransferGetCriteria
+        {
+            OrganizationId = organizationId,
+            OfficeIds = string.Join(',', officeIds),
+            IncludeInactive = true
+        });
+        var transfersByOfficeId = (transfers ?? []).ToLookup(transfer => transfer.OfficeId);
+
+        foreach (var officeId in officeIds)
         {
             var (chartOfAccounts, accountingOffice) = await LoadAccountContextAsync(organizationId, officeId);
             var businessAccountId = GetDefaultBankAccount(chartOfAccounts, officeId, accountingOffice);
-            var transfers = await _accountingRepository.GetTransfersByCriteriaAsync(new TransferGetCriteria
-            {
-                OrganizationId = organizationId,
-                OfficeIds = officeId.ToString(CultureInfo.InvariantCulture),
-                IncludeInactive = true
-            });
-            foreach (var transfer in transfers ?? [])
+            foreach (var transfer in transfersByOfficeId[officeId])
             {
                 var splits = transfer.Splits ?? [];
                 if (!IsSecurityDepositAllocationMemo(transfer.Description)
