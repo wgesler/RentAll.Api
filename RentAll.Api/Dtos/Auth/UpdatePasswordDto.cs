@@ -11,7 +11,7 @@ public class UpdatePasswordDto
             return (false, "Current password is required");
 
         if (string.IsNullOrWhiteSpace(NewPassword))
-            return (false, "New password is required");
+            return (false, "New password is required.");
 
         return (true, null);
     }

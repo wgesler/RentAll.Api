@@ -8,7 +8,7 @@ public class LoginDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
-            return (false, "Username and password are required");
+            return (false, "Email and password are required.");
 
         return (true, null);
     }

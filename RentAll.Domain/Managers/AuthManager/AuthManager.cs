@@ -166,14 +166,14 @@ public class AuthManager : IAuthManager
             return (false, "Current password is required");
 
         if (string.IsNullOrWhiteSpace(newPassword))
-            return (false, "New password is required");
+            return (false, "New password is required.");
 
         var user = await _userRepository.GetUserByIdAsync(userId);
         if (user == null)
-            return (false, "User not found");
+            return (false, "Your user account could not be found. Please contact your administrator.");
 
         if (!VerifyPasswordAllowingEntityCodePadding(currentPassword, user.PasswordHash))
-            return (false, "Current password is incorrect");
+            return (false, "The current password is incorrect. Please try again.");
 
         var newPasswordHash = _passwordHasher.HashPassword(newPassword);
         user.PasswordHash = newPasswordHash;
@@ -211,11 +211,11 @@ public class AuthManager : IAuthManager
     /// <summary>Sets a new password from a reset link, uses up the link, and signs the user out everywhere.</summary>
     public async Task<(bool Success, User? User, string? ErrorMessage)> ResetPasswordAsync(string token, string newPassword)
     {
-        const string invalidLink = "This reset link is invalid or has expired. Request a new one.";
+        const string invalidLink = "This reset link is invalid or has expired.";
         if (string.IsNullOrWhiteSpace(token))
             return (false, null, invalidLink);
         if (string.IsNullOrWhiteSpace(newPassword))
-            return (false, null, "New password is required");
+            return (false, null, "New password is required.");
 
         var storedToken = await _userRepository.GetPasswordResetTokenByTokenHashAsync(HashRefreshToken(token.Trim()));
         if (storedToken == null || !storedToken.IsUsable)

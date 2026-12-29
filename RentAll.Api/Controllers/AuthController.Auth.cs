@@ -18,7 +18,7 @@ public partial class AuthController
         if (!isValid)
         {
             LogFailedLogin(loginDto.Username, null, "The email or password was blank");
-            return BadRequest(errorMessage ?? "Username and password are required");
+            return BadRequest(errorMessage ?? "Email and password are required.");
         }
 
         var (success, user, accessToken, refreshToken, failureReason) = await _authManager.LoginAsync(loginDto.Username, loginDto.Password);
@@ -26,7 +26,7 @@ public partial class AuthController
         if (!success || user == null || accessToken == null || refreshToken == null)
         {
             LogFailedLogin(loginDto.Username, user, failureReason ?? "The sign-in could not be created");
-            return Unauthorized("Invalid username or password");
+            return Unauthorized("Invalid email or password. Please try again.");
         }
 
         var expiresIn = GetExpiresInSeconds();
@@ -114,14 +114,14 @@ public partial class AuthController
 
             var isValidPassword = await _authManager.VerifyPasswordAsync(currentUserId, dto.Password);
             if (!isValidPassword)
-                return Unauthorized("Password confirmation failed");
+                return Unauthorized("The password is incorrect. Please try again.");
 
             return Ok(new { isConfirmed = true });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error confirming password");
-            return StatusCode(500, new { message = "An error occurred while confirming the password" });
+            return StatusCode(500, new { message = "Your password could not be confirmed." });
         }
     }
 
@@ -155,7 +155,7 @@ public partial class AuthController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating password");
-            return StatusCode(500, new { message = "An error occurred while updating the password" });
+            return StatusCode(500, new { message = "Your password could not be updated." });
         }
     }
 

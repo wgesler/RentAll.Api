@@ -20,15 +20,15 @@ public partial class AuthController
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
     {
         if (dto == null)
-            return BadRequest("Email is required");
+            return BadRequest("Email is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Email is required");
+            return BadRequest(errorMessage ?? "Email is required.");
 
         var email = dto.Email.Trim();
         if (!IsValidEmail(email))
-            return BadRequest("Enter a valid email");
+            return BadRequest("Please enter a valid email.");
 
         var clientIp = GetClientIp();
         if (!RequestRateLimiter.TryRecord("forgot-password-ip", clientIp, 10, PasswordResetRateWindow))
@@ -70,7 +70,7 @@ public partial class AuthController
         {
             var (success, user, resetError) = await _authManager.ResetPasswordAsync(dto.Token, dto.NewPassword);
             if (!success || user == null)
-                return BadRequest(resetError ?? "This reset link is invalid or has expired. Request a new one.");
+                return BadRequest(resetError ?? "This reset link is invalid or has expired.");
 
             try
             {
@@ -86,7 +86,7 @@ public partial class AuthController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error resetting password");
-            return StatusCode(500, new { message = "An error occurred while resetting the password" });
+            return StatusCode(500, new { message = "Your password could not be reset. Please try again later, or contact your administrator." });
         }
     }
 
