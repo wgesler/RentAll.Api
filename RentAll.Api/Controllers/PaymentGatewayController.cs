@@ -49,14 +49,14 @@ public partial class PaymentGatewayController : BaseController
         var request = new PaymentLinkRequestDto(reservationId);
         var (isValid, errorMessage) = request.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         Reservation? reservation = null;
         try
         {
             reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
             if (reservation == null)
-                return NotFound("Reservation not found");
+                return NotFound("The reservation could not be found. Please refresh the page and try again.");
 
             // Tenant Incidentals: the tenant pays their own charges, so the link is for them (only that tenant is accepted).
             var payerError = await UseTenantIncidentalsPayerAsync(reservation, contactId);
@@ -86,14 +86,14 @@ public partial class PaymentGatewayController : BaseController
     public async Task<IActionResult> SendContactPaymentRequestEmail(Guid contactId)
     {
         if (contactId == Guid.Empty)
-            return BadRequest("ContactId is required");
+            return BadRequest("Contact is required.");
 
         int? officeId = null;
         try
         {
             var contact = await _contactRepository.GetContactByIdsAsync(contactId, CurrentOrganizationId);
             if (contact == null)
-                return NotFound("Contact not found");
+                return NotFound("The contact could not be found. Please refresh the page and try again.");
             officeId = contact.OfficeId;
 
             HttpContext.Items[PayerContactItemKey] = contactId;
@@ -165,7 +165,7 @@ public partial class PaymentGatewayController : BaseController
         var request = new PayRequestRequestDto(token);
         var (isValid, errorMessage) = request.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -198,7 +198,7 @@ public partial class PaymentGatewayController : BaseController
         var request = new PayRequestRequestDto(token);
         var (isValid, errorMessage) = request.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         int? officeId = null;
         try
@@ -239,7 +239,7 @@ public partial class PaymentGatewayController : BaseController
         dto.Token = (token ?? string.Empty).Trim();
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         int? officeId = null;
         try
@@ -328,7 +328,7 @@ public partial class PaymentGatewayController : BaseController
         {
             var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
             if (reservation == null)
-                return NotFound("Reservation not found");
+                return NotFound("The reservation could not be found. Please refresh the page and try again.");
             officeId = reservation.OfficeId;
             var payerError = await UseTenantIncidentalsPayerAsync(reservation, contactId);
             if (payerError != null)
@@ -357,7 +357,7 @@ public partial class PaymentGatewayController : BaseController
         {
             var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
             if (reservation == null)
-                return NotFound("Reservation not found");
+                return NotFound("The reservation could not be found. Please refresh the page and try again.");
             officeId = reservation.OfficeId;
             var payerError = await UseTenantIncidentalsPayerAsync(reservation, contactId);
             if (payerError != null)
@@ -402,11 +402,11 @@ public partial class PaymentGatewayController : BaseController
     public async Task<IActionResult> ChargeCardOnFile(Guid reservationId, [FromBody] ChargeCardOnFileRequestDto dto, [FromQuery] Guid? contactId = null)
     {
         if (dto == null)
-            return BadRequest("Charge data is required");
+            return BadRequest("Charge information is required.");
         dto.ReservationId = reservationId;
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var amount = dto.Amount;
         int? officeId = null;
@@ -414,7 +414,7 @@ public partial class PaymentGatewayController : BaseController
         {
             var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
             if (reservation == null)
-                return NotFound("Reservation not found");
+                return NotFound("The reservation could not be found. Please refresh the page and try again.");
             officeId = reservation.OfficeId;
             var payerError = await UseTenantIncidentalsPayerAsync(reservation, contactId);
             if (payerError != null)
@@ -422,7 +422,7 @@ public partial class PaymentGatewayController : BaseController
 
             var organization = await _organizationRepository.GetOrganizationByIdAsync(CurrentOrganizationId);
             if (organization == null)
-                return NotFound("Organization not found");
+                return NotFound("The organization could not be found. Please refresh the page and try again.");
 
             var cards = await _paymentGatewayManager.GetChargeableCardsAsync(reservation, PayerContactId);
             var card = dto.ContactCardId is > 0
@@ -463,11 +463,11 @@ public partial class PaymentGatewayController : BaseController
     public async Task<IActionResult> ChargeBankOnFile(Guid reservationId, [FromBody] ChargeCardOnFileRequestDto dto, [FromQuery] Guid? contactId = null)
     {
         if (dto == null)
-            return BadRequest("Debit data is required");
+            return BadRequest("Debit information is required.");
         dto.ReservationId = reservationId;
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var amount = dto.Amount;
         int? officeId = null;
@@ -475,7 +475,7 @@ public partial class PaymentGatewayController : BaseController
         {
             var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
             if (reservation == null)
-                return NotFound("Reservation not found");
+                return NotFound("The reservation could not be found. Please refresh the page and try again.");
             officeId = reservation.OfficeId;
             var payerError = await UseTenantIncidentalsPayerAsync(reservation, contactId);
             if (payerError != null)
@@ -483,7 +483,7 @@ public partial class PaymentGatewayController : BaseController
 
             var organization = await _organizationRepository.GetOrganizationByIdAsync(CurrentOrganizationId);
             if (organization == null)
-                return NotFound("Organization not found");
+                return NotFound("The organization could not be found. Please refresh the page and try again.");
 
             var (consentId, bankLabel) = await _paymentGatewayManager.GetBankOnFileAsync(reservation, PayerContactId);
             if (consentId is not > 0)
@@ -552,21 +552,21 @@ public partial class PaymentGatewayController : BaseController
     private async Task<IActionResult> RunReportAsync<T>(GetPaymentGatewayReportDto? dto, string reportName, Func<Organization, Task<T>> run)
     {
         if (dto == null)
-            return BadRequest($"{reportName} search criteria is required");
+            return BadRequest($"{reportName} search criteria is required.");
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
         if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.TryParse(id, out var officeId) && officeId == dto.OfficeId))
-            return Unauthorized("You do not have access to this office");
+            return Unauthorized("You do not have access to this office. Please contact your administrator.");
 
         try
         {
             var organization = await _organizationRepository.GetOrganizationByIdAsync(CurrentOrganizationId);
             if (organization == null)
-                return NotFound("Organization not found");
+                return NotFound("The organization could not be found. Please refresh the page and try again.");
             var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(CurrentOrganizationId, dto.OfficeId);
             if (accountingOffice?.PaymentIntegrationTypeId != (int)PaymentIntegrationType.Number)
-                return BadRequest("This office does not use Number");
+                return BadRequest("This office does not use Number. Please contact your administrator.");
 
             var report = await run(organization);
             return Ok(report);
@@ -579,7 +579,7 @@ public partial class PaymentGatewayController : BaseController
         }
         catch (Exception ex)
         {
-            return ServerErrorFromException(ex, reportName, $"An error occurred while retrieving the {reportName.ToLowerInvariant()} report", dto.OfficeId);
+            return ServerErrorFromException(ex, reportName, $"The {reportName.ToLowerInvariant()} report could not be loaded.", dto.OfficeId);
         }
     }
     #endregion

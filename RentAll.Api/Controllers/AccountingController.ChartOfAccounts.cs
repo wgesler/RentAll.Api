@@ -17,7 +17,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting chart of accounts");
-                return ServerError("An error occurred while retrieving chart of accounts");
+                return ServerError("The accounts could not be loaded.");
             }
         }
 
@@ -27,7 +27,7 @@ namespace RentAll.Api.Controllers
             try
             {
                 if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-                    return Unauthorized("You do not have access to this office's chart of accounts");
+                    return Unauthorized("You do not have access to this office's chart of accounts. Please contact your administrator.");
 
                 var accounts = await _accountingRepository.GetChartOfAccountsByOfficeIdAsync(CurrentOrganizationId, officeId);
                 var response = accounts.Select(a => new ChartOfAccountResponseDto(a)).ToList();
@@ -36,7 +36,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting chart of accounts for office {OfficeId}", officeId);
-                return ServerError("An error occurred while retrieving chart of accounts");
+                return ServerError("The accounts could not be loaded.");
             }
         }
 
@@ -44,23 +44,23 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetChartOfAccountByIdAsync(int officeId, int accountId)
         {
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-                return Unauthorized("You do not have access to this office's chart of accounts");
+                return Unauthorized("You do not have access to this office's chart of accounts. Please contact your administrator.");
 
             if (accountId < 0)
-                return BadRequest("Invalid account id");
+                return BadRequest("Please select a valid account.");
 
             try
             {
                 var account = await _accountingRepository.GetChartOfAccountByIdAsync(CurrentOrganizationId, officeId, accountId);
                 if (account == null)
-                    return NotFound("Chart of account not found");
+                    return NotFound("The account could not be found. Please refresh the page and try again.");
 
                 return Ok(new ChartOfAccountResponseDto(account));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting chart of account {AccountId}", accountId);
-                return ServerError("An error occurred while retrieving the chart of account");
+                return ServerError("The account could not be loaded.");
             }
         }
 
@@ -68,23 +68,23 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetChartOfAccountByAccountNoAsync(int officeId, string accountNo)
         {
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-                return Unauthorized("You do not have access to this office's chart of accounts");
+                return Unauthorized("You do not have access to this office's chart of accounts. Please contact your administrator.");
 
             if (string.IsNullOrWhiteSpace(accountNo))
-                return BadRequest("Invalid account number");
+                return BadRequest("Please enter a valid account number.");
 
             try
             {
                 var account = await _accountingRepository.GetChartOfAccountByAccountNoAsync(CurrentOrganizationId, officeId, accountNo);
                 if (account == null)
-                    return NotFound("Chart of account not found");
+                    return NotFound("The account could not be found. Please refresh the page and try again.");
 
                 return Ok(new ChartOfAccountResponseDto(account));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting chart of account by account number {AccountNo}", accountNo);
-                return ServerError("An error occurred while retrieving the chart of account");
+                return ServerError("The account could not be loaded.");
             }
         }
         #endregion
@@ -94,11 +94,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateChartOfAccount([FromBody] CreateChartOfAccountDto dto)
         {
             if (dto == null)
-                return BadRequest("Chart of account data is required");
+                return BadRequest("Account information is required.");
 
             var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid chart of account request");
+                return BadRequest(errorMessage ?? "Invalid chart of account request.");
 
             try
             {
@@ -106,12 +106,12 @@ namespace RentAll.Api.Controllers
                 chartOfAccount.OrganizationId = CurrentOrganizationId;
 
                 if (await _accountingRepository.ExistsChartOfAccountByAccountNoAsync(chartOfAccount.OrganizationId, chartOfAccount.OfficeId, chartOfAccount.AccountNo))
-                    return BadRequest("AccountNo already exists");
+                    return BadRequest("This account number already exists. Please enter a different one.");
 
                 if (chartOfAccount.IsSubaccount && chartOfAccount.SubAccountId.HasValue &&
                     !await _accountingRepository.ExistsChartOfAccountByAccountIdAsync(chartOfAccount.OrganizationId, chartOfAccount.OfficeId, chartOfAccount.SubAccountId.Value))
                 {
-                    return BadRequest("Parent SubAccountId not found");
+                    return BadRequest("Please select a valid parent account.");
                 }
 
                 var created = await _accountingRepository.CreateAsync(chartOfAccount);
@@ -120,7 +120,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating chart of account");
-                return ServerError("An error occurred while creating the chart of account");
+                return ServerError("The account could not be saved.");
             }
         }
         #endregion
@@ -130,17 +130,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateChartOfAccount([FromBody] UpdateChartOfAccountDto dto)
         {
             if (dto == null)
-                return BadRequest("Chart of account data is required");
+                return BadRequest("Account information is required.");
 
             var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid chart of account request");
+                return BadRequest(errorMessage ?? "Invalid chart of account request.");
 
             try
             {
                 var existing = await _accountingRepository.GetChartOfAccountByIdAsync(CurrentOrganizationId, dto.OfficeId, dto.AccountId);
                 if (existing == null)
-                    return NotFound("Chart of account not found");
+                    return NotFound("The account could not be found. Please refresh the page and try again.");
 
                 var chartOfAccount = dto.ToModel();
                 chartOfAccount.OrganizationId = CurrentOrganizationId;
@@ -148,13 +148,13 @@ namespace RentAll.Api.Controllers
                 if (await _accountingRepository.ExistsChartOfAccountByAccountNoAsync(
                     chartOfAccount.OrganizationId, chartOfAccount.OfficeId, chartOfAccount.AccountNo, chartOfAccount.AccountId))
                 {
-                    return BadRequest("AccountNo already exists");
+                    return BadRequest("This account number already exists. Please enter a different one.");
                 }
 
                 if (chartOfAccount.IsSubaccount && chartOfAccount.SubAccountId.HasValue &&
                     !await _accountingRepository.ExistsChartOfAccountByAccountIdAsync(chartOfAccount.OrganizationId, chartOfAccount.OfficeId, chartOfAccount.SubAccountId.Value))
                 {
-                    return BadRequest("Parent SubAccountId not found");
+                    return BadRequest("Please select a valid parent account.");
                 }
 
                 var updated = await _accountingRepository.UpdateChartOfAccountByIdAsync(chartOfAccount);
@@ -163,7 +163,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating chart of account {AccountId}", dto.AccountId);
-                return ServerError("An error occurred while updating the chart of account");
+                return ServerError("The account could not be saved.");
             }
         }
         #endregion
@@ -173,7 +173,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteChartOfAccountByIdAsync(int officeId, int accountId)
         {
             if (accountId < 0)
-                return BadRequest("Invalid account id");
+                return BadRequest("Please select a valid account.");
 
             try
             {
@@ -183,7 +183,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting chart of account {AccountId}", accountId);
-                return ServerError("An error occurred while deleting the chart of account");
+                return ServerError("The account could not be deleted.");
             }
         }
         #endregion

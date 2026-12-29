@@ -18,19 +18,19 @@ public class UpdateBrandingDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (!IsValidHexColor(PrimaryColor))
-            return (false, "PrimaryColor must be a 6-character hexadecimal value (e.g., #3f51b5)");
+            return (false, "Primary color must be a 6-character hexadecimal value (e.g., #3f51b5).");
 
         if (!IsValidHexColor(AccentColor))
-            return (false, "AccentColor must be a 6-character hexadecimal value (e.g., #ae1f66)");
+            return (false, "Accent color must be a 6-character hexadecimal value (e.g., #ae1f66).");
 
         if (!IsValidHexColor(HeaderBackgroundColor))
-            return (false, "HeaderBackgroundColor must be a 6-character hexadecimal value (e.g., #3f51b5)");
+            return (false, "Header background color must be a 6-character hexadecimal value (e.g., #3f51b5).");
 
         if (!IsValidHexColor(HeaderTextColor))
-            return (false, "HeaderTextColor must be a 6-character hexadecimal value (e.g., #ffffff)");
+            return (false, "Header text color must be a 6-character hexadecimal value (e.g., #ffffff).");
 
         return (true, null);
     }

@@ -22,7 +22,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting features for organization: {OrganizationId}", organizationId);
-                return ServerError("An error occurred while retrieving features");
+                return ServerError("The features could not be loaded.");
             }
         }
 
@@ -30,20 +30,20 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetFeatureById(int featureId)
         {
             if (featureId <= 0)
-                return BadRequest("Feature ID is required");
+                return BadRequest("Feature is required.");
 
             try
             {
                 var feature = await _organizationRepository.GetFeatureByIdAsync(featureId, CurrentOrganizationId);
                 if (feature == null)
-                    return NotFound("Feature not found");
+                    return NotFound("The feature could not be found. Please refresh the page and try again.");
 
                 return Ok(new FeatureResponseDto(feature));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting feature by ID: {FeatureId}", featureId);
-                return ServerError("An error occurred while retrieving the feature");
+                return ServerError("The feature could not be loaded.");
             }
         }
 
@@ -55,19 +55,19 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateFeature([FromBody] FeatureCreateDto dto)
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             if (dto == null)
-                return BadRequest("Feature data is required");
+                return BadRequest("Feature information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 if (await _organizationRepository.ExistsFeatureByOrganizationAndFeatureTypeAsync(dto.OrganizationId, dto.FeatureTypeId))
-                    return Conflict("Feature already exists for this organization and feature type");
+                    return Conflict("This feature already exists for this organization.");
 
                 var feature = dto.ToModel();
                 var createdFeature = await _organizationRepository.CreateFeatureAsync(feature);
@@ -78,7 +78,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating feature");
-                return ServerError("An error occurred while creating the feature");
+                return ServerError("The feature could not be saved.");
             }
         }
 
@@ -90,25 +90,25 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateFeature([FromBody] FeatureUpdateDto dto)
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             if (dto == null)
-                return BadRequest("Feature data is required");
+                return BadRequest("Feature information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existingFeature = await _organizationRepository.GetFeatureByIdAsync(dto.FeatureId, dto.OrganizationId);
                 if (existingFeature == null)
-                    return NotFound("Feature not found");
+                    return NotFound("The feature could not be found. Please refresh the page and try again.");
 
                 if ((int)existingFeature.FeatureTypeId != dto.FeatureTypeId)
                 {
                     if (await _organizationRepository.ExistsFeatureByOrganizationAndFeatureTypeAsync(dto.OrganizationId, dto.FeatureTypeId, dto.FeatureId))
-                        return Conflict("Feature already exists for this organization and feature type");
+                        return Conflict("This feature already exists for this organization.");
                 }
 
                 var feature = dto.ToModel();
@@ -121,7 +121,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating feature: {FeatureId}", dto.FeatureId);
-                return ServerError("An error occurred while updating the feature");
+                return ServerError("The feature could not be saved.");
             }
         }
 
@@ -133,16 +133,16 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteFeatureByIdAsync(int featureId)
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             if (featureId <= 0)
-                return BadRequest("Feature ID is required");
+                return BadRequest("Feature is required.");
 
             try
             {
                 var feature = await _organizationRepository.GetFeatureByIdAsync(featureId, CurrentOrganizationId);
                 if (feature == null)
-                    return NotFound("Feature not found");
+                    return NotFound("The feature could not be found. Please refresh the page and try again.");
 
                 await _organizationRepository.DeleteFeatureByIdAsync(featureId);
                 if (feature.FeatureTypeId == FeatureType.PartnerIntegration)
@@ -153,7 +153,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting feature: {FeatureId}", featureId);
-                return ServerError("An error occurred while deleting the feature");
+                return ServerError("The feature could not be deleted.");
             }
         }
 

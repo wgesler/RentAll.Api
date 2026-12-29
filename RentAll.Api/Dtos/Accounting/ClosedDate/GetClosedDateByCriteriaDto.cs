@@ -16,16 +16,16 @@ public class GetClosedDateByCriteriaDto
 
         var officeIds = (OfficeIds ?? new List<int>()).Where(id => id > 0).Distinct().ToList();
         if (officeIds.Count == 0)
-            return (false, "At least one office ID is required");
+            return (false, "Please select at least one office.");
 
         if (officeIds.Any(id => !allowedOfficeIds.Contains(id)))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         if (StartDate != null && EndDate != null && StartDate > EndDate)
-            return (false, "StartDate must be on or before EndDate");
+            return (false, "Start date must be on or before end date.");
 
         if (PostingStatusId != null && !Enum.IsDefined(typeof(Domain.Enums.PostingStatus), PostingStatusId.Value))
-            return (false, "Invalid PostingStatusId");
+            return (false, "Please select soft close or hard close.");
 
         return (true, null);
     }

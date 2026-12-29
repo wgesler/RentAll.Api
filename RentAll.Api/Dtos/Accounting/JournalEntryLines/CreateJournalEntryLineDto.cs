@@ -19,13 +19,13 @@ public class CreateJournalEntryLineDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ChartOfAccountId <= 0)
-            return (false, "ChartOfAccountId is required");
+            return (false, "Account is required.");
 
         if (Debit < 0 || Credit < 0)
-            return (false, "Debit and Credit must be zero or greater");
+            return (false, "Debit and credit must be zero or greater.");
 
         if (Debit == 0 && Credit == 0)
-            return (false, "Debit or Credit is required");
+            return (false, "Debit or credit is required.");
 
         return (true, null);
     }

@@ -163,7 +163,7 @@ public class AuthManager : IAuthManager
     public async Task<(bool Success, string? ErrorMessage)> UpdatePasswordAsync(Guid userId, string currentPassword, string newPassword)
     {
         if (string.IsNullOrWhiteSpace(currentPassword))
-            return (false, "Current password is required");
+            return (false, "Current password is required.");
 
         if (string.IsNullOrWhiteSpace(newPassword))
             return (false, "New password is required.");

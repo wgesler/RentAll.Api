@@ -125,7 +125,7 @@ public partial class AccountingManager
             throw new Exception("Invoice not found");
 
         if (invoice.PaidAmount != 0)
-            throw new InvalidOperationException("Invoices with payments applied may not be deleted.");
+            throw new InvalidOperationException("Invoices with payments applied cannot be deleted.");
 
         var deletedReferralBills = await TryDeleteReferralBillForMainAsync(invoice, null, currentUser);
         await DeleteJournalEntriesForInvoiceAsync(invoice);
@@ -555,7 +555,7 @@ public partial class AccountingManager
             var paymentLabel = string.IsNullOrWhiteSpace(payment.PaymentCode)
                 ? payment.PaymentId.ToString()
                 : payment.PaymentCode.Trim();
-            throw new Exception($"Payment {paymentLabel} is on a deposit and cannot be deleted.");
+            throw new InvalidOperationException($"Payment {paymentLabel} is on a deposit and cannot be deleted.");
         }
 
         await DeleteJournalEntriesForPaymentAsync(payment);
@@ -815,16 +815,16 @@ public partial class AccountingManager
             ?? throw new Exception("Transfer not found");
 
         if (!transfer.IsActive)
-            throw new Exception("Transfer is inactive");
+            throw new InvalidOperationException("This transfer is inactive and cannot be posted.");
 
         if (transfer.PostingStatusId == (int)PostingStatus.HardClosed)
-            throw new Exception("Transfer is hard closed and cannot be posted");
+            throw new InvalidOperationException("This transfer is hard closed and cannot be posted.");
 
         if (transfer.PostingStatusId == (int)PostingStatus.SoftClosed)
-            throw new Exception("Transfer is soft closed and cannot be posted");
+            throw new InvalidOperationException("This transfer is soft closed and cannot be posted.");
 
         if (transfer.HasBeenTransfered)
-            throw new Exception("Transfer has already been transfered");
+            throw new InvalidOperationException("This transfer has already been posted.");
 
         ValidateTransferForJournalEntry(transfer);
 

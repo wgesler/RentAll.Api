@@ -28,22 +28,22 @@ public class CreateTicketDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (string.IsNullOrWhiteSpace(Title))
-            return (false, "Title is required");
+            return (false, "Title is required.");
 
         if (string.IsNullOrWhiteSpace(Description))
-            return (false, "Description is required");
+            return (false, "Description is required.");
 
         if (IsForRentAll && string.IsNullOrWhiteSpace(StepsToReproduce))
-            return (false, "StepsToReproduce is required");
+            return (false, "Steps to reproduce is required.");
 
         if (!Enum.IsDefined(typeof(TicketStateType), TicketStateTypeId))
-            return (false, $"Invalid TicketStateType value: {TicketStateTypeId}");
+            return (false, "Please select a valid ticket status.");
 
         if (Notes != null)
         {
@@ -51,7 +51,7 @@ public class CreateTicketDto
             {
                 var (isValid, errorMessage) = note.IsValid();
                 if (!isValid)
-                    return (false, $"TicketNote validation failed: {errorMessage}");
+                    return (false, $"Please correct the ticket notes. {errorMessage}");
             }
         }
 

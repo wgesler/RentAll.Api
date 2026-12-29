@@ -8,20 +8,20 @@ public partial class LeadController
     public async Task<IActionResult> GetOwnerAgreementInformationByIdAsync(Guid ownerAgreementInformationId)
     {
         if (ownerAgreementInformationId == Guid.Empty)
-            return BadRequest("OwnerAgreementInformationId is required");
+            return BadRequest("Agreement information is required.");
 
         try
         {
             var agreementInformation = await _leadRepository.GetOwnerAgreementInformationByIdAsync(ownerAgreementInformationId, CurrentOrganizationId);
             if (agreementInformation == null)
-                return NotFound("Owner agreement information not found");
+                return NotFound("The owner agreement information could not be found. Please refresh the page and try again.");
 
             return Ok(new OwnerAgreementInformationResponseDto(agreementInformation));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting owner agreement information by ID: {OwnerAgreementInformationId}", ownerAgreementInformationId);
-            return ServerError("An error occurred while retrieving owner agreement information");
+            return ServerError("The agreement information could not be loaded.");
         }
     }
 
@@ -31,7 +31,7 @@ public partial class LeadController
         try
         {
             if (officeId.HasValue && !CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId.Value))
-                return NotFound("Office not found");
+                return NotFound("The office could not be found. Please refresh the page and try again.");
 
             var agreementInformation = await _leadRepository.GetOwnerAgreementInformationByScopeAsync(CurrentOrganizationId, officeId, propertyId);
             if (agreementInformation == null)
@@ -42,7 +42,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting owner agreement information by scope: {OrganizationId}-{OfficeId}-{PropertyId}", CurrentOrganizationId, officeId, propertyId);
-            return ServerError("An error occurred while retrieving owner agreement information");
+            return ServerError("The agreement information could not be loaded.");
         }
     }
 
@@ -54,16 +54,16 @@ public partial class LeadController
     public async Task<IActionResult> CreateOwnerAgreementInformationAsync([FromBody] CreateOwnerAgreementInformationDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner agreement information data is required");
+            return BadRequest("Owner agreement information is required.");
 
         dto.OrganizationId = CurrentOrganizationId;
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         if (dto.OfficeId.HasValue && !CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == dto.OfficeId.Value))
-            return BadRequest("Unauthorized");
+            return BadRequest("You do not have access to this office. Please contact your administrator.");
 
         try
         {
@@ -74,7 +74,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating owner agreement information");
-            return ServerError("An error occurred while creating owner agreement information");
+            return ServerError("The agreement information could not be saved.");
         }
     }
 
@@ -86,16 +86,16 @@ public partial class LeadController
     public async Task<IActionResult> UpdateOwnerAgreementInformationAsync([FromBody] UpdateOwnerAgreementInformationDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner agreement information data is required");
+            return BadRequest("Owner agreement information is required.");
 
         dto.OrganizationId = CurrentOrganizationId;
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         if (dto.OfficeId.HasValue && !CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == dto.OfficeId.Value))
-            return BadRequest("Unauthorized");
+            return BadRequest("You do not have access to this office. Please contact your administrator.");
 
         try
         {
@@ -105,7 +105,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating owner agreement information: {OrganizationId}-{OfficeId}-{PropertyId}", dto.OrganizationId, dto.OfficeId, dto.PropertyId);
-            return ServerError("An error occurred while updating owner agreement information");
+            return ServerError("The agreement information could not be saved.");
         }
     }
 
@@ -117,13 +117,13 @@ public partial class LeadController
     public async Task<IActionResult> DeleteOwnerAgreementInformationByIdAsync(Guid ownerAgreementInformationId)
     {
         if (ownerAgreementInformationId == Guid.Empty)
-            return BadRequest("OwnerAgreementInformationId is required");
+            return BadRequest("Agreement information is required.");
 
         try
         {
             var existing = await _leadRepository.GetOwnerAgreementInformationByIdAsync(ownerAgreementInformationId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Owner agreement information not found");
+                return NotFound("The owner agreement information could not be found. Please refresh the page and try again.");
 
             await _leadRepository.DeleteOwnerAgreementInformationByIdAsync(ownerAgreementInformationId, CurrentOrganizationId, CurrentUser);
             return NoContent();
@@ -131,7 +131,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting owner agreement information: {OwnerAgreementInformationId}", ownerAgreementInformationId);
-            return ServerError("An error occurred while deleting owner agreement information");
+            return ServerError("The agreement information could not be deleted.");
         }
     }
 

@@ -10,22 +10,22 @@ public class TerminologyCreateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "Office ID is required");
+            return (false, "Office is required.");
 
         if (string.IsNullOrWhiteSpace(Term))
-            return (false, "Term is required");
+            return (false, "Term is required.");
 
         if (Term.Trim().Length > 200)
-            return (false, "Term cannot exceed 200 characters");
+            return (false, "Term cannot exceed 200 characters.");
 
         if (string.IsNullOrWhiteSpace(Replacement))
-            return (false, "Replacement is required");
+            return (false, "Replacement is required.");
 
         if (Replacement.Trim().Length > 200)
-            return (false, "Replacement cannot exceed 200 characters");
+            return (false, "Replacement cannot exceed 200 characters.");
 
         return (true, null);
     }

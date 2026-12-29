@@ -82,7 +82,7 @@ public class AccountingManagerReceiptCurrencyTests
 
         var error = await CreateManager().ConvertReceiptToUsdAsync(receipt, default);
 
-        Assert.Equal("Not saved. The CAD to USD exchange rate could not be retrieved: timeout", error);
+        Assert.Equal("The receipt was not saved because the CAD to USD exchange rate could not be loaded. Please try again later, or contact your administrator.", error);
     }
 
     [Theory]
@@ -109,7 +109,7 @@ public class AccountingManagerReceiptCurrencyTests
 
         var error = await CreateManager().RecalculateReceiptCurrencyAsync(receipt, existing, refreshExchangeRate: true, requestedCurrencyId: null, default);
 
-        Assert.Equal("This bill has a payment applied, so its exchange rate can't be changed. Edit the payment to match the bank instead.", error);
+        Assert.Equal("This bill has a payment applied, so its exchange rate cannot be changed. Please edit the payment to match the bank instead.", error);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public class AccountingManagerReceiptCurrencyTests
 
         var error = await CreateManager().RecalculateReceiptCurrencyAsync(receipt, existing, refreshExchangeRate: false, requestedCurrencyId: (int)Currency.Eur, default);
 
-        Assert.Equal("This bill has a payment applied, so its currency can't be changed.", error);
+        Assert.Equal("This bill has a payment applied, so its currency cannot be changed.", error);
     }
 
     [Fact]

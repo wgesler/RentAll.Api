@@ -9,7 +9,7 @@ public class ReopenHardClosedPostingStatusDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (HardClosedMonth < 1 || HardClosedMonth > 12)
-            return (false, "HardClosedMonth must be between 1 and 12.");
+            return (false, "Hard closed month must be between 1 and 12.");
 
         return AccountingOfficeYearRules.ValidateYear(HardClosedYear, nameof(HardClosedYear));
     }

@@ -15,7 +15,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting owner leads");
-            return ServerError("An error occurred while retrieving owner leads");
+            return ServerError("The owner leads could not be loaded.");
         }
     }
 
@@ -23,26 +23,26 @@ public partial class LeadController
     public async Task<IActionResult> GetOwnerLeadByIdAsync(int ownerId)
     {
         if (ownerId <= 0)
-            return BadRequest("OwnerId is required");
+            return BadRequest("Owner is required.");
 
         try
         {
             var owner = await _leadRepository.GetOwnerByIdAsync(ownerId);
             if (owner == null)
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             if (owner.OrganizationId != CurrentOrganizationId)
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == owner.OfficeId))
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             return Ok(new LeadOwnerResponseDto(owner));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting owner lead {OwnerId}", ownerId);
-            return ServerError("An error occurred while retrieving the owner lead");
+            return ServerError("The owner lead could not be loaded.");
         }
     }
 
@@ -54,14 +54,14 @@ public partial class LeadController
     public async Task<IActionResult> CreateOwnerLeadAsync([FromBody] CreateLeadOwnerDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner lead data is required");
+            return BadRequest("Owner lead information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         if (dto.AgentId.HasValue && await _organizationRepository.GetAgentByIdAsync(dto.AgentId.Value, CurrentOrganizationId) == null)
-            return BadRequest("AgentId is not valid for the current organization.");
+            return BadRequest("Please select a valid agent.");
 
         try
         {
@@ -71,7 +71,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating owner lead");
-            return ServerError("An error occurred while creating the owner lead");
+            return ServerError("The owner lead could not be saved.");
         }
     }
 
@@ -79,19 +79,19 @@ public partial class LeadController
     public async Task<IActionResult> CreateOwnerFormShareLinkAsync(int ownerId)
     {
         if (ownerId <= 0)
-            return BadRequest("OwnerId is required");
+            return BadRequest("Owner is required.");
 
         try
         {
             var owner = await _leadRepository.GetOwnerByIdAsync(ownerId);
             if (owner == null)
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             if (owner.OrganizationId != CurrentOrganizationId)
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == owner.OfficeId))
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             var (created, token) = await _leadManager.CreateOwnerFormShareLinkAsync(ownerId, CurrentOrganizationId);
             return Ok(new OwnerFormShareResponseDto
@@ -105,7 +105,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating owner form share link: {OwnerId}", ownerId);
-            return ServerError("An error occurred while creating the owner form share link");
+            return ServerError("The owner form share link could not be created.");
         }
     }
 
@@ -117,26 +117,26 @@ public partial class LeadController
     public async Task<IActionResult> UpdateOwnerLeadAsync([FromBody] UpdateLeadOwnerDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner lead data is required");
+            return BadRequest("Owner lead information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         if (dto.AgentId.HasValue && await _organizationRepository.GetAgentByIdAsync(dto.AgentId.Value, CurrentOrganizationId) == null)
-            return BadRequest("AgentId is not valid for the current organization.");
+            return BadRequest("Please select a valid agent.");
 
         try
         {
             var existing = await _leadRepository.GetOwnerByIdAsync(dto.OwnerId);
             if (existing == null)
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             if (existing.OrganizationId != CurrentOrganizationId)
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == existing.OfficeId))
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             var updated = dto.ToModel(CurrentUser);
             updated.OrganizationId = existing.OrganizationId;
@@ -146,7 +146,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating owner lead");
-            return ServerError("An error occurred while updating the owner lead");
+            return ServerError("The owner lead could not be saved.");
         }
     }
 
@@ -158,19 +158,19 @@ public partial class LeadController
     public async Task<IActionResult> DeleteOwnerLeadAsync(int ownerId)
     {
         if (ownerId <= 0)
-            return BadRequest("OwnerId is required");
+            return BadRequest("Owner is required.");
 
         try
         {
             var existing = await _leadRepository.GetOwnerByIdAsync(ownerId);
             if (existing == null)
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             if (existing.OrganizationId != CurrentOrganizationId)
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == existing.OfficeId))
-                return NotFound("Owner lead not found");
+                return NotFound("The owner lead could not be found. Please refresh the page and try again.");
 
             await _leadRepository.DeleteOwnerByIdAsync(ownerId);
             return Ok();
@@ -178,7 +178,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting owner lead {OwnerId}", ownerId);
-            return ServerError("An error occurred while deleting the owner lead");
+            return ServerError("The owner lead could not be deleted.");
         }
     }
 

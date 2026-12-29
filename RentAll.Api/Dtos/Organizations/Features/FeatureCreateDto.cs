@@ -9,10 +9,10 @@ public class FeatureCreateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (!Enum.IsDefined(typeof(FeatureType), FeatureTypeId))
-            return (false, $"Invalid FeatureTypeId value: {FeatureTypeId}");
+            return (false, "Please select a valid feature type.");
 
         return (true, null);
     }

@@ -17,7 +17,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all colors");
-                return ServerError("An error occurred while retrieving colors");
+                return ServerError("The colors could not be loaded.");
             }
         }
 
@@ -25,11 +25,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetColorById(int colorId)
         {
             if (colorId < 0)
-                return BadRequest("Invalid ColorId");
+                return BadRequest("Please select a valid color.");
 
             var color = await _organizationRepository.GetColorByIdAsync(colorId, CurrentOrganizationId);
             if (color == null)
-                return NotFound("Color not found");
+                return NotFound("The color could not be found. Please refresh the page and try again.");
 
             var response = new ColorResponseDto(color);
             return Ok(response);
@@ -43,11 +43,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateColor([FromBody] UpdateColorDto dto)
         {
             if (dto == null)
-                return BadRequest("Color data is required");
+                return BadRequest("Color information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             var existingColor = dto.ToModel();
 
@@ -59,24 +59,24 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateStatusEnabled([FromBody] UpdateStatusEnabledDto dto)
         {
             if (dto == null)
-                return BadRequest("Status setting is required");
+                return BadRequest("Status setting is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var updated = await _organizationRepository.UpdateReservationStatusSettingAsync(CurrentOrganizationId, dto.ReservationStatusId, dto.StatusEnabled);
                 if (updated == null)
-                    return NotFound("Reservation status setting not found");
+                    return NotFound("The reservation status setting could not be found. Please refresh the page and try again.");
 
                 return Ok();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating reservation status setting");
-                return ServerError("An error occurred while updating the reservation status setting");
+                return ServerError("The reservation status could not be saved.");
             }
         }
 

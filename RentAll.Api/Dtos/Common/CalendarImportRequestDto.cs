@@ -8,7 +8,7 @@ public class CalendarImportRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (string.IsNullOrWhiteSpace(ExternalCalendarUrl))
-            return (false, "ExternalCalendarUrl is required");
+            return (false, "External calendar link is required.");
 
         return (true, null);
     }

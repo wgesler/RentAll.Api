@@ -46,7 +46,7 @@ public class PartnerController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting partner properties");
-            return ServerError("An error occurred while retrieving partner properties");
+            return ServerError("The partner properties could not be loaded.");
         }
     }
 
@@ -64,7 +64,7 @@ public class PartnerController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting partner properties by selection for user: {UserId}", CurrentUser);
-            return ServerError("An error occurred while retrieving partner properties");
+            return ServerError("The partner properties could not be loaded.");
         }
     }
 
@@ -82,7 +82,7 @@ public class PartnerController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting partner reservations by selection for user: {UserId}", CurrentUser);
-            return ServerError("An error occurred while retrieving partner reservations");
+            return ServerError("The partner reservations could not be loaded.");
         }
     }
 
@@ -90,20 +90,20 @@ public class PartnerController : BaseController
     public async Task<IActionResult> GetPropertyById(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
             var property = await _propertyRepository.GetPartnerPropertyByIdAsync(propertyId, CurrentUser);
             if (property == null)
-                return NotFound("Partner property not found");
+                return NotFound("The partner property could not be found. Please refresh the page and try again.");
 
             return Ok(new PropertyResponseDto(property));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting partner property {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving the partner property");
+            return ServerError("The partner property could not be loaded.");
         }
     }
 
@@ -111,13 +111,13 @@ public class PartnerController : BaseController
     public async Task<IActionResult> GetPropertyPhotosByPropertyId(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
             var property = await _propertyRepository.GetPartnerPropertyByIdAsync(propertyId, CurrentUser);
             if (property == null)
-                return NotFound("Partner property not found");
+                return NotFound("The partner property could not be found. Please refresh the page and try again.");
 
             var listingScope = ListingPhotoScope.Build(property.OfficeName, property.PropertyCode);
             var photos = await _propertyRepository.GetPropertyPhotosByPropertyIdAsync(propertyId);
@@ -139,7 +139,7 @@ public class PartnerController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting partner property photos {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving partner property photos");
+            return ServerError("The partner property photos could not be loaded.");
         }
     }
 
@@ -147,13 +147,13 @@ public class PartnerController : BaseController
     public async Task<IActionResult> CreatePropertyListingShareLink(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
             var property = await _propertyRepository.GetPartnerPropertyByIdAsync(propertyId, CurrentUser);
             if (property == null)
-                return NotFound("Partner property not found");
+                return NotFound("The partner property could not be found. Please refresh the page and try again.");
 
             var (created, token) = await _propertyManager.CreateListingShareLinkAsync(propertyId, property.OrganizationId);
 
@@ -168,7 +168,7 @@ public class PartnerController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating partner property listing share link: {PropertyId}", propertyId);
-            return ServerError("An error occurred while creating the property listing share link");
+            return ServerError("The property listing share link could not be saved.");
         }
     }
 
@@ -183,7 +183,7 @@ public class PartnerController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting partner property cities");
-            return ServerError("An error occurred while retrieving partner property cities");
+            return ServerError("The partner property cities could not be loaded.");
         }
     }
 
@@ -191,20 +191,20 @@ public class PartnerController : BaseController
     public async Task<IActionResult> GetPartnerContact(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
             var contact = await _partnerRepository.GetPartnerContactAsync(propertyId, CurrentUser);
             if (contact == null)
-                return NotFound("Partner property contact not found");
+                return NotFound("The partner property contact could not be found. Please refresh the page and try again.");
 
             return Ok(new PartnerContactResponseDto(contact));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting partner contact for property {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving partner property contact");
+            return ServerError("The partner property contact could not be loaded.");
         }
     }
 

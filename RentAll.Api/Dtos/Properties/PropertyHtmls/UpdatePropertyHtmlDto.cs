@@ -20,13 +20,13 @@ public class UpdatePropertyHtmlDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (string.IsNullOrWhiteSpace(WelcomeLetter))
-            return (false, "WelcomeLetter is required");
+            return (false, "Welcome letter is required.");
 
         if (string.IsNullOrWhiteSpace(Lease))
-            return (false, "Lease is required");
+            return (false, "Lease is required.");
 
         return (true, null);
     }

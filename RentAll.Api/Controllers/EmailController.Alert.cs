@@ -8,11 +8,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetAlertsAsync([FromBody] GetAlertDto dto)
         {
             if (dto == null)
-                return BadRequest("Alert search criteria is required");
+                return BadRequest("Alert search criteria is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -24,7 +24,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting alerts");
-                return ServerError("An error occurred while retrieving alerts");
+                return ServerError("The alerts could not be loaded.");
             }
         }
 
@@ -40,7 +40,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting alerts");
-                return ServerError("An error occurred while retrieving alerts");
+                return ServerError("The alerts could not be loaded.");
             }
         }
 
@@ -48,20 +48,20 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetAlertByIdAsync(Guid alertId)
         {
             if (alertId == Guid.Empty)
-                return BadRequest("Alert ID is required");
+                return BadRequest("Alert is required.");
 
             try
             {
                 var alert = await _emailRepository.GetAlertByIdAsync(alertId, CurrentOrganizationId);
                 if (alert == null)
-                    return NotFound("Alert not found");
+                    return NotFound("The alert could not be found. Please refresh the page and try again.");
 
                 return Ok(new AlertResponseDto(alert));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting alert by ID: {AlertId}", alertId);
-                return ServerError("An error occurred while retrieving the alert");
+                return ServerError("The alert could not be loaded.");
             }
         }
 
@@ -73,11 +73,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Create([FromBody] CreateAlertDto dto)
         {
             if (dto == null)
-                return BadRequest("Alert data is required");
+                return BadRequest("Alert information is required.");
 
             var (isValid, errorMessage) = dto.IsValid(CurrentOrganizationId, CurrentOfficeAccess);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -88,7 +88,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating alert");
-                return ServerError("An error occurred while creating the alert");
+                return ServerError("The alert could not be saved.");
             }
         }
 
@@ -100,17 +100,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Update([FromBody] UpdateAlertDto dto)
         {
             if (dto == null)
-                return BadRequest("Alert data is required");
+                return BadRequest("Alert information is required.");
 
             var (isValid, errorMessage) = dto.IsValid(CurrentOrganizationId, CurrentOfficeAccess);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existing = await _emailRepository.GetAlertByIdAsync(dto.AlertId, CurrentOrganizationId);
                 if (existing == null)
-                    return NotFound("Alert not found");
+                    return NotFound("The alert could not be found. Please refresh the page and try again.");
 
                 dto.ApplyTo(existing, CurrentUser);
                 var updated = await _emailRepository.UpdateAlertByIdAsync(existing);
@@ -119,7 +119,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating alert: {AlertId}", dto.AlertId);
-                return ServerError("An error occurred while updating the alert");
+                return ServerError("The alert could not be saved.");
             }
         }
 
@@ -131,13 +131,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteAlertByIdAsync(Guid alertId)
         {
             if (alertId == Guid.Empty)
-                return BadRequest("Alert ID is required");
+                return BadRequest("Alert is required.");
 
             try
             {
                 var existing = await _emailRepository.GetAlertByIdAsync(alertId, CurrentOrganizationId);
                 if (existing == null)
-                    return NotFound("Alert not found");
+                    return NotFound("The alert could not be found. Please refresh the page and try again.");
 
                 await _emailRepository.DeleteAlertByIdAsync(alertId, CurrentOrganizationId);
                 return NoContent();
@@ -145,7 +145,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting alert: {AlertId}", alertId);
-                return ServerError("An error occurred while deleting the alert");
+                return ServerError("The alert could not be deleted.");
             }
         }
 

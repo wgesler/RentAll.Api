@@ -32,25 +32,25 @@ public class UpdateInvoiceDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (string.IsNullOrWhiteSpace(OfficeName))
-            return (false, "OfficeName is required");
+            return (false, "Office name is required.");
 
         if (string.IsNullOrWhiteSpace(InvoiceCode))
-            return (false, "InvoiceCode is required");
+            return (false, "Invoice code is required.");
 
         if (InvoiceDate == default)
-            return (false, "InvoiceDate is required");
+            return (false, "Invoice date is required.");
 
         if (DueDate == default)
-            return (false, "DueDate is required");
+            return (false, "Due date is required.");
 
         if (AccountingPeriod == default)
-            return (false, "AccountingPeriod is required");
+            return (false, "Accounting period is required.");
 
         if (LedgerLines != null)
         {
@@ -58,7 +58,7 @@ public class UpdateInvoiceDto
             {
                 var (isValid, errorMessage) = line.IsValid();
                 if (!isValid)
-                    return (false, $"LedgerLine validation failed: {errorMessage}");
+                    return (false, $"Please correct the ledger lines. {errorMessage}");
             }
         }
 

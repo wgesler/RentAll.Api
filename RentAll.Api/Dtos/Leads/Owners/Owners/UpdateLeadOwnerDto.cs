@@ -47,23 +47,23 @@ public class UpdateLeadOwnerDto
     public (bool IsValid, string? ErrorMessage) IsValid(string? currentOffices)
     {
         if (OwnerId <= 0)
-            return (false, "OwnerId is required.");
+            return (false, "Owner is required.");
 
         if (!Enum.IsDefined(typeof(LeadStateType), LeadStateId))
-            return (false, $"Invalid LeadStateId value: {LeadStateId}");
+            return (false, "Please select a valid lead status.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required.");
+            return (false, "Office is required.");
 
         if (!string.IsNullOrWhiteSpace(Email) && !LeadDtoValidation.IsValidEmail(Email))
-            return (false, "Email format is invalid.");
+            return (false, "Please enter a valid email address.");
 
         if (!string.IsNullOrWhiteSpace(currentOffices)
             && !currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         if (PropertyTypeId.HasValue && !Enum.IsDefined(typeof(PropertyType), PropertyTypeId.Value))
-            return (false, $"Invalid PropertyTypeId value: {PropertyTypeId.Value}");
+            return (false, "Please select a valid property type.");
 
         return (true, null);
     }

@@ -15,7 +15,7 @@ public class ChargeCardOnFileRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReservationId == Guid.Empty)
-            return (false, "ReservationId is required");
+            return (false, "Reservation is required.");
         if (Amount <= 0)
             return (false, "Amount must be greater than zero.");
         if (decimal.Round(Amount, 2) != Amount)

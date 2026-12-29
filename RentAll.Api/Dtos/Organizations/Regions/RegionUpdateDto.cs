@@ -13,19 +13,19 @@ public class RegionUpdateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (RegionId <= 0)
-            return (false, "Area ID is required");
+            return (false, "Area is required.");
 
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "Office ID is required");
+            return (false, "Office is required.");
 
         if (string.IsNullOrWhiteSpace(RegionCode))
-            return (false, "Area Code is required");
+            return (false, "Area Code is required.");
 
         if (string.IsNullOrWhiteSpace(Name))
-            return (false, "Name is required");
+            return (false, "Name is required.");
 
         return (true, null);
     }

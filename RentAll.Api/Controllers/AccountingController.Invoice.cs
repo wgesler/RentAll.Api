@@ -10,11 +10,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> SearchPreBillingInvoices([FromBody] GetPreBillingInvoicesDto dto)
         {
             if (dto == null)
-                return BadRequest("Pre-billing search criteria is required");
+                return BadRequest("Pre-billing search criteria is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -25,7 +25,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error searching pre-billing invoices");
-                return ServerError("An error occurred while retrieving pre-billing invoices");
+                return ServerError("The pre-billing report could not be loaded.");
             }
         }
 
@@ -33,11 +33,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> SearchMissingInvoices([FromBody] GetMissingInvoicesDto dto)
         {
             if (dto == null)
-                return BadRequest("Missing invoice search criteria is required");
+                return BadRequest("Missing invoice search criteria is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -48,7 +48,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error searching missing invoices");
-                return ServerError("An error occurred while retrieving missing invoices");
+                return ServerError("The missing invoice report could not be loaded.");
             }
         }
 
@@ -56,11 +56,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> SearchReservationInvoicePreviews([FromBody] GetReservationInvoicePreviewsDto dto)
         {
             if (dto == null)
-                return BadRequest("Reservation invoice preview criteria is required");
+                return BadRequest("Reservation invoice preview criteria is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -71,7 +71,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error searching reservation invoice previews for reservation {ReservationId}", dto.ReservationId);
-                return ServerError("An error occurred while retrieving reservation invoice previews");
+                return ServerError("The invoice previews could not be loaded.");
             }
         }
 
@@ -79,11 +79,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> SearchInvoices([FromBody] GetInvoiceDto dto)
         {
             if (dto == null)
-                return BadRequest("Invoice search criteria is required");
+                return BadRequest("Invoice search criteria is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -95,7 +95,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error searching invoices");
-                return ServerError("An error occurred while retrieving invoices");
+                return ServerError("The invoices could not be loaded.");
             }
         }
 
@@ -103,13 +103,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetInvoiceById(Guid invoiceId)
         {
             if (invoiceId == Guid.Empty)
-                return BadRequest("Invoice ID is required");
+                return BadRequest("Invoice is required.");
 
             try
             {
                 var invoice = await _accountingRepository.GetInvoiceByIdAsync(invoiceId, CurrentOrganizationId);
                 if (invoice == null)
-                    return NotFound("Invoice not found");
+                    return NotFound("The invoice could not be found. Please refresh the page and try again.");
 
                 var response = new InvoiceResponseDto(invoice);
                 return Ok(response);
@@ -117,7 +117,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting invoice by ID: {InvoiceId}", invoiceId);
-                return ServerError("An error occurred while retrieving the invoice");
+                return ServerError("The invoice could not be loaded.");
             }
         }
 
@@ -128,11 +128,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateInvoice([FromBody] CreateInvoiceDto dto)
         {
             if (dto == null)
-                return BadRequest("Invoice data is required");
+                return BadRequest("Invoice information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid invoice data");
+                return BadRequest(errorMessage ?? "Invalid invoice data.");
 
             var periodCheck = await RefuseIfAccountingPeriodClosedAsync(_accountingRepository, CurrentOrganizationId, dto.OfficeId, dto.AccountingPeriod, "create the invoice");
             if (periodCheck != null)
@@ -158,7 +158,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating invoice");
-                return ServerError("An error occurred while creating the invoice");
+                return ServerError("The invoice could not be saved.");
             }
         }
 
@@ -166,25 +166,25 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateLedgerLinesByReservationId([FromBody] CreateInvoiceMonthlyDataDto dto)
         {
             if (dto == null)
-                return BadRequest("Invoice data is required");
+                return BadRequest("Invoice information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid invoice data");
+                return BadRequest(errorMessage ?? "Invalid invoice data.");
 
             try
             {
                 var reservation = await _reservationRepository.GetReservationByIdAsync(dto.ReservationId, CurrentOrganizationId);
                 if (reservation == null)
-                    return NotFound("Reservation not found");
+                    return NotFound("Reservation not found.");
 
                 if (dto.BillTenant)
                 {
                     if (reservation.ReservationType != ReservationType.Corporate)
-                        return BadRequest("Tenant charges are only available on Corporate reservations");
+                        return BadRequest("Tenant charges are only available on Corporate reservations.");
                     var tenantIncidentals = await _reservationRepository.GetTenantIncidentalsByReservationIdAsync(reservation.ReservationId, CurrentOrganizationId);
                     if (tenantIncidentals == null)
-                        return BadRequest("This reservation has no Tenant Incidentals");
+                        return BadRequest("This reservation does not have Tenant Incidentals.");
 
                     var tenantLines = await _accountingManager.CreateTenantLedgerLinesForReservationAsync(reservation, tenantIncidentals, dto.InvoiceDate, dto.StartDate, dto.EndDate);
                     var tenantData = new InvoiceMonthlyData
@@ -206,7 +206,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting ledger lines: {ReservationId}", dto.ReservationId);
-                return ServerError("An error occurred while retrieving the ledger line");
+                return ServerError("The ledger lines could not be loaded.");
             }
         }
 
@@ -214,17 +214,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateLedgerLinesByOrganizationId([FromBody] CreateBillingMonthlyDataDto dto)
         {
             if (dto == null)
-                return BadRequest("Invoice data is required");
+                return BadRequest("Invoice information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid billing data");
+                return BadRequest(errorMessage ?? "Invalid billing data.");
 
             try
             {
                 var organization = await _organizationRepository.GetOrganizationByIdAsync(dto.OrganizationId);
                 if (organization == null)
-                    return NotFound("Organization not found");
+                    return NotFound("Organization not found.");
 
                 var ledgerLines = await _accountingManager.CreateLedgerLinesForOrganizationIdAsync(organization, dto.StartDate, dto.EndDate);
                 var data = new BillingMonthlyData { InvoiceCode = dto.InvoiceCode, OrganizationId = dto.OrganizationId, LedgerLines = ledgerLines };
@@ -234,7 +234,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting ledger lines: {OrganizationId}", dto.OrganizationId);
-                return ServerError("An error occurred while retrieving the ledger line");
+                return ServerError("The ledger lines could not be loaded.");
             }
         }
 
@@ -246,17 +246,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateInvoice([FromBody] UpdateInvoiceDto dto)
         {
             if (dto == null)
-                return BadRequest("Invoice data is required");
+                return BadRequest("Invoice information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid invoice data");
+                return BadRequest(errorMessage ?? "Invalid invoice data.");
 
             try
             {
                 var existingInvoice = await _accountingRepository.GetInvoiceByIdAsync(dto.InvoiceId, CurrentOrganizationId);
                 if (existingInvoice == null)
-                    return NotFound("Invoice not found");
+                    return NotFound("The invoice could not be found. Please refresh the page and try again.");
 
                 var postingStatusCheck = RefuseIfDocumentUpdateNotAllowed(existingInvoice.PostingStatusId, "invoice");
                 if (postingStatusCheck != null)
@@ -279,7 +279,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating invoice: {InvoiceId}", dto.InvoiceId);
-                return ServerError("An error occurred while updating the invoice");
+                return ServerError("The invoice could not be saved.");
             }
         }
 
@@ -287,21 +287,21 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeactivateInvoiceById(Guid invoiceId)
         {
             if (invoiceId == Guid.Empty)
-                return BadRequest("Invoice ID is required");
+                return BadRequest("Invoice is required.");
 
             try
             {
                 var updated = await _accountingRepository.SetInvoiceActiveByIdAsync(
                     CurrentOrganizationId, invoiceId, isActive: false, CurrentUser);
                 if (!updated)
-                    return NotFound("Invoice not found or already inactive");
+                    return NotFound("Invoice not found or already inactive.");
 
                 return NoContent();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deactivating invoice: {InvoiceId}", invoiceId);
-                return ServerError("An error occurred while deactivating the invoice");
+                return ServerError("The invoice could not be made inactive.");
             }
         }
 
@@ -309,21 +309,21 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> ActivateInvoiceById(Guid invoiceId)
         {
             if (invoiceId == Guid.Empty)
-                return BadRequest("Invoice ID is required");
+                return BadRequest("Invoice is required.");
 
             try
             {
                 var updated = await _accountingRepository.SetInvoiceActiveByIdAsync(
                     CurrentOrganizationId, invoiceId, isActive: true, CurrentUser);
                 if (!updated)
-                    return NotFound("Invoice not found or already active");
+                    return NotFound("Invoice not found or already active.");
 
                 return NoContent();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error activating invoice: {InvoiceId}", invoiceId);
-                return ServerError("An error occurred while activating the invoice");
+                return ServerError("The invoice could not be made active.");
             }
         }
 
@@ -335,16 +335,16 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteInvoiceByIdAsync(Guid invoiceId)
         {
             if (invoiceId == Guid.Empty)
-                return BadRequest("Invoice ID is required");
+                return BadRequest("Invoice is required.");
 
             try
             {
                 var invoice = await _accountingRepository.GetInvoiceByIdAsync(invoiceId, CurrentOrganizationId);
                 if (invoice == null)
-                    return NotFound("Invoice not found");
+                    return NotFound("The invoice could not be found. Please refresh the page and try again.");
 
                 if (invoice.PaidAmount != 0)
-                    return BadRequest("Invoices with payments applied may not be deleted.");
+                    return BadRequest("Invoices with payments applied cannot be deleted.");
 
                 var postingStatusCheck = RefuseIfDocumentDeleteNotAllowed(invoice.PostingStatusId, "invoice");
                 if (postingStatusCheck != null)
@@ -356,7 +356,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting invoice: {InvoiceId}", invoiceId);
-                return ServerError("An error occurred while deleting the invoice");
+                return ServerError("The invoice could not be deleted.");
             }
         }
 

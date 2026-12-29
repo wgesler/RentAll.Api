@@ -24,7 +24,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all organizations");
-                return ServerError("An error occurred while retrieving organizations");
+                return ServerError("The organizations could not be loaded.");
             }
         }
 
@@ -35,7 +35,7 @@ namespace RentAll.Api.Controllers
             {
                 var org = await _organizationRepository.GetOrganizationByIdAsync(organizationId);
                 if (org == null)
-                    return NotFound("Organization not found");
+                    return NotFound("The organization could not be found. Please refresh the page and try again.");
 
                 var response = new OrganizationResponseDto(org);
                 response.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(org.OrganizationId, null, org.LogoPath, ImageType.Logos);
@@ -46,7 +46,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting organization by ID: {OrganizationId}", organizationId);
-                return ServerError("An error occurred while retrieving the organization");
+                return ServerError("The organization could not be loaded.");
             }
         }
 
@@ -58,14 +58,14 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateOrganization([FromBody] CreateOrganizationDto dto)
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             if (dto == null)
-                return BadRequest("Organization data is required");
+                return BadRequest("Organization information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             var organizationId = Guid.NewGuid();
             string? savedLogoPath = null;
@@ -75,7 +75,7 @@ namespace RentAll.Api.Controllers
             {
                 var adminEmail = $"admin@{dto.Domain.Trim()}";
                 if (await _userRepository.ExistsByEmailAsync(adminEmail))
-                    return Conflict($"The login {adminEmail} already exists. Use a different domain.");
+                    return Conflict($"The login {adminEmail} already exists. Please use a different domain.");
 
                 var code = await _organizationManager.GenerateEntityCodeAsync();
                 var model = dto.ToModel(code, CurrentUser);
@@ -91,7 +91,7 @@ namespace RentAll.Api.Controllers
                     catch (Exception ex)
                     {
                         _logger.LogError(ex, "Error saving organization logo during create for organization {OrganizationId}", organizationId);
-                        return ServerError("The organization logo could not be saved. Try again without a logo or verify blob storage access.");
+                        return ServerError("The organization logo could not be saved. Please try again without a logo.");
                     }
                 }
 
@@ -135,7 +135,7 @@ namespace RentAll.Api.Controllers
                 }
 
                 _logger.LogError(ex, "Error creating organization");
-                return ServerError("An error occurred while creating the organization");
+                return ServerError("The organization could not be saved.");
             }
         }
 
@@ -147,24 +147,24 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateOrganization([FromBody] UpdateOrganizationDto dto)
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             if (dto == null)
-                return BadRequest("Organization data is required");
+                return BadRequest("Organization information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existing = await _organizationRepository.GetOrganizationByIdAsync(dto.OrganizationId);
                 if (existing == null)
-                    return NotFound("Organization not found");
+                    return NotFound("The organization could not be found. Please refresh the page and try again.");
 
                 // If OrganizationCode changed, ensure new one is unique
                 if (!string.Equals(existing.OrganizationCode, dto.OrganizationCode, StringComparison.OrdinalIgnoreCase))
-                    return Conflict("OrganizationCode cannot change");
+                    return Conflict("The organization code cannot be changed.");
 
                 var model = dto.ToModel(CurrentUser);
                 model.CurrentInvoiceNo = existing.CurrentInvoiceNo;
@@ -180,7 +180,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating organization: {OrganizationId}", dto.OrganizationId);
-                return ServerError("An error occurred while updating the organization");
+                return ServerError("The organization could not be saved.");
             }
         }
 
@@ -192,16 +192,16 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteOrganizationByIdAsync(Guid organizationId)
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             if (organizationId == Guid.Empty)
-                return BadRequest("OrganizationId is required");
+                return BadRequest("Organization is required.");
 
             try
             {
                 var users = await _userRepository.GetUsersByOrganizationIdAsync(organizationId);
                 if (users != null)
-                    return BadRequest("Unable to delete an organization that still has users");
+                    return BadRequest("This organization still has users and cannot be deleted. Please remove its users first.");
 
                 // Check if organization exists then check/delete logo
                 var existing = await _organizationRepository.GetOrganizationByIdAsync(organizationId);
@@ -217,7 +217,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting organization: {OrganizationId}", organizationId);
-                return ServerError("An error occurred while deleting the organization");
+                return ServerError("The organization could not be deleted.");
             }
         }
 

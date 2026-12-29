@@ -31,7 +31,7 @@ public class CreateEmailDto
         FromRecipient ??= new EmailAddress();
 
         if (OrganizationId == Guid.Empty || OrganizationId != organization)
-            return (false, "OrganizationId not valid");
+            return (false, "Organization is required.");
 
         var officeIds = (officeAccess ?? string.Empty)
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -39,48 +39,48 @@ public class CreateEmailDto
             .Where(officeId => officeId > 0)
             .ToHashSet();
         if (!officeIds.Contains(OfficeId))
-            return (false, "OfficeId not valid");
+            return (false, "Office is required.");
 
         if (ToRecipients.Count == 0)
-            return (false, "At least one ToRecipient is required");
+            return (false, "Please enter at least one recipient.");
 
         if (string.IsNullOrWhiteSpace(FromRecipient.Email))
-            return (false, "FromRecipient.Email is required");
+            return (false, "Sender email is required.");
 
         if (!ToRecipients.All(recipient => IsValidEmail(recipient.Email)))
-            return (false, "One or more ToRecipients have invalid email addresses");
+            return (false, "Please enter a valid email address for each recipient.");
 
         if (!IsValidEmail(FromRecipient.Email))
-            return (false, "FromRecipient.Email is not a valid email address");
+            return (false, "Please enter a valid sender email address.");
 
         if (!CcRecipients.All(recipient => string.IsNullOrWhiteSpace(recipient.Email) || IsValidEmail(recipient.Email)))
-            return (false, "One or more CcRecipients have invalid email addresses");
+            return (false, "Please enter a valid email address for each CC recipient.");
 
         if (!BccRecipients.All(recipient => string.IsNullOrWhiteSpace(recipient.Email) || IsValidEmail(recipient.Email)))
-            return (false, "One or more BccRecipients have invalid email addresses");
+            return (false, "Please enter a valid email address for each BCC recipient.");
 
         if (string.IsNullOrWhiteSpace(Subject))
-            return (false, "Subject is required");
+            return (false, "Subject is required.");
 
         if (string.IsNullOrWhiteSpace(PlainTextContent) && string.IsNullOrWhiteSpace(HtmlContent))
-            return (false, "Either PlainTextContent or HtmlContent is required");
+            return (false, "Email message is required.");
 
         if (!Enum.IsDefined(typeof(EmailType), EmailTypeId))
-            return (false, $"Invalid EmailType value: {EmailTypeId}");
+            return (false, "Please select a valid email type.");
 
         if (DocumentTypeId.HasValue && !Enum.IsDefined(typeof(DocumentType), DocumentTypeId.Value))
-            return (false, $"Invalid DocumentType value: {DocumentTypeId.Value}");
+            return (false, "Please select a valid document type.");
 
         if (AdditionalFileDetails.Count > 5)
-            return (false, "A maximum of 5 additional attachments is allowed");
+            return (false, "A maximum of 5 additional attachments is allowed.");
 
         foreach (var additionalFile in AdditionalFileDetails)
         {
             if (additionalFile == null || string.IsNullOrWhiteSpace(additionalFile.FileName))
-                return (false, "Each additional attachment requires a file name");
+                return (false, "Each additional attachment requires a file name.");
 
             if (string.IsNullOrWhiteSpace(additionalFile.File) && string.IsNullOrWhiteSpace(additionalFile.DataUrl))
-                return (false, $"Additional attachment '{additionalFile.FileName}' is missing file content");
+                return (false, $"The attachment '{additionalFile.FileName}' is empty. Please add it again.");
         }
 
         return (true, null);

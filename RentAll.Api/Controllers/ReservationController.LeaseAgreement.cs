@@ -9,13 +9,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetLeaseAgreement(Guid reservationId)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("ReservationId is required");
+                return BadRequest("Reservation is required.");
 
             try
             {
                 var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
                 if (reservation == null)
-                    return NotFound("Reservation not found");
+                    return NotFound("The reservation could not be found. Please refresh the page and try again.");
 
                 var officeName = (await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, CurrentOrganizationId))?.Name;
                 var path = await _reservationRepository.GetLeaseAgreementPathAsync(reservationId, CurrentOrganizationId);
@@ -38,19 +38,19 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateLeaseAgreement(Guid reservationId, [FromBody] UpdateLeaseAgreementDto dto)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("ReservationId is required");
+                return BadRequest("Reservation is required.");
             if (dto == null)
-                return BadRequest("Lease agreement data is required");
+                return BadRequest("Lease agreement information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid lease agreement data");
+                return BadRequest(errorMessage ?? "Invalid lease agreement data.");
 
             try
             {
                 var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
                 if (reservation == null)
-                    return NotFound("Reservation not found");
+                    return NotFound("The reservation could not be found. Please refresh the page and try again.");
 
                 var officeName = (await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, CurrentOrganizationId))?.Name;
                 var existingPath = await _reservationRepository.GetLeaseAgreementPathAsync(reservationId, CurrentOrganizationId);
@@ -76,13 +76,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteLeaseAgreement(Guid reservationId)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("ReservationId is required");
+                return BadRequest("Reservation is required.");
 
             try
             {
                 var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
                 if (reservation == null)
-                    return NotFound("Reservation not found");
+                    return NotFound("The reservation could not be found. Please refresh the page and try again.");
 
                 var officeName = (await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, CurrentOrganizationId))?.Name;
                 var existingPath = await _reservationRepository.GetLeaseAgreementPathAsync(reservationId, CurrentOrganizationId);

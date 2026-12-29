@@ -8,10 +8,10 @@ public class UpdateTicketNoteDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (TicketNoteId.HasValue && TicketNoteId.Value < 0)
-            return (false, "TicketNoteId must be zero or greater");
+            return (false, "Please select a valid note.");
 
         if (string.IsNullOrWhiteSpace(Note))
-            return (false, "Note is required");
+            return (false, "Note is required.");
 
         return (true, null);
     }

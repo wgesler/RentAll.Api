@@ -14,13 +14,13 @@ public class GenerateDocumentFromHtmlDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (string.IsNullOrWhiteSpace(HtmlContent))
-            return (false, "HTML content is required");
+            return (false, "Document content is required.");
 
         if (!Enum.IsDefined(typeof(DocumentType), DocumentTypeId))
-            return (false, $"Invalid DocumentType value: {DocumentTypeId}");
+            return (false, "Please select a valid document type.");
 
         return (true, null);
     }

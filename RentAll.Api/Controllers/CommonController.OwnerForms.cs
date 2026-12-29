@@ -24,7 +24,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner form by token");
-                return ServerError("An error occurred while retrieving owner form");
+                return ServerError("The owner form could not be loaded.");
             }
         }
 
@@ -39,7 +39,7 @@ namespace RentAll.Api.Controllers
 
                 var resolvedOrganizationId = organizationId ?? owner.OrganizationId;
                 if (organizationId.HasValue && organizationId.Value != owner.OrganizationId)
-                    return BadRequest("OrganizationId does not match owner form token");
+                    return BadRequest("This link does not match this organization. Please contact us for a new link.");
 
                 var ownerStateCode = (owner.State ?? string.Empty).Trim().ToUpperInvariant();
                 if (ownerStateCode.Length != 2)
@@ -72,7 +72,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner state forms by token");
-                return ServerError("An error occurred while retrieving owner state forms");
+                return ServerError("The state forms could not be loaded.");
             }
         }
 
@@ -96,7 +96,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner lead by token");
-                return ServerError("An error occurred while retrieving owner lead");
+                return ServerError("The owner lead could not be loaded.");
             }
         }
 
@@ -111,14 +111,14 @@ namespace RentAll.Api.Controllers
 
                 var organization = await _organizationRepository.GetOrganizationByIdAsync(owner.OrganizationId);
                 if (organization == null)
-                    return NotFound("Organization not found");
+                    return NotFound("The organization could not be found. Please refresh the page and try again.");
 
                 return Ok(new OrganizationResponseDto(organization));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner organization by token");
-                return ServerError("An error occurred while retrieving owner organization");
+                return ServerError("The organization could not be loaded.");
             }
         }
 
@@ -133,14 +133,14 @@ namespace RentAll.Api.Controllers
 
                 var office = await _organizationRepository.GetOfficeByIdAsync(owner.OfficeId, owner.OrganizationId);
                 if (office == null)
-                    return NotFound("Office not found");
+                    return NotFound("The office could not be found. Please refresh the page and try again.");
 
                 return Ok(new OfficeResponseDto(office));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner office by token");
-                return ServerError("An error occurred while retrieving owner office");
+                return ServerError("The office could not be loaded.");
             }
         }
 
@@ -162,7 +162,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner offices by token");
-                return ServerError("An error occurred while retrieving owner offices");
+                return ServerError("The offices could not be loaded.");
             }
         }
 
@@ -206,7 +206,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner accounting office by token");
-                return ServerError("An error occurred while retrieving owner accounting office");
+                return ServerError("The accounting office could not be loaded.");
             }
         }
 
@@ -232,7 +232,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner property by token");
-                return ServerError("An error occurred while retrieving owner property");
+                return ServerError("The property could not be loaded.");
             }
         }
 
@@ -240,7 +240,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetPublicOwnerPropertyByTokenAndPropertyIdAsync(string token, Guid propertyId)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("Property ID is required");
+                return BadRequest("Property is required.");
 
             try
             {
@@ -257,7 +257,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner property by token and property id");
-                return ServerError("An error occurred while retrieving owner property");
+                return ServerError("The property could not be loaded.");
             }
         }
 
@@ -287,7 +287,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner property agreement by token");
-                return ServerError("An error occurred while retrieving owner property agreement");
+                return ServerError("The property agreement could not be loaded.");
             }
         }
 
@@ -317,7 +317,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner property information by token");
-                return ServerError("An error occurred while retrieving owner property information");
+                return ServerError("The property information could not be loaded.");
             }
         }
 
@@ -325,7 +325,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetPublicOwnerPropertyInformationByTokenAndPropertyIdAsync(string token, Guid propertyId)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("Property ID is required");
+                return BadRequest("Property is required.");
 
             try
             {
@@ -346,7 +346,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner property information by token and property id");
-                return ServerError("An error occurred while retrieving owner property information");
+                return ServerError("The property information could not be loaded.");
             }
         }
 
@@ -374,7 +374,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner agreement information by token");
-                return ServerError("An error occurred while retrieving owner agreement information");
+                return ServerError("The agreement information could not be loaded.");
             }
         }
 
@@ -397,7 +397,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner template html by token");
-                return ServerError("An error occurred while retrieving owner template");
+                return ServerError("The owner document could not be loaded.");
             }
         }
 
@@ -405,7 +405,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetPublicOwnerTemplateHtmlByTokenAndPropertyIdAsync(string token, Guid propertyId)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("Property ID is required");
+                return BadRequest("Property is required.");
 
             try
             {
@@ -424,7 +424,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner template html by token and property id");
-                return ServerError("An error occurred while retrieving owner template");
+                return ServerError("The owner document could not be loaded.");
             }
         }
 
@@ -448,7 +448,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner HTML by token");
-                return ServerError("An error occurred while retrieving owner HTML");
+                return ServerError("The owner document could not be loaded.");
             }
         }
 
@@ -470,7 +470,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner contact by token");
-                return ServerError("An error occurred while retrieving owner contact");
+                return ServerError("The owner contact could not be loaded.");
             }
         }
 
@@ -495,7 +495,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner properties by token");
-                return ServerError("An error occurred while retrieving owner properties");
+                return ServerError("The properties could not be loaded.");
             }
         }
 
@@ -517,7 +517,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public owner contacts by token");
-                return ServerError("An error occurred while retrieving owner contacts");
+                return ServerError("The owner contacts could not be loaded.");
             }
         }
         #endregion
@@ -527,11 +527,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> SubmitPublicOwnerFormByTokenAsync(string token, [FromBody] SubmitPublicOwnerFormDto dto)
         {
             if (dto == null)
-                return BadRequest("Owner form data is required");
+                return BadRequest("Owner form information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -547,7 +547,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error submitting public owner form by token");
-                return ServerError("An error occurred while submitting owner form");
+                return ServerError("The owner form could not be submitted.");
             }
         }
 
@@ -563,7 +563,7 @@ namespace RentAll.Api.Controllers
                 var request = dto ?? new UpsertPublicOwnerContactDto();
                 var (isValid, errorMessage) = request.IsValid();
                 if (!isValid)
-                    return BadRequest(errorMessage ?? "Invalid owner contact data");
+                    return BadRequest(errorMessage ?? "Invalid owner contact data.");
                 var contact = await GetOwnerContactAsync(owner);
                 var resolvedOfficeId = request.OfficeId.HasValue && request.OfficeId.Value > 0
                     ? request.OfficeId.Value
@@ -588,7 +588,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error upserting public owner contact by token");
-                return ServerError("An error occurred while saving owner contact");
+                return ServerError("The owner contact could not be saved.");
             }
         }
 
@@ -604,12 +604,12 @@ namespace RentAll.Api.Controllers
                 var request = dto ?? new UpsertPublicOwnerPropertyDto();
                 var (isRequestValid, requestError) = request.IsValid();
                 if (!isRequestValid)
-                    return BadRequest(requestError ?? "Invalid owner property data");
+                    return BadRequest(requestError ?? "Invalid owner property data.");
                 var requestOrganizationId = Guid.TryParse((request.OrganizationId ?? string.Empty).Trim(), out var parsedOrganizationId)
                     ? parsedOrganizationId
                     : (Guid?)null;
                 if (requestOrganizationId.HasValue && requestOrganizationId.Value != owner.OrganizationId)
-                    return BadRequest("OrganizationId does not match owner form token");
+                    return BadRequest("This link does not match this organization. Please contact us for a new link.");
 
                 var ownerContact = await GetOwnerContactAsync(owner);
 
@@ -619,7 +619,7 @@ namespace RentAll.Api.Controllers
 
                 var (isValid, errorMessage) = createDto.IsValid();
                 if (!isValid)
-                    return BadRequest(errorMessage ?? "Invalid request data");
+                    return BadRequest(errorMessage ?? "Invalid request data.");
 
                 var existingProperty = await _propertyManager.FindOwnerFormPropertyAsync(createDto.PropertyCode, owner.OrganizationId, createDto.OfficeId);
                 if (existingProperty == null)
@@ -634,7 +634,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error upserting public owner property by token");
-                return ServerError("An error occurred while saving owner property");
+                return ServerError("The property could not be saved.");
             }
         }
         #endregion
@@ -644,11 +644,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GeneratePublicOwnerDocumentDownloadByTokenAsync(string token, [FromBody] PublicOwnerDocumentDownloadDto dto)
         {
             if (dto == null)
-                return BadRequest("Document data is required");
+                return BadRequest("Document information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -663,7 +663,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating public owner document for download");
-                return ServerError("An error occurred while generating the document");
+                return ServerError("The document could not be generated.");
             }
         }
         #endregion
@@ -678,9 +678,9 @@ namespace RentAll.Api.Controllers
         {
             var (share, owner, tokenMissing) = await _leadManager.GetOwnerFromFormTokenAsync(token);
             if (tokenMissing)
-                return (null!, null!, BadRequest("Token is required"));
+                return (null!, null!, BadRequest("This link is not valid. Please contact us for a new link."));
             if (share == null || owner == null)
-                return (null!, null!, NotFound("Owner form not found"));
+                return (null!, null!, NotFound("This link is no longer available. Please contact us for a new link."));
 
             return (share, owner, null);
         }

@@ -18,7 +18,7 @@ public partial class TicketController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting tickets");
-            return ServerError("An error occurred while retrieving tickets");
+            return ServerError("The tickets could not be loaded.");
         }
     }
 
@@ -26,7 +26,7 @@ public partial class TicketController
     public async Task<IActionResult> GetTicketsByPropertyId(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
@@ -37,7 +37,7 @@ public partial class TicketController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting tickets for property: {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving tickets");
+            return ServerError("The tickets could not be loaded.");
         }
     }
 
@@ -45,20 +45,20 @@ public partial class TicketController
     public async Task<IActionResult> GetTicketById(Guid ticketId)
     {
         if (ticketId == Guid.Empty)
-            return BadRequest("TicketId is required");
+            return BadRequest("Ticket is required.");
 
         try
         {
             var record = await _ticketRepository.GetTicketByIdAsync(ticketId, CurrentOrganizationId);
             if (record == null || !CanAccessTicket(record))
-                return NotFound("Ticket record not found");
+                return NotFound("The ticket could not be found. Please refresh the page and try again.");
 
             return Ok(new TicketResponseDto(record));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting ticket by ID: {TicketId}", ticketId);
-            return ServerError("An error occurred while retrieving the ticket");
+            return ServerError("The ticket could not be loaded.");
         }
     }
     #endregion
@@ -68,11 +68,11 @@ public partial class TicketController
     public async Task<IActionResult> CreateTicket([FromBody] CreateTicketDto dto)
     {
         if (dto == null)
-            return BadRequest("Ticket data is required");
+            return BadRequest("Ticket information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -99,7 +99,7 @@ public partial class TicketController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating ticket");
-            return ServerError("An error occurred while creating the ticket");
+            return ServerError("The ticket could not be saved.");
         }
     }
     #endregion
@@ -109,16 +109,16 @@ public partial class TicketController
     public async Task<IActionResult> UpdateTicket([FromBody] UpdateTicketDto dto)
     {
         if (dto == null)
-            return BadRequest("Ticket data is required");
+            return BadRequest("Ticket information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             if (!await CanChangeTicketAsync(dto.TicketId))
-                return NotFound("Ticket record not found");
+                return NotFound("The ticket could not be found. Please refresh the page and try again.");
 
             dto.Description = TicketHtml.PrepareForSave(dto.Description);
             if (dto.Notes != null)
@@ -141,7 +141,7 @@ public partial class TicketController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating ticket: {TicketId}", dto.TicketId);
-            return ServerError("An error occurred while updating the ticket");
+            return ServerError("The ticket could not be saved.");
         }
     }
     #endregion
@@ -151,12 +151,12 @@ public partial class TicketController
     public async Task<IActionResult> DeleteTicketByIdAsync(Guid ticketId)
     {
         if (ticketId == Guid.Empty)
-            return BadRequest("TicketId is required");
+            return BadRequest("Ticket is required.");
 
         try
         {
             if (!await CanChangeTicketAsync(ticketId))
-                return NotFound("Ticket record not found");
+                return NotFound("The ticket could not be found. Please refresh the page and try again.");
 
             await _ticketRepository.DeleteTicketByIdAsync(ticketId, CurrentOrganizationId, CurrentUser);
             return NoContent();
@@ -164,7 +164,7 @@ public partial class TicketController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting ticket: {TicketId}", ticketId);
-            return ServerError("An error occurred while deleting the ticket");
+            return ServerError("The ticket could not be deleted.");
         }
     }
     #endregion

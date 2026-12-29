@@ -9,13 +9,13 @@ public class PropertyTrackerResponseOptionUpdateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (TrackerResponseId == Guid.Empty)
-            return (false, "TrackerResponseId is required");
+            return (false, "Tracker response is required.");
 
         if (TrackerDefinitionOptionId == Guid.Empty)
-            return (false, "TrackerDefinitionOptionId is required");
+            return (false, "Tracker option is required.");
 
         if (NewTrackerDefinitionOptionId == Guid.Empty)
-            return (false, "NewTrackerDefinitionOptionId is required");
+            return (false, "New tracker option is required.");
 
         return (true, null);
     }

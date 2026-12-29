@@ -7,10 +7,10 @@ public class ReservationTrackerResponseGetByIdsDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReservationIds == null)
-            return (false, "ReservationIds is required");
+            return (false, "Please select at least one reservation.");
 
         if (ReservationIds.Any(id => id == Guid.Empty))
-            return (false, "ReservationIds cannot contain empty values");
+            return (false, "Please select valid reservations.");
 
         return (true, null);
     }

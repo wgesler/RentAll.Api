@@ -9,13 +9,13 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetUtilitiesByPropertyId(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
             var maintenance = await _maintenanceRepository.GetMaintenanceByPropertyIdAsync(propertyId, CurrentOrganizationId, CurrentOfficeAccess);
             if (maintenance == null || maintenance.IsDeleted)
-                return NotFound("Property maintenance record not found");
+                return NotFound("The maintenance record for this property could not be found. Please refresh the page and try again.");
 
             var records = await _maintenanceRepository.GetUtilitiesByPropertyIdAsync(propertyId);
             var response = records.Select(o => new UtilityResponseDto(o));
@@ -24,7 +24,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting utilities for property: {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving utilities");
+            return ServerError("The utilities could not be loaded.");
         }
     }
 
@@ -32,24 +32,24 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetUtilityById(int utilityId)
     {
         if (utilityId <= 0)
-            return BadRequest("UtilityId is required");
+            return BadRequest("Utility is required.");
 
         try
         {
             var record = await _maintenanceRepository.GetUtilityByIdAsync(utilityId);
             if (record == null)
-                return NotFound("Utility not found");
+                return NotFound("The utility could not be found. Please refresh the page and try again.");
 
             var maintenance = await _maintenanceRepository.GetMaintenanceByPropertyIdAsync(record.PropertyId, CurrentOrganizationId, CurrentOfficeAccess);
             if (maintenance == null || maintenance.IsDeleted)
-                return NotFound("Utility not found");
+                return NotFound("The utility could not be found. Please refresh the page and try again.");
 
             return Ok(new UtilityResponseDto(record));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting utility by ID: {UtilityId}", utilityId);
-            return ServerError("An error occurred while retrieving utility");
+            return ServerError("The utility could not be loaded.");
         }
     }
     #endregion
@@ -59,17 +59,17 @@ public partial class MaintenanceController
     public async Task<IActionResult> CreateUtility([FromBody] CreateUtilityDto dto)
     {
         if (dto == null)
-            return BadRequest("Utility data is required");
+            return BadRequest("Utility information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var maintenance = await _maintenanceRepository.GetMaintenanceByPropertyIdAsync(dto.PropertyId, CurrentOrganizationId, CurrentOfficeAccess);
             if (maintenance == null || maintenance.IsDeleted)
-                return NotFound("Property maintenance record not found");
+                return NotFound("The maintenance record for this property could not be found. Please refresh the page and try again.");
 
             var created = await _maintenanceRepository.CreateUtilityAsync(dto.ToModel());
             return Ok(new UtilityResponseDto(created));
@@ -77,7 +77,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating utility");
-            return ServerError("An error occurred while creating utility");
+            return ServerError("The utility could not be saved.");
         }
     }
     #endregion
@@ -87,21 +87,21 @@ public partial class MaintenanceController
     public async Task<IActionResult> UpdateUtility([FromBody] UpdateUtilityDto dto)
     {
         if (dto == null)
-            return BadRequest("Utility data is required");
+            return BadRequest("Utility information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var maintenance = await _maintenanceRepository.GetMaintenanceByPropertyIdAsync(dto.PropertyId, CurrentOrganizationId, CurrentOfficeAccess);
             if (maintenance == null || maintenance.IsDeleted)
-                return NotFound("Property maintenance record not found");
+                return NotFound("The maintenance record for this property could not be found. Please refresh the page and try again.");
 
             var existing = await _maintenanceRepository.GetUtilityByIdAsync(dto.UtilityId);
             if (existing == null)
-                return NotFound("Utility not found");
+                return NotFound("The utility could not be found. Please refresh the page and try again.");
 
             var updated = await _maintenanceRepository.UpdateUtilityAsync(dto.ToModel());
             return Ok(new UtilityResponseDto(updated));
@@ -109,7 +109,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating utility: {UtilityId}", dto.UtilityId);
-            return ServerError("An error occurred while updating utility");
+            return ServerError("The utility could not be saved.");
         }
     }
     #endregion
@@ -119,7 +119,7 @@ public partial class MaintenanceController
     public async Task<IActionResult> DeleteUtilityByIdAsync(int utilityId)
     {
         if (utilityId <= 0)
-            return BadRequest("UtilityId is required");
+            return BadRequest("Utility is required.");
 
         try
         {
@@ -129,7 +129,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting utility: {UtilityId}", utilityId);
-            return ServerError("An error occurred while deleting utility");
+            return ServerError("The utility could not be deleted.");
         }
     }
     #endregion

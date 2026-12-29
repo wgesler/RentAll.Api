@@ -17,7 +17,7 @@ public partial class AuthController
     {
         var userId = CurrentUser;
         if (userId == Guid.Empty)
-            return Unauthorized("User not authenticated");
+            return Unauthorized("Please log in again.");
 
         try
         {
@@ -44,7 +44,7 @@ public partial class AuthController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating docs session");
-            return StatusCode(500, new { message = "An error occurred while opening the User Guide" });
+            return StatusCode(500, new { message = "The User Guide could not be opened." });
         }
     }
 

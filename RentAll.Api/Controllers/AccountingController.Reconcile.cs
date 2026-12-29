@@ -10,13 +10,13 @@ public partial class AccountingController
     public async Task<IActionResult> GetReconcilesByAccountId(int officeId, int accountId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         if (accountId <= 0)
-            return BadRequest("AccountId is required");
+            return BadRequest("Account is required.");
 
         if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-            return BadRequest("Unauthorized");
+            return BadRequest("You do not have access to this office. Please contact your administrator.");
 
         try
         {
@@ -26,7 +26,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting reconciles for account {AccountId}", accountId);
-            return ServerError("An error occurred while retrieving reconciles");
+            return ServerError("The reconciliations could not be loaded.");
         }
     }
 
@@ -34,26 +34,26 @@ public partial class AccountingController
     public async Task<IActionResult> GetReconcileById(int officeId, int reconcileId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         if (reconcileId <= 0)
-            return BadRequest("ReconcileId is required");
+            return BadRequest("Reconciliation is required.");
 
         if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-            return BadRequest("Unauthorized");
+            return BadRequest("You do not have access to this office. Please contact your administrator.");
 
         try
         {
             var reconcile = await _accountingRepository.GetReconcileByIdAsync(reconcileId, CurrentOrganizationId, officeId);
             if (reconcile == null)
-                return NotFound("Reconcile not found");
+                return NotFound("The reconciliation could not be found. Please refresh the page and try again.");
 
             return Ok(new ReconcileResponseDto(reconcile));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting reconcile {ReconcileId}", reconcileId);
-            return ServerError("An error occurred while retrieving the reconcile");
+            return ServerError("The reconciliation could not be loaded.");
         }
     }
 
@@ -65,17 +65,17 @@ public partial class AccountingController
     public async Task<IActionResult> CreateReconcile([FromBody] CreateReconcileDto dto)
     {
         if (dto == null)
-            return BadRequest("Reconcile data is required");
+            return BadRequest("Reconcile information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid reconcile data");
+            return BadRequest(errorMessage ?? "Invalid reconcile data.");
 
         try
         {
             var chartOfAccount = await _accountingRepository.GetChartOfAccountByIdAsync(CurrentOrganizationId, dto.OfficeId, dto.AccountId);
             if (chartOfAccount == null)
-                return NotFound("Chart of account not found");
+                return NotFound("The account could not be found. Please refresh the page and try again.");
 
             var reconcile = await _accountingRepository.CreateReconcileAsync(dto.ToModel(CurrentOrganizationId));
             return Ok(new ReconcileResponseDto(reconcile));
@@ -83,7 +83,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating reconcile for account {AccountId}", dto.AccountId);
-            return ServerError("An error occurred while creating the reconcile");
+            return ServerError("The reconciliation could not be saved.");
         }
     }
 
@@ -95,21 +95,21 @@ public partial class AccountingController
     public async Task<IActionResult> UpdateReconcile([FromBody] UpdateReconcileDto dto)
     {
         if (dto == null)
-            return BadRequest("Reconcile data is required");
+            return BadRequest("Reconcile information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid reconcile data");
+            return BadRequest(errorMessage ?? "Invalid reconcile data.");
 
         try
         {
             var existing = await _accountingRepository.GetReconcileByIdAsync(dto.ReconcileId, CurrentOrganizationId, dto.OfficeId);
             if (existing == null)
-                return NotFound("Reconcile not found");
+                return NotFound("The reconciliation could not be found. Please refresh the page and try again.");
 
             var chartOfAccount = await _accountingRepository.GetChartOfAccountByIdAsync(CurrentOrganizationId, dto.OfficeId, dto.AccountId);
             if (chartOfAccount == null)
-                return NotFound("Chart of account not found");
+                return NotFound("The account could not be found. Please refresh the page and try again.");
 
             var reconcile = await _accountingRepository.UpdateReconcileByIdAsync(dto.ToModel(CurrentOrganizationId));
             return Ok(new ReconcileResponseDto(reconcile));
@@ -117,7 +117,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating reconcile {ReconcileId}", dto.ReconcileId);
-            return ServerError("An error occurred while updating the reconcile");
+            return ServerError("The reconciliation could not be saved.");
         }
     }
 
@@ -129,13 +129,13 @@ public partial class AccountingController
     public async Task<IActionResult> RemoveLastReconcile(int officeId, int accountId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         if (accountId <= 0)
-            return BadRequest("AccountId is required");
+            return BadRequest("Account is required.");
 
         if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-            return BadRequest("Unauthorized");
+            return BadRequest("You do not have access to this office. Please contact your administrator.");
 
         try
         {
@@ -149,7 +149,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error removing last reconcile for account {AccountId}", accountId);
-            return ServerError("An error occurred while removing the last reconcile");
+            return ServerError("The last reconciliation could not be undone.");
         }
     }
 
@@ -157,19 +157,19 @@ public partial class AccountingController
     public async Task<IActionResult> DeleteReconcileById(int officeId, int reconcileId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         if (reconcileId <= 0)
-            return BadRequest("ReconcileId is required");
+            return BadRequest("Reconciliation is required.");
 
         if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-            return BadRequest("Unauthorized");
+            return BadRequest("You do not have access to this office. Please contact your administrator.");
 
         try
         {
             var existing = await _accountingRepository.GetReconcileByIdAsync(reconcileId, CurrentOrganizationId, officeId);
             if (existing == null)
-                return NotFound("Reconcile not found");
+                return NotFound("The reconciliation could not be found. Please refresh the page and try again.");
 
             await _accountingRepository.DeleteReconcileByIdAsync(reconcileId, CurrentOrganizationId, officeId);
             return NoContent();
@@ -177,7 +177,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting reconcile {ReconcileId}", reconcileId);
-            return ServerError("An error occurred while deleting the reconcile");
+            return ServerError("The reconciliation could not be deleted.");
         }
     }
 

@@ -12,10 +12,10 @@ public class ExtractReceiptDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (FileDetails == null || string.IsNullOrWhiteSpace(FileDetails.File))
-            return (false, "Receipt file is required");
+            return (false, "Receipt file is required.");
 
         if (ReceiptFileRules.IsWordDocument(FileDetails.FileName, FileDetails.ContentType))
             return (false, ReceiptFileRules.ConvertWordToPdfMessage);

@@ -12,10 +12,10 @@ public class PaymentBillAllocationDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReceiptId == Guid.Empty)
-            return (false, "ReceiptId is required");
+            return (false, "Bill is required.");
 
         if (Amount == 0)
-            return (false, "Amount is required");
+            return (false, "Amount is required.");
 
         return (true, null);
     }

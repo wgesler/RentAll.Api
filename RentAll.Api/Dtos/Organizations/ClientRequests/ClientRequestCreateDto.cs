@@ -43,7 +43,7 @@ public class ClientRequestCreateDto
         if (!IsOptional(DisplayName, 25))
             return (false, "Organization nickname is too long.");
         if (!Enum.IsDefined(typeof(OrganizationType), OrganizationTypeId) || OrganizationTypeId == (int)OrganizationType.Unknown)
-            return (false, $"Invalid OrganizationTypeId value: {OrganizationTypeId}");
+            return (false, "Please select a valid organization type.");
         if (!IsRequired(Address1, 100))
             return (false, "Address 1 is required.");
         if (!IsOptional(Address2, 100))
@@ -83,7 +83,7 @@ public class ClientRequestCreateDto
         foreach (var featureTypeId in FeatureTypeIds ?? [])
         {
             if (!Enum.IsDefined(typeof(FeatureType), featureTypeId))
-                return (false, $"Invalid FeatureTypeId value: {featureTypeId}");
+                return (false, "Please select a valid feature type.");
         }
 
         if (Logo != null && !string.IsNullOrWhiteSpace(Logo.File))

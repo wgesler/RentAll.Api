@@ -9,7 +9,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetTenantIncidentals(Guid reservationId)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("ReservationId is required");
+                return BadRequest("Reservation is required.");
 
             try
             {
@@ -31,7 +31,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetTenantIncidentalsReservationIdsByContact(Guid contactId)
         {
             if (contactId == Guid.Empty)
-                return BadRequest("ContactId is required");
+                return BadRequest("Contact is required.");
 
             try
             {
@@ -49,19 +49,19 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> SaveTenantIncidentals(Guid reservationId, [FromBody] TenantIncidentalsDto dto)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("ReservationId is required");
+                return BadRequest("Reservation is required.");
             if (dto == null)
-                return BadRequest("Tenant incidentals data is required");
+                return BadRequest("Tenant incidentals information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid tenant incidentals data");
+                return BadRequest(errorMessage ?? "Invalid tenant incidentals data.");
 
             try
             {
                 var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
                 if (reservation == null)
-                    return NotFound("Reservation not found");
+                    return NotFound("The reservation could not be found. Please refresh the page and try again.");
                 if (reservation.ReservationType != ReservationType.Corporate)
                     return BadRequest("Tenant incidentals are only available on Corporate reservations.");
 
@@ -88,7 +88,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteTenantIncidentals(Guid reservationId)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("ReservationId is required");
+                return BadRequest("Reservation is required.");
 
             try
             {

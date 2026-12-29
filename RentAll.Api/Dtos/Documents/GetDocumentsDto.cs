@@ -13,26 +13,26 @@ public class GetDocumentsDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeIds == null || OfficeIds.Length == 0)
-            return (false, "At least one office is required");
+            return (false, "Please select at least one office.");
 
         if (OfficeIds.Any(id => id <= 0))
-            return (false, "Each office ID must be a positive integer");
+            return (false, "Please select valid offices.");
 
         if (!string.IsNullOrWhiteSpace(DocumentTypeIds))
         {
             var typeIds = DocumentTypeIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             if (typeIds.Length == 0)
-                return (false, "DocumentTypeIds must contain at least one ID when provided");
+                return (false, "Please select at least one document type.");
 
             foreach (var typeId in typeIds)
             {
                 if (!int.TryParse(typeId, out var parsed) || parsed < 0)
-                    return (false, $"Invalid document type ID: {typeId}");
+                    return (false, "Please select valid document types.");
             }
         }
 
         if (StartDate.HasValue && EndDate.HasValue && EndDate.Value < StartDate.Value)
-            return (false, "EndDate must be on or after StartDate");
+            return (false, "End date must be on or after start date.");
 
         return (true, null);
     }

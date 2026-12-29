@@ -14,7 +14,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> SendContactUs([FromBody] ContactUsRequestDto dto)
         {
             if (dto == null)
-                return BadRequest("Contact details are required");
+                return BadRequest("Contact details are required.");
 
             // Bots fill in the hidden field; answer as if sent so they do not retry.
             if (dto.IsBot)
@@ -22,7 +22,7 @@ namespace RentAll.Api.Controllers
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid contact details");
+                return BadRequest(errorMessage ?? "Invalid contact details.");
             if (!IsValidEmail(dto.Email.Trim()))
                 return BadRequest("Please enter a valid email.");
 

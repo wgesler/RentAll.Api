@@ -9,13 +9,13 @@ public class GetReconcileJournalEntryLinesDto
     public (bool IsValid, string? ErrorMessage) IsValid(string currentOffices)
     {
         if (OfficeId <= 0)
-            return (false, "Office is required");
+            return (false, "Office is required.");
 
         if (!currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         if (ChartOfAccountId <= 0)
-            return (false, "Account is required");
+            return (false, "Account is required.");
 
         return (true, null);
     }

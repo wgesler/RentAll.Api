@@ -14,14 +14,14 @@ namespace RentAll.Api.Controllers
                     ResolveEmailHtmlOrganization(organizationId),
                     NormalizeOfficeId(officeId));
                 if (emailHtml == null)
-                    return NotFound("EmailHtml not found");
+                    return NotFound("The email templates could not be found. Please refresh the page and try again.");
 
                 return Ok(new EmailHtmlResponseDto(emailHtml));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting EmailHtml for organization: {OrganizationId}", CurrentOrganizationId);
-                return ServerError("An error occurred while retrieving EmailHtml");
+                return ServerError("The email templates could not be loaded.");
             }
         }
 
@@ -33,18 +33,18 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Create([FromBody] CreateEmailHtmlDto dto)
         {
             if (dto == null)
-                return BadRequest("EmailHtml data is required");
+                return BadRequest("Email templates information is required.");
 
             ApplyEmailHtmlScope(dto.OrganizationId, dto.OfficeId, out var organizationId, out var officeId);
             if (organizationId == SystemOrganizationId)
-                return BadRequest("Email templates cannot be saved for the system organization.");
+                return BadRequest("Email templates cannot be saved on the system default.");
 
             dto.OrganizationId = organizationId;
             dto.OfficeId = officeId;
 
             var (isValid, errorMessage) = dto.IsValid(organizationId);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -57,7 +57,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating EmailHtml for organization: {OrganizationId}", organizationId);
-                return ServerError("An error occurred while creating EmailHtml");
+                return ServerError("The email templates could not be saved.");
             }
         }
 
@@ -69,18 +69,18 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Update([FromBody] UpdateEmailHtmlDto dto)
         {
             if (dto == null)
-                return BadRequest("EmailHtml data is required");
+                return BadRequest("Email templates information is required.");
 
             ApplyEmailHtmlScope(dto.OrganizationId, dto.OfficeId, out var organizationId, out var officeId);
             if (organizationId == SystemOrganizationId)
-                return BadRequest("Email templates cannot be saved for the system organization.");
+                return BadRequest("Email templates cannot be saved on the system default.");
 
             dto.OrganizationId = organizationId;
             dto.OfficeId = officeId;
 
             var (isValid, errorMessage) = dto.IsValid(organizationId);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -95,7 +95,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating EmailHtml for organization: {OrganizationId}", organizationId);
-                return ServerError("An error occurred while updating EmailHtml");
+                return ServerError("The email templates could not be saved.");
             }
         }
 
@@ -110,7 +110,7 @@ namespace RentAll.Api.Controllers
             {
                 var deleteOrganizationId = ResolveEmailHtmlOrganization(organizationId);
                 if (deleteOrganizationId == SystemOrganizationId)
-                    return BadRequest("Email templates cannot be saved for the system organization.");
+                    return BadRequest("Email templates cannot be saved on the system default.");
 
                 await _emailRepository.DeleteEmailHtmlByOrganizationIdAsync(
                     deleteOrganizationId,
@@ -120,7 +120,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting EmailHtml for organization: {OrganizationId}", CurrentOrganizationId);
-                return ServerError("An error occurred while deleting EmailHtml");
+                return ServerError("The email templates could not be deleted.");
             }
         }
 

@@ -10,16 +10,16 @@ public class CreateBankCardDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!Enum.IsDefined(typeof(CardType), CardTypeId))
-            return (false, $"Invalid CardTypeId value: {CardTypeId}");
+            return (false, "Please select a valid card type.");
 
         if (string.IsNullOrWhiteSpace(CardName))
-            return (false, "CardName is required");
+            return (false, "Card name is required.");
 
         if (string.IsNullOrWhiteSpace(CardNumber))
-            return (false, "CardNumber is required");
+            return (false, "Card number is required.");
 
         if (ChartOfAccountId is < 0)
-            return (false, "Invalid ChartOfAccountId value");
+            return (false, "Please select a valid account.");
 
         return (true, null);
     }

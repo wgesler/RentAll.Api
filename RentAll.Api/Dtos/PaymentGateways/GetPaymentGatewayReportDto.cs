@@ -20,15 +20,15 @@ public class GetPaymentGatewayReportDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeId <= 0)
-            return (false, "Office is required");
+            return (false, "Office is required.");
         if (EndDate < StartDate)
-            return (false, "End date must be on or after start date");
+            return (false, "End date must be on or after start date.");
         if (EndDate.DayNumber - StartDate.DayNumber + 1 > MaxDays)
-            return (false, $"Choose a date range of {MaxDays} days or less");
+            return (false, $"Please choose a date range of {MaxDays} days or fewer.");
         if (Status is < -1 or > 5)
-            return (false, "Status is not valid");
+            return (false, "Please select a valid status.");
         if (!new[] { "All", "Card", "ACH" }.Contains(Kind, StringComparer.OrdinalIgnoreCase))
-            return (false, "Kind must be All, Card or ACH");
+            return (false, "Please select All, Card, or ACH.");
         return (true, null);
     }
 }

@@ -29,67 +29,67 @@ public class CreateEmailHtmlDto
     public (bool IsValid, string? ErrorMessage) IsValid(Guid organizationId)
     {
         if (OrganizationId == Guid.Empty || OrganizationId != organizationId)
-            return (false, "OrganizationId not valid");
+            return (false, "Organization is required.");
 
         if (string.IsNullOrWhiteSpace(WelcomeLetter))
-            return (false, "WelcomeLetter is required");
+            return (false, "Welcome letter is required.");
 
         if (string.IsNullOrWhiteSpace(DepartureLetter))
-            return (false, "DepartureLetter is required");
+            return (false, "Departure letter is required.");
 
         if (string.IsNullOrWhiteSpace(CorporateLetter))
-            return (false, "CorporateLetter is required");
+            return (false, "Corporate letter is required.");
 
         if (string.IsNullOrWhiteSpace(Lease))
-            return (false, "Lease is required");
+            return (false, "Lease is required.");
 
         if (string.IsNullOrWhiteSpace(CorporateLease))
-            return (false, "CorporateLease is required");
+            return (false, "Corporate lease is required.");
 
         if (string.IsNullOrWhiteSpace(Invoice))
-            return (false, "Invoice is required");
+            return (false, "Invoice is required.");
 
         if (string.IsNullOrWhiteSpace(CorporateInvoice))
-            return (false, "CorporateInvoice is required");
+            return (false, "Corporate invoice is required.");
 
         if (string.IsNullOrWhiteSpace(OwnerStatement))
-            return (false, "OwnerStatement is required");
+            return (false, "Owner statement is required.");
 
         if (string.IsNullOrWhiteSpace(Schedules))
-            return (false, "Schedules is required");
+            return (false, "Schedules template is required.");
 
         if (string.IsNullOrWhiteSpace(LetterSubject))
-            return (false, "LetterSubject is required");
+            return (false, "Letter subject is required.");
 
         if (string.IsNullOrWhiteSpace(DepartureSubject))
-            return (false, "DepartureSubject is required");
+            return (false, "Departure subject is required.");
 
         if (string.IsNullOrWhiteSpace(LeaseSubject))
-            return (false, "LeaseSubject is required");
+            return (false, "Lease subject is required.");
 
         if (string.IsNullOrWhiteSpace(InvoiceSubject))
-            return (false, "InvoiceSubject is required");
+            return (false, "Invoice subject is required.");
 
         if (string.IsNullOrWhiteSpace(OwnerStatementSubject))
-            return (false, "OwnerStatementSubject is required");
+            return (false, "Owner statement subject is required.");
 
         if (string.IsNullOrWhiteSpace(ScheduleSubject))
-            return (false, "ScheduleSubject is required");
+            return (false, "Schedule subject is required.");
 
         if (string.IsNullOrWhiteSpace(MissingReceipts))
-            return (false, "MissingReceipts is required");
+            return (false, "Missing receipts template is required.");
 
         if (string.IsNullOrWhiteSpace(MissingReceiptsSubject))
-            return (false, "MissingReceiptsSubject is required");
+            return (false, "Missing receipts subject is required.");
 
         if (string.IsNullOrWhiteSpace(BillReport))
-            return (false, "BillReport is required");
+            return (false, "Bill report is required.");
 
         if (string.IsNullOrWhiteSpace(Billing))
-            return (false, "Billing is required");
+            return (false, "Billing is required.");
 
         if (string.IsNullOrWhiteSpace(BillReportSubject))
-            return (false, "BillReportSubject is required");
+            return (false, "Bill report subject is required.");
 
         return (true, null);
     }

@@ -12,7 +12,7 @@ public class CreditReportSplitDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!Enum.IsDefined(typeof(ReceiptType), ReceiptTypeId))
-            return (false, $"Invalid ReceiptTypeId value: {ReceiptTypeId}");
+            return (false, "Please select a valid receipt type.");
 
         return (true, null);
     }
@@ -45,7 +45,7 @@ public class CreditReportLineDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (CardTypeId.HasValue && !Enum.IsDefined(typeof(CardType), CardTypeId.Value))
-            return (false, $"Invalid CardTypeId value: {CardTypeId.Value}");
+            return (false, "Please select a valid card type.");
 
         foreach (var split in Splits ?? new List<CreditReportSplitDto>())
         {

@@ -26,7 +26,7 @@ public class SendDocumentForSignatureDto
         Signers ??= [];
 
         if (OrganizationId == Guid.Empty || OrganizationId != organizationId)
-            return (false, "OrganizationId not valid");
+            return (false, "Organization is required.");
 
         var officeIds = (officeAccess ?? string.Empty)
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -34,43 +34,43 @@ public class SendDocumentForSignatureDto
             .Where(officeId => officeId > 0)
             .ToHashSet();
         if (!officeIds.Contains(OfficeId))
-            return (false, "OfficeId not valid");
+            return (false, "Office is required.");
 
         if (string.IsNullOrWhiteSpace(HtmlContent))
-            return (false, "HTML content is required");
+            return (false, "Document content is required.");
 
         if (!Enum.IsDefined(typeof(DocumentType), DocumentTypeId))
-            return (false, $"Invalid DocumentType value: {DocumentTypeId}");
+            return (false, "Please select a valid document type.");
 
         if (DocumentTypeId is not ((int)DocumentType.ReservationLeases) and not ((int)DocumentType.Agreements))
             return (false, "Document type is not supported for DocuSign.");
 
         if (string.IsNullOrWhiteSpace(Subject))
-            return (false, "Subject is required");
+            return (false, "Subject is required.");
 
         if (string.IsNullOrWhiteSpace(ReturnUrl) || !Uri.TryCreate(ReturnUrl, UriKind.Absolute, out var returnUri)
             || (returnUri.Scheme != Uri.UriSchemeHttp && returnUri.Scheme != Uri.UriSchemeHttps))
-            return (false, "A valid return URL is required");
+            return (false, "A valid return link is required.");
 
         if (string.IsNullOrWhiteSpace(SenderEmail) || !IsValidEmail(SenderEmail))
-            return (false, "Sender email is required");
+            return (false, "Sender email is required.");
 
         if (string.IsNullOrWhiteSpace(SenderName))
-            return (false, "Sender name is required");
+            return (false, "Sender name is required.");
 
         if (Signers.Count == 0)
-            return (false, "At least one signer is required");
+            return (false, "Please add at least one signer.");
 
         foreach (var signer in Signers)
         {
             if (string.IsNullOrWhiteSpace(signer.Email) || !IsValidEmail(signer.Email))
-                return (false, "One or more signers have invalid email addresses");
+                return (false, "Please enter a valid email address for each signer.");
 
             if (string.IsNullOrWhiteSpace(signer.Name))
-                return (false, "Signer name is required");
+                return (false, "Signer name is required.");
 
             if (signer.RoutingOrder <= 0)
-                return (false, "Signer routing order must be greater than zero");
+                return (false, "Signer routing order must be greater than zero.");
         }
 
         return (true, null);

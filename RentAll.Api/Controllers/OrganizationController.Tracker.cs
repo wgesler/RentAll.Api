@@ -74,7 +74,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting tracker configuration");
-                return ServerError("An error occurred while retrieving tracker configuration");
+                return ServerError("The trackers could not be loaded.");
             }
         }
         #endregion
@@ -84,11 +84,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateTrackerContext([FromBody] TrackerContextCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("Tracker context data is required");
+                return BadRequest("Tracker context information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -99,7 +99,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating tracker context");
-                return ServerError("An error occurred while creating tracker context");
+                return ServerError("The tracker context could not be saved.");
             }
         }
 
@@ -107,11 +107,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateTrackerDefinition([FromBody] TrackerDefinitionCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("Tracker definition data is required");
+                return BadRequest("Tracker definition information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -122,7 +122,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating tracker definition");
-                return ServerError("An error occurred while creating tracker definition");
+                return ServerError("The tracker could not be saved.");
             }
         }
 
@@ -130,11 +130,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateTrackerDefinitionOption([FromBody] TrackerDefinitionOptionCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("Tracker definition option data is required");
+                return BadRequest("Tracker definition option information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -145,7 +145,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating tracker definition option");
-                return ServerError("An error occurred while creating tracker definition option");
+                return ServerError("The tracker option could not be saved.");
             }
         }
 
@@ -153,10 +153,10 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CopyTrackerDefinitionsByOfficeId(int targetOfficeId, int sourceOfficeId)
         {
             if (targetOfficeId <= 0 || sourceOfficeId <= 0)
-                return BadRequest("SourceOfficeId and TargetOfficeId are required");
+                return BadRequest("Please select both offices.");
 
             if (targetOfficeId == sourceOfficeId)
-                return BadRequest("SourceOfficeId and TargetOfficeId must be different");
+                return BadRequest("Please select two different offices.");
 
             try
             {
@@ -166,7 +166,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error copying tracker definitions from office {SourceOfficeId} to office {TargetOfficeId}", sourceOfficeId, targetOfficeId);
-                return ServerError("An error occurred while copying tracker definitions");
+                return ServerError("The trackers could not be copied.");
             }
         }
         #endregion
@@ -176,17 +176,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateTrackerContext([FromBody] TrackerContextUpdateDto dto)
         {
             if (dto == null)
-                return BadRequest("Tracker context data is required");
+                return BadRequest("Tracker context information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existing = await _organizationRepository.GetTrackerContextByIdAsync(dto.TrackerContextId);
                 if (existing == null)
-                    return NotFound("Tracker context not found");
+                    return NotFound("The tracker context could not be found. Please refresh the page and try again.");
 
                 var trackerContext = dto.ToModel();
                 var updated = await _organizationRepository.UpdateTrackerContextByIdAsync(trackerContext);
@@ -195,7 +195,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating tracker context: {TrackerContextId}", dto.TrackerContextId);
-                return ServerError("An error occurred while updating tracker context");
+                return ServerError("The tracker context could not be saved.");
             }
         }
 
@@ -203,17 +203,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateTrackerDefinition([FromBody] TrackerDefinitionUpdateDto dto)
         {
             if (dto == null)
-                return BadRequest("Tracker definition data is required");
+                return BadRequest("Tracker definition information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existing = await _organizationRepository.GetTrackerDefinitionByIdAsync(dto.TrackerDefinitionId, CurrentOrganizationId);
                 if (existing == null)
-                    return NotFound("Tracker definition not found");
+                    return NotFound("The tracker definition could not be found. Please refresh the page and try again.");
 
                 var tracker = dto.ToModel(CurrentUser);
                 var updated = await _organizationRepository.UpdateTrackerDefinitionByIdAsync(tracker);
@@ -222,7 +222,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating tracker definition: {TrackerDefinitionId}", dto.TrackerDefinitionId);
-                return ServerError("An error occurred while updating tracker definition");
+                return ServerError("The tracker could not be saved.");
             }
         }
 
@@ -230,17 +230,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateTrackerDefinitionOption([FromBody] TrackerDefinitionOptionUpdateDto dto)
         {
             if (dto == null)
-                return BadRequest("Tracker definition option data is required");
+                return BadRequest("Tracker definition option information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existing = await _organizationRepository.GetTrackerDefinitionOptionByIdAsync(dto.TrackerDefinitionOptionId);
                 if (existing == null)
-                    return NotFound("Tracker definition option not found");
+                    return NotFound("The tracker definition option could not be found. Please refresh the page and try again.");
 
                 var option = dto.ToModel();
                 var updated = await _organizationRepository.UpdateTrackerDefinitionOptionByIdAsync(option);
@@ -249,7 +249,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating tracker definition option: {TrackerDefinitionOptionId}", dto.TrackerDefinitionOptionId);
-                return ServerError("An error occurred while updating tracker definition option");
+                return ServerError("The tracker option could not be saved.");
             }
         }
         #endregion
@@ -259,7 +259,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteTrackerContextById(int trackerContextId)
         {
             if (trackerContextId <= 0)
-                return BadRequest("TrackerContextId is required");
+                return BadRequest("Tracker context is required.");
 
             try
             {
@@ -269,7 +269,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting tracker context: {TrackerContextId}", trackerContextId);
-                return ServerError("An error occurred while deleting tracker context");
+                return ServerError("The tracker context could not be deleted.");
             }
         }
 
@@ -277,7 +277,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteTrackerDefinitionById(Guid trackerDefinitionId)
         {
             if (trackerDefinitionId == Guid.Empty)
-                return BadRequest("TrackerDefinitionId is required");
+                return BadRequest("Tracker is required.");
 
             try
             {
@@ -287,7 +287,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting tracker definition: {TrackerDefinitionId}", trackerDefinitionId);
-                return ServerError("An error occurred while deleting tracker definition");
+                return ServerError("The tracker could not be deleted.");
             }
         }
 
@@ -295,7 +295,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteTrackerDefinitionsByOfficeId(int officeId)
         {
             if (officeId <= 0)
-                return BadRequest("OfficeId is required");
+                return BadRequest("Office is required.");
 
             try
             {
@@ -305,7 +305,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting tracker definitions for office: {OfficeId}", officeId);
-                return ServerError("An error occurred while deleting tracker definitions for office");
+                return ServerError("The trackers could not be deleted.");
             }
         }
 
@@ -313,7 +313,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteTrackerDefinitionOptionById(Guid trackerDefinitionOptionId)
         {
             if (trackerDefinitionOptionId == Guid.Empty)
-                return BadRequest("TrackerDefinitionOptionId is required");
+                return BadRequest("Tracker option is required.");
 
             try
             {
@@ -323,7 +323,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting tracker definition option: {TrackerDefinitionOptionId}", trackerDefinitionOptionId);
-                return ServerError("An error occurred while deleting tracker definition option");
+                return ServerError("The tracker option could not be deleted.");
             }
         }
         #endregion

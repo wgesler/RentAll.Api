@@ -53,22 +53,22 @@ public class SubmitPublicOwnerFormDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (string.IsNullOrWhiteSpace(FirstName))
-            return (false, "FirstName is required");
+            return (false, "First name is required.");
 
         if (string.IsNullOrWhiteSpace(LastName))
-            return (false, "LastName is required");
+            return (false, "Last name is required.");
 
         if (string.IsNullOrWhiteSpace(Email))
-            return (false, "Email is required");
+            return (false, "Email is required.");
 
         if (!LeadDtoValidation.IsValidEmail(Email))
-            return (false, "Email format is invalid.");
+            return (false, "Please enter a valid email address.");
 
         if (string.IsNullOrWhiteSpace(Phone))
-            return (false, "Phone is required");
+            return (false, "Phone is required.");
 
         if (PropertyTypeId.HasValue && !Enum.IsDefined(typeof(PropertyType), PropertyTypeId.Value))
-            return (false, $"Invalid PropertyTypeId value: {PropertyTypeId.Value}");
+            return (false, "Please select a valid property type.");
 
         return (true, null);
     }

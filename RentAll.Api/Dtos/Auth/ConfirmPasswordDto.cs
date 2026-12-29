@@ -7,7 +7,7 @@ public class ConfirmPasswordDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (string.IsNullOrWhiteSpace(Password))
-            return (false, "Password is required");
+            return (false, "Password is required.");
 
         return (true, null);
     }

@@ -34,13 +34,13 @@ public class UpdateLeaseInformationDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (PropertyId.HasValue && PropertyId.Value == Guid.Empty)
-            return (false, "PropertyId is invalid");
+            return (false, "Please select a valid property.");
 
         if (!PropertyId.HasValue && OfficeId.HasValue && OfficeId.Value <= 0)
-            return (false, "OfficeId is invalid");
+            return (false, "Please select a valid office.");
 
         return (true, null);
     }

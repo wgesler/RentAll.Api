@@ -12,22 +12,22 @@ public class CreateCostCodeDto
     public (bool IsValid, string? ErrorMessage) IsValid(string currentOffices)
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (!currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         if (string.IsNullOrWhiteSpace(CostCode))
-            return (false, "CostCode is required");
+            return (false, "Cost code is required.");
 
         if (!Enum.IsDefined(typeof(TransactionType), TransactionTypeId))
-            return (false, "Invalid TransactionTypeId");
+            return (false, "Please select a valid transaction type.");
 
         if (string.IsNullOrWhiteSpace(Description))
-            return (false, "Description is required");
+            return (false, "Description is required.");
 
         return (true, null);
     }

@@ -10,16 +10,16 @@ public class UpdateContactCardDto
     public (bool IsValid, string? ErrorMessage) IsValid(int? routeContactCardId = null)
     {
         if (ContactCardId <= 0)
-            return (false, "ContactCardId is required");
+            return (false, "Card is required.");
 
         if (routeContactCardId.HasValue && ContactCardId != routeContactCardId.Value)
-            return (false, "ContactCardId does not match route");
+            return (false, "Please select a valid card.");
 
         if (!Enum.IsDefined(typeof(CardType), CardTypeId))
-            return (false, $"Invalid CardTypeId value: {CardTypeId}");
+            return (false, "Please select a valid card type.");
 
         if (string.IsNullOrWhiteSpace(CardName))
-            return (false, "CardName is required");
+            return (false, "Card name is required.");
 
         return (true, null);
     }

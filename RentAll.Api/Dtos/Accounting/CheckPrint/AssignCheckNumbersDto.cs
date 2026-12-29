@@ -10,16 +10,16 @@ public class AssignCheckNumbersDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (StartingCheckNumber < 1)
-            return (false, "StartingCheckNumber must be at least 1");
+            return (false, "Starting check number must be at least 1.");
 
         if (JournalEntryIds == null || JournalEntryIds.Count == 0)
-            return (false, "At least one journal entry is required");
+            return (false, "Please select at least one journal entry.");
 
         if (JournalEntryIds.Any(id => id == Guid.Empty))
-            return (false, "JournalEntryIds cannot contain empty values");
+            return (false, "Please select valid journal entries.");
 
         return (true, null);
     }

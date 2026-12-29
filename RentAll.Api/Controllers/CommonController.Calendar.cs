@@ -15,7 +15,7 @@ namespace RentAll.Api.Controllers
             {
                 var ics = await _calendarManager.BuildPropertyCalendarFeedAsync(dto.PropertyId, dto.OrganizationId, dto.Token);
                 if (ics == null)
-                    return NotFound("Calendar not found");
+                    return NotFound("The calendar could not be found.");
 
                 Response.Headers.CacheControl = "public,max-age=300";
                 var response = Content(ics, "text/calendar; charset=utf-8");
@@ -24,7 +24,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting property calendar for property: {PropertyId}", propertyId);
-                return ServerError("An error occurred while retrieving property calendar");
+                return ServerError("The property calendar could not be loaded.");
             }
         }
 
@@ -33,7 +33,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> ImportExternalCalendar([FromBody] CalendarImportRequestDto dto, CancellationToken cancellationToken)
         {
             if (dto == null)
-                return BadRequest("Calendar import request is required");
+                return BadRequest("Calendar import request is required.");
 
             var validation = dto.IsValid();
             if (!validation.IsValid)
@@ -57,7 +57,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error importing external calendar for URL: {ExternalCalendarUrl}", dto.ExternalCalendarUrl);
-                return ServerError("An error occurred while importing external calendar");
+                return ServerError("The calendar could not be imported.");
             }
         }
 

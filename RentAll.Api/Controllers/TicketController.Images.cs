@@ -8,17 +8,17 @@ public partial class TicketController
     public async Task<IActionResult> UploadTicketImage([FromBody] UploadTicketImageDto dto)
     {
         if (dto == null)
-            return BadRequest("Image data is required");
+            return BadRequest("Picture is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var office = await _organizationRepository.GetOfficeByIdAsync(dto.OfficeId, CurrentOrganizationId);
             if (office == null)
-                return BadRequest("Office not found");
+                return BadRequest("The office could not be found. Please select an office and try again.");
 
             var imagePath = await _fileAttachmentHelper.SaveImageIfPresentAsync(
                 CurrentOrganizationId,
@@ -27,14 +27,14 @@ public partial class TicketController
                 ImageType.TicketImage);
 
             if (string.IsNullOrWhiteSpace(imagePath))
-                return BadRequest("Unable to save ticket image");
+                return BadRequest("The picture could not be saved. Please choose a different picture.");
 
             return Ok(new TicketImageUploadResponseDto { ImagePath = imagePath });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error uploading ticket image");
-            return ServerError("An error occurred while uploading the ticket image");
+            return ServerError("The picture could not be saved.");
         }
     }
 
@@ -42,16 +42,16 @@ public partial class TicketController
     public async Task<IActionResult> GetTicketImage([FromQuery] string path, [FromQuery] int officeId)
     {
         if (string.IsNullOrWhiteSpace(path) || officeId <= 0)
-            return BadRequest("Image path and office are required");
+            return BadRequest("Picture and office are required.");
 
         if (!path.Contains("/ticketimage/", StringComparison.OrdinalIgnoreCase))
-            return BadRequest("Invalid ticket image path");
+            return BadRequest("Please select a valid picture.");
 
         try
         {
             var office = await _organizationRepository.GetOfficeByIdAsync(officeId, CurrentOrganizationId);
             if (office == null)
-                return BadRequest("Office not found");
+                return BadRequest("The office could not be found. Please select an office and try again.");
 
             var fileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(
                 CurrentOrganizationId,
@@ -60,7 +60,7 @@ public partial class TicketController
                 ImageType.TicketImage);
 
             if (fileDetails == null || string.IsNullOrWhiteSpace(fileDetails.File))
-                return NotFound("Ticket image not found");
+                return NotFound("The picture could not be found. Please refresh the page and try again.");
 
             var bytes = Convert.FromBase64String(fileDetails.File);
             return File(bytes, string.IsNullOrWhiteSpace(fileDetails.ContentType) ? "image/jpeg" : fileDetails.ContentType);
@@ -68,7 +68,7 @@ public partial class TicketController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error loading ticket image");
-            return ServerError("An error occurred while loading the ticket image");
+            return ServerError("The picture could not be loaded.");
         }
     }
 }

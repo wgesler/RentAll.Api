@@ -32,7 +32,7 @@ public class AdminReceiptsController : BaseController
     public async Task<IActionResult> GetUnmatched([FromQuery] Guid? organizationId, [FromQuery] int? officeId, [FromQuery] DateOnly? start, [FromQuery] DateOnly? end)
     {
         if (!IsSuperAdmin())
-            return Unauthorized("Only SuperAdmin can match receipts.");
+            return Unauthorized("You are not authorized to match receipts. Please contact your administrator.");
 
         var (organization, offices) = await ResolveOfficesAsync(organizationId, officeId);
         if (offices.Count == 0)
@@ -71,7 +71,7 @@ public class AdminReceiptsController : BaseController
     public async Task<IActionResult> GetFiles([FromQuery] Guid? organizationId, [FromQuery] int? officeId)
     {
         if (!IsSuperAdmin())
-            return Unauthorized("Only SuperAdmin can match receipts.");
+            return Unauthorized("You are not authorized to match receipts. Please contact your administrator.");
 
         var (organization, offices) = await ResolveOfficesAsync(organizationId, officeId);
         var images = new List<UnassignedReceiptImageDto>();
@@ -108,14 +108,14 @@ public class AdminReceiptsController : BaseController
     public async Task<IActionResult> GetImage([FromQuery] Guid organizationId, [FromQuery] string path)
     {
         if (!IsSuperAdmin())
-            return Unauthorized("Only SuperAdmin can match receipts.");
+            return Unauthorized("You are not authorized to match receipts. Please contact your administrator.");
         if (string.IsNullOrWhiteSpace(path))
             return BadRequest("File path is required.");
 
         var organization = organizationId != Guid.Empty ? organizationId : CurrentOrganizationId;
         var details = await _fileService.GetImageDetailsAsync(organization, null, path, ImageType.Receipts);
         if (details == null || string.IsNullOrWhiteSpace(details.DataUrl))
-            return NotFound("That file was not found.");
+            return NotFound("The file could not be found. Please refresh the page and try again.");
 
         return Ok(new { fileName = details.FileName, contentType = details.ContentType, dataUrl = details.DataUrl });
     }
@@ -137,7 +137,7 @@ public class AdminReceiptsController : BaseController
     public async Task<IActionResult> Match([FromBody] MatchReceiptFileDto dto)
     {
         if (!IsSuperAdmin())
-            return Unauthorized("Only SuperAdmin can match receipts.");
+            return Unauthorized("You are not authorized to match receipts. Please contact your administrator.");
         if (dto == null)
             return BadRequest("Receipt and file are required.");
 
@@ -149,8 +149,8 @@ public class AdminReceiptsController : BaseController
         var (status, receiptPath) = await _maintenanceManager.MatchReceiptFileAsync(organization, dto.ReceiptId, dto.SourcePath);
         return status switch
         {
-            ReceiptFileMatchStatus.ReceiptNotFound => NotFound("Receipt not found."),
-            ReceiptFileMatchStatus.FileNotFound => BadRequest("That file was not found."),
+            ReceiptFileMatchStatus.ReceiptNotFound => NotFound("The receipt could not be found. Please refresh the page and try again."),
+            ReceiptFileMatchStatus.FileNotFound => BadRequest("The file could not be found. Please refresh the page and try again."),
             ReceiptFileMatchStatus.PathNotSaved => StatusCode(StatusCodes.Status500InternalServerError, "The receipt path was not saved."),
             _ => Ok(new { receiptPath })
         };

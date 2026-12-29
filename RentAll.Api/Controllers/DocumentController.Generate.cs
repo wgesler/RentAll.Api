@@ -9,11 +9,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GeneratePdfDownload([FromBody] GenerateDocumentFromHtmlDto dto)
         {
             if (dto == null)
-                return BadRequest(new { message = "Document data is required" });
+                return BadRequest(new { message = "Document information is required." });
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(new { message = errorMessage ?? "Invalid request data" });
+                return BadRequest(new { message = errorMessage ?? "Invalid request data." });
 
             try
             {
@@ -27,7 +27,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating PDF for download");
-                return StatusCode(500, new { message = "An error occurred while generating the PDF" });
+                return StatusCode(500, new { message = "The PDF could not be created." });
             }
         }
 
@@ -35,11 +35,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GenerateFromHtml([FromBody] GenerateDocumentFromHtmlDto dto)
         {
             if (dto == null)
-                return BadRequest(new { message = "Document data is required" });
+                return BadRequest(new { message = "Document information is required." });
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(new { message = errorMessage ?? "Invalid request data" });
+                return BadRequest(new { message = errorMessage ?? "Invalid request data." });
 
             try
             {
@@ -53,7 +53,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating document from HTML");
-                return StatusCode(500, new { message = "An error occurred while generating the document" });
+                return StatusCode(500, new { message = "The document could not be created." });
             }
         }
 

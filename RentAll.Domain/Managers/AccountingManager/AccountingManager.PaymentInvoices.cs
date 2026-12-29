@@ -2978,7 +2978,7 @@ public partial class AccountingManager
             .ToList();
 
         if (changedMetadataLines.Select(line => (line.LedgerLineDate, line.CostCodeId)).Distinct().Count() > 1)
-            throw new InvalidOperationException("Payment lines linked to the same Payment Document must use the same date and cost code.");
+            throw new InvalidOperationException("Payment lines linked to the same payment must use the same date and cost code.");
 
         var metadataSource = changedMetadataLines.FirstOrDefault();
         var changed = payment.Amount != linkedTotal;
@@ -3022,7 +3022,7 @@ public partial class AccountingManager
             return;
 
         if (linkedLines.Count > 1 && linkedLines.Sum(line => line.Amount) != payment.Amount)
-            throw new InvalidOperationException("A multi-allocation Payment amount must be changed through its invoice allocations.");
+            throw new InvalidOperationException("This payment is applied to more than one invoice. Please change the amount on the payment.");
 
         var synchronizeAmountAndDescription = linkedLines.Count == 1;
         var invoices = new List<Invoice>();

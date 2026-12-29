@@ -9,13 +9,13 @@ public class ReorderPropertyPhotosDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
         if (PhotoIds == null || PhotoIds.Count == 0)
-            return (false, "PhotoIds are required");
+            return (false, "At least one photo is required.");
         if (PhotoIds.Any(id => id <= 0))
-            return (false, "PhotoIds must be valid photo IDs");
+            return (false, "Please select valid photos.");
         if (PhotoIds.Distinct().Count() != PhotoIds.Count)
-            return (false, "PhotoIds must not repeat");
+            return (false, "Each photo can be listed only once.");
 
         return (true, null);
     }

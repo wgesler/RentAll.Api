@@ -91,88 +91,88 @@ public class OfficeCreateDto
     public (bool IsValid, string? ErrorMessage) IsValid(bool requireManagementContact = true)
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (string.IsNullOrWhiteSpace(OfficeCode))
-            return (false, "Office Code is required");
+            return (false, "Office Code is required.");
 
         if (string.IsNullOrWhiteSpace(Name))
-            return (false, "Name is required");
+            return (false, "Name is required.");
 
         if (string.IsNullOrWhiteSpace(Address1))
-            return (false, "Address1 is required");
+            return (false, "Address is required.");
 
         if (string.IsNullOrWhiteSpace(Phone))
-            return (false, "Phone is required");
+            return (false, "Phone is required.");
 
         if (!IsInternational && string.IsNullOrWhiteSpace(City))
-            return (false, "City is required");
+            return (false, "City is required.");
 
         if (!IsInternational && string.IsNullOrWhiteSpace(State))
-            return (false, "State is required");
+            return (false, "State is required.");
 
         if (!IsInternational && string.IsNullOrWhiteSpace(Zip))
-            return (false, "Zip is required");
+            return (false, "Zip is required.");
 
         if (requireManagementContact && string.IsNullOrWhiteSpace(MaintenanceEmail))
-            return (false, "MaintenanceEmail is required");
+            return (false, "Maintenance email is required.");
 
         if (requireManagementContact && string.IsNullOrWhiteSpace(AfterHoursPhone))
-            return (false, "AfterHoursPhone is required");
+            return (false, "After hours phone is required.");
 
         if (FurnishedRentChargeCcId.HasValue && FurnishedRentChargeCcId.Value <= 0)
-            return (false, "FurnishedRentChargeCcId must be greater than 0 when provided");
+            return (false, "Please select a valid furnished rent charge cost code.");
 
         if (FurnishedRentExpenseCcId.HasValue && FurnishedRentExpenseCcId.Value <= 0)
-            return (false, "FurnishedRentExpenseCcId must be greater than 0 when provided");
+            return (false, "Please select a valid furnished rent expense cost code.");
 
         if (UnfurnishedRentChargeCcId.HasValue && UnfurnishedRentChargeCcId.Value <= 0)
-            return (false, "UnfurnishedRentChargeCcId must be greater than 0 when provided");
+            return (false, "Please select a valid unfurnished rent charge cost code.");
 
         if (UnfurnishedRentExpenseCcId.HasValue && UnfurnishedRentExpenseCcId.Value <= 0)
-            return (false, "UnfurnishedRentExpenseCcId must be greater than 0 when provided");
+            return (false, "Please select a valid unfurnished rent expense cost code.");
 
         if (MaidServiceChargeCcId.HasValue && MaidServiceChargeCcId.Value <= 0)
-            return (false, "MaidServiceChargeCcId must be greater than 0 when provided");
+            return (false, "Please select a valid maid service charge cost code.");
 
         if (MaidServiceExpenseCcId.HasValue && MaidServiceExpenseCcId.Value <= 0)
-            return (false, "MaidServiceExpenseCcId must be greater than 0 when provided");
+            return (false, "Please select a valid maid service expense cost code.");
 
         if (ParkingChargeCcId.HasValue && ParkingChargeCcId.Value <= 0)
-            return (false, "ParkingChargeCcId must be greater than 0 when provided");
+            return (false, "Please select a valid parking charge cost code.");
 
         if (ParkingExpenseCcId.HasValue && ParkingExpenseCcId.Value <= 0)
-            return (false, "ParkingExpenseCcId must be greater than 0 when provided");
+            return (false, "Please select a valid parking expense cost code.");
 
         if (DepartureFeeCcId.HasValue && DepartureFeeCcId.Value <= 0)
-            return (false, "DepartureFeeCcId must be greater than 0 when provided");
+            return (false, "Please select a valid departure fee cost code.");
 
         if (PetFeeCcId.HasValue && PetFeeCcId.Value <= 0)
-            return (false, "PetFeeCcId must be greater than 0 when provided");
+            return (false, "Please select a valid pet fee cost code.");
 
         if (ApplicationFeeCcId.HasValue && ApplicationFeeCcId.Value <= 0)
-            return (false, "ApplicationFeeCcId must be greater than 0 when provided");
+            return (false, "Please select a valid application fee cost code.");
 
         if (AdministrativeFeeCcId.HasValue && AdministrativeFeeCcId.Value <= 0)
-            return (false, "AdministrativeFeeCcId must be greater than 0 when provided");
+            return (false, "Please select a valid administrative fee cost code.");
 
         if (SecurityDepositCcId.HasValue && SecurityDepositCcId.Value <= 0)
-            return (false, "SecurityDepositCcId must be greater than 0 when provided");
+            return (false, "Please select a valid security deposit cost code.");
 
         if (SecurityDepositWaiverCcId.HasValue && SecurityDepositWaiverCcId.Value <= 0)
-            return (false, "SecurityDepositWaiverCcId must be greater than 0 when provided");
+            return (false, "Please select a valid security deposit waiver cost code.");
 
         if (CreditCardSurchargeCcId.HasValue && CreditCardSurchargeCcId.Value <= 0)
-            return (false, "CreditCardSurchargeCcId must be greater than 0 when provided");
+            return (false, "Please select a valid credit card surcharge cost code.");
 
         if (!Enum.IsDefined(typeof(IRSMethodType), IrsMethodTypeId))
-            return (false, $"Invalid IrsMethodTypeId value: {IrsMethodTypeId}");
+            return (false, "Please select a valid IRS method.");
 
         if (QbNameTypeId.HasValue && !Enum.IsDefined(typeof(QbNameType), QbNameTypeId.Value))
-            return (false, $"Invalid QbNameTypeId value: {QbNameTypeId.Value}");
+            return (false, "Please select a valid QuickBooks name type.");
 
         if (QbClassTypeId.HasValue && !Enum.IsDefined(typeof(QbClassType), QbClassTypeId.Value))
-            return (false, $"Invalid QbClassTypeId value: {QbClassTypeId.Value}");
+            return (false, "Please select a valid QuickBooks class type.");
 
         return (true, null);
     }

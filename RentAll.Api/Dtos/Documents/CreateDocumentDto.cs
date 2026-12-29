@@ -15,17 +15,17 @@ public class CreateDocumentDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (FileDetails == null || string.IsNullOrWhiteSpace(FileDetails.File))
-            return (false, "File is required");
+            return (false, "File is required.");
 
         if (string.IsNullOrWhiteSpace(FileDetails.FileName))
-            return (false, "File name is required");
+            return (false, "File name is required.");
 
         if (string.IsNullOrWhiteSpace(FileDetails.ContentType))
-            return (false, "Content type is required");
+            return (false, "Content type is required.");
 
         // Validate enum value
         if (!Enum.IsDefined(typeof(DocumentType), DocumentTypeId))
-            return (false, $"Invalid Document value: {DocumentTypeId}");
+            return (false, "Please select a valid document type.");
 
         return (true, null);
     }

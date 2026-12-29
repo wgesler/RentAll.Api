@@ -97,7 +97,7 @@ public class UpsertPublicOwnerContactDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!string.IsNullOrWhiteSpace(Email) && !RentAll.Api.Dtos.Leads.LeadDtoValidation.IsValidEmail(Email))
-            return (false, "Email format is invalid.");
+            return (false, "Please enter a valid email address.");
 
         return (true, null);
     }

@@ -17,7 +17,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting general leads");
-            return ServerError("An error occurred while retrieving general leads");
+            return ServerError("The general leads could not be loaded.");
         }
     }
 
@@ -25,20 +25,20 @@ public partial class LeadController
     public async Task<IActionResult> GetGeneralLeadByIdAsync(int generalId)
     {
         if (generalId <= 0)
-            return BadRequest("GeneralId is required");
+            return BadRequest("General lead is required.");
 
         try
         {
             var lead = await _leadRepository.GetGeneralByIdAsync(generalId);
             if (lead == null)
-                return NotFound("General lead not found");
+                return NotFound("The general lead could not be found. Please refresh the page and try again.");
 
             return Ok(new LeadGeneralResponseDto(lead));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting general lead {GeneralId}", generalId);
-            return ServerError("An error occurred while retrieving the general lead");
+            return ServerError("The general lead could not be loaded.");
         }
     }
 
@@ -50,11 +50,11 @@ public partial class LeadController
     public async Task<IActionResult> CreateGeneralLeadAsync([FromBody] CreateLeadGeneralDto dto)
     {
         if (dto == null)
-            return BadRequest("General lead data is required");
+            return BadRequest("General lead information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -64,7 +64,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating general lead");
-            return ServerError("An error occurred while creating the general lead");
+            return ServerError("The general lead could not be saved.");
         }
     }
 
@@ -76,23 +76,23 @@ public partial class LeadController
     public async Task<IActionResult> UpdateGeneralLeadAsync([FromBody] UpdateLeadGeneralDto dto)
     {
         if (dto == null)
-            return BadRequest("General lead data is required");
+            return BadRequest("General lead information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _leadRepository.GetGeneralByIdAsync(dto.GeneralId);
             if (existing == null)
-                return NotFound("General lead not found");
+                return NotFound("The general lead could not be found. Please refresh the page and try again.");
 
             if (existing.OrganizationId != CurrentOrganizationId)
-                return NotFound("General lead not found");
+                return NotFound("The general lead could not be found. Please refresh the page and try again.");
 
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == existing.OfficeId))
-                return NotFound("General lead not found");
+                return NotFound("The general lead could not be found. Please refresh the page and try again.");
 
             var updated = dto.ToModel(existing.OrganizationId, CurrentUser);
             var updatedResult = await _leadRepository.UpdateGeneralByIdAsync(updated);
@@ -101,7 +101,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating general lead");
-            return ServerError("An error occurred while updating the general lead");
+            return ServerError("The general lead could not be saved.");
         }
     }
 
@@ -113,7 +113,7 @@ public partial class LeadController
     public async Task<IActionResult> DeleteGeneralLeadAsync(int generalId)
     {
         if (generalId <= 0)
-            return BadRequest("GeneralId is required");
+            return BadRequest("General lead is required.");
 
         try
         {
@@ -123,7 +123,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting general lead {GeneralId}", generalId);
-            return ServerError("An error occurred while deleting the general lead");
+            return ServerError("The general lead could not be deleted.");
         }
     }
 

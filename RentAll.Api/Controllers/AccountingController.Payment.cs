@@ -18,7 +18,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting payments");
-            return ServerError("An error occurred while retrieving payments");
+            return ServerError("The payments could not be loaded.");
         }
     }
 
@@ -26,7 +26,7 @@ public partial class AccountingController
     public async Task<IActionResult> GetInvoicePaymentsByOfficeId(int officeId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         try
         {
@@ -38,7 +38,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting payments");
-            return ServerError("An error occurred while retrieving payments");
+            return ServerError("The payments could not be loaded.");
         }
     }
 
@@ -54,7 +54,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting bill payments");
-            return ServerError("An error occurred while retrieving bill payments");
+            return ServerError("The bill payments could not be loaded.");
         }
     }
 
@@ -62,7 +62,7 @@ public partial class AccountingController
     public async Task<IActionResult> GetBillPaymentsByOfficeId(int officeId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         try
         {
@@ -74,7 +74,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting bill payments");
-            return ServerError("An error occurred while retrieving bill payments");
+            return ServerError("The bill payments could not be loaded.");
         }
     }
 
@@ -90,7 +90,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting owner payments");
-            return ServerError("An error occurred while retrieving owner payments");
+            return ServerError("The owner payments could not be loaded.");
         }
     }
 
@@ -98,7 +98,7 @@ public partial class AccountingController
     public async Task<IActionResult> GetOwnerPaymentsByOfficeId(int officeId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         try
         {
@@ -110,7 +110,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting owner payments");
-            return ServerError("An error occurred while retrieving owner payments");
+            return ServerError("The owner payments could not be loaded.");
         }
     }
 
@@ -126,7 +126,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting owner inbound payments");
-            return ServerError("An error occurred while retrieving owner inbound payments");
+            return ServerError("The owner payments could not be loaded.");
         }
     }
 
@@ -134,7 +134,7 @@ public partial class AccountingController
     public async Task<IActionResult> GetOwnerInboundPaymentsByOfficeId(int officeId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         try
         {
@@ -146,7 +146,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting owner inbound payments");
-            return ServerError("An error occurred while retrieving owner inbound payments");
+            return ServerError("The owner payments could not be loaded.");
         }
     }
 
@@ -154,13 +154,13 @@ public partial class AccountingController
     public async Task<IActionResult> GetPaymentById(Guid paymentId)
     {
         if (paymentId == Guid.Empty)
-            return BadRequest("PaymentId is required");
+            return BadRequest("Payment is required.");
 
         try
         {
             var record = await _accountingRepository.GetPaymentByIdAsync(paymentId, CurrentOrganizationId);
             if (record == null)
-                return NotFound("Payment record not found");
+                return NotFound("The payment could not be found. Please refresh the page and try again.");
 
             var response = new PaymentResponseDto(record);
             return Ok(response);
@@ -168,7 +168,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting payment by ID: {PaymentId}", paymentId);
-            return ServerError("An error occurred while retrieving the payment");
+            return ServerError("The payment could not be loaded.");
         }
     }
 
@@ -181,14 +181,14 @@ public partial class AccountingController
     public async Task<IActionResult> CreatePaymentWithInvoiceAllocations([FromBody] CreatePaymentWithInvoiceAllocationsDto dto)
     {
         if (dto == null)
-            return BadRequest("Payment data is required");
+            return BadRequest("Payment information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -205,7 +205,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating payment with allocations");
-            return ServerError("An error occurred while creating the payment");
+            return ServerError("The payment could not be saved.");
         }
     }
 
@@ -213,14 +213,14 @@ public partial class AccountingController
     public async Task<IActionResult> CreatePaymentWithOwnerAllocations([FromBody] CreatePaymentWithOwnerAllocationsDto dto)
     {
         if (dto == null)
-            return BadRequest("Payment data is required");
+            return BadRequest("Payment information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -236,7 +236,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating owner payment with owner allocations");
-            return ServerError("An error occurred while creating the payment");
+            return ServerError("The payment could not be saved.");
         }
     }
 
@@ -244,14 +244,14 @@ public partial class AccountingController
     public async Task<IActionResult> CreatePaymentWithBillAllocations([FromBody] CreatePaymentWithBillAllocationsDto dto)
     {
         if (dto == null)
-            return BadRequest("Payment data is required");
+            return BadRequest("Payment information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -260,7 +260,7 @@ public partial class AccountingController
             {
                 var bill = await _maintenanceRepository.GetReceiptByIdAsync(allocation.ReceiptId, CurrentOrganizationId);
                 if (bill == null)
-                    return NotFound($"Bill not found: {allocation.ReceiptId}");
+                    return NotFound("The bill could not be found. Please refresh the page and try again.");
 
                 postingStatuses.Add(bill.PostingStatusId);
             }
@@ -282,7 +282,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating bill payment with bill allocations");
-            return ServerError("An error occurred while creating the payment");
+            return ServerError("The payment could not be saved.");
         }
     }
 
@@ -290,24 +290,24 @@ public partial class AccountingController
     public async Task<IActionResult> UpdatePaymentWithOwnerAllocations([FromBody] UpdatePaymentWithOwnerAllocationsDto dto)
     {
         if (dto == null)
-            return BadRequest("Payment data is required");
+            return BadRequest("Payment information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _accountingRepository.GetPaymentByIdAsync(dto.PaymentId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Payment record not found");
+                return NotFound("The payment could not be found. Please refresh the page and try again.");
 
             if (existing.PaymentKindId != (int)PaymentKind.OwnerOutbound
                 && existing.PaymentKindId != (int)PaymentKind.OwnerInbound)
-                return BadRequest("Invoice and bill payments must be updated through their allocation endpoints.");
+                return BadRequest("This payment cannot be changed here. Please open the payment and try again.");
 
             var postingStatusCheck = RefuseIfDocumentUpdateNotAllowed(existing.PostingStatusId, "payment");
             if (postingStatusCheck != null)
@@ -326,7 +326,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating owner payment with owner allocations: {PaymentId}", dto.PaymentId);
-            return ServerError("An error occurred while updating the payment");
+            return ServerError("The payment could not be saved.");
         }
     }
 
@@ -334,30 +334,30 @@ public partial class AccountingController
     public async Task<IActionResult> UpdatePaymentWithBillAllocations([FromBody] UpdatePaymentWithBillAllocationsDto dto)
     {
         if (dto == null)
-            return BadRequest("Payment data is required");
+            return BadRequest("Payment information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _accountingRepository.GetPaymentByIdAsync(dto.PaymentId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Payment record not found");
+                return NotFound("The payment could not be found. Please refresh the page and try again.");
 
             if (existing.PaymentKindId != (int)PaymentKind.Bill)
-                return BadRequest("Invoice payments must be updated through payment/invoice-allocations.");
+                return BadRequest("This payment cannot be changed here. Please open the payment and try again.");
 
             var postingStatuses = new List<int?> { existing.PostingStatusId };
             foreach (var allocation in dto.Allocations)
             {
                 var bill = await _maintenanceRepository.GetReceiptByIdAsync(allocation.ReceiptId, CurrentOrganizationId);
                 if (bill == null)
-                    return NotFound($"Bill not found: {allocation.ReceiptId}");
+                    return NotFound("The bill could not be found. Please refresh the page and try again.");
 
                 postingStatuses.Add(bill.PostingStatusId);
             }
@@ -379,7 +379,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating bill payment with bill allocations: {PaymentId}", dto.PaymentId);
-            return ServerError("An error occurred while updating the payment");
+            return ServerError("The payment could not be saved.");
         }
     }
 
@@ -387,14 +387,14 @@ public partial class AccountingController
     public async Task<IActionResult> ApplyInvoicePayment([FromBody] ApplyInvoicePaymentDto dto)
     {
         if (dto == null)
-            return BadRequest("Payment data is required");
+            return BadRequest("Payment information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -403,7 +403,7 @@ public partial class AccountingController
             {
                 var invoice = await _accountingRepository.GetInvoiceByIdAsync(invoiceId, CurrentOrganizationId);
                 if (invoice == null)
-                    return NotFound($"Invoice not found: {invoiceId}");
+                    return NotFound("The invoice could not be found. Please refresh the page and try again.");
 
                 postingStatuses.Add(invoice.PostingStatusId);
             }
@@ -427,7 +427,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error applying payment to invoices");
-            return ServerError("An error occurred while applying payment to invoices");
+            return ServerError("The payment could not be applied.");
         }
     }
 
@@ -440,30 +440,30 @@ public partial class AccountingController
     public async Task<IActionResult> UpdatePaymentWithInvoiceAllocations([FromBody] UpdatePaymentWithInvoiceAllocationsDto dto)
     {
         if (dto == null)
-            return BadRequest("Payment data is required");
+            return BadRequest("Payment information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _accountingRepository.GetPaymentByIdAsync(dto.PaymentId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Payment record not found");
+                return NotFound("The payment could not be found. Please refresh the page and try again.");
 
             if (existing.PaymentKindId != (int)PaymentKind.Invoice)
-                return BadRequest("Bill payments must be updated through payment/bill-allocations.");
+                return BadRequest("This payment cannot be changed here. Please open the payment and try again.");
 
             var postingStatuses = new List<int?> { existing.PostingStatusId };
             foreach (var allocation in dto.Allocations)
             {
                 var invoice = await _accountingRepository.GetInvoiceByIdAsync(allocation.InvoiceId, CurrentOrganizationId);
                 if (invoice == null)
-                    return NotFound($"Invoice not found: {allocation.InvoiceId}");
+                    return NotFound("The invoice could not be found. Please refresh the page and try again.");
 
                 postingStatuses.Add(invoice.PostingStatusId);
             }
@@ -486,8 +486,9 @@ public partial class AccountingController
             var response = new PaymentResponseDto(updated);
             return Ok(response);
         }
-        catch (ArgumentException ex)
+        catch (InvalidOperationException ex)
         {
+            _logger.LogWarning(ex, "Payment update refused: {PaymentId}", dto.PaymentId);
             return BadRequest(ex.Message);
         }
         catch (Exception ex)
@@ -501,23 +502,23 @@ public partial class AccountingController
     public async Task<IActionResult> UpdatePaymentInvoice([FromBody] UpdatePaymentInvoiceDto dto)
     {
         if (dto == null)
-            return BadRequest("Payment data is required");
+            return BadRequest("Payment information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _accountingRepository.GetPaymentByIdAsync(dto.PaymentId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Payment record not found");
+                return NotFound("The payment could not be found. Please refresh the page and try again.");
 
             if (existing.PaymentKindId != (int)PaymentKind.Invoice)
-                return BadRequest("Bill payments must be updated through payment/bill.");
+                return BadRequest("This payment cannot be changed here. Please open the payment and try again.");
 
             var postingStatusCheck = RefuseIfDocumentUpdateNotAllowed(existing.PostingStatusId, "payment");
             if (postingStatusCheck != null)
@@ -535,7 +536,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating invoice payment header: {PaymentId}", dto.PaymentId);
-            return ServerError("An error occurred while updating the payment");
+            return ServerError("The payment could not be saved.");
         }
     }
 
@@ -543,23 +544,23 @@ public partial class AccountingController
     public async Task<IActionResult> UpdatePaymentBill([FromBody] UpdatePaymentBillDto dto)
     {
         if (dto == null)
-            return BadRequest("Payment data is required");
+            return BadRequest("Payment information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _accountingRepository.GetPaymentByIdAsync(dto.PaymentId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Payment record not found");
+                return NotFound("The payment could not be found. Please refresh the page and try again.");
 
             if (existing.PaymentKindId != (int)PaymentKind.Bill)
-                return BadRequest("Invoice payments must be updated through payment/invoice.");
+                return BadRequest("This payment cannot be changed here. Please open the payment and try again.");
 
             var postingStatusCheck = RefuseIfDocumentUpdateNotAllowed(existing.PostingStatusId, "payment");
             if (postingStatusCheck != null)
@@ -576,7 +577,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating bill payment header: {PaymentId}", dto.PaymentId);
-            return ServerError("An error occurred while updating the payment");
+            return ServerError("The payment could not be saved.");
         }
     }
 
@@ -588,13 +589,13 @@ public partial class AccountingController
     public async Task<IActionResult> DeletePaymentById(Guid paymentId)
     {
         if (paymentId == Guid.Empty)
-            return BadRequest("PaymentId is required");
+            return BadRequest("Payment is required.");
 
         try
         {
             var payment = await _accountingRepository.GetPaymentByIdAsync(paymentId, CurrentOrganizationId);
             if (payment == null)
-                return NotFound("Payment record not found");
+                return NotFound("The payment could not be found. Please refresh the page and try again.");
 
             var postingStatuses = new List<int?> { payment.PostingStatusId };
             if (payment.PaymentKindId == (int)PaymentKind.Invoice)
@@ -620,7 +621,7 @@ public partial class AccountingController
             else if (payment.PaymentKindId != (int)PaymentKind.OwnerOutbound
                 && payment.PaymentKindId != (int)PaymentKind.OwnerInbound)
             {
-                return BadRequest($"Unsupported payment kind: {payment.PaymentKindId}");
+                return BadRequest("This type of payment cannot be deleted.");
             }
 
             var postingStatusCheck = RefuseIfDocumentDeleteNotAllowed(StrictestPostingStatus(postingStatuses), "payment");
@@ -630,10 +631,15 @@ public partial class AccountingController
             await _accountingManager.DeletePaymentAsync(paymentId, CurrentOrganizationId, CurrentUser);
             return NoContent();
         }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Payment delete refused: {PaymentId}", paymentId);
+            return BadRequest(ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting payment: {PaymentId}", paymentId);
-            return BadRequest(ex.Message);
+            return ServerError(ex.Message);
         }
     }
 

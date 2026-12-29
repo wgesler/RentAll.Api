@@ -38,16 +38,16 @@ public class BuildingCreateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (string.IsNullOrWhiteSpace(BuildingCode))
-            return (false, "Building Code is required");
+            return (false, "Building Code is required.");
 
         if (string.IsNullOrWhiteSpace(Name))
-            return (false, "Name is required");
+            return (false, "Name is required.");
 
         return (true, null);
     }

@@ -21,10 +21,10 @@ public class CreateBankAccountDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (string.IsNullOrWhiteSpace(BankName))
-            return (false, "BankName is required");
+            return (false, "Bank name is required.");
 
         if (CurrentCheckNumber < 1)
-            return (false, "CurrentCheckNumber must be at least 1");
+            return (false, "Current check number must be at least 1.");
 
         return (true, null);
     }

@@ -11,10 +11,10 @@ public class PaymentInvoiceAllocationDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (InvoiceId == Guid.Empty)
-            return (false, "InvoiceId is required");
+            return (false, "Invoice is required.");
 
         if (Amount == 0)
-            return (false, "Amount is required");
+            return (false, "Amount is required.");
 
         return (true, null);
     }

@@ -18,16 +18,16 @@ public class CreateMaintenanceDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (string.IsNullOrWhiteSpace(InspectionCheckList))
-            return (false, "InspectionCheckList is required");
+            return (false, "Inspection checklist is required.");
 
         if (!string.IsNullOrWhiteSpace(Notes) && Notes.Length > 500)
-            return (false, "Notes must be 500 characters or less");
+            return (false, "Notes must be 500 characters or fewer.");
 
         return (true, null);
     }

@@ -10,18 +10,18 @@ public class CalendarUrlRequestDto
     {
         // Route id is the canonical property reference for this endpoint.
         if (routePropertyId == Guid.Empty)
-            return (false, "Property ID is required");
+            return (false, "Property is required.");
 
         if (PropertyId != Guid.Empty && PropertyId != routePropertyId)
-            return (false, "Property ID in query does not match route property ID");
+            return (false, "Please select a valid property.");
 
         PropertyId = routePropertyId;
 
         if (OrganizationId == Guid.Empty)
-            return (false, "Organization ID is required");
+            return (false, "Organization is required.");
 
         if (string.IsNullOrWhiteSpace(Token))
-            return (false, "Token is required");
+            return (false, "This link is not valid.");
 
         return (true, null);
     }

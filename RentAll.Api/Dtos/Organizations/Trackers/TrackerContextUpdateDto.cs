@@ -10,13 +10,13 @@ public class TrackerContextUpdateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (TrackerContextId <= 0)
-            return (false, "TrackerContextId is required");
+            return (false, "Tracker context is required.");
 
         if (string.IsNullOrWhiteSpace(Code))
-            return (false, "Code is required");
+            return (false, "Code is required.");
 
         if (string.IsNullOrWhiteSpace(Description))
-            return (false, "Description is required");
+            return (false, "Description is required.");
 
         return (true, null);
     }

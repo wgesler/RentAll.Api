@@ -24,11 +24,11 @@ public class ReportController : BaseController
     public async Task<IActionResult> SearchJournalEntryRecapReport([FromBody] GetRecapReportDto dto)
     {
         if (dto == null)
-            return BadRequest("Journal entry recap search criteria is required");
+            return BadRequest("Journal entry recap search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -39,7 +39,7 @@ public class ReportController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching journal entry recap report");
-            return ServerError("An error occurred while retrieving the journal entry recap report");
+            return ServerError("The journal entry recap report could not be loaded.");
         }
     }
 
@@ -47,11 +47,11 @@ public class ReportController : BaseController
     public async Task<IActionResult> SearchTransferReport([FromBody] GetTransferReportDto dto)
     {
         if (dto == null)
-            return BadRequest("Transfer report search criteria is required");
+            return BadRequest("Transfer report search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -62,7 +62,7 @@ public class ReportController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching transfer report");
-            return ServerError("An error occurred while retrieving the transfer report");
+            return ServerError("The transfer report could not be loaded.");
         }
     }
 
@@ -70,11 +70,11 @@ public class ReportController : BaseController
     public async Task<IActionResult> SearchOwnerCashReport([FromBody] GetOwnerCashReportDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner cash report search criteria is required");
+            return BadRequest("Owner cash report search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -85,7 +85,7 @@ public class ReportController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching owner cash report");
-            return ServerError("An error occurred while retrieving the owner cash report");
+            return ServerError("The owner cash report could not be loaded.");
         }
     }
 
@@ -93,11 +93,11 @@ public class ReportController : BaseController
     public async Task<IActionResult> SearchOwnerAccrualReport([FromBody] GetOwnerAccrualReportDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner accrual report search criteria is required");
+            return BadRequest("Owner accrual report search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -108,7 +108,7 @@ public class ReportController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching owner accrual report");
-            return ServerError("An error occurred while retrieving the owner accrual report");
+            return ServerError("The owner accrual report could not be loaded.");
         }
     }
 
@@ -116,11 +116,11 @@ public class ReportController : BaseController
     public async Task<IActionResult> SearchOwnerReports([FromBody] GetOwnerCashReportDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner report search criteria is required");
+            return BadRequest("Owner report search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -131,7 +131,7 @@ public class ReportController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching owner reports");
-            return ServerError("An error occurred while retrieving owner reports");
+            return ServerError("The owner reports could not be loaded.");
         }
     }
 
@@ -139,11 +139,11 @@ public class ReportController : BaseController
     public async Task<IActionResult> CloseOwnerStatementMonth([FromBody] CloseOwnerStatementMonthDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner statement month close request is required");
+            return BadRequest("Owner statement month close request is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -172,11 +172,11 @@ public class ReportController : BaseController
     public async Task<IActionResult> SearchOwnerInvoiceOutstanding([FromBody] GetOwnerCashReportDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner invoice outstanding search criteria is required");
+            return BadRequest("Owner invoice outstanding search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -187,7 +187,7 @@ public class ReportController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching owner invoice outstanding");
-            return ServerError("An error occurred while retrieving owner invoice outstanding rows");
+            return ServerError("The owner invoice outstanding rows could not be loaded.");
         }
     }
 
@@ -195,11 +195,11 @@ public class ReportController : BaseController
     public async Task<IActionResult> SearchEscrowReport([FromBody] GetEscrowReportDto dto)
     {
         if (dto == null)
-            return BadRequest("Escrow report search criteria is required");
+            return BadRequest("Escrow report search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -214,7 +214,7 @@ public class ReportController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching escrow report");
-            return ServerError("An error occurred while retrieving the escrow report");
+            return ServerError("The escrow report could not be loaded.");
         }
     }
 
@@ -222,11 +222,11 @@ public class ReportController : BaseController
     public async Task<IActionResult> SearchOwnerReportJournalEntryLines([FromBody] GetOwnerReportJournalEntryLineDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner report journal entry line search criteria is required");
+            return BadRequest("Owner report journal entry line search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -238,7 +238,7 @@ public class ReportController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching owner report journal entry lines");
-            return ServerError("An error occurred while retrieving owner report journal entry lines");
+            return ServerError("The owner report journal entry lines could not be loaded.");
         }
     }
 
@@ -246,11 +246,11 @@ public class ReportController : BaseController
     public async Task<IActionResult> SearchEscrowReportJournalEntryLines([FromBody] GetEscrowReportJournalEntryLineDto dto)
     {
         if (dto == null)
-            return BadRequest("Escrow report journal entry line search criteria is required");
+            return BadRequest("Escrow report journal entry line search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -262,7 +262,7 @@ public class ReportController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching escrow report journal entry lines");
-            return ServerError("An error occurred while retrieving escrow report journal entry lines");
+            return ServerError("The escrow report journal entry lines could not be loaded.");
         }
     }
 }

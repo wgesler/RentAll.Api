@@ -12,16 +12,16 @@ public class TrackerDefinitionOptionUpdateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (TrackerDefinitionOptionId == Guid.Empty)
-            return (false, "TrackerDefinitionOptionId is required");
+            return (false, "Tracker option is required.");
 
         if (TrackerDefinitionId == Guid.Empty)
-            return (false, "TrackerDefinitionId is required");
+            return (false, "Tracker is required.");
 
         if (string.IsNullOrWhiteSpace(Label))
-            return (false, "Label is required");
+            return (false, "Label is required.");
 
         if (SortOrder < 0)
-            return (false, "SortOrder must be zero or greater");
+            return (false, "Sort order must be zero or greater.");
 
         return (true, null);
     }

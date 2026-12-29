@@ -21,22 +21,22 @@ public class ApplyInvoicePaymentDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (PaymentDate == default)
-            return (false, "PaymentDate is required");
+            return (false, "Payment date is required.");
 
         if (CostCodeId <= 0)
-            return (false, "CostCodeId is required");
+            return (false, "Cost code is required.");
 
         if (string.IsNullOrWhiteSpace(Description))
-            return (false, "Description is required");
+            return (false, "Description is required.");
 
         if (Amount == 0)
-            return (false, "No payment submitted");
+            return (false, "Please enter a payment amount.");
 
         if (UsesExplicitAllocations)
         {
@@ -49,13 +49,13 @@ public class ApplyInvoicePaymentDto
 
             var allocationTotal = Allocations.Sum(allocation => allocation.Amount);
             if (allocationTotal != Amount)
-                return (false, "Allocation total must equal the payment amount");
+                return (false, "The total applied must equal the payment amount.");
 
             return (true, null);
         }
 
         if (Invoices.Count <= 0)
-            return (false, "No invoices submitted for payment");
+            return (false, "Please select at least one invoice.");
 
         return (true, null);
     }

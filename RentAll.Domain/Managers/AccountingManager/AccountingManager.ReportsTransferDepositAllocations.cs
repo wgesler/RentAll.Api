@@ -314,7 +314,7 @@ public partial class AccountingManager
             throw new ArgumentException("TransferId is required.", nameof(transferId));
 
         var transfer = await _accountingRepository.GetTransferByIdAsync(transferId, organizationId)
-            ?? throw new InvalidOperationException("Transfer not found");
+            ?? throw new InvalidOperationException("Transfer not found.");
 
         await EnrichTransferSplitsFromJournalEntryLinesAsync(transfer);
 
@@ -870,11 +870,11 @@ public partial class AccountingManager
             ? deposit.BankAccountId.Value
             : GetDefaultEscrowDepositAccount(chartOfAccounts, deposit.OfficeId, accountingOffice);
         if (sourceBankAccountId <= 0)
-            throw new InvalidOperationException("Security deposit escrow is not configured for this office");
+            throw new InvalidOperationException("Security deposit escrow is not configured for this office.");
         if (chargeAmount > 0.005m && businessAccountId <= 0)
-            throw new InvalidOperationException("Business bank is not configured for this office");
+            throw new InvalidOperationException("Business bank is not configured for this office.");
         if (refundAmount > 0.005m && refundBankAccountId <= 0)
-            throw new InvalidOperationException("Escrow deposit account is not configured for this office");
+            throw new InvalidOperationException("Escrow deposit account is not configured for this office.");
 
         var invoiceCode = payment.LedgerLines
             .Select(line => (line.InvoiceCode ?? string.Empty).Trim())

@@ -23,29 +23,29 @@ public class CreateWorkOrderDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (PropertyId == Guid.Empty)
             PropertyId = null;
 
         var requiresPropertyId = WorkOrderTypeId != (int)WorkOrderType.Company;
         if (requiresPropertyId && !PropertyId.HasValue)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (string.IsNullOrWhiteSpace(WorkOrderCode))
-            return (false, "WorkOrderCode is required");
+            return (false, "Work order number is required.");
 
         if (string.IsNullOrWhiteSpace(Title))
-            return (false, "Title is required");
+            return (false, "Title is required.");
 
         if (string.IsNullOrWhiteSpace(Description))
-            return (false, "Description is required");
+            return (false, "Description is required.");
 
         if (!Enum.IsDefined(typeof(WorkOrderType), WorkOrderTypeId))
-            return (false, $"Invalid Work Order value: {WorkOrderTypeId}");
+            return (false, "Please select a valid work order type.");
 
         if (WorkOrderItems != null)
         {
@@ -53,7 +53,7 @@ public class CreateWorkOrderDto
             {
                 var (isValid, errorMessage) = item.IsValid();
                 if (!isValid)
-                    return (false, $"WorkOrder Item validation failed: {errorMessage}");
+                    return (false, $"Please correct the work order items. {errorMessage}");
             }
         }
 

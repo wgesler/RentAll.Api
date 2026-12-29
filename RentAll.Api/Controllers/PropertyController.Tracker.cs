@@ -7,13 +7,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetTrackerResponsesByPropertyId(Guid propertyId)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("PropertyId is required");
+                return BadRequest("Property is required.");
 
             try
             {
                 var property = await _propertyRepository.GetPropertyByIdAsync(propertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 var responses = await _propertyRepository.GetTrackerResponsesByPropertyIdAsync(propertyId);
                 var response = responses.Select(r => new PropertyTrackerResponseResponseDto(r));
@@ -46,13 +46,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetTrackerResponseOptionsByPropertyId(Guid propertyId)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("PropertyId is required");
+                return BadRequest("Property is required.");
 
             try
             {
                 var property = await _propertyRepository.GetPropertyByIdAsync(propertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 var options = await _propertyRepository.GetTrackerResponseOptionsByPropertyIdAsync(propertyId);
                 var response = options.Select(o => new PropertyTrackerResponseOptionResponseDto(o));
@@ -87,17 +87,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateTrackerResponse([FromBody] PropertyTrackerResponseCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("Tracker response data is required");
+                return BadRequest("Tracker response information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var property = await _propertyRepository.GetPropertyByIdAsync(dto.PropertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 var trackerResponse = dto.ToModel(CurrentUser);
                 var created = await _propertyRepository.CreateTrackerResponseAsync(trackerResponse);
@@ -114,21 +114,21 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateTrackerResponseOption([FromBody] PropertyTrackerResponseOptionCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("Tracker response option data is required");
+                return BadRequest("Tracker response option information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existingResponse = await _propertyRepository.GetTrackerResponseByIdAsync(dto.TrackerResponseId);
                 if (existingResponse == null)
-                    return NotFound("Tracker response not found");
+                    return NotFound("The tracker response could not be found. Please refresh the page and try again.");
 
                 var property = await _propertyRepository.GetPropertyByIdAsync(existingResponse.PropertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 var trackerResponseOption = dto.ToModel(CurrentUser);
                 var created = await _propertyRepository.CreateTrackerResponseOptionAsync(trackerResponseOption);
@@ -147,21 +147,21 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateTrackerResponse([FromBody] PropertyTrackerResponseUpdateDto dto)
         {
             if (dto == null)
-                return BadRequest("Tracker response data is required");
+                return BadRequest("Tracker response information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var property = await _propertyRepository.GetPropertyByIdAsync(dto.PropertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 var existing = await _propertyRepository.GetTrackerResponseByIdAsync(dto.TrackerResponseId);
                 if (existing == null)
-                    return NotFound("Tracker response not found");
+                    return NotFound("The tracker response could not be found. Please refresh the page and try again.");
 
                 var trackerResponse = dto.ToModel(CurrentUser);
                 var updated = await _propertyRepository.UpdateTrackerResponseByIdAsync(trackerResponse);
@@ -178,21 +178,21 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateTrackerResponseOption([FromBody] PropertyTrackerResponseOptionUpdateDto dto)
         {
             if (dto == null)
-                return BadRequest("Tracker response option data is required");
+                return BadRequest("Tracker response option information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existingResponse = await _propertyRepository.GetTrackerResponseByIdAsync(dto.TrackerResponseId);
                 if (existingResponse == null)
-                    return NotFound("Tracker response not found");
+                    return NotFound("The tracker response could not be found. Please refresh the page and try again.");
 
                 var property = await _propertyRepository.GetPropertyByIdAsync(existingResponse.PropertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 var updated = await _propertyRepository.UpdateTrackerResponseOptionByIdAsync(dto.TrackerResponseId, dto.TrackerDefinitionOptionId, dto.NewTrackerDefinitionOptionId);
                 return Ok(new PropertyTrackerResponseOptionResponseDto(updated));
@@ -210,13 +210,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteTrackerResponsesByPropertyId(Guid propertyId)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("PropertyId is required");
+                return BadRequest("Property is required.");
 
             try
             {
                 var property = await _propertyRepository.GetPropertyByIdAsync(propertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 await _propertyRepository.DeleteTrackerResponsesByPropertyIdAsync(propertyId);
                 return NoContent();
@@ -232,17 +232,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteTrackerResponseById(Guid trackerResponseId)
         {
             if (trackerResponseId == Guid.Empty)
-                return BadRequest("TrackerResponseId is required");
+                return BadRequest("Tracker response is required.");
 
             try
             {
                 var existing = await _propertyRepository.GetTrackerResponseByIdAsync(trackerResponseId);
                 if (existing == null)
-                    return NotFound("Tracker response not found");
+                    return NotFound("The tracker response could not be found. Please refresh the page and try again.");
 
                 var property = await _propertyRepository.GetPropertyByIdAsync(existing.PropertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 await _propertyRepository.DeleteTrackerResponseByIdAsync(trackerResponseId);
                 return NoContent();
@@ -258,20 +258,20 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteTrackerResponseOptionById(Guid trackerResponseId, Guid trackerDefinitionOptionId)
         {
             if (trackerResponseId == Guid.Empty)
-                return BadRequest("TrackerResponseId is required");
+                return BadRequest("Tracker response is required.");
 
             if (trackerDefinitionOptionId == Guid.Empty)
-                return BadRequest("TrackerDefinitionOptionId is required");
+                return BadRequest("Tracker option is required.");
 
             try
             {
                 var existingResponse = await _propertyRepository.GetTrackerResponseByIdAsync(trackerResponseId);
                 if (existingResponse == null)
-                    return NotFound("Tracker response not found");
+                    return NotFound("The tracker response could not be found. Please refresh the page and try again.");
 
                 var property = await _propertyRepository.GetPropertyByIdAsync(existingResponse.PropertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 await _propertyRepository.DeleteTrackerResponseOptionByIdAsync(trackerResponseId, trackerDefinitionOptionId);
                 return NoContent();

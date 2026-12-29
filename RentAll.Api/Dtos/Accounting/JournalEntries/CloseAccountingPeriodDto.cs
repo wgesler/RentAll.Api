@@ -11,25 +11,25 @@ public class CloseAccountingPeriodDto
     public (bool IsValid, string? ErrorMessage) IsValid(string currentOffices)
     {
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (!currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         if (StartDate == default)
-            return (false, "StartDate is required");
+            return (false, "Start date is required.");
 
         if (EndDate == default)
-            return (false, "EndDate is required");
+            return (false, "End date is required.");
 
         if (StartDate > EndDate)
-            return (false, "StartDate must be on or before EndDate");
+            return (false, "Start date must be on or before end date.");
 
         if (PostingStatusId != (int)PostingStatus.SoftClosed && PostingStatusId != (int)PostingStatus.HardClosed)
-            return (false, "PostingStatusId must be SoftClosed or HardClosed");
+            return (false, "Please select soft close or hard close.");
 
         if (JournalEntryIds != null && JournalEntryIds.Any(id => id == Guid.Empty))
-            return (false, "Invalid journal entry ID");
+            return (false, "Please select valid journal entries.");
 
         return (true, null);
     }

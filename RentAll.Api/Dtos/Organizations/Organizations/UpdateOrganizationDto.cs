@@ -34,31 +34,31 @@ public class UpdateOrganizationDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (string.IsNullOrWhiteSpace(OrganizationCode))
-            return (false, "OrganizationCode is required");
+            return (false, "Organization code is required.");
 
         if (string.IsNullOrWhiteSpace(Name))
-            return (false, "Name is required");
+            return (false, "Name is required.");
 
         if (!string.IsNullOrWhiteSpace(DisplayName) && DisplayName.Trim().Length > 25)
-            return (false, "DisplayName cannot exceed 25 characters");
+            return (false, "Display name cannot exceed 25 characters.");
 
         if (OrganizationTypeId <= 0)
-            return (false, "OrganizationTypeId is required");
+            return (false, "Organization type is required.");
 
         if (!Enum.IsDefined(typeof(OrganizationType), OrganizationTypeId))
-            return (false, $"Invalid OrganizationTypeId value: {OrganizationTypeId}");
+            return (false, "Please select a valid organization type.");
 
         if (string.IsNullOrWhiteSpace(Address1))
-            return (false, "Address1 is required");
+            return (false, "Address is required.");
 
         if (string.IsNullOrWhiteSpace(Phone))
-            return (false, "Phone is required");
+            return (false, "Phone is required.");
 
         if (string.IsNullOrWhiteSpace(Domain))
-            return (false, "Domain is required");
+            return (false, "Domain is required.");
 
         return (true, null);
     }

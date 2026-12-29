@@ -6,7 +6,7 @@ public partial class OrganizationController
     public async Task<IActionResult> GetAccountingOfficeBankAccountAsync(int officeId)
     {
         if (officeId <= 0)
-            return BadRequest("Office ID is required");
+            return BadRequest("Office is required.");
         if (!CanViewOfficeSettings(officeId))
             return OfficeSettingsDenied();
 
@@ -14,14 +14,14 @@ public partial class OrganizationController
         {
             var accountNumber = await _bankAccountManager.RevealAccountingOfficeBankAccountAsync(CurrentOrganizationId, officeId);
             if (accountNumber == null)
-                return NotFound("Accounting office not found");
+                return NotFound("The accounting office could not be found. Please refresh the page and try again.");
 
             return Ok(new BankAccountRevealResponseDto { AccountNo = accountNumber });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error decrypting accounting office bank account for office {OfficeId}", officeId);
-            return ServerError("An error occurred while retrieving the bank account");
+            return ServerError("The bank account could not be loaded.");
         }
     }
 
@@ -29,24 +29,24 @@ public partial class OrganizationController
     public async Task<IActionResult> GetBankAccountNumberAsync(int officeId, int bankId)
     {
         if (officeId <= 0)
-            return BadRequest("Office ID is required");
+            return BadRequest("Office is required.");
         if (!CanViewOfficeSettings(officeId))
             return OfficeSettingsDenied();
         if (bankId <= 0)
-            return BadRequest("Bank ID is required");
+            return BadRequest("Bank is required.");
 
         try
         {
             var accountNumber = await _bankAccountManager.RevealBankAccountNumberAsync(CurrentOrganizationId, officeId, bankId);
             if (accountNumber == null)
-                return NotFound("Bank not found");
+                return NotFound("The bank could not be found. Please refresh the page and try again.");
 
             return Ok(new BankAccountRevealResponseDto { AccountNo = accountNumber });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error decrypting bank account {BankId} for office {OfficeId}", bankId, officeId);
-            return ServerError("An error occurred while retrieving the bank account");
+            return ServerError("The bank account could not be loaded.");
         }
     }
 

@@ -18,25 +18,25 @@ public class UpdateChartOfAccountDto
     public (bool IsValid, string? ErrorMessage) IsValid(string currentOffices)
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (!currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         if (AccountId < 0)
-            return (false, "AccountId is required");
+            return (false, "Account is required.");
 
         if (string.IsNullOrWhiteSpace(AccountNo))
-            return (false, "AccountNo is required");
+            return (false, "Account number is required.");
 
         if (!Enum.IsDefined(typeof(AccountType), AccountTypeId))
-            return (false, "Invalid AccountTypeId");
+            return (false, "Please select a valid account type.");
 
         if (string.IsNullOrWhiteSpace(Name))
-            return (false, "Name is required");
+            return (false, "Name is required.");
 
         return CreateChartOfAccountDto.ValidateSubaccount(AccountId, IsSubaccount, SubAccountId);
     }

@@ -9,13 +9,13 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetAppliancesByPropertyId(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
             var maintenance = await _maintenanceRepository.GetMaintenanceByPropertyIdAsync(propertyId, CurrentOrganizationId, CurrentOfficeAccess);
             if (maintenance == null || maintenance.IsDeleted)
-                return NotFound("Property maintenance record not found");
+                return NotFound("The maintenance record for this property could not be found. Please refresh the page and try again.");
 
             var records = await _maintenanceRepository.GetAppliancesByPropertyIdAsync(propertyId);
             var officeName = maintenance.OfficeName;
@@ -33,7 +33,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting appliances for maintenance: {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving appliances");
+            return ServerError("The appliances could not be loaded.");
         }
     }
 
@@ -41,17 +41,17 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetApplianceById(int applianceId)
     {
         if (applianceId <= 0)
-            return BadRequest("ApplianceId is required");
+            return BadRequest("Appliance is required.");
 
         try
         {
             var record = await _maintenanceRepository.GetApplianceByIdAsync(applianceId);
             if (record == null)
-                return NotFound("Appliance not found");
+                return NotFound("The appliance could not be found. Please refresh the page and try again.");
 
             var maintenance = await _maintenanceRepository.GetMaintenanceByPropertyIdAsync(record.PropertyId, CurrentOrganizationId, CurrentOfficeAccess);
             if (maintenance == null || maintenance.IsDeleted)
-                return NotFound("Appliance not found");
+                return NotFound("The appliance could not be found. Please refresh the page and try again.");
 
             var response = new ApplianceResponseDto(record);
             response.DecalFileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(
@@ -62,7 +62,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting appliance by ID: {ApplianceId}", applianceId);
-            return ServerError("An error occurred while retrieving appliance");
+            return ServerError("The appliance could not be loaded.");
         }
     }
     #endregion
@@ -72,17 +72,17 @@ public partial class MaintenanceController
     public async Task<IActionResult> CreateAppliance([FromBody] CreateApplianceDto dto)
     {
         if (dto == null)
-            return BadRequest("Appliance data is required");
+            return BadRequest("Appliance information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var maintenance = await _maintenanceRepository.GetMaintenanceByPropertyIdAsync(dto.PropertyId, CurrentOrganizationId, CurrentOfficeAccess);
             if (maintenance == null || maintenance.IsDeleted)
-                return NotFound("Property maintenance record not found");
+                return NotFound("The maintenance record for this property could not be found. Please refresh the page and try again.");
 
             var appliance = dto.ToModel();
             appliance.DecalPath = await _fileAttachmentHelper.SaveImageIfPresentAsync(
@@ -97,7 +97,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating appliance");
-            return ServerError("An error occurred while creating appliance");
+            return ServerError("The appliance could not be saved.");
         }
     }
     #endregion
@@ -107,21 +107,21 @@ public partial class MaintenanceController
     public async Task<IActionResult> UpdateAppliance([FromBody] UpdateApplianceDto dto)
     {
         if (dto == null)
-            return BadRequest("Appliance data is required");
+            return BadRequest("Appliance information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var maintenance = await _maintenanceRepository.GetMaintenanceByPropertyIdAsync(dto.PropertyId, CurrentOrganizationId, CurrentOfficeAccess);
             if (maintenance == null || maintenance.IsDeleted)
-                return NotFound("Property maintenance record not found");
+                return NotFound("The maintenance record for this property could not be found. Please refresh the page and try again.");
 
             var existing = await _maintenanceRepository.GetApplianceByIdAsync(dto.ApplianceId);
             if (existing == null)
-                return NotFound("Appliance not found");
+                return NotFound("The appliance could not be found. Please refresh the page and try again.");
 
             var appliance = dto.ToModel();
             appliance.DecalPath = await _fileAttachmentHelper.ResolveImagePathForUpdateAsync(CurrentOrganizationId,
@@ -136,7 +136,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating appliance: {ApplianceId}", dto.ApplianceId);
-            return ServerError("An error occurred while updating appliance");
+            return ServerError("The appliance could not be saved.");
         }
     }
     #endregion
@@ -146,7 +146,7 @@ public partial class MaintenanceController
     public async Task<IActionResult> DeleteApplianceByIdAsync(int applianceId)
     {
         if (applianceId <= 0)
-            return BadRequest("ApplianceId is required");
+            return BadRequest("Appliance is required.");
 
         try
         {
@@ -164,7 +164,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting appliance: {ApplianceId}", applianceId);
-            return ServerError("An error occurred while deleting appliance");
+            return ServerError("The appliance could not be deleted.");
         }
     }
     #endregion

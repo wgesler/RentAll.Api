@@ -24,29 +24,29 @@ public class UpdateLeadPartnerDto
     public (bool IsValid, string? ErrorMessage) IsValid(string? currentOffices)
     {
         if (PartnerId <= 0)
-            return (false, "PartnerId is required.");
+            return (false, "Partner lead is required.");
 
         if (!Enum.IsDefined(typeof(LeadStateType), LeadStateId))
-            return (false, $"Invalid LeadStateId value: {LeadStateId}");
+            return (false, "Please select a valid lead status.");
 
         if (string.IsNullOrWhiteSpace(Name))
-            return (false, "Name is required");
+            return (false, "Name is required.");
 
         if (string.IsNullOrWhiteSpace(Email))
-            return (false, "Email is required");
+            return (false, "Email is required.");
 
         if (!LeadDtoValidation.IsValidEmail(Email))
-            return (false, "Email format is invalid.");
+            return (false, "Please enter a valid email address.");
 
         if (string.IsNullOrWhiteSpace(Phone))
-            return (false, "Phone is required");
+            return (false, "Phone is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required.");
+            return (false, "Office is required.");
 
         if (!string.IsNullOrWhiteSpace(currentOffices)
             && !currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         return (true, null);
     }

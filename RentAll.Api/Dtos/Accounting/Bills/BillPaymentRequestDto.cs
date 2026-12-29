@@ -13,22 +13,22 @@ public class BillPaymentRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PaymentDate == default)
-            return (false, "PaymentDate is required");
+            return (false, "Payment date is required.");
 
         if (ChartOfAccountId <= 0)
-            return (false, "ChartOfAccountId is required");
+            return (false, "Account is required.");
 
         if (!Enum.IsDefined(typeof(PaymentType), PaymentTypeId))
-            return (false, $"Invalid PaymentType value: {PaymentTypeId}");
+            return (false, "Please select a valid payment type.");
 
         if (Amount == 0)
-            return (false, "No payment submitted");
+            return (false, "Please enter a payment amount.");
 
         if (Bills.Count <= 0)
-            return (false, "No bills submitted for payment");
+            return (false, "Please select at least one bill.");
 
         if (Bills.Any(billId => billId == Guid.Empty))
-            return (false, "Invalid bill id submitted for payment");
+            return (false, "Please select valid bills.");
 
         return (true, null);
     }

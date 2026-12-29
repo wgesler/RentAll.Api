@@ -63,13 +63,13 @@ public class AzureBlobStorageService : IFileService
         var allowedExtensions = new[] { ".png", ".jpg", ".jpeg", ".gif", ".svg", ".pdf", ".heic", ".heif" };
         var fileExtension = Path.GetExtension(fileName).ToLowerInvariant();
         if (!allowedExtensions.Contains(fileExtension))
-            throw new ArgumentException($"Invalid file type. Allowed types: {string.Join(", ", allowedExtensions)}");
+            throw new ArgumentException($"This file type is not allowed. Please use one of these: {string.Join(", ", allowedExtensions)}.");
 
         // Validate content type (images or PDF)
         var allowedContentType = contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
             || string.Equals(contentType, "application/pdf", StringComparison.OrdinalIgnoreCase);
         if (!allowedContentType)
-            throw new ArgumentException("Content type must be an image type or application/pdf.");
+            throw new ArgumentException("This file type is not allowed. Please use an image or a PDF.");
 
         var buffer = await ImageUploadLimits.ReadImageStreamWithSizeCapAsync(fileStream, _imageUploadSettings).ConfigureAwait(false);
         var (streamToUpload, effectiveExtension, uploadContentType) = await ImagePersistencePreparer.PrepareForSaveAsync(
@@ -244,7 +244,7 @@ public class AzureBlobStorageService : IFileService
         var fileNameOnly = Path.GetFileNameWithoutExtension(fileName);
         var fileExtension = Path.GetExtension(fileName).ToLowerInvariant();
         if (!allowedExtensions.Contains(fileExtension))
-            throw new ArgumentException($"Invalid file type. Allowed types: {string.Join(", ", allowedExtensions)}");
+            throw new ArgumentException($"This file type is not allowed. Please use one of these: {string.Join(", ", allowedExtensions)}.");
 
         var allowedContentTypes = new[]
         {
@@ -257,7 +257,7 @@ public class AzureBlobStorageService : IFileService
             "application/json"
         };
         if (!allowedContentTypes.Contains(contentType, StringComparer.OrdinalIgnoreCase))
-            throw new ArgumentException($"Invalid content type. Allowed types: {string.Join(", ", allowedContentTypes)}");
+            throw new ArgumentException($"This file type is not allowed. Please use one of these: {string.Join(", ", allowedContentTypes)}.");
 
         try
         {
@@ -839,14 +839,14 @@ public class AzureBlobStorageService : IFileService
     private static byte[] DecodeBase64(string fileContent)
     {
         if (string.IsNullOrWhiteSpace(fileContent))
-            throw new ArgumentException("File content is empty.");
+            throw new ArgumentException("This file is empty. Please choose a different file.");
 
         // Handle: data:<mime>;base64,<data>
         if (fileContent.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
         {
             var comma = fileContent.IndexOf(',');
             if (comma < 0 || comma == fileContent.Length - 1)
-                throw new ArgumentException("Invalid data URL format.");
+                throw new ArgumentException("This file could not be read. Please choose a different file.");
 
             var base64Data = fileContent[(comma + 1)..];
             return Convert.FromBase64String(base64Data);

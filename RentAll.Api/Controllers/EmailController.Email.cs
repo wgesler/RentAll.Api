@@ -8,11 +8,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetEmailsAsync([FromBody] GetEmailsDto dto)
         {
             if (dto == null)
-                return BadRequest("Email search criteria is required");
+                return BadRequest("Email search criteria is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -24,7 +24,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting emails");
-                return ServerError("An error occurred while retrieving emails");
+                return ServerError("The emails could not be loaded.");
             }
         }
 
@@ -45,7 +45,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all emails");
-                return ServerError("An error occurred while retrieving emails");
+                return ServerError("The emails could not be loaded.");
             }
         }
 
@@ -53,13 +53,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetEmailByIdAsync(Guid emailId)
         {
             if (emailId == Guid.Empty)
-                return BadRequest("Email ID is required");
+                return BadRequest("Email is required.");
 
             try
             {
                 var email = await _emailRepository.GetEmailByIdAsync(emailId, CurrentOrganizationId);
                 if (email == null)
-                    return NotFound("Email not found");
+                    return NotFound("The email could not be found. Please refresh the page and try again.");
 
                 var response = new EmailResponseDto(email);
                 try
@@ -82,7 +82,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting email by ID: {EmailId}", emailId);
-                return ServerError("An error occurred while retrieving the email");
+                return ServerError("The email could not be loaded.");
             }
         }
         #endregion
@@ -92,11 +92,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Create([FromBody] CreateEmailDto dto)
         {
             if (dto == null)
-                return BadRequest("Email data is required");
+                return BadRequest("Email information is required.");
 
             var (isValid, errorMessage) = dto.IsValid(CurrentOrganizationId, CurrentOfficeAccess);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -115,7 +115,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating email");
-                return ServerError("An error occurred while creating the email");
+                return ServerError("The email could not be saved.");
             }
         }
 
@@ -138,7 +138,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting EmailHtml for organization: {OrganizationId}", CurrentOrganizationId);
-                return ServerError("An error occurred while deleting EmailHtml");
+                return ServerError("The email templates could not be deleted.");
             }
         }
         #endregion

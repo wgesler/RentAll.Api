@@ -9,7 +9,7 @@ public class GetBilledMatchupDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (string.IsNullOrWhiteSpace(ResolvedOfficeIds))
-            return (false, "OfficeIds is required");
+            return (false, "Please select at least one office.");
         return (true, null);
     }
 }

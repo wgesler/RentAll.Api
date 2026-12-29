@@ -17,7 +17,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all cost codes");
-                return ServerError("An error occurred while retrieving cost codes");
+                return ServerError("The cost codes could not be loaded.");
             }
         }
 
@@ -27,7 +27,7 @@ namespace RentAll.Api.Controllers
             try
             {
                 if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-                    return Unauthorized("You do not have access to this office's cost codes");
+                    return Unauthorized("You do not have access to this office's cost codes. Please contact your administrator.");
 
                 var costCodes = await _accountingRepository.GetCostCodesByOfficeIdAsync(CurrentOrganizationId, officeId);
                 var response = costCodes.Select(c => new CostCodeResponseDto(c)).ToList();
@@ -36,7 +36,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all cost codes");
-                return ServerError("An error occurred while retrieving cost codes");
+                return ServerError("The cost codes could not be loaded.");
             }
         }
 
@@ -44,16 +44,16 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetCostCodeByIdAsync(int officeId, int costCodeId)
         {
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-                return Unauthorized("You do not have access to this office's cost codes");
+                return Unauthorized("You do not have access to this office's cost codes. Please contact your administrator.");
 
             if (costCodeId <= 0)
-                return BadRequest("Invalid cost code");
+                return BadRequest("Please select a valid cost code.");
 
             try
             {
                 var costCode = await _accountingRepository.GetCostCodeByIdAsync(costCodeId, CurrentOrganizationId, officeId);
                 if (costCode == null)
-                    return NotFound("Cost Code not found");
+                    return NotFound("The cost code could not be found. Please refresh the page and try again.");
 
                 var response = new CostCodeResponseDto(costCode);
                 return Ok(response);
@@ -61,7 +61,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting cost code by ID: {costCodeId}", costCodeId);
-                return ServerError("An error occurred while retrieving the cost code");
+                return ServerError("The cost code could not be loaded.");
             }
         }
 
@@ -69,16 +69,16 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetByCostCodeAsync(int officeId, string code)
         {
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-                return Unauthorized("You do not have access to this office's cost codes");
+                return Unauthorized("You do not have access to this office's cost codes. Please contact your administrator.");
 
             if (string.IsNullOrWhiteSpace(code))
-                return BadRequest("Invalid code");
+                return BadRequest("Please enter a valid cost code.");
 
             try
             {
                 var costCode = await _accountingRepository.GetByCostCodeAsync(code, CurrentOrganizationId, officeId);
                 if (costCode == null)
-                    return NotFound("Cost Code not found");
+                    return NotFound("The cost code could not be found. Please refresh the page and try again.");
 
                 var response = new CostCodeResponseDto(costCode);
                 return Ok(response);
@@ -86,7 +86,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting cost code by code: {code}", code);
-                return ServerError("An error occurred while retrieving the cost code");
+                return ServerError("The cost code could not be loaded.");
             }
         }
 
@@ -94,16 +94,16 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetByDescriptionAsync(int officeId, string description)
         {
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == officeId))
-                return Unauthorized("You do not have access to this office's cost codes");
+                return Unauthorized("You do not have access to this office's cost codes. Please contact your administrator.");
 
             if (string.IsNullOrWhiteSpace(description))
-                return BadRequest("Invalid description");
+                return BadRequest("Please enter a valid description.");
 
             try
             {
                 var costCode = await _accountingRepository.GetByDescriptionAsync(description, CurrentOrganizationId, officeId);
                 if (costCode == null)
-                    return NotFound("Cost Code not found");
+                    return NotFound("The cost code could not be found. Please refresh the page and try again.");
 
                 var response = new CostCodeResponseDto(costCode);
                 return Ok(response);
@@ -111,7 +111,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting cost code by description: {description}", description);
-                return ServerError("An error occurred while retrieving the cost code");
+                return ServerError("The cost code could not be loaded.");
             }
         }
 
@@ -123,11 +123,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Create([FromBody] CreateCostCodeDto dto)
         {
             if (dto == null)
-                return BadRequest("Cost Code data is required");
+                return BadRequest("Cost Code information is required.");
 
             var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid cost code request");
+                return BadRequest(errorMessage ?? "Invalid cost code request.");
 
             try
             {
@@ -141,7 +141,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating cost code");
-                return ServerError("An error occurred while creating the cost code");
+                return ServerError("The cost code could not be saved.");
             }
         }
         #endregion
@@ -151,17 +151,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Update([FromBody] UpdateCostCodeDto dto)
         {
             if (dto == null)
-                return BadRequest("Cost Code data is required");
+                return BadRequest("Cost Code information is required.");
 
             var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid cost code request");
+                return BadRequest(errorMessage ?? "Invalid cost code request.");
 
             try
             {
                 var existingCostCode = await _accountingRepository.GetCostCodeByIdAsync(dto.CostCodeId, CurrentOrganizationId, dto.OfficeId);
                 if (existingCostCode == null)
-                    return NotFound("Cost Code not found");
+                    return NotFound("The cost code could not be found. Please refresh the page and try again.");
 
                 var costCode = dto.ToModel();
                 costCode.OrganizationId = CurrentOrganizationId;
@@ -173,7 +173,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating cost code: {CostCodeId}", dto.CostCodeId);
-                return ServerError("An error occurred while updating the cost code");
+                return ServerError("The cost code could not be saved.");
             }
         }
         #endregion
@@ -183,7 +183,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteCostCodeByIdAsync(int officeId, int costCodeId)
         {
             if (costCodeId <= 0)
-                return BadRequest("Invalid Cost Code ID");
+                return BadRequest("Please select a valid cost code.");
 
             try
             {
@@ -193,7 +193,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting cost code: {costCodeId}", costCodeId);
-                return ServerError("An error occurred while deleting the cost code");
+                return ServerError("The cost code could not be deleted.");
             }
         }
 

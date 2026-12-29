@@ -14,13 +14,13 @@ public class StateFormUpdateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (StateFormId <= 0)
-            return (false, "State Form ID is required");
+            return (false, "State form is required.");
 
         if (string.IsNullOrWhiteSpace(StateCode) || StateCode.Trim().Length != 2)
-            return (false, "State Code is required and must be 2 characters");
+            return (false, "State Code is required and must be 2 characters.");
 
         if (string.IsNullOrWhiteSpace(FormName))
-            return (false, "Form Name is required");
+            return (false, "Form Name is required.");
 
         return (true, null);
     }

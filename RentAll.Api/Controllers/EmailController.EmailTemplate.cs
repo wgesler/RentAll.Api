@@ -23,7 +23,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting email templates for organization: {OrganizationId}", scopeOrganizationId);
-                return ServerError("An error occurred while retrieving email templates");
+                return ServerError("The email templates could not be loaded.");
             }
         }
 
@@ -34,12 +34,12 @@ namespace RentAll.Api.Controllers
             try
             {
                 var template = await _emailRepository.GetEmailTemplateByIdAsync(emailTemplateId, scopeOrganizationId);
-                return template == null ? NotFound("Email template not found") : Ok(new EmailTemplateResponseDto(template));
+                return template == null ? NotFound("The email template could not be found. Please refresh the page and try again.") : Ok(new EmailTemplateResponseDto(template));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting email template {EmailTemplateId}", emailTemplateId);
-                return ServerError("An error occurred while retrieving the email template");
+                return ServerError("The email template could not be loaded.");
             }
         }
 
@@ -48,15 +48,15 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> SaveEmailTemplate([FromBody] EmailTemplateSaveDto dto)
         {
             if (dto == null)
-                return BadRequest("Email template data is required");
+                return BadRequest("Email template information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid email template");
+                return BadRequest(errorMessage ?? "Invalid email template.");
 
             ApplyEmailHtmlScope(dto.OrganizationId, dto.OfficeId, out var organizationId, out var officeId);
             if (organizationId == SystemOrganizationId)
-                return BadRequest("Email templates cannot be saved for the system organization.");
+                return BadRequest("Email templates cannot be saved on the system default.");
 
             try
             {
@@ -77,7 +77,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error saving email template {EmailName} for organization: {OrganizationId}", dto.EmailName, organizationId);
-                return ServerError("An error occurred while saving the email template");
+                return ServerError("The email template could not be saved.");
             }
         }
 
@@ -86,13 +86,13 @@ namespace RentAll.Api.Controllers
         {
             var scopeOrganizationId = ResolveEmailHtmlOrganization(organizationId);
             if (scopeOrganizationId == SystemOrganizationId)
-                return BadRequest("Email templates cannot be changed for the system organization.");
+                return BadRequest("Email templates cannot be changed on the system default.");
 
             try
             {
                 var existing = await _emailRepository.GetEmailTemplateByIdAsync(emailTemplateId, scopeOrganizationId);
                 if (existing == null)
-                    return NotFound("Email template not found");
+                    return NotFound("The email template could not be found. Please refresh the page and try again.");
 
                 await _emailRepository.DeleteEmailTemplateByIdAsync(emailTemplateId, scopeOrganizationId);
                 return NoContent();
@@ -100,7 +100,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting email template {EmailTemplateId}", emailTemplateId);
-                return ServerError("An error occurred while deleting the email template");
+                return ServerError("The email template could not be deleted.");
             }
         }
     }

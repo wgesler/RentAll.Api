@@ -17,18 +17,18 @@ public class SaveReconcileMarksDto
     public (bool IsValid, string? ErrorMessage) IsValid(string currentOffices)
     {
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (!currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         if (ChartOfAccountId <= 0)
-            return (false, "ChartOfAccountId is required");
+            return (false, "Account is required.");
 
         Lines ??= [];
 
         if (Lines.Any(line => line.JournalEntryLineId == Guid.Empty))
-            return (false, "JournalEntryLineId is required for each line");
+            return (false, "Please select valid journal entry lines.");
 
         return (true, null);
     }
@@ -60,7 +60,7 @@ public class CompleteReconcileDto : SaveReconcileMarksDto
             return (false, errorMessage);
 
         if (StatementDate == default)
-            return (false, "StatementDate is required");
+            return (false, "Statement date is required.");
 
         return (true, null);
     }

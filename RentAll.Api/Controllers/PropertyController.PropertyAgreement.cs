@@ -20,7 +20,7 @@ public partial class PropertyController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting rent roll by offices");
-            return ServerError("An error occurred while retrieving rent roll");
+            return ServerError("The rent roll could not be loaded.");
         }
     }
 
@@ -28,7 +28,7 @@ public partial class PropertyController
     public async Task<IActionResult> GetPropertyAgreementByPropertyIdAsync(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("Property ID is required");
+            return BadRequest("Property is required.");
 
         try
         {
@@ -51,7 +51,7 @@ public partial class PropertyController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting property agreement: {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving the property agreement");
+            return ServerError("The property agreement could not be loaded.");
         }
     }
     #endregion
@@ -61,23 +61,23 @@ public partial class PropertyController
     public async Task<IActionResult> CreatePropertyAgreementAsync(Guid propertyId, [FromBody] CreatePropertyAgreementDto dto)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("Property ID is required");
+            return BadRequest("Property is required.");
         if (dto == null)
-            return BadRequest("Agreement data is required");
+            return BadRequest("Agreement information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var property = await _propertyRepository.GetPropertyByIdAsync(propertyId, CurrentOrganizationId);
             if (property == null)
-                return NotFound("Property not found");
+                return NotFound("The property could not be found. Please refresh the page and try again.");
 
             var existing = await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(propertyId);
             if (existing != null)
-                return Conflict("Property agreement already exists for this property");
+                return Conflict("This property already has an agreement.");
 
             var office = await _organizationRepository.GetOfficeByIdAsync(property.OfficeId, CurrentOrganizationId);
             var officeName = office?.Name;
@@ -99,7 +99,7 @@ public partial class PropertyController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating property agreement: {PropertyId}", propertyId);
-            return ServerError("An error occurred while creating the property agreement");
+            return ServerError("The property agreement could not be saved.");
         }
     }
 
@@ -107,11 +107,11 @@ public partial class PropertyController
     public async Task<IActionResult> CreateRentRollAgreementLineAsync([FromBody] CreatePropertyAgreementLineDto dto)
     {
         if (dto == null)
-            return BadRequest("Agreement line data is required");
+            return BadRequest("Agreement line information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -120,7 +120,7 @@ public partial class PropertyController
             {
                 var property = await _propertyRepository.GetPropertyByIdAsync(dto.PropertyId!.Value, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
             }
 
             var model = dto.ToModel(dto.PropertyId, CurrentOrganizationId);
@@ -130,7 +130,7 @@ public partial class PropertyController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating rent roll agreement line");
-            return ServerError("An error occurred while creating the agreement line");
+            return ServerError("The agreement line could not be saved.");
         }
     }
     #endregion
@@ -140,17 +140,17 @@ public partial class PropertyController
     public async Task<IActionResult> UpdatePropertyAgreementAsync([FromBody] UpdatePropertyAgreementDto dto)
     {
         if (dto == null)
-            return BadRequest("Agreement data is required");
+            return BadRequest("Agreement information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(dto.PropertyId);
             if (existing == null)
-                return NotFound("Property agreement not found");
+                return NotFound("The property agreement could not be found. Please refresh the page and try again.");
 
             var office = await _organizationRepository.GetOfficeByIdAsync(existing.OfficeId, CurrentOrganizationId);
             var officeName = office?.Name;
@@ -175,7 +175,7 @@ public partial class PropertyController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating property agreement: {PropertyId}", dto.PropertyId);
-            return ServerError("An error occurred while updating the property agreement");
+            return ServerError("The property agreement could not be saved.");
         }
     }
 
@@ -183,23 +183,23 @@ public partial class PropertyController
     public async Task<IActionResult> UpdateRentRollAgreementLineAsync([FromBody] UpdatePropertyAgreementLineDto dto)
     {
         if (dto == null)
-            return BadRequest("Agreement line data is required");
+            return BadRequest("Agreement line information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(agreementLineIdRequired: true);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
         if (dto.AgreementLineId is not { } agreementLineId)
-            return BadRequest("AgreementLineId is required");
+            return BadRequest("Agreement line is required.");
 
         try
         {
             var existing = await _propertyRepository.GetAgreementLineByIdAsync(agreementLineId);
             if (existing == null || existing.OrganizationId != CurrentOrganizationId)
-                return NotFound("Agreement line not found");
+                return NotFound("The agreement line could not be found. Please refresh the page and try again.");
 
             var isCompanyLine = !existing.AgreementId.HasValue;
             if (!isCompanyLine)
-                return BadRequest("Use property agreement update for property-linked agreement lines");
+                return BadRequest("Use property agreement update for property-linked agreement lines.");
 
             var model = dto.ToModel(null, CurrentOrganizationId, existing);
             var saved = await _propertyRepository.UpdateRentRollAgreementLineAsync(model);
@@ -208,7 +208,7 @@ public partial class PropertyController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating rent roll agreement line: {AgreementLineId}", dto.AgreementLineId);
-            return ServerError("An error occurred while updating the agreement line");
+            return ServerError("The agreement line could not be saved.");
         }
     }
     #endregion
@@ -218,7 +218,7 @@ public partial class PropertyController
     public async Task<IActionResult> DeletePropertyAgreementByPropertyIdAsync(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("Property ID is required");
+            return BadRequest("Property is required.");
 
         try
         {
@@ -242,7 +242,7 @@ public partial class PropertyController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting property agreement: {PropertyId}", propertyId);
-            return ServerError("An error occurred while deleting the property agreement");
+            return ServerError("The property agreement could not be deleted.");
         }
     }
 
@@ -250,7 +250,7 @@ public partial class PropertyController
     public async Task<IActionResult> DeleteRentRollAgreementLineAsync(int agreementLineId)
     {
         if (agreementLineId <= 0)
-            return BadRequest("AgreementLineId is required");
+            return BadRequest("Agreement line is required.");
 
         try
         {
@@ -259,7 +259,7 @@ public partial class PropertyController
                 return NoContent();
 
             if (existing.AgreementId.HasValue)
-                return BadRequest("Use property agreement update for property-linked agreement lines");
+                return BadRequest("Use property agreement update for property-linked agreement lines.");
 
             await _propertyRepository.DeleteRentRollAgreementLineByIdAsync(agreementLineId, CurrentOrganizationId);
             return NoContent();
@@ -267,7 +267,7 @@ public partial class PropertyController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting rent roll agreement line: {AgreementLineId}", agreementLineId);
-            return ServerError("An error occurred while deleting the agreement line");
+            return ServerError("The agreement line could not be deleted.");
         }
     }
 

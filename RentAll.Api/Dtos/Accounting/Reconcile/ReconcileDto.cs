@@ -50,13 +50,13 @@ public class CreateReconcileDto
     public (bool IsValid, string? ErrorMessage) IsValid(string currentOffices)
     {
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (!currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         if (AccountId <= 0)
-            return (false, "AccountId is required");
+            return (false, "Account is required.");
 
         return (true, null);
     }
@@ -97,16 +97,16 @@ public class UpdateReconcileDto
     public (bool IsValid, string? ErrorMessage) IsValid(string currentOffices)
     {
         if (ReconcileId <= 0)
-            return (false, "ReconcileId is required");
+            return (false, "Reconciliation is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (!currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         if (AccountId <= 0)
-            return (false, "AccountId is required");
+            return (false, "Account is required.");
 
         return (true, null);
     }

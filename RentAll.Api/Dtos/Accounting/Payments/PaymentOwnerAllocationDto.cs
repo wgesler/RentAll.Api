@@ -12,13 +12,13 @@ public class PaymentOwnerAllocationDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OwnerId == Guid.Empty)
-            return (false, "OwnerId is required");
+            return (false, "Owner is required.");
 
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (Amount == 0)
-            return (false, "Amount is required");
+            return (false, "Amount is required.");
 
         return (true, null);
     }

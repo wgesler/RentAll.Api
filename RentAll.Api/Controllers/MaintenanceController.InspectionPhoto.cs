@@ -10,7 +10,7 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetInspectionPhotoById(Guid photoId)
     {
         if (photoId == Guid.Empty)
-            return BadRequest("Photo ID is required");
+            return BadRequest("Photo is required.");
 
         var photo = await _photoRepository.GetByIdAsync(photoId, CurrentOrganizationId);
         if (photo == null)
@@ -31,11 +31,11 @@ public partial class MaintenanceController
     public async Task<IActionResult> AddInspectionPhoto([FromBody] CreatePhotoDto dto)
     {
         if (dto == null)
-            return BadRequest("Photo data is required");
+            return BadRequest("Photo information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -55,7 +55,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating inspection photo");
-            return ServerError("An error occurred while creating the inspection photo");
+            return ServerError("The inspection photo could not be saved.");
         }
     }
     #endregion
@@ -65,7 +65,7 @@ public partial class MaintenanceController
     public async Task<IActionResult> DeleteInspectionPhotoById(Guid photoId)
     {
         if (photoId == Guid.Empty)
-            return BadRequest("Photo ID is required");
+            return BadRequest("Photo is required.");
 
         try
         {
@@ -84,7 +84,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting inspection photo: {PhotoId}", photoId);
-            return ServerError("An error occurred while deleting the inspection photo");
+            return ServerError("The inspection photo could not be deleted.");
         }
     }
     #endregion

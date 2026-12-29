@@ -11,16 +11,16 @@ public class EmailTemplateSaveDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!EmailTemplateNames.IsKnown(EmailName))
-            return (false, $"Unknown email name: {EmailName}");
+            return (false, "Please select a valid email template.");
 
         var templateId = (TemplateId ?? string.Empty).Trim();
         if (templateId.Length == 0)
-            return (false, "TemplateId is required");
+            return (false, "Template ID is required.");
         if (templateId.Length > 100)
-            return (false, "TemplateId must be 100 characters or less");
+            return (false, "Template ID must be 100 characters or fewer.");
         // SendGrid dynamic template IDs look like d-e552f599e887468a988ad03598d07097.
         if (!templateId.StartsWith("d-", StringComparison.OrdinalIgnoreCase) || templateId.Any(char.IsWhiteSpace))
-            return (false, "TemplateId must be a SendGrid dynamic template ID (it starts with d-)");
+            return (false, "Please enter a valid SendGrid template ID. It starts with d-.");
 
         return (true, null);
     }

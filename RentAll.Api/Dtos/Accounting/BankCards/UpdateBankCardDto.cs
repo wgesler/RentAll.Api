@@ -11,19 +11,19 @@ public class UpdateBankCardDto
     public (bool IsValid, string? ErrorMessage) IsValid(int? routeBankCardId = null)
     {
         if (BankCardId <= 0)
-            return (false, "BankCardId is required");
+            return (false, "Card is required.");
 
         if (routeBankCardId.HasValue && BankCardId != routeBankCardId.Value)
-            return (false, "BankCardId does not match route");
+            return (false, "Please select a valid card.");
 
         if (!Enum.IsDefined(typeof(CardType), CardTypeId))
-            return (false, $"Invalid CardTypeId value: {CardTypeId}");
+            return (false, "Please select a valid card type.");
 
         if (string.IsNullOrWhiteSpace(CardName))
-            return (false, "CardName is required");
+            return (false, "Card name is required.");
 
         if (ChartOfAccountId is < 0)
-            return (false, "Invalid ChartOfAccountId value");
+            return (false, "Please select a valid account.");
 
         return (true, null);
     }

@@ -13,7 +13,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> SubmitClientRequest([FromBody] ClientRequestCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("Client details are required");
+                return BadRequest("Client details are required.");
 
             // Bots fill in the hidden field; answer as if saved so they do not retry.
             if (dto.IsBot)
@@ -21,7 +21,7 @@ namespace RentAll.Api.Controllers
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid client details");
+                return BadRequest(errorMessage ?? "Invalid client details.");
             if (!IsValidEmail(dto.ContactEmail.Trim()))
                 return BadRequest("Please enter a valid contact email.");
 

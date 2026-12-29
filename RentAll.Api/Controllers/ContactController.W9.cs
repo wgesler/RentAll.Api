@@ -9,17 +9,17 @@ public partial class ContactController
     public async Task<IActionResult> ExtractW9([FromBody] ExtractW9Dto dto)
     {
         if (dto == null)
-            return BadRequest("W-9 extract data is required");
+            return BadRequest("W-9 file is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         if (!_documentIntelligenceService.IsEnabled)
-            return BadRequest("W-9 document extraction is not configured.");
+            return BadRequest("Automatic W-9 reading is not available. Please enter the details by hand.");
 
         try
         {
@@ -32,12 +32,12 @@ public partial class ContactController
         }
         catch (FormatException)
         {
-            return BadRequest("W-9 file content is invalid.");
+            return BadRequest("This W-9 file could not be read. Please choose a different file.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error extracting W-9 for organization {OrganizationId}", dto.OrganizationId);
-            return ServerError("An error occurred while reading the W-9");
+            return ServerError("The W-9 could not be read.");
         }
     }
 }

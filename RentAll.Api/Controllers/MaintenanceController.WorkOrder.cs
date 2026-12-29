@@ -9,11 +9,11 @@ public partial class MaintenanceController
     public async Task<IActionResult> SearchWorkOrders([FromBody] GetWorkOrdersDto dto)
     {
         if (dto == null)
-            return BadRequest("Work order search criteria is required");
+            return BadRequest("Work order search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -25,7 +25,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching work orders");
-            return ServerError("An error occurred while retrieving work orders");
+            return ServerError("The work orders could not be loaded.");
         }
     }
 
@@ -41,7 +41,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting work orders");
-            return ServerError("An error occurred while retrieving work orders");
+            return ServerError("The work orders could not be loaded.");
         }
     }
 
@@ -49,7 +49,7 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetWorkOrdersByOfficeId(int officeId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         try
         {
@@ -61,7 +61,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting work orders");
-            return ServerError("An error occurred while retrieving work orders");
+            return ServerError("The work orders could not be loaded.");
         }
     }
 
@@ -69,7 +69,7 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetWorkOrdersByPropertyId(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
@@ -80,7 +80,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting work orders for property: {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving work orders");
+            return ServerError("The work orders could not be loaded.");
         }
     }
 
@@ -88,20 +88,20 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetWorkOrderById(Guid workOrderId)
     {
         if (workOrderId == Guid.Empty)
-            return BadRequest("WorkOrderId is required");
+            return BadRequest("Work order is required.");
 
         try
         {
             var record = await _maintenanceRepository.GetWorkOrderByIdAsync(workOrderId, CurrentOrganizationId);
             if (record == null)
-                return NotFound("Work order record not found");
+                return NotFound("The work order could not be found. Please refresh the page and try again.");
 
             return Ok(new WorkOrderResponseDto(record));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting work order by ID: {WorkOrderId}", workOrderId);
-            return ServerError("An error occurred while retrieving the work order");
+            return ServerError("The work order could not be loaded.");
         }
     }
     #endregion
@@ -111,11 +111,11 @@ public partial class MaintenanceController
     public async Task<IActionResult> CreateWorkOrder([FromBody] CreateWorkOrderDto dto)
     {
         if (dto == null)
-            return BadRequest("Work order data is required");
+            return BadRequest("Work order information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var accountingPeriod = dto.AccountingPeriod == default
             ? new DateOnly(dto.WorkOrderDate.Year, dto.WorkOrderDate.Month, 1)
@@ -134,7 +134,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating work order");
-            return ServerError("An error occurred while creating the work order");
+            return ServerError("The work order could not be saved.");
         }
     }
     #endregion
@@ -144,17 +144,17 @@ public partial class MaintenanceController
     public async Task<IActionResult> UpdateWorkOrder([FromBody] UpdateWorkOrderDto dto)
     {
         if (dto == null)
-            return BadRequest("Work order data is required");
+            return BadRequest("Work order information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _maintenanceRepository.GetWorkOrderByIdAsync(dto.WorkOrderId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Work order record not found");
+                return NotFound("The work order could not be found. Please refresh the page and try again.");
 
             var postingStatusCheck = RefuseIfDocumentUpdateNotAllowed(existing.PostingStatusId, "work order");
             if (postingStatusCheck != null)
@@ -169,7 +169,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating work order: {WorkOrderId}", dto.WorkOrderId);
-            return ServerError("An error occurred while updating the work order");
+            return ServerError("The work order could not be saved.");
         }
     }
     #endregion
@@ -179,13 +179,13 @@ public partial class MaintenanceController
     public async Task<IActionResult> DeleteWorkOrderByIdAsync(Guid workOrderId)
     {
         if (workOrderId == Guid.Empty)
-            return BadRequest("WorkOrderId is required");
+            return BadRequest("Work order is required.");
 
         try
         {
             var existing = await _maintenanceRepository.GetWorkOrderByIdAsync(workOrderId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Work order record not found");
+                return NotFound("The work order could not be found. Please refresh the page and try again.");
 
             var postingStatusCheck = RefuseIfDocumentDeleteNotAllowed(existing.PostingStatusId, "work order");
             if (postingStatusCheck != null)
@@ -197,7 +197,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting work order: {WorkOrderId}", workOrderId);
-            return ServerError("An error occurred while deleting the work order");
+            return ServerError("The work order could not be deleted.");
         }
     }
 

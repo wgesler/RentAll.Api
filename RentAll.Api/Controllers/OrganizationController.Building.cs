@@ -18,7 +18,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all buildings");
-                return ServerError("An error occurred while retrieving buildings");
+                return ServerError("The buildings could not be loaded.");
             }
         }
 
@@ -26,20 +26,20 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetBuildingById(int BuildingId)
         {
             if (BuildingId <= 0)
-                return BadRequest("Building ID is required");
+                return BadRequest("Building is required.");
 
             try
             {
                 var building = await _organizationRepository.GetBuildingByIdAsync(BuildingId, CurrentOrganizationId);
                 if (building == null)
-                    return NotFound("Building not found");
+                    return NotFound("The building could not be found. Please refresh the page and try again.");
 
                 return Ok(new BuildingResponseDto(building));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting building by ID: {BuildingId}", BuildingId);
-                return ServerError("An error occurred while retrieving the building");
+                return ServerError("The building could not be loaded.");
             }
         }
 
@@ -51,16 +51,16 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateBuilding([FromBody] BuildingCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("Building data is required");
+                return BadRequest("Building information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 if (await _organizationRepository.ExistsBuildingByCodeAsync(dto.BuildingCode, CurrentOrganizationId, dto.OfficeId))
-                    return Conflict("Building Code already exists");
+                    return Conflict("This building code already exists. Please enter a different one.");
 
                 var building = dto.ToModel();
                 var createdBuilding = await _organizationRepository.CreateBuildingAsync(building);
@@ -71,7 +71,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating building");
-                return ServerError("An error occurred while creating the building");
+                return ServerError("The building could not be saved.");
             }
         }
 
@@ -83,23 +83,23 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateBuilding([FromBody] BuildingUpdateDto dto)
         {
             if (dto == null)
-                return BadRequest("Building data is required");
+                return BadRequest("Building information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existingBuilding = await _organizationRepository.GetBuildingByIdAsync(dto.BuildingId, CurrentOrganizationId);
                 if (existingBuilding == null)
-                    return NotFound("Building not found");
+                    return NotFound("The building could not be found. Please refresh the page and try again.");
 
                 // Check if BuildingCode is being changed and if the new code already exists
                 if (existingBuilding.BuildingCode != dto.BuildingCode)
                 {
                     if (await _organizationRepository.ExistsBuildingByCodeAsync(dto.BuildingCode, CurrentOrganizationId, dto.OfficeId))
-                        return Conflict("Building Code already exists");
+                        return Conflict("This building code already exists. Please enter a different one.");
                 }
 
                 var building = dto.ToModel();
@@ -109,7 +109,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating building: {BuildingId}", dto.BuildingId);
-                return ServerError("An error occurred while updating the building");
+                return ServerError("The building could not be saved.");
             }
         }
 
@@ -121,13 +121,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteBuildingByIdAsync(int buildingId)
         {
             if (buildingId <= 0)
-                return BadRequest("Building ID is required");
+                return BadRequest("Building is required.");
 
             try
             {
                 var building = await _organizationRepository.GetBuildingByIdAsync(buildingId, CurrentOrganizationId);
                 if (building == null)
-                    return NotFound("Building not found");
+                    return NotFound("The building could not be found. Please refresh the page and try again.");
 
                 await _organizationRepository.DeleteBuildingByIdAsync(buildingId);
                 return NoContent();
@@ -135,7 +135,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting building: {BuildingId}", buildingId);
-                return ServerError("An error occurred while deleting the building");
+                return ServerError("The building could not be deleted.");
             }
         }
 

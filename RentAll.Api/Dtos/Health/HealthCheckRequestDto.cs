@@ -7,7 +7,7 @@ public class HealthCheckRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeIds != null && OfficeIds.Any(id => id <= 0))
-            return (false, "Each office ID must be a positive integer");
+            return (false, "Please select valid offices.");
 
         return (true, null);
     }
@@ -24,7 +24,7 @@ public class PaymentHealthCheckRequestDto : HealthCheckRequestDto
             return (baseValid, baseError);
 
         if (PaymentKindId.HasValue && PaymentKindId.Value is not (0 or 1 or 2))
-            return (false, "PaymentKindId must be 0 (Invoice), 1 (Bill), 2 (Owner), or omitted for all payments");
+            return (false, "Please select a valid payment type.");
 
         return (true, null);
     }
@@ -40,11 +40,11 @@ public class HealthRebuildRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
         if (DocumentId == Guid.Empty)
-            return (false, "DocumentId is required");
+            return (false, "Document is required.");
         if (string.IsNullOrWhiteSpace(DocumentType))
-            return (false, "DocumentType is required");
+            return (false, "Document type is required.");
 
         return (true, null);
     }

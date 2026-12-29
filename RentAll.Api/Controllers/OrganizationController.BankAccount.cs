@@ -9,22 +9,22 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateBankAccountAsync(int officeId, [FromBody] CreateBankAccountDto dto)
         {
             if (officeId <= 0)
-                return BadRequest("Office ID is required");
+                return BadRequest("Office is required.");
             if (!CanViewOfficeSettings(officeId))
                 return OfficeSettingsDenied();
 
             if (dto == null)
-                return BadRequest("Bank account data is required");
+                return BadRequest("Bank account information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid bank account data");
+                return BadRequest(errorMessage ?? "Invalid bank account data.");
 
             try
             {
                 var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(CurrentOrganizationId, officeId);
                 if (accountingOffice == null)
-                    return NotFound("Accounting office not found");
+                    return NotFound("The accounting office could not be found. Please refresh the page and try again.");
 
                 var bankAccount = dto.ToModel(CurrentOrganizationId, officeId, CurrentUser);
                 var officeName = await GetOfficeNameAsync(officeId);
@@ -40,7 +40,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating bank account for office: {OfficeId}", officeId);
-                return ServerError("An error occurred while creating the bank account");
+                return ServerError("The bank account could not be saved.");
             }
         }
 
@@ -48,29 +48,29 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateBankAccountAsync(int officeId, int bankId, [FromBody] UpdateBankAccountDto dto)
         {
             if (officeId <= 0)
-                return BadRequest("Office ID is required");
+                return BadRequest("Office is required.");
             if (!CanViewOfficeSettings(officeId))
                 return OfficeSettingsDenied();
 
             if (bankId <= 0)
-                return BadRequest("Bank account ID is required");
+                return BadRequest("Bank account is required.");
 
             if (dto == null)
-                return BadRequest("Bank account data is required");
+                return BadRequest("Bank account information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid bank account data");
+                return BadRequest(errorMessage ?? "Invalid bank account data.");
 
             try
             {
                 var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(CurrentOrganizationId, officeId);
                 if (accountingOffice == null)
-                    return NotFound("Accounting office not found");
+                    return NotFound("The accounting office could not be found. Please refresh the page and try again.");
 
                 var existing = await _accountingRepository.GetBankAccountByIdAsync(bankId, CurrentOrganizationId, officeId);
                 if (existing == null)
-                    return NotFound("Bank account not found");
+                    return NotFound("The bank account could not be found. Please refresh the page and try again.");
 
                 var bankAccount = dto.ToModel(bankId, CurrentOrganizationId, officeId, CurrentUser);
                 var officeName = await GetOfficeNameAsync(officeId);
@@ -92,7 +92,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating bank account {BankId} for office: {OfficeId}", bankId, officeId);
-                return ServerError("An error occurred while updating the bank account");
+                return ServerError("The bank account could not be saved.");
             }
         }
 
@@ -100,18 +100,18 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteBankAccountAsync(int officeId, int bankId)
         {
             if (officeId <= 0)
-                return BadRequest("Office ID is required");
+                return BadRequest("Office is required.");
             if (!CanViewOfficeSettings(officeId))
                 return OfficeSettingsDenied();
 
             if (bankId <= 0)
-                return BadRequest("Bank account ID is required");
+                return BadRequest("Bank account is required.");
 
             try
             {
                 var existing = await _accountingRepository.GetBankAccountByIdAsync(bankId, CurrentOrganizationId, officeId);
                 if (existing == null)
-                    return NotFound("Bank account not found");
+                    return NotFound("The bank account could not be found. Please refresh the page and try again.");
 
                 await _bankAccountManager.DeleteBankAccountAsync(existing);
                 return NoContent();
@@ -119,7 +119,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting bank account {BankId} for office: {OfficeId}", bankId, officeId);
-                return ServerError("An error occurred while deleting the bank account");
+                return ServerError("The bank account could not be deleted.");
             }
         }
 

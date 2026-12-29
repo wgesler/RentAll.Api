@@ -16,16 +16,16 @@ public class UpdateApplianceDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ApplianceId <= 0)
-            return (false, "ApplianceId is required");
+            return (false, "Appliance is required.");
 
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (string.IsNullOrWhiteSpace(ApplianceName))
-            return (false, "ApplianceName is required");
+            return (false, "Appliance name is required.");
 
         if (string.IsNullOrWhiteSpace(Manufacturer))
-            return (false, "Manufacturer is required");
+            return (false, "Manufacturer is required.");
 
         return (true, null);
     }

@@ -19,7 +19,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting daily quote.");
-                return ServerError("An error occurred while retrieving daily quote");
+                return ServerError("The daily quote could not be loaded.");
             }
         }
     }

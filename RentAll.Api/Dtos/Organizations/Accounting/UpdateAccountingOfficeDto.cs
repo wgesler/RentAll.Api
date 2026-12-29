@@ -76,93 +76,93 @@ public class UpdateAccountingOfficeDto
     public (bool IsValid, string? ErrorMessage) IsValid(bool requireBankInformation = true)
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (string.IsNullOrWhiteSpace(Name))
-            return (false, "Name is required");
+            return (false, "Name is required.");
 
         if (string.IsNullOrWhiteSpace(Address1))
-            return (false, "Address1 is required");
+            return (false, "Address is required.");
 
         if (string.IsNullOrWhiteSpace(City))
-            return (false, "City is required");
+            return (false, "City is required.");
 
         if (string.IsNullOrWhiteSpace(State))
-            return (false, "State is required");
+            return (false, "State is required.");
 
         if (string.IsNullOrWhiteSpace(Zip))
-            return (false, "Zip is required");
+            return (false, "Zip is required.");
 
         if (string.IsNullOrWhiteSpace(Phone))
-            return (false, "Phone is required");
+            return (false, "Phone is required.");
 
         if (requireBankInformation && string.IsNullOrWhiteSpace(BankName))
-            return (false, "BankName is required");
+            return (false, "Bank name is required.");
 
         if (requireBankInformation && string.IsNullOrWhiteSpace(BankRouting))
-            return (false, "BankRouting is required");
+            return (false, "Bank routing number is required.");
 
         if (requireBankInformation && string.IsNullOrWhiteSpace(AccountNo) && string.IsNullOrWhiteSpace(AccountNoLastFour))
-            return (false, "AccountNo is required");
+            return (false, "Account number is required.");
 
         if (requireBankInformation && string.IsNullOrWhiteSpace(BankSwiftCode))
-            return (false, "BankSwiftCode is required");
+            return (false, "Bank SWIFT code is required.");
 
         if (requireBankInformation && string.IsNullOrWhiteSpace(BankAddress))
-            return (false, "BankAddress is required");
+            return (false, "Bank address is required.");
 
         if (requireBankInformation && string.IsNullOrWhiteSpace(BankPhone))
-            return (false, "BankPhone is required");
+            return (false, "Bank phone is required.");
 
         if (string.IsNullOrWhiteSpace(Email))
-            return (false, "Email is required");
+            return (false, "Email is required.");
 
         if (StartMonth < 1 || StartMonth > 12)
-            return (false, "StartMonth must be between 1 and 12");
+            return (false, "Start month must be between 1 and 12.");
 
         var startYearCheck = AccountingOfficeYearRules.ValidateYear(StartYear, nameof(StartYear));
         if (!startYearCheck.IsValid)
             return startYearCheck;
 
         if (InvoiceStartMonth < 1 || InvoiceStartMonth > 12)
-            return (false, "InvoiceStartMonth must be between 1 and 12");
+            return (false, "Invoice start month must be between 1 and 12.");
 
         var invoiceStartYearCheck = AccountingOfficeYearRules.ValidateYear(InvoiceStartYear, nameof(InvoiceStartYear));
         if (!invoiceStartYearCheck.IsValid)
             return invoiceStartYearCheck;
 
         if (YearEndMonth < 1 || YearEndMonth > 12)
-            return (false, "YearEndMonth must be between 1 and 12");
+            return (false, "Year-end month must be between 1 and 12.");
 
         if (YearEndDay < 1 || YearEndDay > 31)
-            return (false, "YearEndDay must be between 1 and 31");
+            return (false, "Year-end day must be between 1 and 31.");
 
         var maxDay = DateTime.DaysInMonth(2024, YearEndMonth);
         if (YearEndDay > maxDay)
-            return (false, $"YearEndDay must be between 1 and {maxDay} for month {YearEndMonth:00}");
+            return (false, $"Year-end day must be between 1 and {maxDay} for this month.");
 
         if (SoftClosedMonth < 1 || SoftClosedMonth > 12)
-            return (false, "SoftClosedMonth must be between 1 and 12");
+            return (false, "Soft closed month must be between 1 and 12.");
 
         var softClosedYearCheck = AccountingOfficeYearRules.ValidateYear(SoftClosedYear, nameof(SoftClosedYear));
         if (!softClosedYearCheck.IsValid)
             return softClosedYearCheck;
 
         if (HardClosedMonth < 1 || HardClosedMonth > 12)
-            return (false, "HardClosedMonth must be between 1 and 12");
+            return (false, "Hard closed month must be between 1 and 12.");
 
         var hardClosedYearCheck = AccountingOfficeYearRules.ValidateYear(HardClosedYear, nameof(HardClosedYear));
         if (!hardClosedYearCheck.IsValid)
             return hardClosedYearCheck;
 
         if (!Enum.IsDefined(typeof(PaymentIntegrationType), PaymentIntegrationTypeId))
-            return (false, $"PaymentIntegrationTypeId must be 0=None, 1=Number, or 2=Stripe. Received {PaymentIntegrationTypeId}.");
+            return (false, "Please select a valid payment integration.");
 
         if (PaymentIntegrationTypeId == (int)PaymentIntegrationType.Number && MerchId is not > 0)
-            return (false, "Merchant ID is required when Payment Integration is Number");
+            return (false, "Merchant ID is required when Payment Integration is Number.");
 
         return (true, null);
     }

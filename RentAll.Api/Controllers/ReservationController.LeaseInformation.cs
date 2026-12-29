@@ -10,13 +10,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetLeaseInformationById(Guid reservationId)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("Lease Information ID is required");
+                return BadRequest("Lease information is required.");
 
             try
             {
                 var leaseInformation = await _reservationRepository.GetLeaseInformationByIdAsync(reservationId, CurrentOrganizationId);
                 if (leaseInformation == null)
-                    return NotFound("Lease information not found");
+                    return NotFound("The lease information could not be found. Please refresh the page and try again.");
 
                 return Ok(new LeaseInformationResponseDto(leaseInformation));
             }
@@ -31,14 +31,14 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetLeaseInformationByPropertyId(Guid propertyId)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("Property ID is required");
+                return BadRequest("Property is required.");
 
             try
             {
                 // Verify property belongs to organization
                 var property = await _propertyRepository.GetPropertyByIdAsync(propertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 var leaseInformation = await _reservationRepository.GetLeaseInformationByPropertyIdAsync(propertyId, CurrentOrganizationId, property.OfficeId);
                 if (leaseInformation == null)
@@ -62,7 +62,7 @@ namespace RentAll.Api.Controllers
                 {
                     var property = await _propertyRepository.GetPropertyByIdAsync(propertyId.Value, CurrentOrganizationId);
                     if (property == null)
-                        return NotFound("Property not found");
+                        return NotFound("The property could not be found. Please refresh the page and try again.");
 
                     officeId = property.OfficeId;
                 }
@@ -88,13 +88,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateLeaseInformation([FromBody] CreateLeaseInformationDto dto)
         {
             if (dto == null)
-                return BadRequest("Lease information data is required");
+                return BadRequest("Lease information is required.");
 
             dto.OrganizationId = CurrentOrganizationId;
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -102,7 +102,7 @@ namespace RentAll.Api.Controllers
                 {
                     var property = await _propertyRepository.GetPropertyByIdAsync(dto.PropertyId.Value, CurrentOrganizationId);
                     if (property == null)
-                        return NotFound("Property not found");
+                        return NotFound("The property could not be found. Please refresh the page and try again.");
 
                     dto.OfficeId = property.OfficeId;
                 }
@@ -128,13 +128,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateLeaseInformation([FromBody] UpdateLeaseInformationDto dto)
         {
             if (dto == null)
-                return BadRequest("Lease information data is required");
+                return BadRequest("Lease information is required.");
 
             dto.OrganizationId = CurrentOrganizationId;
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -142,7 +142,7 @@ namespace RentAll.Api.Controllers
                 {
                     var property = await _propertyRepository.GetPropertyByIdAsync(dto.PropertyId.Value, CurrentOrganizationId);
                     if (property == null)
-                        return NotFound("Property not found");
+                        return NotFound("The property could not be found. Please refresh the page and try again.");
 
                     dto.OfficeId = property.OfficeId;
                 }
@@ -177,14 +177,14 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteLeaseInformationByIdAsync(Guid reservationId)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("Lease Information ID is required");
+                return BadRequest("Lease information is required.");
 
             try
             {
                 // Check if lease information exists
                 var leaseInformation = await _reservationRepository.GetLeaseInformationByIdAsync(reservationId, CurrentOrganizationId);
                 if (leaseInformation == null)
-                    return NotFound("Lease information not found");
+                    return NotFound("The lease information could not be found. Please refresh the page and try again.");
 
                 await _reservationRepository.DeleteLeaseInformationByIdAsync(reservationId, CurrentOrganizationId, CurrentUser);
                 return NoContent();

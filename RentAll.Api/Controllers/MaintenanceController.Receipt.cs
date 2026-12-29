@@ -10,11 +10,11 @@ public partial class MaintenanceController
     public async Task<IActionResult> SearchReceipts([FromBody] GetReceiptsDto dto)
     {
         if (dto == null)
-            return BadRequest("Receipt search criteria is required");
+            return BadRequest("Receipt search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -29,7 +29,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching receipts");
-            return ServerError("An error occurred while retrieving receipts");
+            return ServerError("The receipts could not be loaded.");
         }
     }
 
@@ -45,7 +45,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting receipts");
-            return ServerError("An error occurred while retrieving receipts");
+            return ServerError("The receipts could not be loaded.");
         }
     }
 
@@ -53,7 +53,7 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetReceiptsByOfficeId(int officeId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         try
         {
@@ -65,7 +65,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting receipts");
-            return ServerError("An error occurred while retrieving receipts");
+            return ServerError("The receipts could not be loaded.");
         }
     }
 
@@ -73,7 +73,7 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetReceiptsByPropertyId(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
@@ -84,7 +84,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting receipts for property: {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving receipts");
+            return ServerError("The receipts could not be loaded.");
         }
     }
 
@@ -92,7 +92,7 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetReceiptById(Guid receiptId, [FromQuery] Guid? organizationId)
     {
         if (receiptId == Guid.Empty)
-            return BadRequest("ReceiptId is required");
+            return BadRequest("Receipt is required.");
 
         try
         {
@@ -101,7 +101,7 @@ public partial class MaintenanceController
                 : CurrentOrganizationId;
             var record = await _maintenanceRepository.GetReceiptByIdAsync(receiptId, organization);
             if (record == null)
-                return NotFound("Receipt record not found");
+                return NotFound("The receipt could not be found. Please refresh the page and try again.");
 
             var response = new ReceiptResponseDto(record);
             response.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(record.OrganizationId, null, record.ReceiptPath, ImageType.Receipts);
@@ -111,7 +111,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting receipt by ID: {ReceiptId}", receiptId);
-            return ServerError("An error occurred while retrieving the receipt");
+            return ServerError("The receipt could not be loaded.");
         }
     }
     #endregion
@@ -121,17 +121,17 @@ public partial class MaintenanceController
     public async Task<IActionResult> ExtractReceipt([FromBody] ExtractReceiptDto dto)
     {
         if (dto == null)
-            return BadRequest("Receipt extract data is required");
+            return BadRequest("Receipt extract information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         if (!_documentIntelligenceService.IsEnabled)
-            return BadRequest("Receipt document extraction is not configured.");
+            return BadRequest("Automatic receipt reading is not available. Please enter the details by hand.");
 
         try
         {
@@ -156,12 +156,12 @@ public partial class MaintenanceController
         }
         catch (FormatException)
         {
-            return BadRequest("Receipt file content is invalid.");
+            return BadRequest("This file could not be read. Please choose a different file.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error extracting receipt document for organization {OrganizationId}", dto.OrganizationId);
-            return ServerError("An error occurred while reading the receipt document");
+            return ServerError("The receipt could not be read.");
         }
     }
 
@@ -169,14 +169,14 @@ public partial class MaintenanceController
     public async Task<IActionResult> ProcessCreditReport([FromBody] CreditReportRequestDto dto)
     {
         if (dto == null)
-            return BadRequest("Credit report data is required");
+            return BadRequest("Credit report information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -185,12 +185,12 @@ public partial class MaintenanceController
         }
         catch (FormatException)
         {
-            return BadRequest("Credit report file content is invalid.");
+            return BadRequest("This file could not be read. Please choose a different file.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing credit report for organization {OrganizationId}", dto.OrganizationId);
-            return ServerError("An error occurred while reading the credit report");
+            return ServerError("The credit report could not be read.");
         }
     }
 
@@ -198,14 +198,14 @@ public partial class MaintenanceController
     public async Task<IActionResult> CreateCreditReportDrafts([FromBody] CreditReportCreateDraftsRequestDto dto)
     {
         if (dto == null)
-            return BadRequest("Credit report draft data is required");
+            return BadRequest("Credit report draft information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -215,7 +215,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating credit report drafts for organization {OrganizationId}", dto.OrganizationId);
-            return ServerError("An error occurred while creating credit report drafts");
+            return ServerError("The credit report drafts could not be saved.");
         }
     }
 
@@ -223,14 +223,14 @@ public partial class MaintenanceController
     public async Task<IActionResult> SaveCreditReportMatches([FromBody] CreditReportSaveMatchesRequestDto dto)
     {
         if (dto == null)
-            return BadRequest("Credit report match data is required");
+            return BadRequest("Credit report match information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -240,7 +240,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error saving credit report matches for organization {OrganizationId}", dto.OrganizationId);
-            return ServerError("An error occurred while saving credit report matches");
+            return ServerError("The credit report matches could not be saved.");
         }
     }
 
@@ -248,14 +248,14 @@ public partial class MaintenanceController
     public async Task<IActionResult> CreateReceipt([FromBody] CreateReceiptDto dto)
     {
         if (dto == null)
-            return BadRequest("Receipt data is required");
+            return BadRequest("Receipt information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var periodCheck = await RefuseIfAccountingPeriodClosedAsync(_accountingRepository, CurrentOrganizationId, dto.OfficeId, dto.AccountingPeriod, "create the receipt");
         if (periodCheck != null)
@@ -265,7 +265,7 @@ public partial class MaintenanceController
         {
             var receiptCode = await _organizationManager.GenerateEntityCodeAsync(dto.OrganizationId, EntityType.Receipt);
             if (string.IsNullOrWhiteSpace(receiptCode))
-                return ServerError("Unable to generate receipt code");
+                return ServerError("The receipt number could not be created.");
 
             var receipt = dto.ToModel(receiptCode, CurrentUser);
             var conversionError = await _accountingManager.ConvertReceiptToUsdAsync(receipt, new ReceiptRateEntry(dto.ExchangeRate, dto.UsdAmount));
@@ -289,7 +289,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating receipt");
-            return ServerError("An error occurred while creating the receipt");
+            return ServerError("The receipt could not be saved.");
         }
     }
     #endregion
@@ -299,10 +299,10 @@ public partial class MaintenanceController
     public async Task<IActionResult> UpdateReceipt([FromBody] UpdateReceiptDto dto)
     {
         if (dto == null)
-            return BadRequest("Receipt data is required");
+            return BadRequest("Receipt information is required.");
 
         if (!IsSuperAdmin() && dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var organization = IsSuperAdmin() && dto.OrganizationId != Guid.Empty
             ? dto.OrganizationId
@@ -310,13 +310,13 @@ public partial class MaintenanceController
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _maintenanceRepository.GetReceiptByIdAsync(dto.ReceiptId, organization);
             if (existing == null)
-                return NotFound("Receipt record not found");
+                return NotFound("The receipt could not be found. Please refresh the page and try again.");
 
             var postingStatusCheck = RefuseIfDocumentUpdateNotAllowed(existing.PostingStatusId, "receipt");
             if (postingStatusCheck != null)
@@ -350,7 +350,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating receipt: {ReceiptId}", dto.ReceiptId);
-            return ServerError("An error occurred while updating the receipt");
+            return ServerError("The receipt could not be saved.");
         }
     }
     #endregion
@@ -360,13 +360,13 @@ public partial class MaintenanceController
     public async Task<IActionResult> DeleteReceiptByIdAsync(Guid receiptId)
     {
         if (receiptId == Guid.Empty)
-            return BadRequest("ReceiptId is required");
+            return BadRequest("Receipt is required.");
 
         try
         {
             var receipt = await _maintenanceRepository.GetReceiptByIdAsync(receiptId, CurrentOrganizationId);
             if (receipt == null)
-                return NotFound("Receipt record not found");
+                return NotFound("The receipt could not be found. Please refresh the page and try again.");
 
             var postingStatusCheck = RefuseIfDocumentDeleteNotAllowed(receipt.PostingStatusId, "receipt");
             if (postingStatusCheck != null)
@@ -378,7 +378,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting receipt: {ReceiptId}", receiptId);
-            return ServerError("An error occurred while deleting the receipt");
+            return ServerError("The receipt could not be deleted.");
         }
     }
 

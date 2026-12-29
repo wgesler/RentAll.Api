@@ -12,22 +12,22 @@ public class CreatePhotoDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (MaintenanceId == Guid.Empty)
-            return (false, "MaintenanceId is required");
+            return (false, "Maintenance record is required.");
 
         if (FileDetails == null || string.IsNullOrWhiteSpace(FileDetails.File))
-            return (false, "File is required");
+            return (false, "File is required.");
 
         if (string.IsNullOrWhiteSpace(FileDetails.FileName))
-            return (false, "File name is required");
+            return (false, "File name is required.");
 
         if (string.IsNullOrWhiteSpace(FileDetails.ContentType))
-            return (false, "Content type is required");
+            return (false, "Content type is required.");
 
         return (true, null);
     }

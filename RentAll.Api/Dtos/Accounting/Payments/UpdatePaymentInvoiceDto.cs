@@ -16,22 +16,22 @@ public class UpdatePaymentInvoiceDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PaymentId == Guid.Empty)
-            return (false, "PaymentId is required");
+            return (false, "Payment is required.");
 
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (PaymentDate == default)
-            return (false, "PaymentDate is required");
+            return (false, "Payment date is required.");
 
         if (CostCodeId <= 0)
-            return (false, "CostCodeId is required");
+            return (false, "Cost code is required.");
 
         if (string.IsNullOrWhiteSpace(Description))
-            return (false, "Description is required");
+            return (false, "Description is required.");
 
         return (true, null);
     }

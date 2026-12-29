@@ -11,13 +11,13 @@ public partial class ContactController
     public async Task<IActionResult> GetContactCardsAsync(Guid contactId)
     {
         if (contactId == Guid.Empty)
-            return BadRequest("Contact ID is required");
+            return BadRequest("Contact is required.");
 
         try
         {
             var contact = await GetAuthorizedContactAsync(contactId);
             if (contact == null)
-                return NotFound("Contact not found");
+                return NotFound("The contact could not be found. Please refresh the page and try again.");
 
             var cards = await _contactRepository.GetContactCardsByContactIdAsync(contact.ContactId, contact.OrganizationId);
             return Ok(cards.Select(card => new ContactCardResponseDto(card)).ToList());
@@ -25,7 +25,7 @@ public partial class ContactController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting cards for contact {ContactId}", contactId);
-            return ServerError("An error occurred while retrieving the contact's cards");
+            return ServerError("The cards could not be loaded.");
         }
     }
 
@@ -33,20 +33,20 @@ public partial class ContactController
     public async Task<IActionResult> GetContactCardPanAsync(Guid contactId, int contactCardId)
     {
         if (contactId == Guid.Empty)
-            return BadRequest("Contact ID is required");
+            return BadRequest("Contact is required.");
 
         if (contactCardId <= 0)
-            return BadRequest("Contact card ID is required");
+            return BadRequest("Contact card is required.");
 
         try
         {
             var contact = await GetAuthorizedContactAsync(contactId);
             if (contact == null)
-                return NotFound("Contact not found");
+                return NotFound("The contact could not be found. Please refresh the page and try again.");
 
             var existing = await _contactManager.GetContactCardForContactAsync(contact, contactCardId);
             if (existing == null)
-                return NotFound("Contact card not found");
+                return NotFound("The contact card could not be found. Please refresh the page and try again.");
 
             // Cards held by Number have no number here to decrypt.
             if (existing.IsExternallyStored || string.IsNullOrWhiteSpace(existing.CardNumber))
@@ -59,7 +59,7 @@ public partial class ContactController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting contact card PAN {ContactCardId} for contact {ContactId}", contactCardId, contactId);
-            return ServerError("An error occurred while retrieving the contact card number");
+            return ServerError("The card number could not be loaded.");
         }
     }
     #endregion
@@ -69,20 +69,20 @@ public partial class ContactController
     public async Task<IActionResult> CreateContactCardAsync(Guid contactId, [FromBody] CreateContactCardDto dto)
     {
         if (contactId == Guid.Empty)
-            return BadRequest("Contact ID is required");
+            return BadRequest("Contact is required.");
 
         if (dto == null)
-            return BadRequest("Contact card data is required");
+            return BadRequest("Contact card information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid contact card data");
+            return BadRequest(errorMessage ?? "Invalid contact card data.");
 
         try
         {
             var contact = await GetAuthorizedContactAsync(contactId);
             if (contact == null)
-                return NotFound("Contact not found");
+                return NotFound("The contact could not be found. Please refresh the page and try again.");
 
             // Adds a card; it becomes the default only if the contact has none. Make Default changes the default.
             var created = await CreateContactCardInternalAsync(contact.OrganizationId, contact.OfficeId, dto, contact.ContactId);
@@ -98,7 +98,7 @@ public partial class ContactController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating contact card for contact {ContactId}", contactId);
-            return ServerError("An error occurred while creating the contact card");
+            return ServerError("The card could not be saved.");
         }
     }
     #endregion
@@ -108,27 +108,27 @@ public partial class ContactController
     public async Task<IActionResult> UpdateContactCardAsync(Guid contactId, int contactCardId, [FromBody] UpdateContactCardDto dto)
     {
         if (contactId == Guid.Empty)
-            return BadRequest("Contact ID is required");
+            return BadRequest("Contact is required.");
 
         if (contactCardId <= 0)
-            return BadRequest("Contact card ID is required");
+            return BadRequest("Contact card is required.");
 
         if (dto == null)
-            return BadRequest("Contact card data is required");
+            return BadRequest("Contact card information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(contactCardId);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid contact card data");
+            return BadRequest(errorMessage ?? "Invalid contact card data.");
 
         try
         {
             var contact = await GetAuthorizedContactAsync(contactId);
             if (contact == null)
-                return NotFound("Contact not found");
+                return NotFound("The contact could not be found. Please refresh the page and try again.");
 
             var existing = await _contactManager.GetContactCardForContactAsync(contact, contactCardId);
             if (existing == null)
-                return NotFound("Contact card not found");
+                return NotFound("The contact card could not be found. Please refresh the page and try again.");
 
             var updated = await UpdateContactCardInternalAsync(contact.OrganizationId, contact.OfficeId, dto, existing);
             return Ok(new ContactCardResponseDto(updated));
@@ -136,7 +136,7 @@ public partial class ContactController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating contact card {ContactCardId} for contact {ContactId}", contactCardId, contactId);
-            return ServerError("An error occurred while updating the contact card");
+            return ServerError("The card could not be updated.");
         }
     }
 
@@ -148,20 +148,20 @@ public partial class ContactController
     public async Task<IActionResult> SetDefaultContactCardAsync(Guid contactId, int contactCardId)
     {
         if (contactId == Guid.Empty)
-            return BadRequest("Contact ID is required");
+            return BadRequest("Contact is required.");
 
         if (contactCardId <= 0)
-            return BadRequest("Contact card ID is required");
+            return BadRequest("Contact card is required.");
 
         try
         {
             var contact = await GetAuthorizedContactAsync(contactId);
             if (contact == null)
-                return NotFound("Contact not found");
+                return NotFound("The contact could not be found. Please refresh the page and try again.");
 
             var card = await _contactManager.GetContactCardForContactAsync(contact, contactCardId);
             if (card == null)
-                return NotFound("Contact card not found");
+                return NotFound("The contact card could not be found. Please refresh the page and try again.");
 
             await _contactRepository.SetDefaultContactCardAsync(contactCardId, contact.ContactId, contact.OrganizationId);
             var cards = await _contactRepository.GetContactCardsByContactIdAsync(contact.ContactId, contact.OrganizationId);
@@ -170,7 +170,7 @@ public partial class ContactController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error setting default card {ContactCardId} for contact {ContactId}", contactCardId, contactId);
-            return ServerError("An error occurred while setting the default card");
+            return ServerError("The default card could not be changed.");
         }
     }
 
@@ -179,20 +179,20 @@ public partial class ContactController
     public async Task<IActionResult> SetContactCardDisableSurchargeAsync(Guid contactId, int contactCardId, bool disableSurcharge)
     {
         if (contactId == Guid.Empty)
-            return BadRequest("Contact ID is required");
+            return BadRequest("Contact is required.");
 
         if (contactCardId <= 0)
-            return BadRequest("Contact card ID is required");
+            return BadRequest("Contact card is required.");
 
         try
         {
             var contact = await GetAuthorizedContactAsync(contactId);
             if (contact == null)
-                return NotFound("Contact not found");
+                return NotFound("The contact could not be found. Please refresh the page and try again.");
 
             var card = await _contactManager.GetContactCardForContactAsync(contact, contactCardId);
             if (card == null)
-                return NotFound("Contact card not found");
+                return NotFound("The contact card could not be found. Please refresh the page and try again.");
 
             await _contactRepository.SetContactCardDisableSurchargeAsync(contactCardId, contact.OrganizationId, disableSurcharge);
             var cards = await _contactRepository.GetContactCardsByContactIdAsync(contact.ContactId, contact.OrganizationId);
@@ -201,7 +201,7 @@ public partial class ContactController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error setting disable surcharge on card {ContactCardId} for contact {ContactId}", contactCardId, contactId);
-            return ServerError("An error occurred while updating the card");
+            return ServerError("The card could not be updated.");
         }
     }
     #endregion
@@ -211,20 +211,20 @@ public partial class ContactController
     public async Task<IActionResult> DeleteContactCardAsync(Guid contactId, int contactCardId)
     {
         if (contactId == Guid.Empty)
-            return BadRequest("Contact ID is required");
+            return BadRequest("Contact is required.");
 
         if (contactCardId <= 0)
-            return BadRequest("Contact card ID is required");
+            return BadRequest("Contact card is required.");
 
         try
         {
             var contact = await GetAuthorizedContactAsync(contactId);
             if (contact == null)
-                return NotFound("Contact not found");
+                return NotFound("The contact could not be found. Please refresh the page and try again.");
 
             var existing = await _contactManager.GetContactCardForContactAsync(contact, contactCardId);
             if (existing == null)
-                return NotFound("Contact card not found");
+                return NotFound("The contact card could not be found. Please refresh the page and try again.");
 
             await _contactRepository.DeleteContactCardByIdAsync(contactCardId, contact.OrganizationId, existing.OfficeId);
             if (contact.ContactCardId == contactCardId)
@@ -240,7 +240,7 @@ public partial class ContactController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting contact card {ContactCardId} for contact {ContactId}", contactCardId, contactId);
-            return ServerError("An error occurred while deleting the contact card");
+            return ServerError("The card could not be deleted.");
         }
     }
     #endregion

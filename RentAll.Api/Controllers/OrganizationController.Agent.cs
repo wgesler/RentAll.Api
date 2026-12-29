@@ -18,7 +18,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all agents");
-                return ServerError("An error occurred while retrieving agents");
+                return ServerError("The agents could not be loaded.");
             }
         }
 
@@ -26,20 +26,20 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetAgentById(Guid agentId)
         {
             if (agentId == Guid.Empty)
-                return BadRequest("Agent ID is required");
+                return BadRequest("Agent is required.");
 
             try
             {
                 var agent = await _organizationRepository.GetAgentByIdAsync(agentId, CurrentOrganizationId);
                 if (agent == null)
-                    return NotFound("Agent not found");
+                    return NotFound("The agent could not be found. Please refresh the page and try again.");
 
                 return Ok(new AgentResponseDto(agent));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting agent by ID: {AgentId}", agentId);
-                return ServerError("An error occurred while retrieving the agent");
+                return ServerError("The agent could not be loaded.");
             }
         }
 
@@ -47,7 +47,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> ExistsByCode(string agentCode)
         {
             if (string.IsNullOrWhiteSpace(agentCode))
-                return BadRequest("Agent Code is required");
+                return BadRequest("Agent Code is required.");
 
             try
             {
@@ -57,7 +57,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error checking if agent exists by code: {AgentCode}", agentCode);
-                return ServerError("An error occurred while checking agent existence");
+                return ServerError("The agent could not be checked.");
             }
         }
 
@@ -69,17 +69,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateAgent([FromBody] CreateAgentDto dto)
         {
             if (dto == null)
-                return BadRequest("Agent data is required");
+                return BadRequest("Agent information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 // Check if AgentCode already exists
                 if (await _organizationRepository.ExistsAgentByCodeAsync(dto.AgentCode, CurrentOrganizationId))
-                    return Conflict("Agent Code already exists");
+                    return Conflict("This agent code already exists. Please enter a different one.");
 
                 var agent = dto.ToModel(CurrentUser);
                 var createdAgent = await _organizationRepository.CreateAgentAsync(agent);
@@ -90,7 +90,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating agent");
-                return ServerError("An error occurred while creating the agent");
+                return ServerError("The agent could not be saved.");
             }
         }
 
@@ -102,24 +102,24 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateAgent([FromBody] UpdateAgentDto dto)
         {
             if (dto == null)
-                return BadRequest("Agent data is required");
+                return BadRequest("Agent information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 // Check if agent exists
                 var existingAgent = await _organizationRepository.GetAgentByIdAsync(dto.AgentId, CurrentOrganizationId);
                 if (existingAgent == null)
-                    return NotFound("Agent not found");
+                    return NotFound("The agent could not be found. Please refresh the page and try again.");
 
                 // Check if AgentCode is being changed and if the new code already exists
                 if (existingAgent.AgentCode != dto.AgentCode)
                 {
                     if (await _organizationRepository.ExistsAgentByCodeAsync(dto.AgentCode, CurrentOrganizationId))
-                        return Conflict("Agent Code already exists");
+                        return Conflict("This agent code already exists. Please enter a different one.");
                 }
 
                 var agent = dto.ToModel(CurrentUser);
@@ -129,7 +129,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating agent: {AgentId}", dto.AgentId);
-                return ServerError("An error occurred while updating the agent");
+                return ServerError("The agent could not be saved.");
             }
         }
 
@@ -141,14 +141,14 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteAgentByIdAsync(Guid agentId)
         {
             if (agentId == Guid.Empty)
-                return BadRequest("Agent ID is required");
+                return BadRequest("Agent is required.");
 
             try
             {
                 // Check if agent exists
                 var agent = await _organizationRepository.GetAgentByIdAsync(agentId, CurrentOrganizationId);
                 if (agent == null)
-                    return NotFound("Agent not found");
+                    return NotFound("The agent could not be found. Please refresh the page and try again.");
 
                 await _organizationRepository.DeleteAgentByIdAsync(agentId);
                 return NoContent();
@@ -156,7 +156,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting agent: {AgentId}", agentId);
-                return ServerError("An error occurred while deleting the agent");
+                return ServerError("The agent could not be deleted.");
             }
         }
 

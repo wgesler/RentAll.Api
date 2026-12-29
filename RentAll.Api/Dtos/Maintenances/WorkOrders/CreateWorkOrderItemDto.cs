@@ -12,10 +12,10 @@ public class CreateWorkOrderItemDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReceiptId.HasValue && ReceiptId.Value == Guid.Empty)
-            return (false, "ReceiptId cannot be empty when provided");
+            return (false, "Please select a valid receipt.");
 
         if (ItemAmount == 0)
-            return (false, "Work Order Item Amount cannot be zero");
+            return (false, "Work order item amount cannot be zero.");
 
         return (true, null);
     }

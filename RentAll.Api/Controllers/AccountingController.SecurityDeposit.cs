@@ -19,7 +19,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting unreturned security deposits");
-            return ServerError("An error occurred while retrieving unreturned security deposits");
+            return ServerError("The security deposits could not be loaded.");
         }
     }
 
@@ -49,6 +49,11 @@ public partial class AccountingController
             var result = await _accountingManager.GetSecurityDepositUndoPreviewAsync(reservationId, CurrentOrganizationId);
             return Ok(new SecurityDepositUndoPreviewResponseDto(result));
         }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogError(ex, "Error getting security deposit undo preview for reservation: {ReservationId}", reservationId);
+            return BadRequest(ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting security deposit undo preview for reservation: {ReservationId}", reservationId);
@@ -64,11 +69,11 @@ public partial class AccountingController
     public async Task<IActionResult> ApplySecurityDepositReturnAsync([FromBody] SecurityDepositReturnRequestDto dto)
     {
         if (dto == null)
-            return BadRequest("Security deposit return data is required");
+            return BadRequest("Security deposit return information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -88,7 +93,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error returning security deposit for reservation: {ReservationId}", dto.ReservationId);
-            return ServerError("An error occurred while returning the security deposit");
+            return ServerError("The security deposit could not be returned.");
         }
     }
 
@@ -96,19 +101,24 @@ public partial class AccountingController
     public async Task<IActionResult> SetSecurityDepositPaymentProcessedAsync(Guid reservationId, [FromBody] SecurityDepositPaymentProcessedRequestDto dto)
     {
         if (dto == null)
-            return BadRequest("Payment processed data is required");
+            return BadRequest("Payment processed information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid payment processed data");
+            return BadRequest(errorMessage ?? "Invalid payment processed data.");
 
         if (!HasAnyUserGroup(RoleType.SuperAdmin, RoleType.Admin, RoleType.OfficeAdmin, RoleType.Accounting, RoleType.AccountingAdmin))
-            return Unauthorized("You are not authorized to update payment processed.");
+            return Unauthorized("You are not authorized to update payment processed. Please contact your administrator.");
 
         try
         {
             await _accountingManager.SetSecurityDepositPaymentProcessedAsync(reservationId, CurrentOrganizationId, dto.PaymentProcessed, CurrentUser);
             return Ok();
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogError(ex, "Error setting payment processed for reservation: {ReservationId}", reservationId);
+            return BadRequest(ex.Message);
         }
         catch (Exception ex)
         {
@@ -124,6 +134,11 @@ public partial class AccountingController
         {
             var updatedReservation = await _accountingManager.UndoSecurityDepositAsync(reservationId, CurrentOrganizationId, CurrentOfficeAccess, CurrentUser);
             return Ok(new ReservationResponseDto(updatedReservation));
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogError(ex, "Error undoing security deposit for reservation: {ReservationId}", reservationId);
+            return BadRequest(ex.Message);
         }
         catch (Exception ex)
         {

@@ -15,15 +15,15 @@ public class GetTransferDepositAllocationsDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (Items == null || Items.Count == 0)
-            return (false, "At least one deposit allocation item is required");
+            return (false, "Please select at least one deposit.");
 
         foreach (var item in Items)
         {
             if (item.DepositId == Guid.Empty)
-                return (false, "DepositId is required for each allocation item");
+                return (false, "Please select valid deposits.");
         }
 
         return (true, null);

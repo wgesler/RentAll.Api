@@ -10,11 +10,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetDocumentsAsync([FromBody] GetDocumentsDto dto)
         {
             if (dto == null)
-                return BadRequest("Document search criteria is required");
+                return BadRequest("Document search criteria is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -31,7 +31,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting documents");
-                return ServerError("An error occurred while retrieving documents");
+                return ServerError("The documents could not be loaded.");
             }
         }
 
@@ -39,13 +39,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetDocumentByIdAsync(Guid documentId)
         {
             if (documentId == Guid.Empty)
-                return BadRequest("Document ID is required");
+                return BadRequest("Document is required.");
 
             try
             {
                 var document = await _documentRepository.GetDocumentByIdAsync(documentId, CurrentOrganizationId);
                 if (document == null || document.IsDeleted)
-                    return NotFound("Document not found");
+                    return NotFound("The document could not be found. Please refresh the page and try again.");
 
                 var response = new DocumentResponseDto(document);
                 response.FileDetails = await _fileAttachmentHelper.GetDocumentDetailsForResponseAsync(document.OrganizationId, document.OfficeName, document.DocumentPath);
@@ -55,7 +55,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting document by ID: {DocumentId}", documentId);
-                return ServerError("An error occurred while retrieving the document");
+                return ServerError("The document could not be loaded.");
             }
         }
         #endregion
@@ -65,11 +65,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Create([FromBody] CreateDocumentDto dto)
         {
             if (dto == null)
-                return BadRequest("Document data is required");
+                return BadRequest("Document information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -87,7 +87,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating document");
-                return ServerError("An error occurred while creating the document");
+                return ServerError("The document could not be saved.");
             }
         }
 
@@ -95,11 +95,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpsertByName([FromBody] UpsertDocumentDto dto)
         {
             if (dto == null)
-                return BadRequest("Document data is required");
+                return BadRequest("Document information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -113,7 +113,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error upserting document by name: {FileName}", dto.FileName);
-                return ServerError("An error occurred while upserting the document");
+                return ServerError("The document could not be saved.");
             }
         }
 
@@ -124,17 +124,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Update([FromBody] UpdateDocumentDto dto)
         {
             if (dto == null)
-                return BadRequest("Document data is required");
+                return BadRequest("Document information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existing = await _documentRepository.GetDocumentByIdAsync(dto.DocumentId, CurrentOrganizationId);
                 if (existing == null || existing.IsDeleted)
-                    return NotFound("Document not found");
+                    return NotFound("The document could not be found. Please refresh the page and try again.");
 
                 var model = dto.ToModel(CurrentUser);
 
@@ -150,7 +150,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating document: {DocumentId}", dto.DocumentId);
-                return ServerError("An error occurred while updating the document");
+                return ServerError("The document could not be saved.");
             }
         }
 
@@ -162,7 +162,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteDocumentByIdAsync(Guid documentId)
         {
             if (documentId == Guid.Empty)
-                return BadRequest("Document ID is required");
+                return BadRequest("Document is required.");
 
             try
             {
@@ -172,7 +172,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting document: {DocumentId}", documentId);
-                return ServerError("An error occurred while deleting the document");
+                return ServerError("The document could not be deleted.");
             }
         }
 

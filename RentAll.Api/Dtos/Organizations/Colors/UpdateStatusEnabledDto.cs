@@ -8,7 +8,7 @@ public class UpdateStatusEnabledDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!Enum.IsDefined(typeof(ReservationStatus), ReservationStatusId))
-            return (false, $"Invalid ReservationStatusId value: {ReservationStatusId}");
+            return (false, "Please select a valid reservation status.");
 
         return (true, null);
     }

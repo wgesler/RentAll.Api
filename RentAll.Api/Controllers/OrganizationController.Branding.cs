@@ -12,7 +12,7 @@ namespace RentAll.Api.Controllers
             {
                 var branding = await _organizationRepository.GetBrandingByOrganizationIdAsync(CurrentOrganizationId);
                 if (branding == null)
-                    return NotFound("Branding not found");
+                    return NotFound("The branding could not be found. Please refresh the page and try again.");
 
                 var response = new BrandingResponseDto(branding);
                 response.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(
@@ -25,7 +25,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting organization branding");
-                return ServerError("An error occurred while retrieving branding");
+                return ServerError("The branding could not be loaded.");
             }
         }
 
@@ -37,20 +37,20 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateBranding([FromBody] UpdateBrandingDto dto)
         {
             if (dto == null)
-                return BadRequest("Branding data is required");
+                return BadRequest("Branding information is required.");
 
             if (dto.OrganizationId != CurrentOrganizationId)
-                return BadRequest("OrganizationId does not match the current organization");
+                return BadRequest("You do not have access to this organization. Please contact your administrator.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existingBranding = await _organizationRepository.GetBrandingByOrganizationIdAsync(CurrentOrganizationId);
                 if (existingBranding == null)
-                    return NotFound("Branding not found");
+                    return NotFound("The branding could not be found. Please refresh the page and try again.");
 
                 var model = dto.ToModel();
                 var normalizedDtoLogoPath = string.IsNullOrWhiteSpace(dto.LogoPath) ? null : dto.LogoPath;
@@ -72,7 +72,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating organization branding: {OrganizationId}", dto.OrganizationId);
-                return ServerError("An error occurred while updating branding");
+                return ServerError("The branding could not be saved.");
             }
         }
 

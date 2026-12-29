@@ -14,7 +14,7 @@ public class ResetPasswordDto
         if (NewPassword.Length < 8)
             return (false, "Password must be at least 8 characters.");
         if (NewPassword.Length > 128)
-            return (false, "Password must be 128 characters or less");
+            return (false, "Password must be 128 characters or fewer.");
 
         return (true, null);
     }

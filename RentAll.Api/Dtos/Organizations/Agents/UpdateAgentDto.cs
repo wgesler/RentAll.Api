@@ -13,22 +13,22 @@ public class UpdateAgentDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (AgentId == Guid.Empty)
-            return (false, "Agent ID is required");
+            return (false, "Agent is required.");
 
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (string.IsNullOrWhiteSpace(AgentCode))
-            return (false, "Agent Code is required");
+            return (false, "Agent Code is required.");
 
         if (AgentCode.Length > 10)
-            return (false, "Agent Code must be 10 characters or less");
+            return (false, "Agent Code must be 10 characters or fewer.");
 
         if (string.IsNullOrWhiteSpace(Name))
-            return (false, "Name is required");
+            return (false, "Name is required.");
 
         if ((Offices == null || !Offices.Any(id => id > 0)) && (!OfficeId.HasValue || OfficeId.Value <= 0))
-            return (false, "At least one Office is required");
+            return (false, "Please select at least one office.");
 
         return (true, null);
     }

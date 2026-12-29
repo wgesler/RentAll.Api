@@ -43,7 +43,7 @@ public partial class AccountingManager
             if (receipt.CurrencyId == (int)Currency.Usd)
                 return null;
             if (hasPayment)
-                return "This bill has a payment applied, so its currency can't be changed.";
+                return "This bill has a payment applied, so its currency cannot be changed.";
             if (cardPaidInFull)
                 receipt.PaidAmount = receipt.Amount;
             return await ConvertReceiptToUsdAsync(receipt, entry);
@@ -52,7 +52,7 @@ public partial class AccountingManager
         if (requestedCurrencyId.HasValue && requestedCurrencyId.Value != existing.CurrencyId)
         {
             if (hasPayment)
-                return "This bill has a payment applied, so its currency can't be changed.";
+                return "This bill has a payment applied, so its currency cannot be changed.";
             // A wrong currency: the amounts entered are in the new currency.
             foreach (var split in receipt.Splits)
             {
@@ -76,7 +76,7 @@ public partial class AccountingManager
         receipt.CurrencyId = existing.CurrencyId;
         var rateChanged = refreshExchangeRate || entry.UsdAmount is > 0 || (entry.ExchangeRate is > 0 && Math.Abs(entry.ExchangeRate.Value - existing.ExchangeRate.Value) > 0.0000000001m);
         if (hasPayment && rateChanged)
-            return "This bill has a payment applied, so its exchange rate can't be changed. Edit the payment to match the bank instead.";
+            return "This bill has a payment applied, so its exchange rate cannot be changed. Please edit the payment to match the bank instead.";
 
         // Screens that don't send the original amounts keep them where the USD amount is unchanged.
         var existingSplitsById = existing.Splits.Where(split => split.ReceiptSplitId > 0).GroupBy(split => split.ReceiptSplitId).ToDictionary(group => group.Key, group => group.First());
@@ -144,7 +144,7 @@ public partial class AccountingManager
         catch (Exception ex)
         {
             LogApplicationDiagnostic("ExchangeRate", ex.Message, ex, receipt.OrganizationId, receipt.OfficeId);
-            return (0, today, now, $"Not saved. The {currencyCode} to USD exchange rate could not be retrieved: {ex.Message}");
+            return (0, today, now, $"The receipt was not saved because the {currencyCode} to USD exchange rate could not be loaded. Please try again later, or contact your administrator.");
         }
     }
 

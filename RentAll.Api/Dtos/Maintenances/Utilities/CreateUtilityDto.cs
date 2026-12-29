@@ -12,10 +12,10 @@ public class CreateUtilityDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (string.IsNullOrWhiteSpace(UtilityName))
-            return (false, "UtilityName is required");
+            return (false, "Utility name is required.");
 
         return (true, null);
     }

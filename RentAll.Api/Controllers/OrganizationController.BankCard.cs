@@ -9,22 +9,22 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetBankCardPanAsync(int officeId, int bankCardId)
         {
             if (officeId <= 0)
-                return BadRequest("Office ID is required");
+                return BadRequest("Office is required.");
             if (!CanViewOfficeSettings(officeId))
                 return OfficeSettingsDenied();
 
             if (bankCardId <= 0)
-                return BadRequest("Bank card ID is required");
+                return BadRequest("Bank card is required.");
 
             try
             {
                 var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(CurrentOrganizationId, officeId);
                 if (accountingOffice == null)
-                    return NotFound("Accounting office not found");
+                    return NotFound("The accounting office could not be found. Please refresh the page and try again.");
 
                 var existing = await _accountingRepository.GetBankCardByIdAsync(bankCardId, CurrentOrganizationId, officeId);
                 if (existing == null)
-                    return NotFound("Bank card not found");
+                    return NotFound("The bank card could not be found. Please refresh the page and try again.");
 
                 var cardNumber = await _bankAccountManager.RevealBankCardNumberAsync(existing);
                 return Ok(new BankCardPanResponseDto(cardNumber));
@@ -32,7 +32,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting bank card PAN {BankCardId} for office: {OfficeId}", bankCardId, officeId);
-                return ServerError("An error occurred while retrieving the bank card number");
+                return ServerError("The bank card number could not be loaded.");
             }
         }
         #endregion
@@ -42,22 +42,22 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateBankCardAsync(int officeId, [FromBody] CreateBankCardDto dto)
         {
             if (officeId <= 0)
-                return BadRequest("Office ID is required");
+                return BadRequest("Office is required.");
             if (!CanViewOfficeSettings(officeId))
                 return OfficeSettingsDenied();
 
             if (dto == null)
-                return BadRequest("Bank card data is required");
+                return BadRequest("Bank card information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid bank card data");
+                return BadRequest(errorMessage ?? "Invalid bank card data.");
 
             try
             {
                 var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(CurrentOrganizationId, officeId);
                 if (accountingOffice == null)
-                    return NotFound("Accounting office not found");
+                    return NotFound("The accounting office could not be found. Please refresh the page and try again.");
 
                 var created = await CreateBankCardInternalAsync(officeId, dto);
                 return Ok(new BankCardResponseDto(created));
@@ -65,7 +65,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating bank card for office: {OfficeId}", officeId);
-                return ServerError("An error occurred while creating the bank card");
+                return ServerError("The bank card could not be saved.");
             }
         }
         #endregion
@@ -75,29 +75,29 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateBankCardAsync(int officeId, int bankCardId, [FromBody] UpdateBankCardDto dto)
         {
             if (officeId <= 0)
-                return BadRequest("Office ID is required");
+                return BadRequest("Office is required.");
             if (!CanViewOfficeSettings(officeId))
                 return OfficeSettingsDenied();
 
             if (bankCardId <= 0)
-                return BadRequest("Bank card ID is required");
+                return BadRequest("Bank card is required.");
 
             if (dto == null)
-                return BadRequest("Bank card data is required");
+                return BadRequest("Bank card information is required.");
 
             var (isValid, errorMessage) = dto.IsValid(bankCardId);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid bank card data");
+                return BadRequest(errorMessage ?? "Invalid bank card data.");
 
             try
             {
                 var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(CurrentOrganizationId, officeId);
                 if (accountingOffice == null)
-                    return NotFound("Accounting office not found");
+                    return NotFound("The accounting office could not be found. Please refresh the page and try again.");
 
                 var existing = await _accountingRepository.GetBankCardByIdAsync(bankCardId, CurrentOrganizationId, officeId);
                 if (existing == null)
-                    return NotFound("Bank card not found");
+                    return NotFound("The bank card could not be found. Please refresh the page and try again.");
 
                 var updated = await UpdateBankCardInternalAsync(officeId, dto, existing);
                 return Ok(new BankCardResponseDto(updated));
@@ -105,7 +105,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating bank card {BankCardId} for office: {OfficeId}", bankCardId, officeId);
-                return ServerError("An error occurred while updating the bank card");
+                return ServerError("The bank card could not be saved.");
             }
         }
         #endregion
@@ -115,22 +115,22 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteBankCardAsync(int officeId, int bankCardId)
         {
             if (officeId <= 0)
-                return BadRequest("Office ID is required");
+                return BadRequest("Office is required.");
             if (!CanViewOfficeSettings(officeId))
                 return OfficeSettingsDenied();
 
             if (bankCardId <= 0)
-                return BadRequest("Bank card ID is required");
+                return BadRequest("Bank card is required.");
 
             try
             {
                 var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(CurrentOrganizationId, officeId);
                 if (accountingOffice == null)
-                    return NotFound("Accounting office not found");
+                    return NotFound("The accounting office could not be found. Please refresh the page and try again.");
 
                 var existing = await _accountingRepository.GetBankCardByIdAsync(bankCardId, CurrentOrganizationId, officeId);
                 if (existing == null)
-                    return NotFound("Bank card not found");
+                    return NotFound("The bank card could not be found. Please refresh the page and try again.");
 
                 await _accountingRepository.DeleteBankCardByIdAsync(bankCardId, CurrentOrganizationId, officeId);
                 return NoContent();
@@ -138,7 +138,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting bank card {BankCardId} for office: {OfficeId}", bankCardId, officeId);
-                return ServerError("An error occurred while deleting the bank card");
+                return ServerError("The bank card could not be deleted.");
             }
         }
         #endregion

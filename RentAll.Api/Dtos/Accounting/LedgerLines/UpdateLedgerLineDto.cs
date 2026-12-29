@@ -20,18 +20,18 @@ public class UpdateLedgerLineDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (InvoiceId == Guid.Empty)
-            return (false, "InvoiceId is required");
+            return (false, "Invoice is required.");
 
         if (CostCodeId <= 0)
-            return (false, "CostCodeId is required");
+            return (false, "Cost code is required.");
         if (string.IsNullOrWhiteSpace(Description))
-            return (false, "Description is required");
+            return (false, "Description is required.");
         if (LedgerLineDate == default)
-            return (false, "LedgerLineDate is required");
+            return (false, "Ledger line date is required.");
         if (Quantity is <= 0)
-            return (false, "Quantity must be greater than zero");
+            return (false, "Quantity must be greater than zero.");
         if (UnitId.HasValue && !Enum.IsDefined(typeof(LedgerLineUnit), UnitId.Value))
-            return (false, $"Invalid UnitId value: {UnitId.Value}");
+            return (false, "Please select a valid unit.");
 
         return (true, null);
     }

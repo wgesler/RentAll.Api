@@ -8,7 +8,7 @@ public class PublicOwnerDocumentDownloadDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (string.IsNullOrWhiteSpace(HtmlContent))
-            return (false, "HTML content is required");
+            return (false, "Document content is required.");
 
         return (true, null);
     }

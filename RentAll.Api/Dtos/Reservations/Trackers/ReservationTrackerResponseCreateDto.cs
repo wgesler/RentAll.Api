@@ -11,10 +11,10 @@ public class ReservationTrackerResponseCreateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (TrackerDefinitionId == Guid.Empty)
-            return (false, "TrackerDefinitionId is required");
+            return (false, "Tracker is required.");
 
         if (ReservationId == Guid.Empty)
-            return (false, "ReservationId is required");
+            return (false, "Reservation is required.");
 
         return (true, null);
     }

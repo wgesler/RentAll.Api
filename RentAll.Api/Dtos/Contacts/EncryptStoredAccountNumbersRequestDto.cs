@@ -7,7 +7,7 @@ public sealed class EncryptStoredAccountNumbersRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "Organization ID is required");
+            return (false, "Organization is required.");
 
         return (true, null);
     }

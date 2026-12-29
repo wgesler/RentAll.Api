@@ -11,14 +11,14 @@ public partial class AccountingController
     public IActionResult StartDocumentTypeJournalEntriesSync([FromBody] StartDocumentTypeJournalEntrySyncRequestDto dto)
     {
         if (dto == null)
-            return BadRequest("Request data is required");
+            return BadRequest("Request information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         if (!_journalEntrySyncJobManager.IsDocumentTypeSyncSupported(dto.SyncType))
-            return BadRequest("Sync type is not supported");
+            return BadRequest("This sync type is not available.");
 
         var officeIds = ResolveRequestedOfficeIds(new SyncJournalEntriesRequestDto { OfficeIds = dto.OfficeIds });
         if (string.IsNullOrWhiteSpace(officeIds))
@@ -32,11 +32,11 @@ public partial class AccountingController
     public IActionResult StartDocumentLinksRepair([FromBody] SyncJournalEntriesRequestDto dto)
     {
         if (dto == null)
-            return BadRequest("Request data is required");
+            return BadRequest("Request information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var officeIds = ResolveRequestedOfficeIds(dto);
         if (string.IsNullOrWhiteSpace(officeIds))
@@ -50,11 +50,11 @@ public partial class AccountingController
     public IActionResult GetAllJournalEntriesSyncStatus(string jobId)
     {
         if (string.IsNullOrWhiteSpace(jobId))
-            return BadRequest("Job ID is required");
+            return BadRequest("Sync job is required.");
 
         var status = _journalEntrySyncJobManager.GetJobStatus(jobId.Trim());
         if (status == null)
-            return NotFound("Sync job not found");
+            return NotFound("The sync job could not be found.");
 
         return Ok(new JournalEntrySyncJobStatusDto(status));
     }

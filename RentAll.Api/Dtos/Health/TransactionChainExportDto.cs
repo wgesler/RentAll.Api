@@ -12,7 +12,7 @@ public class TransactionChainExportRequestDto : HealthCheckRequestDto
             return (baseValid, baseError);
 
         if (StartDate.HasValue && EndDate.HasValue && StartDate.Value > EndDate.Value)
-            return (false, "StartDate must be on or before EndDate");
+            return (false, "Start date must be on or before end date.");
 
         return (true, null);
     }

@@ -10,11 +10,11 @@ public partial class AccountingController
     public async Task<IActionResult> SearchDeposits([FromBody] GetDepositsDto dto)
     {
         if (dto == null)
-            return BadRequest("Deposit search criteria is required");
+            return BadRequest("Deposit search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -26,7 +26,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching deposits");
-            return ServerError("An error occurred while retrieving deposits");
+            return ServerError("The deposits could not be loaded.");
         }
     }
 
@@ -42,7 +42,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting deposits");
-            return ServerError("An error occurred while retrieving deposits");
+            return ServerError("The deposits could not be loaded.");
         }
     }
 
@@ -50,7 +50,7 @@ public partial class AccountingController
     public async Task<IActionResult> GetDepositsByOfficeId(int officeId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         try
         {
@@ -62,7 +62,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting deposits");
-            return ServerError("An error occurred while retrieving deposits");
+            return ServerError("The deposits could not be loaded.");
         }
     }
 
@@ -70,7 +70,7 @@ public partial class AccountingController
     public async Task<IActionResult> GetDepositsByPropertyId(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
@@ -81,7 +81,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting deposits for property: {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving deposits");
+            return ServerError("The deposits could not be loaded.");
         }
     }
 
@@ -89,13 +89,13 @@ public partial class AccountingController
     public async Task<IActionResult> GetDepositById(Guid depositId)
     {
         if (depositId == Guid.Empty)
-            return BadRequest("DepositId is required");
+            return BadRequest("Deposit is required.");
 
         try
         {
             var record = await _accountingRepository.GetDepositByIdAsync(depositId, CurrentOrganizationId);
             if (record == null)
-                return NotFound("Deposit record not found");
+                return NotFound("The deposit could not be found. Please refresh the page and try again.");
 
             var response = new DepositResponseDto(record);
             return Ok(response);
@@ -103,7 +103,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting deposit by ID: {DepositId}", depositId);
-            return ServerError("An error occurred while retrieving the deposit");
+            return ServerError("The deposit could not be loaded.");
         }
     }
 
@@ -115,14 +115,14 @@ public partial class AccountingController
     public async Task<IActionResult> CreateDeposit([FromBody] CreateDepositDto dto)
     {
         if (dto == null)
-            return BadRequest("Deposit data is required");
+            return BadRequest("Deposit information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var periodCheck = await RefuseIfAccountingPeriodClosedAsync(_accountingRepository, CurrentOrganizationId, dto.OfficeId, dto.AccountingPeriod, "create the deposit");
         if (periodCheck != null)
@@ -132,7 +132,7 @@ public partial class AccountingController
         {
             var depositCode = await _organizationManager.GenerateEntityCodeAsync(dto.OrganizationId, EntityType.Deposit);
             if (string.IsNullOrWhiteSpace(depositCode))
-                return ServerError("Unable to generate deposit code");
+                return ServerError("The deposit number could not be created.");
 
             var deposit = dto.ToModel(depositCode, CurrentUser);
             var created = await _accountingManager.CreateDepositAsync(deposit, CurrentUser);
@@ -143,7 +143,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating deposit");
-            return ServerError("An error occurred while creating the deposit");
+            return ServerError("The deposit could not be saved.");
         }
     }
 
@@ -155,20 +155,20 @@ public partial class AccountingController
     public async Task<IActionResult> UpdateDeposit([FromBody] UpdateDepositDto dto)
     {
         if (dto == null)
-            return BadRequest("Deposit data is required");
+            return BadRequest("Deposit information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _accountingRepository.GetDepositByIdAsync(dto.DepositId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Deposit record not found");
+                return NotFound("The deposit could not be found. Please refresh the page and try again.");
 
             var postingStatusCheck = RefuseIfDocumentUpdateNotAllowed(existing.PostingStatusId, "deposit");
             if (postingStatusCheck != null)
@@ -182,7 +182,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating deposit: {DepositId}", dto.DepositId);
-            return ServerError("An error occurred while updating the deposit");
+            return ServerError("The deposit could not be saved.");
         }
     }
 
@@ -194,13 +194,13 @@ public partial class AccountingController
     public async Task<IActionResult> DeleteDepositById(Guid depositId)
     {
         if (depositId == Guid.Empty)
-            return BadRequest("DepositId is required");
+            return BadRequest("Deposit is required.");
 
         try
         {
             var deposit = await _accountingRepository.GetDepositByIdAsync(depositId, CurrentOrganizationId);
             if (deposit == null)
-                return NotFound("Deposit record not found");
+                return NotFound("The deposit could not be found. Please refresh the page and try again.");
 
             var postingStatusCheck = RefuseIfDocumentDeleteNotAllowed(deposit.PostingStatusId, "deposit");
             if (postingStatusCheck != null)
@@ -212,7 +212,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting deposit: {DepositId}", depositId);
-            return ServerError("An error occurred while deleting the deposit");
+            return ServerError("The deposit could not be deleted.");
         }
     }
 

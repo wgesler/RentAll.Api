@@ -12,13 +12,13 @@ public class PropertyTrackerResponseUpdateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (TrackerResponseId == Guid.Empty)
-            return (false, "TrackerResponseId is required");
+            return (false, "Tracker response is required.");
 
         if (TrackerDefinitionId == Guid.Empty)
-            return (false, "TrackerDefinitionId is required");
+            return (false, "Tracker is required.");
 
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         return (true, null);
     }

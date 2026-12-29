@@ -16,31 +16,31 @@ public class CreateDepositDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (DepositDate == default)
-            return (false, "DepositDate is required");
+            return (false, "Deposit date is required.");
 
         if (AccountingPeriod == default)
-            return (false, "AccountingPeriod is required");
+            return (false, "Accounting period is required.");
 
         if (string.IsNullOrWhiteSpace(Description))
-            return (false, "Description is required");
+            return (false, "Description is required.");
 
         if (BankAccountId is null or <= 0)
-            return (false, "BankAccountId is required");
+            return (false, "Bank account is required.");
 
         if (Splits == null || Splits.Count == 0)
-            return (false, "At least one split is required");
+            return (false, "Please add at least one split.");
 
         foreach (var split in Splits)
         {
             var (isValid, errorMessage) = split.IsValid();
             if (!isValid)
-                return (false, $"Split validation failed: {errorMessage}");
+                return (false, $"Please correct the splits. {errorMessage}");
         }
 
         return (true, null);

@@ -10,10 +10,10 @@ public class CreateBillingMonthlyDataDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (EndDate < StartDate)
-            return (false, "EndDate must be on or after StartDate");
+            return (false, "End date must be on or after start date.");
 
         return (true, null);
     }

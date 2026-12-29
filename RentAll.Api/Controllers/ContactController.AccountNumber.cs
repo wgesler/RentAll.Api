@@ -9,11 +9,11 @@ public partial class ContactController
     public async Task<IActionResult> EncryptStoredAccountNumbersAsync([FromBody] EncryptStoredAccountNumbersRequestDto? dto)
     {
         if (dto == null)
-            return BadRequest("Organization ID is required");
+            return BadRequest("Organization is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Organization ID is required");
+            return BadRequest(errorMessage ?? "Organization is required.");
 
         if (!CanViewStoredAccountNumber())
             return Forbid();
@@ -42,7 +42,7 @@ public partial class ContactController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error encrypting stored account numbers for organization {OrganizationId}", dto.OrganizationId);
-            return ServerError("An error occurred while encrypting stored account numbers");
+            return ServerError("The account numbers could not be encrypted.");
         }
     }
 
@@ -50,7 +50,7 @@ public partial class ContactController
     public async Task<IActionResult> ClearBankInformationAsync(Guid contactId)
     {
         if (contactId == Guid.Empty)
-            return BadRequest("Contact ID is required");
+            return BadRequest("Contact is required.");
 
         if (!CanViewStoredAccountNumber())
             return Forbid();
@@ -59,7 +59,7 @@ public partial class ContactController
         {
             var contact = await GetAuthorizedContactAsync(contactId);
             if (contact == null)
-                return NotFound("Contact not found");
+                return NotFound("The contact could not be found. Please refresh the page and try again.");
 
             await _contactManager.DeleteContactBankAsync(contact, CurrentUser);
             return NoContent();
@@ -67,7 +67,7 @@ public partial class ContactController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error clearing bank information for contact {ContactId}", contactId);
-            return ServerError("An error occurred while clearing the bank information");
+            return ServerError("The bank information could not be cleared.");
         }
     }
 
@@ -75,7 +75,7 @@ public partial class ContactController
     public async Task<IActionResult> GetAccountNumberAsync(Guid contactId)
     {
         if (contactId == Guid.Empty)
-            return BadRequest("Contact ID is required");
+            return BadRequest("Contact is required.");
 
         if (!CanViewStoredAccountNumber())
             return Forbid();
@@ -84,7 +84,7 @@ public partial class ContactController
         {
             var contact = await GetAuthorizedContactAsync(contactId);
             if (contact == null)
-                return NotFound("Contact not found");
+                return NotFound("The contact could not be found. Please refresh the page and try again.");
 
             var accountNumber = await _contactManager.RevealAccountNumberAsync(contact);
             return Ok(new AccountNumberRevealResponseDto { AccountNumber = accountNumber });
@@ -92,7 +92,7 @@ public partial class ContactController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error decrypting account number for contact {ContactId}", contactId);
-            return ServerError("An error occurred while retrieving the account number");
+            return ServerError("The account number could not be loaded.");
         }
     }
 

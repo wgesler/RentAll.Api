@@ -7,7 +7,7 @@ public class RefreshTokenDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (string.IsNullOrWhiteSpace(RefreshToken))
-            return (false, "Refresh token is required");
+            return (false, "Refresh token is required.");
 
         return (true, null);
     }

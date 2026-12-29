@@ -10,11 +10,11 @@ public partial class AccountingController
     public async Task<IActionResult> SearchTransfers([FromBody] GetTransfersDto dto)
     {
         if (dto == null)
-            return BadRequest("Transfer search criteria is required");
+            return BadRequest("Transfer search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -26,7 +26,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching transfers");
-            return ServerError("An error occurred while retrieving transfers");
+            return ServerError("The transfers could not be loaded.");
         }
     }
 
@@ -42,7 +42,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting transfers");
-            return ServerError("An error occurred while retrieving transfers");
+            return ServerError("The transfers could not be loaded.");
         }
     }
 
@@ -50,7 +50,7 @@ public partial class AccountingController
     public async Task<IActionResult> GetTransfersByOfficeId(int officeId)
     {
         if (officeId <= 0)
-            return BadRequest("OfficeId is required");
+            return BadRequest("Office is required.");
 
         try
         {
@@ -62,7 +62,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting transfers");
-            return ServerError("An error occurred while retrieving transfers");
+            return ServerError("The transfers could not be loaded.");
         }
     }
 
@@ -70,7 +70,7 @@ public partial class AccountingController
     public async Task<IActionResult> GetTransfersByPropertyId(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("PropertyId is required");
+            return BadRequest("Property is required.");
 
         try
         {
@@ -81,7 +81,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting transfers for property: {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving transfers");
+            return ServerError("The transfers could not be loaded.");
         }
     }
 
@@ -89,13 +89,13 @@ public partial class AccountingController
     public async Task<IActionResult> GetTransferById(Guid transferId)
     {
         if (transferId == Guid.Empty)
-            return BadRequest("TransferId is required");
+            return BadRequest("Transfer is required.");
 
         try
         {
             var record = await _accountingRepository.GetTransferByIdAsync(transferId, CurrentOrganizationId);
             if (record == null)
-                return NotFound("Transfer record not found");
+                return NotFound("The transfer could not be found. Please refresh the page and try again.");
 
             var response = await MapTransferResponseAsync(record);
             return Ok(response);
@@ -103,7 +103,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting transfer by ID: {TransferId}", transferId);
-            return ServerError("An error occurred while retrieving the transfer");
+            return ServerError("The transfer could not be loaded.");
         }
     }
 
@@ -111,11 +111,11 @@ public partial class AccountingController
     public async Task<IActionResult> ResolveTransferDepositAllocations([FromBody] GetTransferDepositAllocationsDto dto)
     {
         if (dto == null)
-            return BadRequest("Transfer deposit allocation criteria is required");
+            return BadRequest("Transfer deposit allocation criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -131,7 +131,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error resolving transfer deposit allocations");
-            return ServerError("An error occurred while resolving transfer deposit allocations");
+            return ServerError("The transfer deposits could not be loaded.");
         }
     }
 
@@ -139,7 +139,7 @@ public partial class AccountingController
     public async Task<IActionResult> GetTransferReportLineAllocations(Guid transferId)
     {
         if (transferId == Guid.Empty)
-            return BadRequest("TransferId is required");
+            return BadRequest("Transfer is required.");
 
         try
         {
@@ -162,14 +162,14 @@ public partial class AccountingController
     public async Task<IActionResult> CreateTransfer([FromBody] CreateTransferDto dto)
     {
         if (dto == null)
-            return BadRequest("Transfer data is required");
+            return BadRequest("Transfer information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var periodCheck = await RefuseIfAccountingPeriodClosedAsync(_accountingRepository, CurrentOrganizationId, dto.OfficeId, dto.AccountingPeriod, "create the transfer");
         if (periodCheck != null)
@@ -179,7 +179,7 @@ public partial class AccountingController
         {
             var transferCode = await _organizationManager.GenerateEntityCodeAsync(dto.OrganizationId, EntityType.Transfer);
             if (string.IsNullOrWhiteSpace(transferCode))
-                return ServerError("Unable to generate transfer code");
+                return ServerError("The transfer number could not be created.");
 
             var transfer = dto.ToModel(transferCode, CurrentUser);
             var created = await _accountingManager.CreateTransferAsync(transfer, CurrentUser);
@@ -189,7 +189,7 @@ public partial class AccountingController
         }
         catch (Exception ex)
         {
-            return ServerErrorFromException(ex, "CreateTransfer", "An error occurred while creating the transfer", dto.OfficeId);
+            return ServerErrorFromException(ex, "CreateTransfer", "The transfer could not be saved.", dto.OfficeId);
         }
     }
 
@@ -197,13 +197,13 @@ public partial class AccountingController
     public async Task<IActionResult> PostTransferReport(Guid transferId)
     {
         if (transferId == Guid.Empty)
-            return BadRequest("TransferId is required");
+            return BadRequest("Transfer is required.");
 
         try
         {
             var existing = await _accountingRepository.GetTransferByIdAsync(transferId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Transfer record not found");
+                return NotFound("The transfer could not be found. Please refresh the page and try again.");
 
             var hardClosedResult = RefuseIfDocumentHardClosed(existing.PostingStatusId, "transfer");
             if (hardClosedResult != null)
@@ -225,6 +225,11 @@ public partial class AccountingController
         {
             return BadRequest(ex.Message);
         }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogError(ex, "Error posting transfer report: {TransferId}", transferId);
+            return BadRequest(ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error posting transfer report: {TransferId}", transferId);
@@ -240,20 +245,20 @@ public partial class AccountingController
     public async Task<IActionResult> UpdateTransfer([FromBody] UpdateTransferDto dto)
     {
         if (dto == null)
-            return BadRequest("Transfer data is required");
+            return BadRequest("Transfer information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _accountingRepository.GetTransferByIdAsync(dto.TransferId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Transfer record not found");
+                return NotFound("The transfer could not be found. Please refresh the page and try again.");
 
             var postingStatusCheck = RefuseIfDocumentUpdateNotAllowed(existing.PostingStatusId, "transfer");
             if (postingStatusCheck != null)
@@ -267,7 +272,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating transfer: {TransferId}", dto.TransferId);
-            return ServerError("An error occurred while updating the transfer");
+            return ServerError("The transfer could not be saved.");
         }
     }
 
@@ -279,13 +284,13 @@ public partial class AccountingController
     public async Task<IActionResult> DeleteTransferById(Guid transferId)
     {
         if (transferId == Guid.Empty)
-            return BadRequest("TransferId is required");
+            return BadRequest("Transfer is required.");
 
         try
         {
             var transfer = await _accountingRepository.GetTransferByIdAsync(transferId, CurrentOrganizationId);
             if (transfer == null)
-                return NotFound("Transfer record not found");
+                return NotFound("The transfer could not be found. Please refresh the page and try again.");
 
             var postingStatusCheck = RefuseIfDocumentDeleteNotAllowed(transfer.PostingStatusId, "transfer");
             if (postingStatusCheck != null)
@@ -297,7 +302,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting transfer: {TransferId}", transferId);
-            return ServerError("An error occurred while deleting the transfer");
+            return ServerError("The transfer could not be deleted.");
         }
     }
 

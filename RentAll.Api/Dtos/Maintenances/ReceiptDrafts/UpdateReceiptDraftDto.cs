@@ -36,10 +36,10 @@ public class UpdateReceiptDraftDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReceiptDraftId == Guid.Empty)
-            return (false, "ReceiptDraftId is required");
+            return (false, "Receipt draft is required.");
 
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         return (true, null);
     }

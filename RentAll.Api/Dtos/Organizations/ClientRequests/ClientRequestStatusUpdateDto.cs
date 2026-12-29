@@ -9,10 +9,10 @@ public class ClientRequestStatusUpdateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!Enum.IsDefined(typeof(ClientRequestStatus), ClientRequestStatusId))
-            return (false, $"Invalid ClientRequestStatusId value: {ClientRequestStatusId}");
+            return (false, "Please select a valid status.");
 
         if (ClientRequestStatusId == (int)ClientRequestStatus.Converted && (OrganizationId == null || OrganizationId == Guid.Empty))
-            return (false, "OrganizationId is required when a client request is converted");
+            return (false, "Organization is required to convert a client request.");
 
         return (true, null);
     }

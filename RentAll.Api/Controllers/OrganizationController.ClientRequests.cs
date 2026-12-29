@@ -10,7 +10,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetClientRequestsAsync()
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             try
             {
@@ -20,7 +20,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting client requests");
-                return ServerError("An error occurred while retrieving client requests");
+                return ServerError("The client requests could not be loaded.");
             }
         }
 
@@ -28,13 +28,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetClientRequestByIdAsync(Guid clientRequestId)
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             try
             {
                 var clientRequest = await _clientRequestManager.GetClientRequestByIdAsync(clientRequestId);
                 if (clientRequest == null)
-                    return NotFound("Client request not found");
+                    return NotFound("The client request could not be found. Please refresh the page and try again.");
 
                 var response = new ClientRequestResponseDto(clientRequest);
                 if (!string.IsNullOrWhiteSpace(clientRequest.LogoPath))
@@ -45,7 +45,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting client request {ClientRequestId}", clientRequestId);
-                return ServerError("An error occurred while retrieving the client request");
+                return ServerError("The client request could not be loaded.");
             }
         }
 
@@ -57,20 +57,20 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateClientRequestAsync(Guid clientRequestId, [FromBody] ClientRequestUpdateDto dto)
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             if (dto == null)
-                return BadRequest("Client request is required");
+                return BadRequest("Client request is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var clientRequest = await _clientRequestManager.UpdateClientRequestAsync(dto.ToModel(clientRequestId), dto.Logo, CurrentUser);
                 if (clientRequest == null)
-                    return NotFound("Client request not found");
+                    return NotFound("The client request could not be found. Please refresh the page and try again.");
 
                 var response = new ClientRequestResponseDto(clientRequest);
                 if (!string.IsNullOrWhiteSpace(clientRequest.LogoPath))
@@ -81,7 +81,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating client request {ClientRequestId}", clientRequestId);
-                return ServerError("An error occurred while updating the client request");
+                return ServerError("The client request could not be saved.");
             }
         }
 
@@ -89,27 +89,27 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateClientRequestStatusAsync(Guid clientRequestId, [FromBody] ClientRequestStatusUpdateDto dto)
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             if (dto == null)
-                return BadRequest("Status is required");
+                return BadRequest("Status is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var clientRequest = await _clientRequestManager.UpdateClientRequestStatusAsync(clientRequestId, (ClientRequestStatus)dto.ClientRequestStatusId, dto.OrganizationId, CurrentUser);
                 if (clientRequest == null)
-                    return NotFound("Client request not found");
+                    return NotFound("The client request could not be found. Please refresh the page and try again.");
 
                 return Ok(new ClientRequestResponseDto(clientRequest));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating client request {ClientRequestId}", clientRequestId);
-                return ServerError("An error occurred while updating the client request");
+                return ServerError("The client request could not be saved.");
             }
         }
 

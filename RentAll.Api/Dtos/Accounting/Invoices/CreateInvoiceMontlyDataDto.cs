@@ -13,10 +13,10 @@ public class CreateInvoiceMonthlyDataDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReservationId == Guid.Empty)
-            return (false, "ReservationId is required");
+            return (false, "Reservation is required.");
 
         if (EndDate < StartDate)
-            return (false, "EndDate must be on or after StartDate");
+            return (false, "End date must be on or after start date.");
 
         return (true, null);
     }

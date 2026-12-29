@@ -21,11 +21,11 @@ public class ESignatureController : BaseController
     public async Task<IActionResult> SendForSignature([FromBody] SendDocumentForSignatureDto dto)
     {
         if (dto == null)
-            return BadRequest(new { message = "Request data is required" });
+            return BadRequest(new { message = "Document information is required." });
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOrganizationId, CurrentOfficeAccess);
         if (!isValid)
-            return BadRequest(new { message = errorMessage ?? "Invalid request data" });
+            return BadRequest(new { message = errorMessage ?? "Invalid request data." });
 
         try
         {
@@ -38,7 +38,9 @@ public class ESignatureController : BaseController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error sending document for signature");
-            return StatusCode(StatusCodes.Status502BadGateway, new { message = ex.Message });
+            // The screen reads the permission link from the consent message; every other DocuSign error is technical.
+            var needsConsent = ex.Message.Contains("consent_required", StringComparison.OrdinalIgnoreCase);
+            return StatusCode(StatusCodes.Status502BadGateway, new { message = needsConsent ? ex.Message : "The document could not be sent for signature." });
         }
     }
 }

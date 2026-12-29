@@ -34,7 +34,7 @@ public partial class OrganizationController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting partner settings for organization {OrganizationId}", resolvedOrganizationId);
-            return ServerError("An error occurred while retrieving partner settings");
+            return ServerError("The partner settings could not be loaded.");
         }
     }
 
@@ -73,7 +73,7 @@ public partial class OrganizationController
             return StatusCode(StatusCodes.Status403Forbidden, "Only an administrator can change partner sharing.");
 
         if (partnerOrganizationId == Guid.Empty || partnerOrganizationId == resolvedOrganizationId)
-            return BadRequest("PartnerOrganizationId is required");
+            return BadRequest("Partner organization is required.");
 
         try
         {
@@ -83,7 +83,7 @@ public partial class OrganizationController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error changing partner share for organization {OrganizationId}", resolvedOrganizationId);
-            return ServerError("An error occurred while updating partner settings");
+            return ServerError("The partner settings could not be saved.");
         }
     }
 

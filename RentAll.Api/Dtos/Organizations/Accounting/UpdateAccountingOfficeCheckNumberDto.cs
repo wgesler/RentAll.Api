@@ -9,7 +9,7 @@ public class UpdateAccountingOfficeCheckNumberDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (CurrentCheckNumber < 1)
-            return (false, "CurrentCheckNumber must be at least 1");
+            return (false, "Current check number must be at least 1.");
 
         return (true, null);
     }

@@ -29,7 +29,7 @@ public class ESignatureManager : IESignatureManager
     {
         var office = await _organizationRepository.GetOfficeByIdAsync(officeId, organizationId);
         if (office == null)
-            return (null, "Office not found");
+            return (null, "The office could not be found. Please select an office and try again.");
 
         var pdfBytes = await _pdfGenerationService.ConvertHtmlToPdfAsync(htmlContent);
         var pdfFileName = string.IsNullOrWhiteSpace(fileName) ? "document.pdf" : fileName;

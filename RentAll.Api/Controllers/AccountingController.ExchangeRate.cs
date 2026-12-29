@@ -20,7 +20,7 @@ namespace RentAll.Api.Controllers
             }
             catch (Exception ex)
             {
-                return ServerErrorFromException(ex, "ExchangeRate", "An error occurred while retrieving the exchange rate");
+                return ServerErrorFromException(ex, "ExchangeRate", "The exchange rate could not be loaded.");
             }
         }
         #endregion

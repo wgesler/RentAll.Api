@@ -12,16 +12,16 @@ public class SecurityDepositReturnRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReservationId == Guid.Empty)
-            return (false, "ReservationId is required");
+            return (false, "Reservation is required.");
 
         if (PaymentDate == default)
-            return (false, "PaymentDate is required");
+            return (false, "Payment date is required.");
 
         if (ChartOfAccountId <= 0)
-            return (false, "ChartOfAccountId is required");
+            return (false, "Account is required.");
 
         if (!Enum.IsDefined(typeof(PaymentType), PaymentTypeId))
-            return (false, $"Invalid PaymentType value: {PaymentTypeId}");
+            return (false, "Please select a valid payment type.");
 
         return (true, null);
     }

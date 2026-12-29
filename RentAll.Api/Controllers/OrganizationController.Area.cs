@@ -18,7 +18,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all areas");
-                return ServerError("An error occurred while retrieving areas");
+                return ServerError("The areas could not be loaded.");
             }
         }
 
@@ -26,20 +26,20 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetAreaById(int areaId)
         {
             if (areaId <= 0)
-                return BadRequest("Area ID is required");
+                return BadRequest("Area is required.");
 
             try
             {
                 var area = await _organizationRepository.GetAreaByIdAsync(areaId, CurrentOrganizationId);
                 if (area == null)
-                    return NotFound("Area not found");
+                    return NotFound("The area could not be found. Please refresh the page and try again.");
 
                 return Ok(new AreaResponseDto(area));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting area by ID: {AreaId}", areaId);
-                return ServerError("An error occurred while retrieving the area");
+                return ServerError("The area could not be loaded.");
             }
         }
 
@@ -51,16 +51,16 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateArea([FromBody] AreaCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("Area data is required");
+                return BadRequest("Area information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 if (await _organizationRepository.ExistsAreaByCodeAsync(dto.AreaCode, CurrentOrganizationId, dto.OfficeId))
-                    return Conflict("Area Code already exists");
+                    return Conflict("This area code already exists. Please enter a different one.");
 
                 var area = dto.ToModel();
                 var createdArea = await _organizationRepository.CreateAreaAsync(area);
@@ -71,7 +71,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating area");
-                return ServerError("An error occurred while creating the area");
+                return ServerError("The area could not be saved.");
             }
         }
 
@@ -83,23 +83,23 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateArea([FromBody] AreaUpdateDto dto)
         {
             if (dto == null)
-                return BadRequest("Area data is required");
+                return BadRequest("Area information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existingArea = await _organizationRepository.GetAreaByIdAsync(dto.AreaId, CurrentOrganizationId);
                 if (existingArea == null)
-                    return NotFound("Area not found");
+                    return NotFound("The area could not be found. Please refresh the page and try again.");
 
                 // Check if AgentCode is being changed and if the new code already exists
                 if (existingArea.AreaCode != dto.AreaCode)
                 {
                     if (await _organizationRepository.ExistsAreaByCodeAsync(dto.AreaCode, CurrentOrganizationId, dto.OfficeId))
-                        return Conflict("Area Code already exists");
+                        return Conflict("This area code already exists. Please enter a different one.");
                 }
 
                 var area = dto.ToModel();
@@ -109,7 +109,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating area: {AreaId}", dto.AreaId);
-                return ServerError("An error occurred while updating the area");
+                return ServerError("The area could not be saved.");
             }
         }
 
@@ -121,13 +121,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteAreaByIdAsync(int areaId)
         {
             if (areaId <= 0)
-                return BadRequest("Area ID is required");
+                return BadRequest("Area is required.");
 
             try
             {
                 var area = await _organizationRepository.GetAreaByIdAsync(areaId, CurrentOrganizationId);
                 if (area == null)
-                    return NotFound("Area not found");
+                    return NotFound("The area could not be found. Please refresh the page and try again.");
 
                 await _organizationRepository.DeleteAreaByIdAsync(areaId);
                 return NoContent();
@@ -135,7 +135,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting area: {AreaId}", areaId);
-                return ServerError("An error occurred while deleting the area");
+                return ServerError("The area could not be deleted.");
             }
         }
 

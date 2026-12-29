@@ -13,13 +13,13 @@ public class UpdateUtilityDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (UtilityId <= 0)
-            return (false, "UtilityId is required");
+            return (false, "Utility is required.");
 
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (string.IsNullOrWhiteSpace(UtilityName))
-            return (false, "UtilityName is required");
+            return (false, "Utility name is required.");
 
         return (true, null);
     }

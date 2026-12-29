@@ -6,17 +6,17 @@ public partial class PropertyController
     public async Task<IActionResult> GetAgreementAccountNumberAsync(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("Property ID is required");
+            return BadRequest("Property is required.");
 
         try
         {
             var property = await _propertyRepository.GetPropertyByIdAsync(propertyId, CurrentOrganizationId);
             if (property == null)
-                return NotFound("Property not found");
+                return NotFound("The property could not be found. Please refresh the page and try again.");
 
             var agreement = await _propertyRepository.GetPropertyAgreementByPropertyIdAsync(propertyId);
             if (agreement == null)
-                return NotFound("Property agreement not found");
+                return NotFound("The property agreement could not be found. Please refresh the page and try again.");
 
             var accountNumber = await _propertyManager.RevealAgreementAccountNumberAsync(agreement);
             return Ok(new AccountNumberRevealResponseDto { AccountNumber = accountNumber });
@@ -24,7 +24,7 @@ public partial class PropertyController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error decrypting account number for property agreement {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving the account number");
+            return ServerError("The account number could not be loaded.");
         }
     }
 }

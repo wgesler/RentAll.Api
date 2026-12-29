@@ -341,7 +341,7 @@ namespace RentAll.Api.Controllers
                     return null;
                 case PostingStatus.SoftClosed:
                     if (!CanModifySoftClosedDocument())
-                        return Unauthorized($"You are not authorized to update a soft-closed {documentLabel}.");
+                        return Unauthorized($"You are not authorized to update a soft-closed {documentLabel}. Please contact your administrator.");
                     return null;
                 default:
                     return Unauthorized($"You are not authorized to update this {documentLabel}.");
@@ -363,7 +363,7 @@ namespace RentAll.Api.Controllers
                     return null;
                 case PostingStatus.SoftClosed:
                     if (!CanModifySoftClosedDocument())
-                        return Unauthorized($"You are not authorized to delete a soft-closed {documentLabel}.");
+                        return Unauthorized($"You are not authorized to delete a soft-closed {documentLabel}. Please contact your administrator.");
                     return null;
                 case PostingStatus.Posted:
                     return Unauthorized($"You are not authorized to delete a posted {documentLabel}.");
@@ -400,7 +400,7 @@ namespace RentAll.Api.Controllers
                     return null;
                 case PostingStatus.SoftClosed:
                     if (!CanModifySoftClosedDocument())
-                        return Unauthorized($"You are not authorized to delete a soft-closed {documentLabel}.");
+                        return Unauthorized($"You are not authorized to delete a soft-closed {documentLabel}. Please contact your administrator.");
                     return null;
                 default:
                     return Unauthorized($"You are not authorized to delete this {documentLabel}.");

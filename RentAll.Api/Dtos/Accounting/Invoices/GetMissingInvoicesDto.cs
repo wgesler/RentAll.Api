@@ -9,10 +9,10 @@ public class GetMissingInvoicesDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeIds == null || OfficeIds.Length == 0)
-            return (false, "At least one office is required");
+            return (false, "Please select at least one office.");
 
         if (OfficeIds.Any(id => id <= 0))
-            return (false, "Each office ID must be a positive integer");
+            return (false, "Please select valid offices.");
 
         return (true, null);
     }

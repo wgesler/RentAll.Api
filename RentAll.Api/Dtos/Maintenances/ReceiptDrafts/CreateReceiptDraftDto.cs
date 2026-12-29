@@ -32,7 +32,7 @@ public class CreateReceiptDraftDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         return (true, null);
     }

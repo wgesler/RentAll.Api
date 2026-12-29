@@ -10,8 +10,7 @@ internal static class ImageUploadLimits
         if (max <= 0 || byteLength <= max)
             return;
 
-        throw new ArgumentException(
-            $"Image upload exceeds the maximum allowed size of {max:N0} bytes (this file is {byteLength:N0} bytes).");
+        throw new ArgumentException($"This image is too large. Please choose an image smaller than {max / 1048576d:0.#} MB.");
     }
 
     /// <summary>
@@ -30,8 +29,7 @@ internal static class ImageUploadLimits
             if (max > 0 && total > max)
             {
                 await buffer.DisposeAsync().ConfigureAwait(false);
-                throw new ArgumentException(
-                    $"Image upload exceeds the maximum allowed size of {max:N0} bytes.");
+                throw new ArgumentException($"This image is too large. Please choose an image smaller than {max / 1048576d:0.#} MB.");
             }
 
             await buffer.WriteAsync(chunk.AsMemory(0, read)).ConfigureAwait(false);

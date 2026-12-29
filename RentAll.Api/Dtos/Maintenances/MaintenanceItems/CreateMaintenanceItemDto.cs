@@ -11,13 +11,13 @@ public class CreateMaintenanceItemDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (string.IsNullOrWhiteSpace(Name))
-            return (false, "Name is required");
+            return (false, "Name is required.");
 
         if (MonthsBetweenService <= 0)
-            return (false, "MonthsBetweenService must be greater than zero");
+            return (false, "Months between service must be greater than zero.");
 
         return (true, null);
     }

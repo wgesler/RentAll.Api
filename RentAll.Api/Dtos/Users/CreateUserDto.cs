@@ -27,38 +27,38 @@ public class CreateUserDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (AgentId == Guid.Empty)
-            return (false, "AgentId is required");
+            return (false, "Agent is required.");
 
         if (CommissionRate < 0)
-            return (false, "CommissionRate must be greater than or equal to 0");
+            return (false, "Commission rate must be zero or greater.");
 
         if (string.IsNullOrWhiteSpace(FirstName))
-            return (false, "First Name is required");
+            return (false, "First Name is required.");
 
         if (string.IsNullOrWhiteSpace(LastName))
-            return (false, "Last Name is required");
+            return (false, "Last Name is required.");
 
         if (string.IsNullOrWhiteSpace(Email))
-            return (false, "Email is required");
+            return (false, "Email is required.");
 
         if (string.IsNullOrWhiteSpace(Phone))
-            return (false, "Phone is required");
+            return (false, "Phone is required.");
 
         if (string.IsNullOrWhiteSpace(Password))
-            return (false, "Password is required");
+            return (false, "Password is required.");
 
         if (Password.Length < 8)
-            return (false, "Password must be at least 8 characters");
+            return (false, "Password must be at least 8 characters.");
 
         // Validate enum value
         if (!Enum.IsDefined(typeof(StartupPage), StartupPageId))
-            return (false, $"Invalid StartupPage value: {StartupPageId}");
+            return (false, "Please select a valid startup page.");
 
         if (DefaultPageSize <= 0)
-            return (false, "DefaultPageSize must be greater than 0");
+            return (false, "Default page size must be greater than zero.");
 
         return (true, null);
     }

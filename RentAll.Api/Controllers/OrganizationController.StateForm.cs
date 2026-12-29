@@ -16,7 +16,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetAllStateForms([FromQuery] string stateCode)
         {
             if (string.IsNullOrWhiteSpace(stateCode) || stateCode.Trim().Length != 2)
-                return BadRequest("State Code is required and must be 2 characters");
+                return BadRequest("State Code is required and must be 2 characters.");
 
             try
             {
@@ -35,7 +35,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting state forms for state code: {StateCode}", stateCode);
-                return ServerError("An error occurred while retrieving state forms");
+                return ServerError("The state forms could not be loaded.");
             }
         }
 
@@ -43,14 +43,14 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetStateFormById(int stateFormId)
         {
             if (stateFormId <= 0)
-                return BadRequest("State Form ID is required");
+                return BadRequest("State Form is required.");
 
             try
             {
                 var organizationId = CurrentOrganizationId.ToString();
                 var stateForm = await _organizationRepository.GetStateFormByIdAsync(stateFormId, organizationId);
                 if (stateForm == null)
-                    return NotFound("State form not found");
+                    return NotFound("The state form could not be found. Please refresh the page and try again.");
 
                 var response = new StateFormResponseDto(stateForm);
                 response.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(
@@ -60,7 +60,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting state form by ID: {StateFormId}", stateFormId);
-                return ServerError("An error occurred while retrieving the state form");
+                return ServerError("The state form could not be loaded.");
             }
         }
 
@@ -72,11 +72,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateStateForm([FromBody] StateFormCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("State form data is required");
+                return BadRequest("State form information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -94,7 +94,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating state form");
-                return ServerError("An error occurred while creating the state form");
+                return ServerError("The state form could not be saved.");
             }
         }
 
@@ -106,18 +106,18 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateStateForm([FromBody] StateFormUpdateDto dto)
         {
             if (dto == null)
-                return BadRequest("State form data is required");
+                return BadRequest("State form information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var organizationId = CurrentOrganizationId.ToString();
                 var existingStateForm = await _organizationRepository.GetStateFormByIdAsync(dto.StateFormId, organizationId);
                 if (existingStateForm == null)
-                    return NotFound("State form not found");
+                    return NotFound("The state form could not be found. Please refresh the page and try again.");
 
                 var stateForm = dto.ToModel(organizationId);
                 var storageScope = GetStateFormStorageScope(stateForm.StateCode);
@@ -143,7 +143,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating state form: {StateFormId}", dto.StateFormId);
-                return ServerError("An error occurred while updating the state form");
+                return ServerError("The state form could not be saved.");
             }
         }
 
@@ -155,14 +155,14 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteStateFormByIdAsync(int stateFormId)
         {
             if (stateFormId <= 0)
-                return BadRequest("State Form ID is required");
+                return BadRequest("State Form is required.");
 
             try
             {
                 var organizationId = CurrentOrganizationId.ToString();
                 var stateForm = await _organizationRepository.GetStateFormByIdAsync(stateFormId, organizationId);
                 if (stateForm == null)
-                    return NotFound("State form not found");
+                    return NotFound("The state form could not be found. Please refresh the page and try again.");
 
                 if (!string.IsNullOrWhiteSpace(stateForm.Path))
                     await _fileService.DeleteImageAsync(
@@ -174,7 +174,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting state form: {StateFormId}", stateFormId);
-                return ServerError("An error occurred while deleting the state form");
+                return ServerError("The state form could not be deleted.");
             }
         }
 

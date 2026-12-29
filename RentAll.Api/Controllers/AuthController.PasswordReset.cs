@@ -57,11 +57,11 @@ public partial class AuthController
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
     {
         if (dto == null)
-            return BadRequest("Password data is required");
+            return BadRequest("Password information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         if (!RequestRateLimiter.TryRecord("reset-password-ip", GetClientIp(), 10, PasswordResetRateWindow))
             return StatusCode(StatusCodes.Status429TooManyRequests, ErrorResponse("Too many requests. Please try again later."));

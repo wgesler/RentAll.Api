@@ -26,19 +26,19 @@ public class UpdateJournalEntryDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (JournalEntryId == Guid.Empty)
-            return (false, "JournalEntryId is required");
+            return (false, "Journal entry is required.");
 
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (TransactionDate == default)
-            return (false, "TransactionDate is required");
+            return (false, "Transaction date is required.");
 
         if (AccountingPeriod == default)
-            return (false, "AccountingPeriod is required");
+            return (false, "Accounting period is required.");
 
         if (JournalEntryLines != null)
         {
@@ -46,7 +46,7 @@ public class UpdateJournalEntryDto
             {
                 var (isValid, errorMessage) = line.IsValid();
                 if (!isValid)
-                    return (false, $"JournalEntryLine validation failed: {errorMessage}");
+                    return (false, $"Please correct the journal entry lines. {errorMessage}");
             }
         }
 

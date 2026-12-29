@@ -34,31 +34,31 @@ public class UpsertPropertySelectionDto
     public (bool IsValid, string? ErrorMessage) IsValid(Guid currentUser)
     {
         if (UserId == Guid.Empty || UserId != currentUser)
-            return (false, "UserId is invalid");
+            return (false, "Please select a valid user.");
 
         if (FromUnitLevel < 0)
-            return (false, "FromUnitLevel must be zero or greater");
+            return (false, "From unit level must be zero or greater.");
 
         if (ToUnitLevel < 0)
-            return (false, "ToUnitLevel must be zero or greater");
+            return (false, "To unit level must be zero or greater.");
 
         if (ToUnitLevel < FromUnitLevel)
-            return (false, "ToUnitLevel must be greater than or equal to FromUnitLevel");
+            return (false, "To unit level must be greater than or equal to the from unit level.");
 
         if (FromBeds < 0)
-            return (false, "FromBeds must be zero or greater");
+            return (false, "From beds must be zero or greater.");
 
         if (ToBeds < 0)
-            return (false, "ToBeds must be zero or greater");
+            return (false, "To beds must be zero or greater.");
 
         if (ToBeds < FromBeds)
-            return (false, "ToBeds must be greater than or equal to FromBeds");
+            return (false, "To beds must be greater than or equal to the from beds.");
 
         if (Accommodates < 0)
-            return (false, "Accommodates must be zero or greater");
+            return (false, "Accommodates must be zero or greater.");
 
         if (MaxRent < 0)
-            return (false, "MaxRent must be zero or greater");
+            return (false, "Maximum rent must be zero or greater.");
 
         return (true, null);
     }

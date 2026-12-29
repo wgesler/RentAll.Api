@@ -13,7 +13,7 @@ public class RegisterDto
     {
         if (string.IsNullOrWhiteSpace(FirstName) || string.IsNullOrWhiteSpace(LastName) ||
             string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password))
-            return (false, "First, last, email, and password are required");
+            return (false, "First, last, email, and password are required.");
 
         return (true, null);
     }

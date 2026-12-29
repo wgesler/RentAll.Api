@@ -8,13 +8,13 @@ public class AppendPropertyCodeToContactsDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ContactIds == null || ContactIds.Count == 0)
-            return (false, "At least one contact ID is required");
+            return (false, "At least one contact is required.");
 
         if (ContactIds.Any(contactId => contactId == Guid.Empty))
-            return (false, "Contact IDs cannot contain empty values");
+            return (false, "Please select valid contacts.");
 
         if (string.IsNullOrWhiteSpace(PropertyCode))
-            return (false, "PropertyCode is required");
+            return (false, "Property code is required.");
 
         return (true, null);
     }

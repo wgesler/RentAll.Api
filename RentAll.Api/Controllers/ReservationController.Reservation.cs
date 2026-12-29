@@ -26,11 +26,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> SearchReservations([FromBody] GetReservationsDto dto)
         {
             if (dto == null)
-                return BadRequest("Reservation search criteria is required");
+                return BadRequest("Reservation search criteria is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -82,7 +82,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetReservationListByPropertyIdAsync(Guid propertyId)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("Property ID is required");
+                return BadRequest("Property is required.");
 
             try
             {
@@ -101,7 +101,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetReservationActiveListByPropertyIdAsync(Guid propertyId)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("Property ID is required");
+                return BadRequest("Property is required.");
 
             try
             {
@@ -139,13 +139,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetReservationByIdAsync(Guid reservationId)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("Reservation ID is required");
+                return BadRequest("Reservation is required.");
 
             try
             {
                 var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, CurrentOrganizationId);
                 if (reservation == null)
-                    return NotFound("Reservation not found");
+                    return NotFound("The reservation could not be found. Please refresh the page and try again.");
 
                 var response = new ReservationResponseDto(reservation);
                 return Ok(response);
@@ -163,15 +163,15 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Create([FromBody] CreateReservationDto dto)
         {
             if (dto == null)
-                return BadRequest("Reservation data is required");
+                return BadRequest("Reservation information is required.");
 
             var property = await _propertyRepository.GetPropertyByIdAsync(dto.PropertyId, dto.OrganizationId);
             if (property == null)
-                return NotFound("Property not found");
+                return NotFound("The property could not be found. Please refresh the page and try again.");
 
             var (isValid, errorMessage) = dto.IsValid(property.PropertyLeaseType);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -196,21 +196,21 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Update([FromBody] UpdateReservationDto dto)
         {
             if (dto == null)
-                return BadRequest("Reservation data is required");
+                return BadRequest("Reservation information is required.");
 
             var property = await _propertyRepository.GetPropertyByIdAsync(dto.PropertyId, CurrentOrganizationId);
             if (property == null)
-                return NotFound("Property not found");
+                return NotFound("The property could not be found. Please refresh the page and try again.");
 
             var (isValid, errorMessage) = dto.IsValid(property.PropertyLeaseType);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existingReservation = await _reservationRepository.GetReservationByIdAsync(dto.ReservationId, CurrentOrganizationId);
                 if (existingReservation == null)
-                    return NotFound("Reservation not found");
+                    return NotFound("The reservation could not be found. Please refresh the page and try again.");
 
                 var reservation = dto.ToModel(CurrentUser, existingReservation);
                 var updatedReservation = await _reservationManager.UpdateReservationAsync(reservation, existingReservation);
@@ -232,13 +232,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeactivateReservationById(Guid reservationId)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("Reservation ID is required");
+                return BadRequest("Reservation is required.");
 
             try
             {
                 var result = await _reservationManager.DeactivateReservationAsync(CurrentOrganizationId, reservationId, CurrentUser);
                 if (!result.ReservationUpdated)
-                    return NotFound("Reservation not found");
+                    return NotFound("The reservation could not be found. Please refresh the page and try again.");
 
                 return Ok(new ReservationActiveStateResponseDto(result));
             }
@@ -257,14 +257,14 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> ActivateReservationById(Guid reservationId)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("Reservation ID is required");
+                return BadRequest("Reservation is required.");
 
             try
             {
                 var result = await _reservationRepository.SetReservationActiveStateAsync(
                     CurrentOrganizationId, reservationId, isActive: true, CurrentUser);
                 if (!result.ReservationUpdated)
-                    return NotFound("Reservation not found");
+                    return NotFound("The reservation could not be found. Please refresh the page and try again.");
 
                 return Ok(new ReservationActiveStateResponseDto(result));
             }
@@ -282,7 +282,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteReservationByIdAsync(Guid reservationId)
         {
             if (reservationId == Guid.Empty)
-                return BadRequest("Reservation ID is required");
+                return BadRequest("Reservation is required.");
 
             try
             {

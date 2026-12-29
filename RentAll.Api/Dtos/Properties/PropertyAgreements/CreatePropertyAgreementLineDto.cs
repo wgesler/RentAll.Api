@@ -23,31 +23,31 @@ public class CreatePropertyAgreementLineDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!StartDate.HasValue)
-            return (false, "StartDate is required");
+            return (false, "Start date is required.");
 
         if (EndDate.HasValue && EndDate.Value < StartDate.Value)
-            return (false, "EndDate must be on or after StartDate");
+            return (false, "End date must be on or after the start date.");
 
         if (!Deposit.HasValue)
-            return (false, "Deposit is required");
+            return (false, "Deposit is required.");
 
         if (!OneTime.HasValue)
-            return (false, "OneTime is required");
+            return (false, "One-time amount is required.");
 
         if (!Monthly.HasValue)
-            return (false, "Monthly is required");
+            return (false, "Monthly amount is required.");
 
         if (!Daily.HasValue)
-            return (false, "Daily is required");
+            return (false, "Daily amount is required.");
 
         if (Deposit.Value < 0 || OneTime.Value < 0 || Monthly.Value < 0 || Daily.Value < 0)
-            return (false, "Deposit, OneTime, Monthly, and Daily must be zero or greater");
+            return (false, "Deposit, one-time, monthly and daily amounts must be zero or greater.");
 
         if (!Enum.IsDefined(typeof(Currency), CurrencyId))
-            return (false, $"Invalid Currency value: {CurrencyId}");
+            return (false, "Please select a valid currency.");
 
         if (ReceiptTypeId != (int)ReceiptType.Tenant && ReceiptTypeId != (int)ReceiptType.Owner && ReceiptTypeId != (int)ReceiptType.Company)
-            return (false, $"ReceiptTypeId must be Tenant, Owner, or Company. Received {ReceiptTypeId}");
+            return (false, "Receipt type must be Tenant, Owner, or Company.");
 
         return (true, null);
     }

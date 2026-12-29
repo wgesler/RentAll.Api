@@ -27,7 +27,7 @@ public class ESignatureManagerTests
         var (result, error) = await Send(fileName: "lease.pdf");
 
         Assert.Null(result);
-        Assert.Equal("Office not found", error);
+        Assert.Equal("The office could not be found. Please select an office and try again.", error);
         _pdfGenerationService.Verify(p => p.ConvertHtmlToPdfAsync(It.IsAny<string>()), Times.Never);
     }
 

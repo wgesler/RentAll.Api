@@ -6,24 +6,24 @@ public partial class LeadController
     public async Task<IActionResult> GetOwnerHtmlByPropertyIdAsync(Guid propertyId)
     {
         if (propertyId == Guid.Empty)
-            return BadRequest("Property ID is required");
+            return BadRequest("Property is required.");
 
         try
         {
             var property = await _propertyRepository.GetPropertyByIdAsync(propertyId, CurrentOrganizationId);
             if (property == null)
-                return NotFound("Property not found");
+                return NotFound("The property could not be found. Please refresh the page and try again.");
 
             var ownerHtml = await _leadRepository.GetOwnerHtmlByPropertyIdAsync(propertyId, CurrentOrganizationId);
             if (ownerHtml == null)
-                return NotFound("Owner HTML not found");
+                return NotFound("The owner document could not be found. Please refresh the page and try again.");
 
             return Ok(new OwnerHtmlResponseDto(ownerHtml));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting owner HTML by Property ID: {PropertyId}", propertyId);
-            return ServerError("An error occurred while retrieving owner HTML");
+            return ServerError("The owner document could not be loaded.");
         }
     }
 }

@@ -20,17 +20,17 @@ public class CreateBilledDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReservationId == Guid.Empty)
-            return (false, "ReservationId is required");
+            return (false, "Reservation is required.");
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
         if (MonthStart == default)
-            return (false, "MonthStart is required");
+            return (false, "Month is required.");
         if (EndDate < StartDate)
-            return (false, "EndDate must be on or after StartDate");
+            return (false, "End date must be on or after start date.");
         if (PeriodEnd < PeriodStart)
-            return (false, "PeriodEnd must be on or after PeriodStart");
+            return (false, "Period end must be on or after period start.");
         if (DaysStayed < 0 || DaysBilled < 0)
-            return (false, "Day counts cannot be negative");
+            return (false, "Day counts cannot be negative.");
         return (true, null);
     }
 

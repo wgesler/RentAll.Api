@@ -12,7 +12,7 @@ public partial class AuthController
     public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
     {
         if (loginDto == null)
-            return BadRequest("Login data is required");
+            return BadRequest("Login information is required.");
 
         var (isValid, errorMessage) = loginDto.IsValid();
         if (!isValid)
@@ -39,17 +39,17 @@ public partial class AuthController
     public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
     {
         if (registerDto == null)
-            return BadRequest("Registration data is required");
+            return BadRequest("Registration information is required.");
 
         var (isValid, validationError) = registerDto.IsValid();
         if (!isValid)
-            return BadRequest(validationError ?? "First, last, email, and password are required");
+            return BadRequest(validationError ?? "First, last, email, and password are required.");
 
         var (success, user, accessToken, refreshToken, errorMessage) = await _authManager.RegisterAsync(
             registerDto.OrganizationId, registerDto.FirstName, registerDto.LastName, registerDto.Email, registerDto.Password);
 
         if (!success || user == null || accessToken == null || refreshToken == null)
-            return BadRequest(errorMessage ?? "Registration failed");
+            return BadRequest(errorMessage ?? "The user could not be saved. Please review the information and try again.");
 
         var expiresIn = GetExpiresInSeconds();
         var response = new AuthResponseDto(accessToken, refreshToken, expiresIn);
@@ -61,16 +61,16 @@ public partial class AuthController
     public async Task<IActionResult> Refresh([FromBody] RefreshTokenDto refreshTokenDto)
     {
         if (refreshTokenDto == null)
-            return BadRequest("Refresh token is required");
+            return BadRequest("Refresh token is required.");
 
         var (isValid, validationError) = refreshTokenDto.IsValid();
         if (!isValid)
-            return BadRequest(validationError ?? "Refresh token is required");
+            return BadRequest(validationError ?? "Please log in again.");
 
         var (success, user, accessToken, refreshToken, errorMessage) = await _authManager.RefreshTokenAsync(refreshTokenDto.RefreshToken);
 
         if (!success || user == null || accessToken == null || refreshToken == null)
-            return Unauthorized(errorMessage ?? "Invalid refresh token");
+            return Unauthorized(errorMessage ?? "Invalid refresh token.");
 
         var expiresIn = GetExpiresInSeconds();
         var response = new AuthResponseDto(accessToken, refreshToken, expiresIn);
@@ -82,16 +82,16 @@ public partial class AuthController
     public async Task<IActionResult> Logout([FromBody] RefreshTokenDto refreshTokenDto)
     {
         if (refreshTokenDto == null)
-            return BadRequest("Refresh token is required");
+            return BadRequest("Refresh token is required.");
 
         var (isValid, errorMessage) = refreshTokenDto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Refresh token is required");
+            return BadRequest(errorMessage ?? "Refresh token is required.");
 
         var success = await _authManager.LogoutAsync(refreshTokenDto.RefreshToken);
 
         if (!success)
-            return BadRequest("Failed to logout");
+            return BadRequest("You could not be logged out. Please try again.");
 
         return Ok(new { message = "Logged out successfully" });
     }
@@ -100,17 +100,17 @@ public partial class AuthController
     public async Task<IActionResult> ConfirmPassword([FromBody] ConfirmPasswordDto dto)
     {
         if (dto == null)
-            return BadRequest("Password data is required");
+            return BadRequest("Password information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var currentUserId = CurrentUser;
             if (currentUserId == Guid.Empty)
-                return Unauthorized("User not authenticated");
+                return Unauthorized("Please log in again.");
 
             var isValidPassword = await _authManager.VerifyPasswordAsync(currentUserId, dto.Password);
             if (!isValidPassword)
@@ -133,22 +133,22 @@ public partial class AuthController
     public async Task<IActionResult> UpdatePassword([FromBody] UpdatePasswordDto dto)
     {
         if (dto == null)
-            return BadRequest("Password data is required");
+            return BadRequest("Password information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var currentUserId = CurrentUser;
             if (currentUserId == Guid.Empty)
-                return Unauthorized("User not authenticated");
+                return Unauthorized("Please log in again.");
 
             var (success, updateError) = await _authManager.UpdatePasswordAsync(currentUserId, dto.Password, dto.NewPassword);
 
             if (!success)
-                return BadRequest(updateError ?? "Failed to update password");
+                return BadRequest(updateError ?? "The password could not be updated. Please try again.");
 
             return Ok(new { message = "Password updated successfully" });
         }

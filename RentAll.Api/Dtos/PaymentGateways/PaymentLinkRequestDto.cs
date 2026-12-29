@@ -13,7 +13,7 @@ public class PaymentLinkRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ReservationId == Guid.Empty)
-            return (false, "ReservationId is required");
+            return (false, "Reservation is required.");
         return (true, null);
     }
 }

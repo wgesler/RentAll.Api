@@ -14,7 +14,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting states");
-                return ServerError("An error occurred while retrieving states");
+                return ServerError("The states could not be loaded.");
             }
         }
     }

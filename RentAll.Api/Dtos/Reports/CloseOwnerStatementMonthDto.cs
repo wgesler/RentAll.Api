@@ -9,7 +9,7 @@ public class CloseOwnerStatementMonthDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!EndDate.HasValue)
-            return (false, "EndDate is required to close an owner statement month.");
+            return (false, "End date is required to close an owner statement month.");
 
         if (Lines == null || Lines.Length == 0)
             return (false, "At least one owner statement line is required.");

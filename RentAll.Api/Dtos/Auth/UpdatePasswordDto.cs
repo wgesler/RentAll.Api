@@ -8,7 +8,7 @@ public class UpdatePasswordDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (string.IsNullOrWhiteSpace(Password))
-            return (false, "Current password is required");
+            return (false, "Current password is required.");
 
         if (string.IsNullOrWhiteSpace(NewPassword))
             return (false, "New password is required.");

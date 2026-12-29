@@ -11,14 +11,14 @@ public partial class AccountingController
         {
             var checkHtml = await _accountingRepository.GetCheckHtmlByScopeAsync(CurrentOrganizationId, officeId);
             if (checkHtml == null)
-                return NotFound("CheckHtml not found");
+                return NotFound("The check template could not be found.");
 
             return Ok(await ToCheckHtmlResponseDtoAsync(checkHtml));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting CheckHtml for organization: {OrganizationId}, office: {OfficeId}", CurrentOrganizationId, officeId);
-            return ServerError("An error occurred while retrieving CheckHtml");
+            return ServerError("The check template could not be loaded.");
         }
     }
 
@@ -29,14 +29,14 @@ public partial class AccountingController
         {
             var checkHtml = await _accountingRepository.GetCheckHtmlByIdAsync(checkHtmlId);
             if (checkHtml == null || checkHtml.OrganizationId != CurrentOrganizationId)
-                return NotFound("CheckHtml not found");
+                return NotFound("The check template could not be found.");
 
             return Ok(await ToCheckHtmlResponseDtoAsync(checkHtml));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting CheckHtml: {CheckHtmlId}", checkHtmlId);
-            return ServerError("An error occurred while retrieving CheckHtml");
+            return ServerError("The check template could not be loaded.");
         }
     }
 
@@ -54,7 +54,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting CheckHtml list for organization: {OrganizationId}", CurrentOrganizationId);
-            return ServerError("An error occurred while retrieving CheckHtml");
+            return ServerError("The check template could not be loaded.");
         }
     }
 
@@ -66,11 +66,11 @@ public partial class AccountingController
     public async Task<IActionResult> CreateCheckHtml([FromBody] CreateCheckHtmlDto dto)
     {
         if (dto == null)
-            return BadRequest("CheckHtml data is required");
+            return BadRequest("Check template information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOrganizationId);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -95,7 +95,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating CheckHtml for organization: {OrganizationId}", CurrentOrganizationId);
-            return ServerError("An error occurred while creating CheckHtml");
+            return ServerError("The check template could not be saved.");
         }
     }
 
@@ -107,17 +107,17 @@ public partial class AccountingController
     public async Task<IActionResult> UpdateCheckHtml([FromBody] UpdateCheckHtmlDto dto)
     {
         if (dto == null)
-            return BadRequest("CheckHtml data is required");
+            return BadRequest("Check template information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOrganizationId);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _accountingRepository.GetCheckHtmlByIdAsync(dto.CheckHtmlId);
             if (existing == null || existing.OrganizationId != CurrentOrganizationId)
-                return NotFound("CheckHtml not found");
+                return NotFound("The check template could not be found.");
 
             var checkHtml = dto.ToModel(CurrentUser);
             checkHtml.CheckStockPath = await _fileAttachmentHelper.ResolveImagePathForUpdateAsync(
@@ -134,7 +134,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating CheckHtml: {CheckHtmlId}", dto.CheckHtmlId);
-            return ServerError("An error occurred while updating CheckHtml");
+            return ServerError("The check template could not be saved.");
         }
     }
 
@@ -149,7 +149,7 @@ public partial class AccountingController
         {
             var existing = await _accountingRepository.GetCheckHtmlByIdAsync(checkHtmlId);
             if (existing == null || existing.OrganizationId != CurrentOrganizationId)
-                return NotFound("CheckHtml not found");
+                return NotFound("The check template could not be found.");
 
             if (!string.IsNullOrWhiteSpace(existing.CheckStockPath))
             {
@@ -166,7 +166,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting CheckHtml: {CheckHtmlId}", checkHtmlId);
-            return ServerError("An error occurred while deleting CheckHtml");
+            return ServerError("The check template could not be deleted.");
         }
     }
 

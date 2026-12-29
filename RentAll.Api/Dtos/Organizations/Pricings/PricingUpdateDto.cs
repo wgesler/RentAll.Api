@@ -14,49 +14,49 @@ public class PricingUpdateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (IncludedOffices < 0)
-            return (false, "Included offices can't be negative");
+            return (false, "Included offices cannot be negative.");
 
         if (!IsValidPrice(OfficePrice))
-            return (false, "Office price must be zero or more, with at most 2 decimals");
+            return (false, "Office price must be zero or more, with at most 2 decimals.");
 
         if (decimal.Round(NegotiatedDiscount, 2) != NegotiatedDiscount)
-            return (false, "Negotiated discount can have at most 2 decimals");
+            return (false, "Negotiated discount can have at most 2 decimals.");
 
         if (!IsValidPrice(FixedMonthlyFee))
-            return (false, "Fixed monthly fee must be zero or more, with at most 2 decimals");
+            return (false, "Fixed monthly fee must be zero or more, with at most 2 decimals.");
 
         if (Features == null)
-            return (false, "Features are required");
+            return (false, "Features are required.");
 
         foreach (var feature in Features)
         {
             if (feature == null)
-                return (false, "Feature price is required");
+                return (false, "Feature price is required.");
 
             if (!Enum.IsDefined(typeof(FeatureType), feature.FeatureTypeId))
-                return (false, $"Invalid FeatureTypeId value: {feature.FeatureTypeId}");
+                return (false, "Please select a valid feature type.");
 
             if (!IsValidPrice(feature.MonthlyPrice))
-                return (false, $"Feature {feature.FeatureTypeId} price must be zero or more, with at most 2 decimals");
+                return (false, "Each feature price must be zero or more, with at most 2 decimals.");
         }
 
         if (Features.Select(f => f.FeatureTypeId).Distinct().Count() != Features.Count)
-            return (false, "Each feature can only be priced once");
+            return (false, "Each feature can only be priced once.");
 
         if (MaintenanceTiers == null || MaintenanceTiers.Any(t => t == null) || !IsValidTierStarts(MaintenanceTiers.Select(t => t.FromProperties).ToList()))
-            return (false, "Maintenance tiers must start at 1 property, and each tier needs its own start");
+            return (false, "Maintenance tiers must start at 1 property, and each tier needs its own start.");
 
         if (MaintenanceTiers.Any(t => !IsValidPrice(t.MonthlyPrice)))
-            return (false, "Maintenance tier prices must be zero or more, with at most 2 decimals");
+            return (false, "Maintenance tier prices must be zero or more, with at most 2 decimals.");
 
         if (PropertyTiers == null || PropertyTiers.Any(t => t == null) || !IsValidTierStarts(PropertyTiers.Select(t => t.FromProperties).ToList()))
-            return (false, "Property tiers must start at 1 property, and each tier needs its own start");
+            return (false, "Property tiers must start at 1 property, and each tier needs its own start.");
 
         if (PropertyTiers.Any(t => !IsValidPrice(t.PropertyPrice) || !IsValidPrice(t.InactivePropertyPrice)))
-            return (false, "Property tier prices must be zero or more, with at most 2 decimals");
+            return (false, "Property tier prices must be zero or more, with at most 2 decimals.");
 
         return (true, null);
     }

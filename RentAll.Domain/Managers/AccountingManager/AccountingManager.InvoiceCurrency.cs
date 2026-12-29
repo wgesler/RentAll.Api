@@ -124,7 +124,7 @@ public partial class AccountingManager
         catch (Exception ex)
         {
             LogApplicationDiagnostic("ExchangeRate", ex.Message, ex, invoice.OrganizationId, invoice.OfficeId);
-            return $"Invoice was not saved. The {currencyCode} to USD exchange rate could not be retrieved: {ex.Message}";
+            return $"The invoice was not saved because the {currencyCode} to USD exchange rate could not be loaded. Please try again later, or contact your administrator.";
         }
 
         invoice.CurrencyId = (int)reservation.Currency;
@@ -177,7 +177,7 @@ public partial class AccountingManager
 
         var hasPayment = existingInvoice.PaidAmount != 0;
         if (hasPayment && refreshExchangeRate)
-            return "This invoice has a payment applied, so its exchange rate can't be changed.";
+            return "This invoice has a payment applied, so its exchange rate cannot be changed.";
 
         var exchangeRate = existingInvoice.ExchangeRate.Value;
         if (refreshExchangeRate)
@@ -191,7 +191,7 @@ public partial class AccountingManager
             catch (Exception ex)
             {
                 LogApplicationDiagnostic("ExchangeRate", ex.Message, ex, invoice.OrganizationId, invoice.OfficeId);
-                return $"Invoice was not saved. The {currencyCode} to USD exchange rate could not be retrieved: {ex.Message}";
+                return $"The invoice was not saved because the {currencyCode} to USD exchange rate could not be loaded. Please try again later, or contact your administrator.";
             }
             exchangeRate = quote.Rate;
             invoice.ExchangeRate = quote.Rate;

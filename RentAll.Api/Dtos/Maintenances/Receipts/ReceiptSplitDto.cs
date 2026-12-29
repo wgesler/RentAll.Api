@@ -38,10 +38,10 @@ public class ReceiptSplitDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!Enum.IsDefined(typeof(ReceiptType), ReceiptTypeId))
-            return (false, $"Invalid ReceiptTypeId value: {ReceiptTypeId}");
+            return (false, "Please select a valid receipt type.");
 
         if (ChartOfAccountId.HasValue && ChartOfAccountId.Value <= 0)
-            return (false, "ChartOfAccountId must be greater than 0 when provided");
+            return (false, "Please select a valid account.");
 
         return (true, null);
     }

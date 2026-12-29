@@ -15,16 +15,16 @@ public class CreateInspectionDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (!Enum.IsDefined(typeof(InspectionType), InspectionTypeId))
-            return (false, $"Invalid InspectionType value: {InspectionTypeId}");
+            return (false, "Please select a valid inspection type.");
 
         return (true, null);
     }

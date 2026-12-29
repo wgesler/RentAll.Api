@@ -13,13 +13,13 @@ public class GetEscrowReportJournalEntryLineDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeIds == null || OfficeIds.Length == 0)
-            return (false, "At least one office is required");
+            return (false, "Please select at least one office.");
 
         if (OfficeIds.Any(id => id <= 0))
-            return (false, "Each office ID must be a positive integer");
+            return (false, "Please select valid offices.");
 
         if (!EndDate.HasValue)
-            return (false, "EndDate is required");
+            return (false, "End date is required.");
 
         if (!string.IsNullOrWhiteSpace(Metric))
         {
@@ -32,7 +32,7 @@ public class GetEscrowReportJournalEntryLineDto
                 && metric != "escrowbankbalance"
                 && metric != "transfer")
             {
-                return (false, "Metric must be one of: arBalance, prepaids, notCollected, total, e2, escrowBankBalance, transfer");
+                return (false, "Please select a valid report amount.");
             }
         }
 

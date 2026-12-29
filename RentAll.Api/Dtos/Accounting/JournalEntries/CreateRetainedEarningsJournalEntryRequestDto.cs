@@ -8,10 +8,10 @@ public class CreateRetainedEarningsJournalEntryRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid(string? officeAccess)
     {
         if (OfficeId <= 0)
-            return (false, "Office ID is required.");
+            return (false, "Office is required.");
 
         if (FiscalYearEndYear < 1900 || FiscalYearEndYear > 9999)
-            return (false, "Fiscal year end year is invalid.");
+            return (false, "Please enter a valid fiscal year.");
 
         if (!string.IsNullOrWhiteSpace(officeAccess))
         {
@@ -22,7 +22,7 @@ public class CreateRetainedEarningsJournalEntryRequestDto
                 .ToHashSet();
 
             if (allowedOfficeIds.Count > 0 && !allowedOfficeIds.Contains(OfficeId))
-                return (false, "Office access is denied.");
+                return (false, "You do not have access to this office. Please contact your administrator.");
         }
 
         return (true, null);

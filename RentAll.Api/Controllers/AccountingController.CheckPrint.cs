@@ -10,11 +10,11 @@ public partial class AccountingController
     public async Task<IActionResult> AssignCheckNumbers([FromBody] AssignCheckNumbersDto dto)
     {
         if (dto == null)
-            return BadRequest("Check print data is required");
+            return BadRequest("Check print information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid check print data");
+            return BadRequest(errorMessage ?? "Invalid check print data.");
 
         try
         {
@@ -28,7 +28,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error assigning check numbers for office: {OfficeId}", dto.OfficeId);
-            return ServerError("An error occurred while assigning check numbers");
+            return ServerError("The check numbers could not be assigned.");
         }
     }
 

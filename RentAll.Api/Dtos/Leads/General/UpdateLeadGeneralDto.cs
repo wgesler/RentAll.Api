@@ -18,35 +18,35 @@ public class UpdateLeadGeneralDto
     public (bool IsValid, string? ErrorMessage) IsValid(string? currentOffices)
     {
         if (GeneralId <= 0)
-            return (false, "GeneralId is required.");
+            return (false, "General lead is required.");
 
         if (!Enum.IsDefined(typeof(LeadStateType), LeadStateId))
-            return (false, $"Invalid LeadStateId value: {LeadStateId}");
+            return (false, "Please select a valid lead status.");
 
         if (string.IsNullOrWhiteSpace(FirstName))
-            return (false, "FirstName is required");
+            return (false, "First name is required.");
 
         if (string.IsNullOrWhiteSpace(LastName))
-            return (false, "LastName is required");
+            return (false, "Last name is required.");
 
         if (string.IsNullOrWhiteSpace(Email))
-            return (false, "Email is required");
+            return (false, "Email is required.");
 
         if (!string.IsNullOrWhiteSpace(Email) && !LeadDtoValidation.IsValidEmail(Email))
-            return (false, "Email format is invalid.");
+            return (false, "Please enter a valid email address.");
 
         if (string.IsNullOrWhiteSpace(Phone))
-            return (false, "Phone is required");
+            return (false, "Phone is required.");
 
         if (string.IsNullOrWhiteSpace(Message))
-            return (false, "Message is required");
+            return (false, "Message is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required.");
+            return (false, "Office is required.");
 
         if (!string.IsNullOrWhiteSpace(currentOffices)
             && !currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         return (true, null);
     }

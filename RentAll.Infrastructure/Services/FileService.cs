@@ -67,13 +67,13 @@ public class FileService : IFileService
         var allowedExtensions = new[] { ".png", ".jpg", ".jpeg", ".gif", ".svg", ".pdf", ".heic", ".heif" };
         var fileExtension = Path.GetExtension(fileName).ToLowerInvariant();
         if (!allowedExtensions.Contains(fileExtension))
-            throw new ArgumentException($"Invalid file type. Allowed types: {string.Join(", ", allowedExtensions)}");
+            throw new ArgumentException($"This file type is not allowed. Please use one of these: {string.Join(", ", allowedExtensions)}.");
 
         // Validate content type (images or PDF)
         var allowedContentType = contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
             || string.Equals(contentType, "application/pdf", StringComparison.OrdinalIgnoreCase);
         if (!allowedContentType)
-            throw new ArgumentException("Content type must be an image type or application/pdf.");
+            throw new ArgumentException("This file type is not allowed. Please use an image or a PDF.");
 
         var buffer = await ImageUploadLimits.ReadImageStreamWithSizeCapAsync(fileStream, _imageUploadSettings).ConfigureAwait(false);
         var (streamToSave, effectiveExtension, _) = await ImagePersistencePreparer.PrepareForSaveAsync(
@@ -533,7 +533,7 @@ public class FileService : IFileService
         var fileNameOnly = Path.GetFileNameWithoutExtension(fileName);
         var fileExtension = Path.GetExtension(fileName).ToLowerInvariant();
         if (!allowedExtensions.Contains(fileExtension))
-            throw new ArgumentException($"Invalid file type. Allowed types: {string.Join(", ", allowedExtensions)}");
+            throw new ArgumentException($"This file type is not allowed. Please use one of these: {string.Join(", ", allowedExtensions)}.");
 
         // Validate content type
         var allowedContentTypes = new[]
@@ -547,7 +547,7 @@ public class FileService : IFileService
             "application/json"
         };
         if (!allowedContentTypes.Contains(contentType, StringComparer.OrdinalIgnoreCase))
-            throw new ArgumentException($"Invalid content type. Allowed types: {string.Join(", ", allowedContentTypes)}");
+            throw new ArgumentException($"This file type is not allowed. Please use one of these: {string.Join(", ", allowedContentTypes)}.");
 
         // Create directory if it doesn't exist - organized by environment and org/office
         var containerPath = GetContainerPath(organizationId, officeName);

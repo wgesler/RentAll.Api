@@ -21,28 +21,28 @@ public class UpdatePaymentWithOwnerAllocationsDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PaymentId == Guid.Empty)
-            return (false, "PaymentId is required");
+            return (false, "Payment is required.");
 
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (PaymentDate == default)
-            return (false, "PaymentDate is required");
+            return (false, "Payment date is required.");
 
         if (PaymentKindId != (int)PaymentKind.OwnerOutbound && PaymentKindId != (int)PaymentKind.OwnerInbound)
-            return (false, "PaymentKindId must be an owner payment");
+            return (false, "Please select an owner payment.");
 
         if (PaymentKindId == (int)PaymentKind.OwnerOutbound && ChartOfAccountId <= 0)
-            return (false, "ChartOfAccountId is required");
+            return (false, "Account is required.");
 
         if (string.IsNullOrWhiteSpace(Description))
-            return (false, "Description is required");
+            return (false, "Description is required.");
 
         if (Allocations == null || Allocations.Count == 0)
-            return (false, "At least one owner allocation is required");
+            return (false, "Please apply the payment to at least one owner.");
 
         foreach (var allocation in Allocations)
         {
@@ -53,7 +53,7 @@ public class UpdatePaymentWithOwnerAllocationsDto
 
         var allocationTotal = Allocations.Sum(allocation => allocation.Amount);
         if (allocationTotal != Amount)
-            return (false, "Allocation total must equal the payment amount");
+            return (false, "The total applied must equal the payment amount.");
 
         return (true, null);
     }

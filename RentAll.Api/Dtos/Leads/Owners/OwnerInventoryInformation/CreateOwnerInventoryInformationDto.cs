@@ -28,10 +28,10 @@ public class CreateOwnerInventoryInformationDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OwnerId <= 0)
-            return (false, "OwnerId is required");
+            return (false, "Owner is required.");
 
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         return (true, null);
     }

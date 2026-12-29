@@ -13,10 +13,10 @@ public class UpdateWorkOrderItemDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (WorkOrderId == Guid.Empty)
-            return (false, "WorkOrderId is required");
+            return (false, "Work order is required.");
 
         if (ItemAmount == 0)
-            return (false, "ItemAmount cannot be zero");
+            return (false, "Item amount cannot be zero.");
 
         return (true, null);
     }

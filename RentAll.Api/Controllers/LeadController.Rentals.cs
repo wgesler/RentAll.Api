@@ -17,7 +17,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting rental leads");
-            return ServerError("An error occurred while retrieving rental leads");
+            return ServerError("The rental leads could not be loaded.");
         }
     }
 
@@ -25,26 +25,26 @@ public partial class LeadController
     public async Task<IActionResult> GetRentalLeadByIdAsync(int rentalId)
     {
         if (rentalId <= 0)
-            return BadRequest("RentalId is required");
+            return BadRequest("Rental lead is required.");
 
         try
         {
             var rental = await _leadRepository.GetRentalByIdAsync(rentalId);
             if (rental == null)
-                return NotFound("Rental lead not found");
+                return NotFound("The rental lead could not be found. Please refresh the page and try again.");
 
             if (rental.OrganizationId != CurrentOrganizationId)
-                return NotFound("Rental lead not found");
+                return NotFound("The rental lead could not be found. Please refresh the page and try again.");
 
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == rental.OfficeId))
-                return NotFound("Rental lead not found");
+                return NotFound("The rental lead could not be found. Please refresh the page and try again.");
 
             return Ok(new LeadRentalResponseDto(rental));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting rental lead {RentalId}", rentalId);
-            return ServerError("An error occurred while retrieving the rental lead");
+            return ServerError("The rental lead could not be loaded.");
         }
     }
 
@@ -56,14 +56,14 @@ public partial class LeadController
     public async Task<IActionResult> CreateRentalLeadAsync([FromBody] CreateLeadRentalDto dto)
     {
         if (dto == null)
-            return BadRequest("Rental lead data is required");
+            return BadRequest("Rental lead information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         if (dto.AgentId.HasValue && await _organizationRepository.GetAgentByIdAsync(dto.AgentId.Value, CurrentOrganizationId) == null)
-            return BadRequest("AgentId is not valid for the current organization.");
+            return BadRequest("Please select a valid agent.");
 
         try
         {
@@ -73,7 +73,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating rental lead");
-            return ServerError("An error occurred while creating the rental lead");
+            return ServerError("The rental lead could not be saved.");
         }
     }
 
@@ -85,26 +85,26 @@ public partial class LeadController
     public async Task<IActionResult> UpdateRentalLeadAsync([FromBody] UpdateLeadRentalDto dto)
     {
         if (dto == null)
-            return BadRequest("Rental lead data is required");
+            return BadRequest("Rental lead information is required.");
 
         var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         if (dto.AgentId.HasValue && await _organizationRepository.GetAgentByIdAsync(dto.AgentId.Value, CurrentOrganizationId) == null)
-            return BadRequest("AgentId is not valid for the current organization.");
+            return BadRequest("Please select a valid agent.");
 
         try
         {
             var existing = await _leadRepository.GetRentalByIdAsync(dto.RentalId);
             if (existing == null)
-                return NotFound("Rental lead not found");
+                return NotFound("The rental lead could not be found. Please refresh the page and try again.");
 
             if (existing.OrganizationId != CurrentOrganizationId)
-                return NotFound("Rental lead not found");
+                return NotFound("The rental lead could not be found. Please refresh the page and try again.");
 
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == existing.OfficeId))
-                return NotFound("Rental lead not found");
+                return NotFound("The rental lead could not be found. Please refresh the page and try again.");
 
             var updated = dto.ToModel(CurrentUser);
             updated.OrganizationId = existing.OrganizationId;
@@ -114,7 +114,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating rental lead");
-            return ServerError("An error occurred while updating the rental lead");
+            return ServerError("The rental lead could not be saved.");
         }
     }
 
@@ -126,19 +126,19 @@ public partial class LeadController
     public async Task<IActionResult> DeleteRentalLeadAsync(int rentalId)
     {
         if (rentalId <= 0)
-            return BadRequest("RentalId is required");
+            return BadRequest("Rental lead is required.");
 
         try
         {
             var existing = await _leadRepository.GetRentalByIdAsync(rentalId);
             if (existing == null)
-                return NotFound("Rental lead not found");
+                return NotFound("The rental lead could not be found. Please refresh the page and try again.");
 
             if (existing.OrganizationId != CurrentOrganizationId)
-                return NotFound("Rental lead not found");
+                return NotFound("The rental lead could not be found. Please refresh the page and try again.");
 
             if (!CurrentOfficeAccess.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == existing.OfficeId))
-                return NotFound("Rental lead not found");
+                return NotFound("The rental lead could not be found. Please refresh the page and try again.");
 
             await _leadRepository.DeleteRentalByIdAsync(rentalId);
             return Ok();
@@ -146,7 +146,7 @@ public partial class LeadController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting rental lead {RentalId}", rentalId);
-            return ServerError("An error occurred while deleting the rental lead");
+            return ServerError("The rental lead could not be deleted.");
         }
     }
 

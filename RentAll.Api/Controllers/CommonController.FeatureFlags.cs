@@ -16,11 +16,11 @@ public partial class CommonController
     public IActionResult UpdateFeatureFlags([FromBody] UpdateFeatureFlagsRequestDto dto)
     {
         if (dto == null)
-            return BadRequest("Feature flag data is required");
+            return BadRequest("Feature flag information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid feature flag data");
+            return BadRequest(errorMessage ?? "Invalid feature flag data.");
 
         if (!IsSuperAdmin())
             return Unauthorized();

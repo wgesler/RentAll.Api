@@ -10,11 +10,11 @@ public partial class MaintenanceController
     public async Task<IActionResult> SearchReceiptDrafts([FromBody] GetReceiptDraftsDto dto)
     {
         if (dto == null)
-            return BadRequest("Receipt draft search criteria is required");
+            return BadRequest("Receipt draft search criteria is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -26,7 +26,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching receipt drafts");
-            return ServerError("An error occurred while retrieving receipt drafts");
+            return ServerError("The receipt drafts could not be loaded.");
         }
     }
 
@@ -34,13 +34,13 @@ public partial class MaintenanceController
     public async Task<IActionResult> GetReceiptDraftById(Guid receiptDraftId)
     {
         if (receiptDraftId == Guid.Empty)
-            return BadRequest("ReceiptDraftId is required");
+            return BadRequest("Receipt draft is required.");
 
         try
         {
             var record = await _maintenanceRepository.GetReceiptDraftByIdAsync(receiptDraftId, CurrentOrganizationId);
             if (record == null)
-                return NotFound("Receipt draft record not found");
+                return NotFound("The receipt draft could not be found. Please refresh the page and try again.");
 
             var response = new ReceiptDraftResponseDto(record);
             response.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(record.OrganizationId, null, record.ReceiptPath, ImageType.Receipts);
@@ -49,7 +49,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting receipt draft by ID: {ReceiptDraftId}", receiptDraftId);
-            return ServerError("An error occurred while retrieving the receipt draft");
+            return ServerError("The receipt draft could not be loaded.");
         }
     }
     #endregion
@@ -59,20 +59,20 @@ public partial class MaintenanceController
     public async Task<IActionResult> CreateReceiptDraft([FromBody] CreateReceiptDraftDto dto)
     {
         if (dto == null)
-            return BadRequest("Receipt draft data is required");
+            return BadRequest("Receipt draft information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var draftCode = await _organizationManager.GenerateEntityCodeAsync(dto.OrganizationId, EntityType.ReceiptDraft);
             if (string.IsNullOrWhiteSpace(draftCode))
-                return ServerError("Unable to generate receipt draft code");
+                return ServerError("The draft number could not be created.");
 
             var draft = dto.ToModel(draftCode, CurrentUser);
             var office = dto.OfficeId is > 0
@@ -92,7 +92,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating receipt draft");
-            return ServerError("An error occurred while creating the receipt draft");
+            return ServerError("The receipt draft could not be saved.");
         }
     }
 
@@ -100,26 +100,26 @@ public partial class MaintenanceController
     public async Task<IActionResult> LinkReceiptDraftToReceipt(Guid receiptDraftId, Guid receiptId)
     {
         if (receiptDraftId == Guid.Empty)
-            return BadRequest("ReceiptDraftId is required");
+            return BadRequest("Receipt draft is required.");
 
         if (receiptId == Guid.Empty)
-            return BadRequest("ReceiptId is required");
+            return BadRequest("Receipt is required.");
 
         try
         {
             var draft = await _maintenanceRepository.GetReceiptDraftByIdAsync(receiptDraftId, CurrentOrganizationId);
             if (draft == null)
-                return NotFound("Receipt draft record not found");
+                return NotFound("The receipt draft could not be found. Please refresh the page and try again.");
 
             if (draft.IsPromoted)
-                return BadRequest("Receipt draft has already been promoted");
+                return BadRequest("This draft has already been made into a receipt and cannot be changed.");
 
             var receipt = await _maintenanceRepository.GetReceiptByIdAsync(receiptId, CurrentOrganizationId);
             if (receipt == null)
-                return NotFound("Receipt record not found");
+                return NotFound("The receipt could not be found. Please refresh the page and try again.");
 
             if (receipt.OrganizationId != CurrentOrganizationId)
-                return Unauthorized("Invalid organization Id");
+                return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
             var promotedDraft = await _maintenanceRepository.MarkReceiptDraftPromotedAsync(
                 receiptDraftId,
@@ -139,7 +139,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error linking receipt draft {ReceiptDraftId} to receipt {ReceiptId}", receiptDraftId, receiptId);
-            return ServerError("An error occurred while linking the receipt draft");
+            return ServerError("The receipt draft could not be linked.");
         }
     }
 
@@ -147,20 +147,20 @@ public partial class MaintenanceController
     public async Task<IActionResult> PromoteReceiptDraft(Guid receiptDraftId)
     {
         if (receiptDraftId == Guid.Empty)
-            return BadRequest("ReceiptDraftId is required");
+            return BadRequest("Receipt draft is required.");
 
         try
         {
             var draft = await _maintenanceRepository.GetReceiptDraftByIdAsync(receiptDraftId, CurrentOrganizationId);
             if (draft == null)
-                return NotFound("Receipt draft record not found");
+                return NotFound("The receipt draft could not be found. Please refresh the page and try again.");
 
             if (draft.IsPromoted)
-                return BadRequest("Receipt draft has already been promoted");
+                return BadRequest("This draft has already been made into a receipt and cannot be changed.");
 
             var (isValid, errorMessage, receiptDto) = ReceiptDraftPromotionMapper.ToCreateReceiptDto(draft);
             if (!isValid || receiptDto == null)
-                return BadRequest(errorMessage ?? "Receipt draft is not ready for promotion");
+                return BadRequest(errorMessage ?? "This draft is not ready to be made into a receipt.");
 
             var periodCheck = await RefuseIfAccountingPeriodClosedAsync(
                 _accountingRepository,
@@ -173,7 +173,7 @@ public partial class MaintenanceController
 
             var receiptCode = await _organizationManager.GenerateEntityCodeAsync(receiptDto.OrganizationId, EntityType.Receipt);
             if (string.IsNullOrWhiteSpace(receiptCode))
-                return ServerError("Unable to generate receipt code");
+                return ServerError("The receipt number could not be created.");
 
             var receipt = receiptDto.ToModel(receiptCode, CurrentUser);
             if (!string.IsNullOrWhiteSpace(draft.ReceiptPath))
@@ -206,7 +206,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error promoting receipt draft: {ReceiptDraftId}", receiptDraftId);
-            return ServerError("An error occurred while promoting the receipt draft");
+            return ServerError("The receipt draft could not be made into a receipt.");
         }
     }
     #endregion
@@ -216,23 +216,23 @@ public partial class MaintenanceController
     public async Task<IActionResult> UpdateReceiptDraft([FromBody] UpdateReceiptDraftDto dto)
     {
         if (dto == null)
-            return BadRequest("Receipt draft data is required");
+            return BadRequest("Receipt draft information is required.");
 
         if (dto.OrganizationId != CurrentOrganizationId)
-            return Unauthorized("Invalid organization Id");
+            return Unauthorized("You do not have access to this organization. Please contact your administrator.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existing = await _maintenanceRepository.GetReceiptDraftByIdAsync(dto.ReceiptDraftId, CurrentOrganizationId);
             if (existing == null)
-                return NotFound("Receipt draft record not found");
+                return NotFound("The receipt draft could not be found. Please refresh the page and try again.");
 
             if (existing.IsPromoted)
-                return BadRequest("Promoted receipt drafts cannot be edited");
+                return BadRequest("This draft has already been made into a receipt and cannot be changed.");
 
             var draft = dto.ToModel(CurrentUser);
             draft.DraftCode = existing.DraftCode;
@@ -261,7 +261,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating receipt draft: {ReceiptDraftId}", dto.ReceiptDraftId);
-            return ServerError("An error occurred while updating the receipt draft");
+            return ServerError("The receipt draft could not be saved.");
         }
     }
     #endregion
@@ -271,16 +271,16 @@ public partial class MaintenanceController
     public async Task<IActionResult> DeleteReceiptDraftById(Guid receiptDraftId)
     {
         if (receiptDraftId == Guid.Empty)
-            return BadRequest("ReceiptDraftId is required");
+            return BadRequest("Receipt draft is required.");
 
         try
         {
             var draft = await _maintenanceRepository.GetReceiptDraftByIdAsync(receiptDraftId, CurrentOrganizationId);
             if (draft == null)
-                return NotFound("Receipt draft record not found");
+                return NotFound("The receipt draft could not be found. Please refresh the page and try again.");
 
             if (draft.IsPromoted)
-                return BadRequest("Promoted receipt drafts cannot be deleted");
+                return BadRequest("This draft has already been made into a receipt and cannot be deleted.");
 
             await _maintenanceRepository.DeleteReceiptDraftByIdAsync(receiptDraftId, CurrentOrganizationId, CurrentUser);
             return NoContent();
@@ -288,7 +288,7 @@ public partial class MaintenanceController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting receipt draft: {ReceiptDraftId}", receiptDraftId);
-            return ServerError("An error occurred while deleting the receipt draft");
+            return ServerError("The receipt draft could not be deleted.");
         }
     }
     #endregion

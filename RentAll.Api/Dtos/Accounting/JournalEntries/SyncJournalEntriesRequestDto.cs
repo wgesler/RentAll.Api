@@ -9,7 +9,7 @@ public class SyncJournalEntriesRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeIds != null && OfficeIds.Any(id => id <= 0))
-            return (false, "Each office ID must be a positive integer");
+            return (false, "Please select valid offices.");
 
         return (true, null);
     }

@@ -8,10 +8,10 @@ public class OwnerPaymentsRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PaymentDate == default)
-            return (false, "PaymentDate is required");
+            return (false, "Payment date is required.");
 
         if (Payments.Count <= 0)
-            return (false, "No owner payments submitted");
+            return (false, "Please select at least one owner payment.");
 
         foreach (var payment in Payments)
         {

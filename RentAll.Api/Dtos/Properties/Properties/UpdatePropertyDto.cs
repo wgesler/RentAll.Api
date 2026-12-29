@@ -293,50 +293,50 @@ public class UpdatePropertyDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PropertyId == Guid.Empty)
-            return (false, "Property ID is required");
+            return (false, "Property is required.");
 
         if (string.IsNullOrWhiteSpace(PropertyCode))
-            return (false, "Property Code is required");
+            return (false, "Property code is required.");
 
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (string.IsNullOrWhiteSpace(Address1))
-            return (false, "Address1 is required");
+            return (false, "Address 1 is required.");
 
         if (!IsInternational && string.IsNullOrWhiteSpace(City))
-            return (false, "City is required");
+            return (false, "City is required.");
 
         if (!IsInternational && string.IsNullOrWhiteSpace(State))
-            return (false, "State is required");
+            return (false, "State is required.");
 
         if (!IsInternational && string.IsNullOrWhiteSpace(Zip))
-            return (false, "Zip is required");
+            return (false, "Zip is required.");
 
         // Validate enum values
         if (!Enum.IsDefined(typeof(CheckInTime), CheckInTimeId))
-            return (false, $"Invalid CheckIn Time value: {CheckInTimeId}");
+            return (false, "Please select a valid check-in time.");
 
         if (!Enum.IsDefined(typeof(CheckOutTime), CheckOutTimeId))
-            return (false, $"Invalid CheckOutTime value: {CheckOutTimeId}");
+            return (false, "Please select a valid check-out time.");
 
         if (!Enum.IsDefined(typeof(PropertyStyle), PropertyStyleId))
-            return (false, $"Invalid PropertyStyle value: {PropertyStyleId}");
+            return (false, "Please select a valid property style.");
 
         if (!Enum.IsDefined(typeof(PropertyType), PropertyTypeId))
-            return (false, $"Invalid PropertyType value: {PropertyTypeId}");
+            return (false, "Please select a valid property type.");
 
         if (!Enum.IsDefined(typeof(PropertyStatus), PropertyStatusId))
-            return (false, $"Invalid PropertyStatus value: {PropertyStatusId}");
+            return (false, "Please select a valid property status.");
 
         if (!Enum.IsDefined(typeof(ReservationNotice), NoticeToVacateId))
-            return (false, $"Invalid NoticeToVacateId value: {NoticeToVacateId}");
+            return (false, "Please select a valid notice to vacate.");
 
         if (!Enum.IsDefined(typeof(NoticeStatusType), NoticeStatusId))
-            return (false, $"Invalid NoticeStatusId value: {NoticeStatusId}");
+            return (false, "Please select a valid notice status.");
 
         if (!Enum.IsDefined(typeof(PropertyLeaseType), PropertyLeaseTypeId))
-            return (false, $"Invalid PropertyLeaseType value: {PropertyLeaseTypeId}");
+            return (false, "Please select a valid property lease type.");
 
         return (true, null);
     }

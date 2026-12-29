@@ -12,13 +12,13 @@ public class ReservationTrackerResponseUpdateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (TrackerResponseId == Guid.Empty)
-            return (false, "TrackerResponseId is required");
+            return (false, "Tracker response is required.");
 
         if (TrackerDefinitionId == Guid.Empty)
-            return (false, "TrackerDefinitionId is required");
+            return (false, "Tracker is required.");
 
         if (ReservationId == Guid.Empty)
-            return (false, "ReservationId is required");
+            return (false, "Reservation is required.");
 
         return (true, null);
     }

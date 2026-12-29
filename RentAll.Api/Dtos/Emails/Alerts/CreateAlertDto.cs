@@ -32,7 +32,7 @@ public class CreateAlertDto
         FromRecipient ??= new EmailAddress();
 
         if (OrganizationId == Guid.Empty || OrganizationId != organization)
-            return (false, "OrganizationId not valid");
+            return (false, "Organization is required.");
 
         var officeIds = (officeAccess ?? string.Empty)
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -40,19 +40,19 @@ public class CreateAlertDto
             .Where(officeId => officeId > 0)
             .ToHashSet();
         if (!officeIds.Contains(OfficeId))
-            return (false, "OfficeId not valid");
+            return (false, "Office is required.");
 
         if (ToRecipients.Count == 0 || !ToRecipients.All(recipient => IsValidEmail(recipient.Email)))
-            return (false, "A valid To address is required");
+            return (false, "Please enter a valid To address.");
 
         if (string.IsNullOrWhiteSpace(Subject))
-            return (false, "Subject is required");
+            return (false, "Subject is required.");
 
         if (!StartDate.HasValue)
-            return (false, "StartDate is required");
+            return (false, "Start date is required.");
 
         if (!Enum.IsDefined(typeof(FrequencyType), FrequencyId) || FrequencyId == (int)FrequencyType.NA)
-            return (false, "Frequency is required");
+            return (false, "Frequency is required.");
 
         return (true, null);
     }

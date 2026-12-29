@@ -9,10 +9,10 @@ public class GetReconcileBeginningBalanceDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeId <= 0)
-            return (false, "Office is required");
+            return (false, "Office is required.");
 
         if (ChartOfAccountId <= 0)
-            return (false, "Account is required");
+            return (false, "Account is required.");
 
         return (true, null);
     }

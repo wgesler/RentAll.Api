@@ -11,16 +11,16 @@ public class CreatePropertyPhotoDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (Order < 0)
-            return (false, "Order must be greater than or equal to zero");
+            return (false, "Order must be greater than or equal to zero.");
 
         if (FileDetails == null || string.IsNullOrWhiteSpace(FileDetails.File))
-            return (false, "File is required");
+            return (false, "File is required.");
 
         if (string.IsNullOrWhiteSpace(FileDetails.FileName))
-            return (false, "File name is required");
+            return (false, "File name is required.");
 
         if (string.IsNullOrWhiteSpace(FileDetails.ContentType))
-            return (false, "Content type is required");
+            return (false, "Content type is required.");
 
         return (true, null);
     }

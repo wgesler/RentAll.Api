@@ -82,7 +82,7 @@ public partial class PaymentGatewayController
         var request = new PayResponseRequestDto(token, ParseNumberId(txId), ParseNumberId(consentId));
         var (isValid, errorMessage) = request.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {

@@ -11,13 +11,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetPropertyPhotoByIdAsync(int photoId)
         {
             if (photoId <= 0)
-                return BadRequest("Photo ID is required");
+                return BadRequest("Photo is required.");
 
             try
             {
                 var photo = await _propertyRepository.GetPropertyPhotoByIdAsync(photoId, CurrentOrganizationId);
                 if (photo == null)
-                    return NotFound("Photo not found");
+                    return NotFound("The photo could not be found. Please refresh the page and try again.");
 
                 var property = await _propertyRepository.GetPropertyByIdAsync(photo.PropertyId, CurrentOrganizationId);
                 var listingScope = ListingPhotoScope.Build(property?.OfficeName, property?.PropertyCode);
@@ -30,7 +30,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting property photo by ID: {PhotoId}", photoId);
-                return ServerError("An error occurred while retrieving the property photo");
+                return ServerError("The photos could not be loaded.");
             }
         }
 
@@ -38,13 +38,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetPropertyPhotosByPropertyIdAsync(Guid propertyId)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("Property ID is required");
+                return BadRequest("Property is required.");
 
             try
             {
                 var property = await _propertyRepository.GetPropertyByIdAsync(propertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 var propertyCode = property.PropertyCode;
                 var officeName = property.OfficeName;
@@ -64,7 +64,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting property photos by PropertyId: {PropertyId}", propertyId);
-                return ServerError("An error occurred while retrieving property photos");
+                return ServerError("The photos could not be loaded.");
             }
         }
 
@@ -76,20 +76,20 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> AddPropertyPhotoAsync(Guid propertyId, [FromBody] CreatePropertyPhotoDto dto)
         {
             if (propertyId == Guid.Empty)
-                return BadRequest("Property ID is required");
+                return BadRequest("Property is required.");
 
             if (dto == null)
-                return BadRequest("Photo data is required");
+                return BadRequest("Photo information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var property = await _propertyRepository.GetPropertyByIdAsync(propertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 var listingScope = ListingPhotoScope.Build(property.OfficeName, property.PropertyCode);
                 var photo = dto.ToModel(propertyId);
@@ -104,7 +104,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error adding property photo: {PropertyId}", propertyId);
-                return ServerError("An error occurred while adding the property photo");
+                return ServerError("The photo could not be uploaded.");
             }
         }
 
@@ -116,17 +116,17 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdatePropertyPhotoOrderAsync([FromBody] UpdatePropertyPhotoOrderDto dto)
         {
             if (dto == null)
-                return BadRequest("Photo update data is required");
+                return BadRequest("Photo update information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existing = await _propertyRepository.GetPropertyPhotoByIdAsync(dto.PhotoId, CurrentOrganizationId);
                 if (existing == null)
-                    return NotFound("Photo not found");
+                    return NotFound("The photo could not be found. Please refresh the page and try again.");
 
                 await _propertyRepository.UpdatePropertyPhotoOrderAsync(dto.PhotoId, dto.Order);
                 existing.Order = dto.Order;
@@ -136,7 +136,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating property photo order: {PhotoId}", dto.PhotoId);
-                return ServerError("An error occurred while updating the property photo order");
+                return ServerError("The photo order could not be saved.");
             }
         }
 
@@ -145,21 +145,21 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> ReorderPropertyPhotosAsync([FromBody] ReorderPropertyPhotosDto dto)
         {
             if (dto == null)
-                return BadRequest("Photo order data is required");
+                return BadRequest("Photo order information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var property = await _propertyRepository.GetPropertyByIdAsync(dto.PropertyId, CurrentOrganizationId);
                 if (property == null)
-                    return NotFound("Property not found");
+                    return NotFound("The property could not be found. Please refresh the page and try again.");
 
                 var photosById = (await _propertyRepository.GetPropertyPhotosByPropertyIdAsync(dto.PropertyId)).ToDictionary(photo => photo.PhotoId);
                 if (dto.PhotoIds.Any(photoId => !photosById.ContainsKey(photoId)))
-                    return BadRequest("One or more photos do not belong to this property");
+                    return BadRequest("One or more photos do not belong to this property.");
 
                 for (var order = 0; order < dto.PhotoIds.Count; order++)
                 {
@@ -173,7 +173,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error reordering property photos: {PropertyId}", dto.PropertyId);
-                return ServerError("An error occurred while reordering the property photos");
+                return ServerError("The photo order could not be saved.");
             }
         }
 
@@ -185,7 +185,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeletePropertyPhotoByIdAsync(int photoId)
         {
             if (photoId <= 0)
-                return BadRequest("Photo ID is required");
+                return BadRequest("Photo is required.");
 
             try
             {
@@ -205,7 +205,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting property photo: {PhotoId}", photoId);
-                return ServerError("An error occurred while deleting the property photo");
+                return ServerError("The photo could not be deleted.");
             }
         }
 

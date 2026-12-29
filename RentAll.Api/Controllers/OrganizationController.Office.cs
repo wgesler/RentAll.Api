@@ -31,7 +31,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all offices");
-                return ServerError("An error occurred while retrieving offices");
+                return ServerError("The offices could not be loaded.");
             }
         }
 
@@ -39,7 +39,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetOfficeById(int officeId)
         {
             if (officeId <= 0)
-                return BadRequest("Office ID is required");
+                return BadRequest("Office is required.");
 
             if (!CanViewOfficeSettings(officeId))
                 return OfficeSettingsDenied();
@@ -48,7 +48,7 @@ namespace RentAll.Api.Controllers
             {
                 var office = await _organizationRepository.GetOfficeByIdAsync(officeId, CurrentOrganizationId);
                 if (office == null)
-                    return NotFound("Office not found");
+                    return NotFound("The office could not be found. Please refresh the page and try again.");
 
                 var response = new OfficeResponseDto(office);
                 response.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(office.OrganizationId, null, office.LogoPath, ImageType.Logos);
@@ -58,7 +58,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting office by ID: {OfficeId}", officeId);
-                return ServerError("An error occurred while retrieving the office");
+                return ServerError("The office could not be loaded.");
             }
         }
         #endregion
@@ -68,7 +68,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateOffice([FromBody] OfficeCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("Office data is required");
+                return BadRequest("Office information is required.");
 
             if (!IsSuperAdmin() && !IsAdmin() && !HasUserGroup(RoleType.PartnerAdmin))
                 return StatusCode(StatusCodes.Status403Forbidden, "Only an administrator can add an office.");
@@ -76,12 +76,12 @@ namespace RentAll.Api.Controllers
             var organizationId = IsSuperAdmin() ? dto.OrganizationId : CurrentOrganizationId;
             var (isValid, errorMessage) = dto.IsValid(await RequireOfficeManagementContactAsync(organizationId));
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 if (await _organizationRepository.ExistsByOfficeCodeAsync(dto.OfficeCode, organizationId))
-                    return Conflict("Office Code already exists");
+                    return Conflict("This office code already exists. Please enter a different one.");
 
                 // Create requested office
                 var office = dto.ToModel();
@@ -101,7 +101,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating office");
-                return ServerError("An error occurred while creating the office");
+                return ServerError("The office could not be saved.");
             }
         }
         #endregion
@@ -111,7 +111,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateOffice([FromBody] OfficeUpdateDto dto)
         {
             if (dto == null)
-                return BadRequest("Office data is required");
+                return BadRequest("Office information is required.");
 
             if (!CanEditOfficeSettings(dto.OfficeId))
                 return OfficeSettingsDenied();
@@ -119,18 +119,18 @@ namespace RentAll.Api.Controllers
             var organizationId = IsSuperAdmin() ? dto.OrganizationId : CurrentOrganizationId;
             var (isValid, errorMessage) = dto.IsValid(await RequireOfficeManagementContactAsync(organizationId));
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existingOffice = await _organizationRepository.GetOfficeByIdAsync(dto.OfficeId, organizationId);
                 if (existingOffice == null)
-                    return NotFound("Office not found");
+                    return NotFound("The office could not be found. Please refresh the page and try again.");
 
                 if (existingOffice.OfficeCode != dto.OfficeCode)
                 {
                     if (await _organizationRepository.ExistsByOfficeCodeAsync(dto.OfficeCode, organizationId))
-                        return Conflict("Office Code already exists");
+                        return Conflict("This office code already exists. Please enter a different one.");
                 }
 
                 var office = dto.ToModel();
@@ -150,7 +150,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating office: {OfficeId}", dto.OfficeId);
-                return ServerError("An error occurred while updating the office");
+                return ServerError("The office could not be saved.");
             }
         }
         #endregion
@@ -160,7 +160,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteOfficeByIdAsync(int officeId)
         {
             if (officeId <= 0)
-                return BadRequest("Office ID is required");
+                return BadRequest("Office is required.");
 
             if (!IsSuperAdmin() && !IsAdmin())
                 return StatusCode(StatusCodes.Status403Forbidden, "Only an administrator can delete an office.");
@@ -180,7 +180,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting office: {OfficeId}", officeId);
-                return ServerError("An error occurred while deleting the office");
+                return ServerError("The office could not be deleted.");
             }
         }
         #endregion

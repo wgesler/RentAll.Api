@@ -8,10 +8,10 @@ public class UpdatePropertyPhotoOrderDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PhotoId <= 0)
-            return (false, "PhotoId is required");
+            return (false, "Photo is required.");
 
         if (Order < 0)
-            return (false, "Order must be greater than or equal to zero");
+            return (false, "Order must be greater than or equal to zero.");
 
         return (true, null);
     }

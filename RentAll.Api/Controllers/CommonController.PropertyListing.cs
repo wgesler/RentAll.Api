@@ -9,22 +9,22 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetPublicPropertyListingByTokenAsync(string token)
         {
             if (string.IsNullOrWhiteSpace(token))
-                return BadRequest("Token is required");
+                return BadRequest("This link is not valid.");
 
             try
             {
                 token = ShareToken.Normalize(token);
                 if (string.IsNullOrWhiteSpace(token))
-                    return BadRequest("Token is required");
+                    return BadRequest("This link is not valid.");
 
                 var tokenHash = ShareToken.ComputeSha256Hex(token);
                 var share = await _propertyRepository.GetPropertyListingShareByTokenHashAsync(tokenHash);
                 if (share == null)
-                    return NotFound("Listing not found");
+                    return NotFound("This listing could not be found.");
 
                 var property = await _propertyRepository.GetPropertyByIdAsync(share.PropertyId, share.OrganizationId);
                 if (property == null)
-                    return NotFound("Listing not found");
+                    return NotFound("This listing could not be found.");
 
                 var listingScope = ListingPhotoScope.Build(property.OfficeName, property.PropertyCode);
                 var photoOrganizationId = property.OrganizationId != Guid.Empty
@@ -82,7 +82,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting public property listing by token");
-                return ServerError("An error occurred while retrieving property listing");
+                return ServerError("The property listing could not be loaded.");
             }
         }
     }

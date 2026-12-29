@@ -40,7 +40,7 @@ public class TransferSplitDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ChartOfAccountId is null or <= 0)
-            return (false, "ChartOfAccountId is required");
+            return (false, "Account is required.");
 
         return (true, null);
     }

@@ -34,10 +34,10 @@ public class CreateReceiptDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         var requiresPropertyIds = (Splits ?? new List<ReceiptSplitDto>())
             .Any(split => split.ReceiptTypeId != (int)ReceiptType.Company);
@@ -47,35 +47,35 @@ public class CreateReceiptDto
         var hasRealPropertyIds = propertyIds.Any(id => !ReceiptPropertyConstants.IsCompanyPropertyId(id));
 
         if (requiresPropertyIds && !hasRealPropertyIds && !hasCompanyPropertyId)
-            return (false, "At least one PropertyId is required");
+            return (false, "Please select at least one property.");
 
         if (ReceiptDate == default)
-            return (false, "ReceiptDate is required");
+            return (false, "Receipt date is required.");
 
         if (string.IsNullOrWhiteSpace(Description))
-            return (false, "Description is required");
+            return (false, "Description is required.");
 
         if (Splits == null || Splits.Count == 0)
-            return (false, "At least one split is required");
+            return (false, "Please add at least one split.");
 
         foreach (var split in Splits)
         {
             var (isValid, errorMessage) = split.IsValid();
             if (!isValid)
-                return (false, $"Split validation failed: {errorMessage}");
+                return (false, $"Please correct the splits. {errorMessage}");
         }
 
         if (!CurrencyId.HasValue)
-            return (false, "CurrencyId is required");
+            return (false, "Currency is required.");
 
         if (!Enum.IsDefined(typeof(Currency), CurrencyId.Value))
-            return (false, $"Invalid Currency value: {CurrencyId}");
+            return (false, "Please select a valid currency.");
 
         if (ExchangeRate is <= 0)
-            return (false, "ExchangeRate must be greater than zero");
+            return (false, "Exchange rate must be greater than zero.");
 
         if (UsdAmount is <= 0)
-            return (false, "UsdAmount must be greater than zero");
+            return (false, "USD amount must be greater than zero.");
 
         return (true, null);
     }

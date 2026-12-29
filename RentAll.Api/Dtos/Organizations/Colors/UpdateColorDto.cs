@@ -11,29 +11,29 @@ public class UpdateColorDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (ColorId < 0)
-            return (false, "Color ID is required");
+            return (false, "Color is required.");
 
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (ReservationStatusId < 0)
-            return (false, "ReservationStatusId is required");
+            return (false, "Reservation status is required.");
 
         if (!Enum.IsDefined(typeof(ReservationStatus), ReservationStatusId))
-            return (false, $"Invalid ReservationStatusId value: {ReservationStatusId}");
+            return (false, "Please select a valid reservation status.");
 
         if (NoticeDays.HasValue && NoticeDays.Value <= 0)
-            return (false, "NoticeDays must be greater than zero when provided");
+            return (false, "Notice days must be greater than zero.");
 
         if (string.IsNullOrWhiteSpace(Color))
-            return (false, "Color value is required");
+            return (false, "Color value is required.");
 
         // Remove # prefix if present for validation
         var colorValue = Color.TrimStart('#');
 
         // Validate Color format (should be 6 hex characters)
         if (colorValue.Length != 6 || !System.Text.RegularExpressions.Regex.IsMatch(colorValue, @"^[0-9A-Fa-f]{6}$"))
-            return (false, "Color must be a 6-character hexadecimal value (e.g., FF0000 or #FF0000)");
+            return (false, "Color must be a 6-character hexadecimal value (e.g., FF0000 or #FF0000).");
 
         return (true, null);
     }

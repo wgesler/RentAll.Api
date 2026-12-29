@@ -10,7 +10,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetPricingAsync()
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             try
             {
@@ -20,7 +20,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting pricing");
-                return ServerError("An error occurred while retrieving pricing");
+                return ServerError("The pricing could not be loaded.");
             }
         }
 
@@ -32,14 +32,14 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdatePricingAsync([FromBody] PricingUpdateDto dto)
         {
             if (!IsSuperAdmin())
-                return Unauthorized("NoAccess");
+                return Unauthorized("You do not have access to do this. Please contact your administrator.");
 
             if (dto == null)
-                return BadRequest("Pricing data is required");
+                return BadRequest("Pricing information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -49,7 +49,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating pricing");
-                return ServerError("An error occurred while updating pricing");
+                return ServerError("The pricing could not be saved.");
             }
         }
 

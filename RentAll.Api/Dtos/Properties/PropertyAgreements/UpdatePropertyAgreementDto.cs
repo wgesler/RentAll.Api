@@ -31,38 +31,38 @@ public class UpdatePropertyAgreementDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (ManagementFeeTypeId.HasValue && !Enum.IsDefined(typeof(ManagementFeeType), ManagementFeeTypeId.Value))
-            return (false, $"Invalid ManagementFeeType value: {ManagementFeeTypeId.Value}");
+            return (false, "Please select a valid management fee type.");
 
         if (!Enum.IsDefined(typeof(OwnerPaymentType), OwnerPaymentTypeId))
-            return (false, $"Invalid OwnerPaymentType value: {OwnerPaymentTypeId}");
+            return (false, "Please select a valid owner payment type.");
 
         if (FlatRateAmount.HasValue && FlatRateAmount.Value < 0)
-            return (false, "FlatRateAmount cannot be negative");
+            return (false, "Flat rate amount cannot be negative.");
 
         if (HourlyLaborCost.HasValue && HourlyLaborCost.Value < 0)
-            return (false, "HourlyLaborCost cannot be negative");
+            return (false, "Hourly labor cost cannot be negative.");
 
         if (Markup.HasValue && Markup.Value < 0)
-            return (false, "Markup cannot be negative");
+            return (false, "Markup cannot be negative.");
 
         if (RevenueSplitOwner.HasValue && (RevenueSplitOwner.Value < 0 || RevenueSplitOwner.Value > 100))
-            return (false, "RevenueSplitOwner must be between 0 and 100");
+            return (false, "Owner revenue split must be between 0 and 100.");
 
         if (RevenueSplitOffice.HasValue && (RevenueSplitOffice.Value < 0 || RevenueSplitOffice.Value > 100))
-            return (false, "RevenueSplitOffice must be between 0 and 100");
+            return (false, "Office revenue split must be between 0 and 100.");
 
         if (RevenueSplitOwner.HasValue && RevenueSplitOffice.HasValue
             && Math.Abs(RevenueSplitOwner.Value + RevenueSplitOffice.Value - 100m) > 0.01m)
-            return (false, "When both splits are provided, RevenueSplitOwner and RevenueSplitOffice must sum to 100");
+            return (false, "The owner and office revenue splits must add up to 100.");
 
         foreach (var line in AgreementLines ?? new List<UpdatePropertyAgreementLineDto>())
         {
             var (isLineValid, lineError) = line.IsValid();
             if (!isLineValid)
-                return (false, $"AgreementLine validation failed: {lineError}");
+                return (false, $"Agreement line: {lineError}");
         }
 
         return (true, null);

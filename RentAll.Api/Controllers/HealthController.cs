@@ -118,14 +118,14 @@ public class HealthController : BaseController
     public async Task<IActionResult> RebuildDocumentJournalEntries([FromBody] HealthRebuildRequestDto dto)
     {
         if (!HasAdminAccess())
-            return Unauthorized("Only Admin or SuperAdmin can run health checks.");
+            return Unauthorized("You are not authorized to run health checks. Please contact your administrator.");
 
         if (dto == null)
-            return BadRequest("Request data is required");
+            return BadRequest("Request information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var allowedOfficeIds = (CurrentOfficeAccess ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries).Select(value => int.TryParse(value, out var id) ? id : 0).Where(id => id > 0).ToHashSet();
         if (!allowedOfficeIds.Contains(dto.OfficeId))
@@ -140,7 +140,7 @@ public class HealthController : BaseController
         {
             _logger.LogError(ex, "Error rebuilding journal entries for health document {DocumentId}", dto.DocumentId);
             var detail = ex.InnerException?.Message ?? ex.Message;
-            return ServerError(string.IsNullOrWhiteSpace(detail) ? "An error occurred while rebuilding journal entries" : $"Journal entry rebuild failed: {detail}");
+            return ServerError(string.IsNullOrWhiteSpace(detail) ? "The journal entry rebuild could not be completed." : $"The journal entry rebuild could not be completed: {detail}");
         }
     }
 
@@ -150,14 +150,14 @@ public class HealthController : BaseController
         int? paymentKindId = null)
     {
         if (!HasAdminAccess())
-            return Unauthorized("Only Admin or SuperAdmin can run health fixes.");
+            return Unauthorized("You are not authorized to run health fixes. Please contact your administrator.");
 
         if (dto == null)
-            return BadRequest("Request data is required");
+            return BadRequest("Request information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var officeIds = ResolveRequestedOfficeIds(dto);
         if (string.IsNullOrWhiteSpace(officeIds))
@@ -186,22 +186,22 @@ public class HealthController : BaseController
             _logger.LogError(ex, "Error running health fix for {SyncType}", syncType);
             var detail = ex.InnerException?.Message ?? ex.Message;
             return ServerError(string.IsNullOrWhiteSpace(detail)
-                ? "An error occurred while running the health fix"
-                : $"Health fix failed: {detail}");
+                ? "The health fix could not be completed."
+                : $"The health fix could not be completed: {detail}");
         }
     }
 
     private async Task<IActionResult> RunDocumentLinksHealthFixAsync(HealthCheckRequestDto dto)
     {
         if (!HasAdminAccess())
-            return Unauthorized("Only Admin or SuperAdmin can run health fixes.");
+            return Unauthorized("You are not authorized to run health fixes. Please contact your administrator.");
 
         if (dto == null)
-            return BadRequest("Request data is required");
+            return BadRequest("Request information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var officeIds = ResolveRequestedOfficeIds(dto);
         if (string.IsNullOrWhiteSpace(officeIds))
@@ -218,22 +218,22 @@ public class HealthController : BaseController
             _logger.LogError(ex, "Error repairing payment/deposit/transfer document links");
             var detail = ex.InnerException?.Message ?? ex.Message;
             return ServerError(string.IsNullOrWhiteSpace(detail)
-                ? "An error occurred while repairing document links"
-                : $"Document link repair failed: {detail}");
+                ? "The document link repair could not be completed."
+                : $"The document link repair could not be completed: {detail}");
         }
     }
 
     private async Task<IActionResult> RunTransactionChainExportAsync(TransactionChainExportRequestDto dto)
     {
         if (!HasAdminAccess())
-            return Unauthorized("Only Admin or SuperAdmin can export transaction reports.");
+            return Unauthorized("You are not authorized to export transaction reports. Please contact your administrator.");
 
         if (dto == null)
-            return BadRequest("Request data is required");
+            return BadRequest("Request information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var officeIds = ResolveRequestedOfficeIds(dto);
         if (string.IsNullOrWhiteSpace(officeIds))
@@ -253,8 +253,8 @@ public class HealthController : BaseController
             _logger.LogError(ex, "Error exporting transaction chain report");
             var detail = ex.InnerException?.Message ?? ex.Message;
             return ServerError(string.IsNullOrWhiteSpace(detail)
-                ? "An error occurred while exporting the transaction report"
-                : $"Transaction report export failed: {detail}");
+                ? "The transaction report could not be exported."
+                : $"The transaction report could not be exported: {detail}");
         }
     }
 
@@ -263,14 +263,14 @@ public class HealthController : BaseController
         Func<Guid, string, Task<Domain.Models.DocumentHealthResult>> runCheck)
     {
         if (!HasAdminAccess())
-            return Unauthorized("Only Admin or SuperAdmin can run health checks.");
+            return Unauthorized("You are not authorized to run health checks. Please contact your administrator.");
 
         if (dto == null)
-            return BadRequest("Request data is required");
+            return BadRequest("Request information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         var officeIds = ResolveRequestedOfficeIds(dto);
         if (string.IsNullOrWhiteSpace(officeIds))
@@ -288,8 +288,8 @@ public class HealthController : BaseController
             _logger.LogError(ex, "Error running document health check");
             var detail = ex.InnerException?.Message ?? ex.Message;
             return ServerError(string.IsNullOrWhiteSpace(detail)
-                ? "An error occurred while running the health check"
-                : $"Health check failed: {detail}");
+                ? "The health check could not be completed."
+                : $"The health check could not be completed: {detail}");
         }
     }
 

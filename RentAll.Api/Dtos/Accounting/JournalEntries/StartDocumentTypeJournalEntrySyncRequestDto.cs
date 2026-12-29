@@ -20,15 +20,15 @@ public class StartDocumentTypeJournalEntrySyncRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeIds != null && OfficeIds.Any(id => id <= 0))
-            return (false, "Each office ID must be a positive integer");
+            return (false, "Please select valid offices.");
 
         if (string.IsNullOrWhiteSpace(SyncType))
-            return (false, "Sync type is required");
+            return (false, "Sync type is required.");
 
         foreach (var id in DocumentIds ?? [])
         {
             if (!Guid.TryParse(id?.Trim(), out var parsed) || parsed == Guid.Empty)
-                return (false, "Each document ID must be a valid GUID");
+                return (false, "Please select valid documents.");
         }
 
         return (true, null);

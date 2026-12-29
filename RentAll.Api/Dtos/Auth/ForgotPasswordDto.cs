@@ -9,7 +9,7 @@ public class ForgotPasswordDto
         if (string.IsNullOrWhiteSpace(Email))
             return (false, "Email is required.");
         if (Email.Trim().Length > 250)
-            return (false, "Email must be 250 characters or less");
+            return (false, "Email must be 250 characters or fewer.");
 
         return (true, null);
     }

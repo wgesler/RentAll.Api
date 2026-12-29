@@ -11,10 +11,10 @@ public class CreditReportRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (FileDetails == null || string.IsNullOrWhiteSpace(FileDetails.File))
-            return (false, "Credit report file is required");
+            return (false, "Credit report file is required.");
 
         return (true, null);
     }
@@ -29,7 +29,7 @@ public class CreditReportCreateDraftsRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         foreach (var line in Lines ?? new List<CreditReportLineDto>())
         {
@@ -57,10 +57,10 @@ public class CreditReportSaveMatchesRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (Matches == null || Matches.Count == 0)
-            return (false, "At least one match is required");
+            return (false, "Please select at least one match.");
 
         return (true, null);
     }

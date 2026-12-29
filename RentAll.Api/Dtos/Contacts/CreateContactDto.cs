@@ -59,59 +59,59 @@ public class CreateContactDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (EntityTypeId <= 0)
-            return (false, "Entity Type ID is required");
+            return (false, "Contact type is required.");
 
         if (!string.IsNullOrWhiteSpace(ExternalRefNo) && ExternalRefNo.Trim().Length > 100)
-            return (false, "ExternalRefNo must be 100 characters or fewer");
+            return (false, "External reference number must be 100 characters or fewer.");
 
         if (string.IsNullOrWhiteSpace(Email))
-            return (false, "Email is required");
+            return (false, "Email is required.");
 
         if (OfficeAccess == null || !OfficeAccess.Any())
-            return (false, "OfficeAccess is required");
+            return (false, "Office access is required.");
 
         // Validate enum values
         if (!Enum.IsDefined(typeof(EntityType), EntityTypeId))
-            return (false, $"Invalid EntityType value: {EntityTypeId}");
+            return (false, "Please select a valid contact type.");
 
         if (!Enum.IsDefined(typeof(OwnerType), OwnerTypeId))
-            return (false, $"Invalid OwnerType value: {OwnerTypeId}");
+            return (false, "Please select a valid owner type.");
 
         if (!Enum.IsDefined(typeof(VendorType), VendorTypeId))
-            return (false, $"Invalid VendorType value: {VendorTypeId}");
+            return (false, "Please select a valid vendor type.");
 
         if (PaymentTermsId.HasValue && !Enum.IsDefined(typeof(TermType), PaymentTermsId.Value))
-            return (false, $"Invalid PaymentTermsId value: {PaymentTermsId}");
+            return (false, "Please select valid payment terms.");
 
         if (ProrateTypeId.HasValue && !Enum.IsDefined(typeof(ProrateType), ProrateTypeId.Value))
-            return (false, $"Invalid ProrateTypeId value: {ProrateTypeId}");
+            return (false, "Please select a valid prorate type.");
 
         if (InvoiceMethodTypeId.HasValue && !Enum.IsDefined(typeof(InvoiceMethod), InvoiceMethodTypeId.Value))
-            return (false, $"Invalid InvoiceMethodTypeId value: {InvoiceMethodTypeId}");
+            return (false, "Please select a valid invoice method.");
         if (ChargeGroupingId.HasValue && !Enum.IsDefined(typeof(ChargeGrouping), ChargeGroupingId.Value))
-            return (false, $"Invalid ChargeGroupingId value: {ChargeGroupingId}");
+            return (false, "Please select a valid charge grouping.");
 
         if (FederalTaxClassificationId.HasValue && !Enum.IsDefined(typeof(FederalTaxType), FederalTaxClassificationId.Value))
-            return (false, $"Invalid FederalTaxClassificationId value: {FederalTaxClassificationId}");
+            return (false, "Please select a valid federal tax classification.");
 
         if (OwnerIdTypeId.HasValue && !Enum.IsDefined(typeof(OwnerIdType), OwnerIdTypeId.Value))
-            return (false, $"Invalid OwnerIdTypeId value: {OwnerIdTypeId}");
+            return (false, "Please select a valid owner ID type.");
 
         if (OwnerDocumentId.HasValue && !Enum.IsDefined(typeof(OwnerDocumentType), OwnerDocumentId.Value))
-            return (false, $"Invalid OwnerDocumentId value: {OwnerDocumentId}");
+            return (false, "Please select a valid owner document.");
 
         if (PropertyManagedBy.HasValue && !Enum.IsDefined(typeof(PropertyManagerType), PropertyManagedBy.Value))
-            return (false, $"Invalid PropertyManagedBy value: {PropertyManagedBy}");
+            return (false, "Please select a valid property manager.");
 
         var identificationNumber = ContactIdentification.NormalizeIdentificationNumber(IdentificationNumber);
         if (identificationNumber != null && identificationNumber.Length > 9)
-            return (false, "IdentificationNumber must be 9 characters or fewer after removing hyphens");
+            return (false, "Identification number must be 9 characters or fewer, not counting hyphens.");
 
 
         if (ContactBank != null)

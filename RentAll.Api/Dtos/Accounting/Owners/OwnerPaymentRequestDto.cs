@@ -13,19 +13,19 @@ public class OwnerPaymentRequestDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (OwnerId == Guid.Empty)
-            return (false, "OwnerId is required");
+            return (false, "Owner is required.");
 
         if (PropertyId == Guid.Empty)
-            return (false, "PropertyId is required");
+            return (false, "Property is required.");
 
         if (!Enum.IsDefined(typeof(PaymentType), PaymentTypeId))
-            return (false, $"Invalid PaymentType value: {PaymentTypeId}");
+            return (false, "Please select a valid payment type.");
 
         if (Amount == 0)
-            return (false, "Amount is required");
+            return (false, "Amount is required.");
 
         return (true, null);
     }

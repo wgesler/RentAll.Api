@@ -18,13 +18,13 @@ public class UpsertContactBankDto
             return (true, null);
 
         if (!Enum.IsDefined(typeof(BankAccountType), BankAccountTypeId))
-            return (false, $"Invalid BankAccountTypeId value: {BankAccountTypeId}");
+            return (false, "Please select a valid bank account type.");
         if ((NameOnAccount ?? string.Empty).Trim().Length > 100)
-            return (false, "NameOnAccount must be 100 characters or fewer");
+            return (false, "Name on account must be 100 characters or fewer.");
         if ((BankName ?? string.Empty).Trim().Length > 250)
-            return (false, "BankName must be 250 characters or fewer");
+            return (false, "Bank name must be 250 characters or fewer.");
         if ((RoutingNumber ?? string.Empty).Trim().Length > 50)
-            return (false, "RoutingNumber must be 50 characters or fewer");
+            return (false, "Routing number must be 50 characters or fewer.");
 
         return (true, null);
     }

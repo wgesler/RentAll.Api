@@ -18,7 +18,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all regions");
-                return ServerError("An error occurred while retrieving regions");
+                return ServerError("The regions could not be loaded.");
             }
         }
 
@@ -26,20 +26,20 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetRegionById(int regionId)
         {
             if (regionId <= 0)
-                return BadRequest("Region ID is required");
+                return BadRequest("Region is required.");
 
             try
             {
                 var region = await _organizationRepository.GetRegionByIdAsync(regionId, CurrentOrganizationId);
                 if (region == null)
-                    return NotFound("Region not found");
+                    return NotFound("The region could not be found. Please refresh the page and try again.");
 
                 return Ok(new RegionResponseDto(region));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting region by ID: {RegionId}", regionId);
-                return ServerError("An error occurred while retrieving the region");
+                return ServerError("The region could not be loaded.");
             }
         }
 
@@ -51,16 +51,16 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> CreateRegion([FromBody] RegionCreateDto dto)
         {
             if (dto == null)
-                return BadRequest("Region data is required");
+                return BadRequest("Region information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 if (await _organizationRepository.ExistsRegionByCodeAsync(dto.RegionCode, CurrentOrganizationId, dto.OfficeId))
-                    return Conflict("Region Code already exists");
+                    return Conflict("This region code already exists. Please enter a different one.");
 
                 var region = dto.ToModel();
                 var createdRegion = await _organizationRepository.CreateRegionAsync(region);
@@ -71,7 +71,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating region");
-                return ServerError("An error occurred while creating the region");
+                return ServerError("The region could not be saved.");
             }
         }
 
@@ -83,22 +83,22 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> UpdateRegion([FromBody] RegionUpdateDto dto)
         {
             if (dto == null)
-                return BadRequest("Region data is required");
+                return BadRequest("Region information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
                 var existingRegion = await _organizationRepository.GetRegionByIdAsync(dto.RegionId, CurrentOrganizationId);
                 if (existingRegion == null)
-                    return NotFound("Region not found");
+                    return NotFound("The region could not be found. Please refresh the page and try again.");
 
                 if (existingRegion.RegionCode != dto.RegionCode)
                 {
                     if (await _organizationRepository.ExistsRegionByCodeAsync(dto.RegionCode, CurrentOrganizationId, dto.OfficeId))
-                        return Conflict("Region Code already exists");
+                        return Conflict("This region code already exists. Please enter a different one.");
                 }
 
                 var region = dto.ToModel();
@@ -108,7 +108,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating region: {RegionId}", dto.RegionId);
-                return ServerError("An error occurred while updating the region");
+                return ServerError("The region could not be saved.");
             }
         }
 
@@ -120,13 +120,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteRegionByIdAsync(int regionId)
         {
             if (regionId <= 0)
-                return BadRequest("Region ID is required");
+                return BadRequest("Region is required.");
 
             try
             {
                 var region = await _organizationRepository.GetRegionByIdAsync(regionId, CurrentOrganizationId);
                 if (region == null)
-                    return NotFound("Region not found");
+                    return NotFound("The region could not be found. Please refresh the page and try again.");
 
                 await _organizationRepository.DeleteRegionByIdAsync(regionId);
                 return NoContent();
@@ -134,7 +134,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting region: {RegionId}", regionId);
-                return ServerError("An error occurred while deleting the region");
+                return ServerError("The region could not be deleted.");
             }
         }
 

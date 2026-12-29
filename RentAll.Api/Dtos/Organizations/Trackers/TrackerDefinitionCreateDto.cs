@@ -13,19 +13,19 @@ public class TrackerDefinitionCreateDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required");
+            return (false, "Office is required.");
 
         if (TrackerContextId <= 0)
-            return (false, "TrackerContextId is required");
+            return (false, "Tracker context is required.");
 
         if (string.IsNullOrWhiteSpace(DisplayName))
-            return (false, "DisplayName is required");
+            return (false, "Display name is required.");
 
         if (SortOrder < 0)
-            return (false, "SortOrder must be zero or greater");
+            return (false, "Sort order must be zero or greater.");
 
         return (true, null);
     }

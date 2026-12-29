@@ -47,44 +47,44 @@ public class CreateLeadOwnerDto
     public (bool IsValid, string? ErrorMessage) IsValid(string? currentOffices)
     {
         if (currentOffices == null && OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (!Enum.IsDefined(typeof(LeadStateType), LeadStateId))
-            return (false, $"Invalid LeadStateId value: {LeadStateId}");
+            return (false, "Please select a valid lead status.");
 
         if (string.IsNullOrWhiteSpace(FirstName))
-            return (false, "FirstName is required");
+            return (false, "First name is required.");
 
         if (string.IsNullOrWhiteSpace(LastName))
-            return (false, "LastName is required");
+            return (false, "Last name is required.");
 
         if (string.IsNullOrWhiteSpace(Email))
-            return (false, "Email is required");
+            return (false, "Email is required.");
 
         if (!LeadDtoValidation.IsValidEmail(Email))
-            return (false, "Email format is invalid.");
+            return (false, "Please enter a valid email address.");
 
         if (string.IsNullOrWhiteSpace(Phone))
-            return (false, "Phone is required");
+            return (false, "Phone is required.");
 
         if (AgentId.HasValue && AgentId.Value == Guid.Empty)
-            return (false, "AgentId cannot be an empty GUID when supplied.");
+            return (false, "Please select a valid agent.");
 
         if (!string.IsNullOrWhiteSpace(Email) && !LeadDtoValidation.IsValidEmail(Email))
-            return (false, "Email format is invalid.");
+            return (false, "Please enter a valid email address.");
 
         if (YearsOfExperienceWithRentals.HasValue && YearsOfExperienceWithRentals.Value < 0)
-            return (false, "YearsOfExperienceWithRentals cannot be negative.");
+            return (false, "Years of rental experience cannot be negative.");
 
         if (PropertyTypeId.HasValue && !Enum.IsDefined(typeof(PropertyType), PropertyTypeId.Value))
-            return (false, $"Invalid PropertyTypeId value: {PropertyTypeId.Value}");
+            return (false, "Please select a valid property type.");
 
         if (OfficeId <= 0)
-            return (false, "OfficeId is required.");
+            return (false, "Office is required.");
 
         if (!string.IsNullOrWhiteSpace(currentOffices)
             && !currentOffices.Split(',', StringSplitOptions.RemoveEmptyEntries).Any(id => int.Parse(id) == OfficeId))
-            return (false, "Unauthorized");
+            return (false, "You do not have access to this office. Please contact your administrator.");
 
         return (true, null);
     }

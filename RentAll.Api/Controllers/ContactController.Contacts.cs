@@ -17,7 +17,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all contacts");
-                return ServerError("An error occurred while retrieving contacts");
+                return ServerError("The contacts could not be loaded.");
             }
         }
 
@@ -28,7 +28,7 @@ namespace RentAll.Api.Controllers
                 return Unauthorized("Only SuperAdmin can retrieve contacts by organization.");
 
             if (organizationId == Guid.Empty)
-                return BadRequest("Organization ID is required");
+                return BadRequest("Organization is required.");
 
             try
             {
@@ -39,7 +39,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting contacts for organization {OrganizationId}", organizationId);
-                return ServerError("An error occurred while retrieving contacts");
+                return ServerError("The contacts could not be loaded.");
             }
         }
 
@@ -55,7 +55,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting contacts by ContactTypeId: {ContactTypeId}", contactTypeId);
-                return ServerError("An error occurred while retrieving contacts");
+                return ServerError("The contacts could not be loaded.");
             }
         }
 
@@ -63,7 +63,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetContactById(Guid id)
         {
             if (id == Guid.Empty)
-                return BadRequest("Contact ID is required");
+                return BadRequest("Contact is required.");
 
             if (CurrentOrganizationId == SuperAdminOrganizationId && !IsSuperAdmin())
                 return Unauthorized("Only SuperAdmin can retrieve contacts across organizations.");
@@ -72,7 +72,7 @@ namespace RentAll.Api.Controllers
             {
                 var contact = IsSuperAdmin() ? await _contactRepository.GetContactByIdAsync(id) : await _contactRepository.GetContactByIdsAsync(id, CurrentOrganizationId);
                 if (contact == null)
-                    return NotFound("Contact not found");
+                    return NotFound("The contact could not be found. Please refresh the page and try again.");
 
                 // Get the office name for file storage path
                 var office = await _organizationRepository.GetOfficeByIdAsync(contact.OfficeId, contact.OrganizationId);
@@ -92,7 +92,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting contact by ID: {ContactId}", id);
-                return ServerError("An error occurred while retrieving the contact");
+                return ServerError("The contact could not be loaded.");
             }
         }
         #endregion
@@ -102,11 +102,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Create([FromBody] CreateContactDto dto)
         {
             if (dto == null)
-                return BadRequest("Contact data is required");
+                return BadRequest("Contact information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid || !IsValidEmail(dto.Email))
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -142,7 +142,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating contact");
-                return ServerError("An error occurred while creating the contact");
+                return ServerError("The contact could not be saved.");
             }
         }
         #endregion
@@ -152,11 +152,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> Update([FromBody] UpdateContactDto dto)
         {
             if (dto == null)
-                return BadRequest("Contact data is required");
+                return BadRequest("Contact information is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid || !IsValidEmail(dto.Email))
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -164,17 +164,17 @@ namespace RentAll.Api.Controllers
                     return Unauthorized("Only SuperAdmin can update contacts across organizations.");
 
                 if (!IsSuperAdmin() && dto.OrganizationId != CurrentOrganizationId)
-                    return Unauthorized("You are not authorized to update contacts for this organization.");
+                    return Unauthorized("You are not authorized to update contacts for this organization. Please contact your administrator.");
 
                 var existing = IsSuperAdmin()
                     ? await _contactRepository.GetContactByIdAsync(dto.ContactId)
                     : await _contactRepository.GetContactByIdsAsync(dto.ContactId, dto.OrganizationId);
                 if (existing == null)
-                    return NotFound("Contact not found");
+                    return NotFound("The contact could not be found. Please refresh the page and try again.");
 
                 // Check if ContactCode is being changed
                 if (existing.ContactCode != dto.ContactCode)
-                    return BadRequest("Contact Code cannot change");
+                    return BadRequest("The contact code cannot be changed.");
 
                 var contact = dto.ToModel(CurrentUser);
                 contact.UserId = dto.UserId ?? existing.UserId;
@@ -207,7 +207,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating contact: {ContactId}", dto.ContactId);
-                return ServerError("An error occurred while updating the contact");
+                return ServerError("The contact could not be saved.");
             }
         }
 
@@ -215,11 +215,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> AppendPropertyCodeToContacts([FromBody] AppendPropertyCodeToContactsDto dto)
         {
             if (dto == null)
-                return BadRequest("Append property code data is required");
+                return BadRequest("Property code is required.");
 
             var (isValid, errorMessage) = dto.IsValid();
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid request data");
+                return BadRequest(errorMessage ?? "Invalid request data.");
 
             try
             {
@@ -234,7 +234,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error appending property code to contacts");
-                return ServerError("An error occurred while updating contact property links");
+                return ServerError("The contact's properties could not be updated.");
             }
         }
 
@@ -242,11 +242,11 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> GetContactByLeadAsync([FromBody] UpdateLeadOwnerDto dto)
         {
             if (dto == null)
-                return BadRequest("Lead owner data is required");
+                return BadRequest("Lead owner information is required.");
 
             var (isValid, errorMessage) = dto.IsValid(CurrentOfficeAccess);
             if (!isValid)
-                return BadRequest(errorMessage ?? "Invalid lead owner data");
+                return BadRequest(errorMessage ?? "Invalid lead owner data.");
 
             try
             {
@@ -295,7 +295,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting contact by lead");
-                return ServerError("An error occurred while retrieving contact by lead");
+                return ServerError("The contact could not be loaded.");
             }
         }
 
@@ -306,13 +306,13 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> RetriggerOwnerLoginAsync(Guid contactId)
         {
             if (contactId == Guid.Empty)
-                return BadRequest("Contact ID is required");
+                return BadRequest("Contact is required.");
 
             try
             {
                 var contact = await _contactRepository.GetContactByIdsAsync(contactId, CurrentOrganizationId);
                 if (contact == null)
-                    return NotFound("Contact not found");
+                    return NotFound("The contact could not be found. Please refresh the page and try again.");
 
                 var updatedContact = await _contactManager.RetriggerLoginForOwnerContact(contact, CurrentUser);
                 return Ok(new ContactResponseDto(updatedContact));
@@ -320,7 +320,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retriggering owner login for contact: {ContactId}", contactId);
-                return ServerError("An error occurred while retriggering owner login");
+                return ServerError("The owner's login could not be created or reset.");
             }
         }
         #endregion
@@ -330,7 +330,7 @@ namespace RentAll.Api.Controllers
         public async Task<IActionResult> DeleteContactByIdAsync(Guid contactId)
         {
             if (contactId == Guid.Empty)
-                return BadRequest("Contact ID is required");
+                return BadRequest("Contact is required.");
 
             try
             {
@@ -358,7 +358,7 @@ namespace RentAll.Api.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error deleting contact: {ContactId}", contactId);
-                return ServerError("An error occurred while deleting the contact");
+                return ServerError("The contact could not be deleted.");
             }
         }
         #endregion

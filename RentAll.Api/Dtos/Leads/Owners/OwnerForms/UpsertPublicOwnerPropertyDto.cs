@@ -298,16 +298,16 @@ public class UpsertPublicOwnerPropertyDto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (!string.IsNullOrWhiteSpace(OrganizationId) && !Guid.TryParse(OrganizationId.Trim(), out _))
-            return (false, "OrganizationId is invalid");
+            return (false, "Please select a valid organization.");
 
         if (MinStay is < 0 || MaxStay is < 0)
-            return (false, "Minimum and maximum stay cannot be negative");
+            return (false, "Minimum and maximum stay cannot be negative.");
 
         if (MinStay.HasValue && MaxStay.HasValue && MaxStay.Value > 0 && MaxStay.Value < MinStay.Value)
-            return (false, "Maximum stay must be at least the minimum stay");
+            return (false, "Maximum stay must be at least the minimum stay.");
 
         if (MonthlyRate is < 0 || DailyRate is < 0 || DepartureFee is < 0 || MaidServiceFee is < 0 || PetFee is < 0)
-            return (false, "Rates and fees cannot be negative");
+            return (false, "Rates and fees cannot be negative.");
 
         return (true, null);
     }

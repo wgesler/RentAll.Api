@@ -100,7 +100,7 @@ public class AccountingManagerInvoiceCurrencyTests
 
         var error = await CreateManager().ConvertInvoiceToUsdAsync(NewInvoice(totalAmount: 120m));
 
-        Assert.Equal("Invoice was not saved. The CAD to USD exchange rate could not be retrieved: down", error);
+        Assert.Equal("The invoice was not saved because the CAD to USD exchange rate could not be loaded. Please try again later, or contact your administrator.", error);
     }
 
     #endregion
@@ -114,7 +114,7 @@ public class AccountingManagerInvoiceCurrencyTests
 
         var error = await CreateManager().RecalculateConvertedInvoiceAsync(new Invoice(), existing, refreshExchangeRate: true);
 
-        Assert.Equal("This invoice has a payment applied, so its exchange rate can't be changed.", error);
+        Assert.Equal("This invoice has a payment applied, so its exchange rate cannot be changed.", error);
     }
 
     [Fact]

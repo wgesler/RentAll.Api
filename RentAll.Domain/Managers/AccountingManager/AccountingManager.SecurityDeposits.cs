@@ -53,13 +53,13 @@ public partial class AccountingManager
     {
         _ = officeAccess;
         var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, organizationId)
-            ?? throw new Exception("Reservation not found");
+            ?? throw new Exception("Reservation not found.");
 
         if (reservation.DepositType != DepositType.Deposit)
-            throw new Exception("Reservation does not have a security deposit");
+            throw new Exception("Reservation does not have a security deposit.");
 
         var property = await _propertyRepository.GetPropertyByIdAsync(reservation.PropertyId, organizationId)
-            ?? throw new Exception("Property not found");
+            ?? throw new Exception("Property not found.");
 
         var office = await _organizationRepository.GetOfficeByIdAsync(reservation.OfficeId, organizationId);
         var departure = BuildSecurityDepositDeparture(reservation, property, office);
@@ -171,20 +171,20 @@ public partial class AccountingManager
     public async Task<Reservation> ApplySecurityDepositReturnAsync(Guid reservationId, Guid organizationId, string officeAccess, int chartOfAccountId, string description, decimal amount, DateOnly paymentDate, PaymentType paymentType, Guid currentUser)
     {
         var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, organizationId)
-            ?? throw new Exception("Reservation not found");
+            ?? throw new Exception("Reservation not found.");
 
         if (reservation.DepositReturned)
-            throw new Exception("Security deposit has already been returned");
+            throw new Exception("Security deposit has already been returned.");
 
         if (reservation.DepositType != DepositType.Deposit)
-            throw new Exception("Reservation does not have a security deposit");
+            throw new Exception("Reservation does not have a security deposit.");
 
         if (paymentDate == default)
-            throw new Exception("Payment date is required for security deposit return");
+            throw new Exception("Payment date is required for security deposit return.");
 
         var collectedAmount = await GetSecurityDepositCollectedAmountAsync(organizationId, reservation.ReservationId, reservation.OfficeId);
         if (collectedAmount <= 0)
-            throw new Exception("No security deposit has been collected for this reservation");
+            throw new Exception("No security deposit has been collected for this reservation.");
 
         if (!await IsAccountingFeatureEnabledAsync(organizationId))
         {
@@ -263,10 +263,10 @@ public partial class AccountingManager
     {
         _ = officeAccess;
         var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, organizationId)
-            ?? throw new Exception("Reservation not found");
+            ?? throw new Exception("Reservation not found.");
 
         var property = await _propertyRepository.GetPropertyByIdAsync(reservation.PropertyId, organizationId)
-            ?? throw new Exception("Property not found");
+            ?? throw new Exception("Property not found.");
 
         var departure = BuildSecurityDepositDeparture(reservation, property);
         var rows = new List<ReservationDeparture> { departure };
@@ -276,7 +276,7 @@ public partial class AccountingManager
         var depositReturned = reservation.DepositReturned;
         var depositComplete = IsSecurityDepositComplete(departure);
         if (!depositReturned && !depositComplete)
-            throw new Exception("Nothing to undo for this security deposit");
+            throw new InvalidOperationException("There is nothing to undo for this security deposit.");
 
         var entries = (await _journalEntryRepository.GetJournalEntriesAsync(new JournalEntryGetCriteria
         {
@@ -321,7 +321,7 @@ public partial class AccountingManager
         }
 
         if (!didUndo)
-            throw new Exception("Nothing to undo for this security deposit");
+            throw new InvalidOperationException("There is nothing to undo for this security deposit.");
 
         return reservation;
     }
@@ -329,7 +329,7 @@ public partial class AccountingManager
     public async Task<SecurityDepositUndoPreview> GetSecurityDepositUndoPreviewAsync(Guid reservationId, Guid organizationId)
     {
         var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, organizationId)
-            ?? throw new Exception("Reservation not found");
+            ?? throw new Exception("Reservation not found.");
 
         var preview = new SecurityDepositUndoPreview { ReservationCode = reservation.ReservationCode };
         if (!reservation.DepositReturned)
@@ -463,10 +463,10 @@ public partial class AccountingManager
     public async Task SetSecurityDepositPaymentProcessedAsync(Guid reservationId, Guid organizationId, bool paymentProcessed, Guid currentUser)
     {
         var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, organizationId)
-            ?? throw new Exception("Reservation not found");
+            ?? throw new Exception("Reservation not found.");
 
         if (paymentProcessed && !reservation.DepositReturned)
-            throw new Exception("Return the security deposit before marking payment processed.");
+            throw new InvalidOperationException("Please return the security deposit before marking the payment processed.");
 
         if (paymentProcessed)
             await _reservationRepository.MarkPaymentProcessedAsync(reservation.ReservationId, organizationId, currentUser);
@@ -560,7 +560,7 @@ public partial class AccountingManager
             || securityDepositCcId <= 0
             || !costCodeById.TryGetValue(securityDepositCcId, out var securityDepositCostCode)
             || string.IsNullOrWhiteSpace(securityDepositCostCode.Code))
-            throw new Exception("No Security Deposit cost code is configured for this office");
+            throw new Exception("No Security Deposit cost code is configured for this office.");
 
         var paymentCostCodes = costCodeById.Values
             .Where(code => code.IsActive
@@ -576,7 +576,7 @@ public partial class AccountingManager
                 .OrderBy(code => code.CostCodeId)
                 .FirstOrDefault();
         if (appliedCostCode == null)
-            throw new Exception($"No payment cost code is configured for security deposit account {securityDepositCostCode.Code}");
+            throw new Exception($"No payment cost code is configured for security deposit account {securityDepositCostCode.Code}.");
 
         return appliedCostCode.CostCodeId;
     }
@@ -622,7 +622,7 @@ public partial class AccountingManager
         if (office?.SecurityDepositCcId is int securityDepositCcId && costCodeById.ContainsKey(securityDepositCcId))
             return securityDepositCcId;
 
-        throw new Exception("No Security Deposit cost code is configured for this office");
+        throw new Exception("No Security Deposit cost code is configured for this office.");
     }
 
     private static LedgerLine BuildSecurityDepositCreditLine(SecurityDepositContext context, int costCodeId, IReadOnlyDictionary<int, CostCode> costCodeById)
@@ -698,24 +698,24 @@ public partial class AccountingManager
         var tbrAmount = RoundSecurityDepositAmount(Math.Min(Math.Abs(refundAmount), collectedAmount));
         var businessAmount = RoundSecurityDepositAmount(collectedAmount - tbrAmount);
         if (collectedAmount == 0)
-            throw new Exception("No security deposit amount is available to transfer");
+            throw new Exception("No security deposit amount is available to transfer.");
 
         var (chartOfAccounts, accountingOffice) = await LoadAccountContextAsync(context.OrganizationId, context.OfficeId);
         var escrowSecurityDepositAccountId = GetDefaultEscrowSecurityDepositAccount(chartOfAccounts, context.OfficeId, accountingOffice);
         var businessAccountId = GetDefaultBankAccount(chartOfAccounts, context.OfficeId, accountingOffice);
         var escrowDepositAccountId = GetDefaultEscrowDepositAccount(chartOfAccounts, context.OfficeId, accountingOffice);
         if (escrowSecurityDepositAccountId <= 0 || (businessAmount != 0 && businessAccountId <= 0))
-            throw new Exception("Security deposit escrow or business bank is not configured for this office");
+            throw new Exception("Security deposit escrow or business bank is not configured for this office.");
 
         var moveTenantOnTransfer = context.PaymentType == PaymentType.CreditCardRefund;
         var tbrAccountId = moveTenantOnTransfer
             ? (escrowDepositAccountId > 0 ? escrowDepositAccountId : escrowSecurityDepositAccountId)
             : context.ChartOfAccountId;
         if (tbrAmount != 0 && tbrAccountId <= 0)
-            throw new Exception("Select the bank account for this security deposit refund");
+            throw new Exception("Select the bank account for this security deposit refund.");
 
         if (string.IsNullOrWhiteSpace(invoiceCode))
-            throw new Exception("No invoice was found for the security deposit return");
+            throw new Exception("No invoice was found for the security deposit return.");
 
         var description = BuildSecurityDepositTransferCreditMemo(invoiceCode);
         var splits = new List<TransferSplit>();
@@ -724,11 +724,11 @@ public partial class AccountingManager
         if (tbrAmount != 0)
             splits.Add(BuildSecurityDepositAllocationSplit(context, tbrAccountId, tbrAmount, $"{invoiceCode.Trim()}: Transfer: Security Deposit Transfer TBR"));
         if (splits.Count == 0)
-            throw new Exception("No security deposit amount is available to transfer");
+            throw new Exception("No security deposit amount is available to transfer.");
 
         var transferCode = await _organizationManager.GenerateEntityCodeAsync(context.OrganizationId, EntityType.Transfer);
         if (string.IsNullOrWhiteSpace(transferCode))
-            throw new Exception("Unable to generate transfer code");
+            throw new Exception("Unable to generate transfer code.");
 
         var transfer = new Transfer
         {
@@ -806,7 +806,7 @@ public partial class AccountingManager
             return accountMatch.CostCodeId;
 
         var accountLabel = string.IsNullOrWhiteSpace(account?.AccountNo) ? chartOfAccountId.ToString() : account.AccountNo.Trim();
-        throw new Exception($"No payment cost code is configured for account {accountLabel}");
+        throw new Exception($"No payment cost code is configured for account {accountLabel}.");
     }
 
     private static bool SecurityDepositRefundCostCodeMatchesType(string? description, PaymentType paymentType)

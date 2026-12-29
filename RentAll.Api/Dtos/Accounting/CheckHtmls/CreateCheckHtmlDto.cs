@@ -12,10 +12,10 @@ public class CreateCheckHtmlDto
     public (bool IsValid, string? ErrorMessage) IsValid(Guid organizationId)
     {
         if (OrganizationId == Guid.Empty || OrganizationId != organizationId)
-            return (false, "OrganizationId not valid");
+            return (false, "Please select a valid organization.");
 
         if (string.IsNullOrWhiteSpace(Check) && (CheckStockFileDetails == null || string.IsNullOrWhiteSpace(CheckStockFileDetails.File)))
-            return (false, "Check or CheckStockFileDetails is required");
+            return (false, "A check template or check stock file is required.");
 
         return (true, null);
     }

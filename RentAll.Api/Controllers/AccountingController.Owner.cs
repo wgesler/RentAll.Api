@@ -8,11 +8,11 @@ public partial class AccountingController
     public async Task<IActionResult> ApplyOwnerPayment([FromBody] OwnerPaymentsRequestDto dto)
     {
         if (dto == null)
-            return BadRequest("Owner payment data is required");
+            return BadRequest("Owner payment information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid)
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
@@ -22,7 +22,7 @@ public partial class AccountingController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error applying owner payments");
-            return ServerError("An error occurred while applying owner payments");
+            return ServerError("The owner payments could not be applied.");
         }
     }
 }

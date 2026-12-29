@@ -18,7 +18,7 @@ public partial class AuthController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting all users");
-            return ServerError("An error occurred while retrieving users");
+            return ServerError("The users could not be loaded.");
         }
     }
 
@@ -26,7 +26,7 @@ public partial class AuthController
     public async Task<IActionResult> GetUserActivityByOrganizationAsync()
     {
         if (!IsAdmin() && !IsSuperAdmin())
-            return Unauthorized("Only Admin or SuperAdmin can view user activity.");
+            return Unauthorized("You are not authorized to view user activity. Please contact your administrator.");
 
         try
         {
@@ -40,7 +40,7 @@ public partial class AuthController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting user activity");
-            return ServerError("An error occurred while retrieving user activity");
+            return ServerError("The user activity could not be loaded.");
         }
     }
 
@@ -56,7 +56,7 @@ public partial class AuthController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting all users");
-            return ServerError("An error occurred while retrieving users");
+            return ServerError("The users could not be loaded.");
         }
     }
 
@@ -64,10 +64,10 @@ public partial class AuthController
     public async Task<IActionResult> GetUserByIdAsync(Guid UserId)
     {
         if (UserId == Guid.Empty)
-            return BadRequest("User ID is required");
+            return BadRequest("User is required.");
 
         if (CurrentOrganizationId == SuperAdminOrganizationId && !IsSuperAdmin())
-            return Unauthorized("Only SuperAdmin can retrieve users across organizations.");
+            return Unauthorized("You are not authorized to view users in other organizations. Please contact your administrator.");
 
         try
         {
@@ -75,7 +75,7 @@ public partial class AuthController
                 ? await _userRepository.GetUserByIdAsync(UserId)
                 : await _userRepository.GetUserByIdsAsync(UserId, CurrentOrganizationId);
             if (user == null)
-                return NotFound("User not found");
+                return NotFound("The user could not be found. Please refresh the page and try again.");
 
             var response = new UserResponseDto(user);
             response.FileDetails = await _fileAttachmentHelper.GetImageDetailsForResponseAsync(user.OrganizationId, null, user.ProfilePath, ImageType.Profiles);
@@ -85,7 +85,7 @@ public partial class AuthController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting user by ID: {UserId}", UserId);
-            return ServerError("An error occurred while retrieving the user");
+            return ServerError("The user could not be loaded.");
         }
     }
     #endregion
@@ -95,16 +95,16 @@ public partial class AuthController
     public async Task<IActionResult> CreateUser([FromBody] CreateUserDto dto)
     {
         if (dto == null)
-            return BadRequest("User data is required");
+            return BadRequest("User information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid || !IsValidEmail(dto.Email))
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             if (await _userRepository.ExistsByEmailAsync(dto.Email))
-                return Conflict("Email already exists");
+                return Conflict("This email already exists. Please enter a different one.");
 
             var passwordHash = _passwordHasher.HashPassword(dto.Password);
             var user = dto.ToModel(passwordHash, CurrentUser);
@@ -121,7 +121,7 @@ public partial class AuthController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating user");
-            return ServerError("An error occurred while creating the user");
+            return ServerError("The user could not be saved.");
         }
     }
     #endregion
@@ -131,33 +131,33 @@ public partial class AuthController
     public async Task<IActionResult> UpdateUser([FromBody] UpdateUserDto dto)
     {
         if (dto == null)
-            return BadRequest("User data is required");
+            return BadRequest("User information is required.");
 
         var (isValid, errorMessage) = dto.IsValid();
         if (!isValid || !IsValidEmail(dto.Email))
-            return BadRequest(errorMessage ?? "Invalid request data");
+            return BadRequest(errorMessage ?? "Invalid request data.");
 
         try
         {
             var existingUser = await _userRepository.GetUserByIdAsync(dto.UserId);
             if (existingUser == null)
-                return NotFound("User not found");
+                return NotFound("The user could not be found. Please refresh the page and try again.");
             if (existingUser.UserId != CurrentUser && !CanEditDefaultOrgAdmin(existingUser))
                 return StatusCode(StatusCodes.Status403Forbidden, "Only SuperAdmin can edit the default organization admin.");
 
             if (!IsSuperAdmin() && dto.OrganizationId != CurrentOrganizationId)
-                return Unauthorized("You are not authorized to update users for this organization.");
+                return Unauthorized("You are not authorized to update users for this organization. Please contact your administrator.");
 
             // The default admin can switch its own roles; keeping its email and active state means it can always switch back.
             var isDefaultAdminSelf = existingUser.UserId == CurrentUser && DefaultOrgAdmin.IsDefaultOrgAdmin(existingUser);
             if (isDefaultAdminSelf && !IsSuperAdmin() && (!dto.IsActive || !string.Equals(existingUser.Email, dto.Email, StringComparison.OrdinalIgnoreCase)))
-                return BadRequest("The default organization admin can't change its own email or deactivate itself.");
+                return BadRequest("The default organization admin cannot change its own email or deactivate itself.");
 
             if (existingUser.UserId == CurrentUser && existingUser.AbleToChangeRoles && !IsSuperAdmin() && !dto.IsActive)
-                return BadRequest("You can't deactivate your own user.");
+                return BadRequest("You cannot deactivate your own user.");
 
             if (existingUser.Email != dto.Email && await _userRepository.ExistsByEmailAsync(dto.Email))
-                return Conflict("Email already exists");
+                return Conflict("This email already exists. Please enter a different one.");
 
             string? passwordHash;
             if (CurrentUserGroups.Contains("Admin") && dto.Password != null)
@@ -181,7 +181,7 @@ public partial class AuthController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating user: {UserId}", dto.UserId);
-            return ServerError("An error occurred while updating the user");
+            return ServerError("The user could not be saved.");
         }
     }
     #endregion
@@ -191,14 +191,14 @@ public partial class AuthController
     public async Task<IActionResult> DeleteUserByIdAsync(Guid userId)
     {
         if (userId == Guid.Empty)
-            return BadRequest("User ID is required");
+            return BadRequest("User is required.");
 
         try
         {
             // Check if user exists then check/delete logo
             var existingUser = await _userRepository.GetUserByIdAsync(userId);
             if (existingUser != null && !CanEditDefaultOrgAdmin(existingUser))
-                return Unauthorized("Only SuperAdmin can delete the default organization admin.");
+                return Unauthorized("You are not authorized to delete the default organization admin. Please contact your administrator.");
             if (existingUser != null && !string.IsNullOrWhiteSpace(existingUser.ProfilePath))
                 await _fileService.DeleteImageAsync(existingUser.OrganizationId, await ResolveProfileOfficeNameAsync(existingUser.OrganizationId, existingUser.DefaultOfficeId), existingUser.ProfilePath, ImageType.Profiles);
 
@@ -208,7 +208,7 @@ public partial class AuthController
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting user: {UserId}", userId);
-            return ServerError("An error occurred while deleting the user");
+            return ServerError("The user could not be deleted.");
         }
     }
 

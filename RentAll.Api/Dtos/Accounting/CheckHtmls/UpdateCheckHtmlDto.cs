@@ -14,13 +14,13 @@ public class UpdateCheckHtmlDto
     public (bool IsValid, string? ErrorMessage) IsValid(Guid organizationId)
     {
         if (CheckHtmlId == Guid.Empty)
-            return (false, "CheckHtmlId is required");
+            return (false, "Check template is required.");
 
         if (OrganizationId == Guid.Empty || OrganizationId != organizationId)
-            return (false, "OrganizationId not valid");
+            return (false, "Please select a valid organization.");
 
         if (string.IsNullOrWhiteSpace(Check))
-            return (false, "Check is required");
+            return (false, "Check template is required.");
 
         return (true, null);
     }

@@ -25,13 +25,13 @@ public class UpsertContactCardDto
             return (true, null);
 
         if (!Enum.IsDefined(typeof(CardType), CardTypeId))
-            return (false, $"Invalid CardTypeId value: {CardTypeId}");
+            return (false, "Please select a valid card type.");
 
         if (string.IsNullOrWhiteSpace(CardName))
-            return (false, "CardName is required");
+            return (false, "Card name is required.");
 
         if (requireCardNumber && string.IsNullOrWhiteSpace(CardNumber))
-            return (false, "CardNumber is required");
+            return (false, "Card number is required.");
 
         return (true, null);
     }

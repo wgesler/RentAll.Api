@@ -10,10 +10,10 @@ public class ExtractW9Dto
     public (bool IsValid, string? ErrorMessage) IsValid()
     {
         if (OrganizationId == Guid.Empty)
-            return (false, "OrganizationId is required");
+            return (false, "Organization is required.");
 
         if (FileDetails == null || (string.IsNullOrWhiteSpace(FileDetails.File) && string.IsNullOrWhiteSpace(FileDetails.DataUrl)))
-            return (false, "W-9 file is required");
+            return (false, "W-9 file is required.");
 
         return (true, null);
     }
