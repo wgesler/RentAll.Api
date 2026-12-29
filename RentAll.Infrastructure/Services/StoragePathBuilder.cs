@@ -5,21 +5,24 @@ public static class StoragePathBuilder
     public const string PublicContainerName = "public";
 
     /// <summary>
-    /// Public logo blob path inside the public container: {organizationId}/{officeName}/logo.png
+    /// Public logo blob path inside the public container: {organizationId}/{officeName}/logo.png.
+    /// Dev and staging pass their prefix: {prefix}/{organizationId}/{officeName}/logo.png.
     /// </summary>
-    public static string PublicOfficeLogoBlobName(Guid organizationId, string? officeName)
-        => $"{organizationId}/{OfficeFolderName(officeName)}/logo.png";
+    public static string PublicOfficeLogoBlobName(Guid organizationId, string? officeName, string? environmentPrefix = null)
+        => string.IsNullOrWhiteSpace(environmentPrefix)
+            ? $"{organizationId}/{OfficeFolderName(officeName)}/logo.png"
+            : $"{environmentPrefix}/{organizationId}/{OfficeFolderName(officeName)}/logo.png";
 
     /// <summary>
-    /// Full public URL: {baseUrl}/public/{organizationId}/{officeName}/logo.png
+    /// Full public URL: {baseUrl}/public/{organizationId}/{officeName}/logo.png (dev and staging: {baseUrl}/public/{prefix}/...).
     /// </summary>
-    public static string PublicOfficeLogoUrl(string? azureBlobBaseUrl, Guid organizationId, string? officeName)
+    public static string PublicOfficeLogoUrl(string? azureBlobBaseUrl, Guid organizationId, string? officeName, string? environmentPrefix = null)
     {
         var baseUrl = string.IsNullOrWhiteSpace(azureBlobBaseUrl)
             ? "https://rentallstorage.blob.core.windows.net"
             : azureBlobBaseUrl.Trim().TrimEnd('/');
         // Office names can contain spaces, so each path segment is escaped for use in an <img src>.
-        var encodedPath = string.Join('/', PublicOfficeLogoBlobName(organizationId, officeName).Split('/').Select(Uri.EscapeDataString));
+        var encodedPath = string.Join('/', PublicOfficeLogoBlobName(organizationId, officeName, environmentPrefix).Split('/').Select(Uri.EscapeDataString));
         return $"{baseUrl}/{PublicContainerName}/{encodedPath}";
     }
 

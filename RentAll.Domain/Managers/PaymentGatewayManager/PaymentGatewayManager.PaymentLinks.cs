@@ -123,7 +123,7 @@ public partial class PaymentGatewayManager
                 ["validationToken"] = validationToken,
                 ["accountingPhone"] = FormatPhone(accountingOffice?.Phone),
                 ["accountingOfficeAddressSingleLine"] = address,
-                ["logoUrl"] = _fileService.GetPublicOfficeLogoUrl(reservation.OrganizationId, office?.Name)
+                ["logoUrl"] = _fileService.GetPublicOfficeLogoUrl(reservation.OrganizationId, office?.Name, office?.LogoPath)
             },
             EmailType = EmailType.PaymentRequest,
             EmailStatus = EmailStatus.Attempting,
@@ -186,7 +186,7 @@ public partial class PaymentGatewayManager
                 ["validationToken"] = link.Token,
                 ["accountingPhone"] = FormatPhone(accountingOffice?.Phone),
                 ["accountingOfficeAddressSingleLine"] = AccountingOfficeAddress(accountingOffice),
-                ["logoUrl"] = _fileService.GetPublicOfficeLogoUrl(reservation.OrganizationId, office?.Name)
+                ["logoUrl"] = _fileService.GetPublicOfficeLogoUrl(reservation.OrganizationId, office?.Name, office?.LogoPath)
             },
             EmailType = EmailType.PaymentReceived,
             EmailStatus = EmailStatus.Attempting,

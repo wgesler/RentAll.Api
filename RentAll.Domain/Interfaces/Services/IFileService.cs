@@ -21,8 +21,11 @@ public interface IFileService
     /// Uploads the office logo to public storage at public/{organizationId}/{officeName}/logo.png.
     /// </summary>
     Task<string> SavePublicOfficeLogoAsync(Guid organizationId, string? officeName, Stream content, string contentType);
-    /// <summary>The office logo's public address (public/{organizationId}/{officeName}/logo.png), for email templates.</summary>
-    string GetPublicOfficeLogoUrl(Guid organizationId, string? officeName);
+    /// <summary>
+    /// The office logo's public address (public/{organizationId}/{officeName}/logo.png), for email templates and the pay page.
+    /// Dev and staging: the production address while the office's logoPath is a restored production file, otherwise their own public/{dev|stage}/ address.
+    /// </summary>
+    string GetPublicOfficeLogoUrl(Guid organizationId, string? officeName, string? logoPath);
 
     /// <summary>
     /// Removes the public office logo at public/{organizationId}/{officeName}/logo.png when present.

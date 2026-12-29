@@ -184,17 +184,19 @@ public class AzureBlobStorageService : IFileService
         }
     }
 
-    public string GetPublicOfficeLogoUrl(Guid organizationId, string? officeName)
-        => StoragePathBuilder.PublicOfficeLogoUrl(_storageSettings.AzureBlobBaseUrl, organizationId, officeName);
+    public string GetPublicOfficeLogoUrl(Guid organizationId, string? officeName, string? logoPath)
+        => StoragePathBuilder.PublicOfficeLogoUrl(_storageSettings.AzureBlobBaseUrl, organizationId, officeName, PublicLogoReadPrefix(logoPath));
 
     public async Task<string> SavePublicOfficeLogoAsync(Guid organizationId, string? officeName, Stream content, string contentType)
     {
         ArgumentNullException.ThrowIfNull(content);
 
+        var blobName = StoragePathBuilder.PublicOfficeLogoBlobName(organizationId, officeName, PublicWritePrefix);
+        EnsurePublicBlobWritable(blobName);
+
         var containerClient = _blobServiceClient.GetBlobContainerClient(StoragePathBuilder.PublicContainerName);
         await containerClient.CreateIfNotExistsAsync(PublicAccessType.Blob).ConfigureAwait(false);
 
-        var blobName = StoragePathBuilder.PublicOfficeLogoBlobName(organizationId, officeName);
         var blobClient = containerClient.GetBlobClient(blobName);
         var uploadContentType = string.IsNullOrWhiteSpace(contentType) ? "image/png" : contentType;
 
@@ -215,9 +217,12 @@ public class AzureBlobStorageService : IFileService
     {
         try
         {
+            var blobName = StoragePathBuilder.PublicOfficeLogoBlobName(organizationId, officeName, PublicWritePrefix);
+            EnsurePublicBlobWritable(blobName);
+
             var blobClient = _blobServiceClient
                 .GetBlobContainerClient(StoragePathBuilder.PublicContainerName)
-                .GetBlobClient(StoragePathBuilder.PublicOfficeLogoBlobName(organizationId, officeName));
+                .GetBlobClient(blobName);
             await blobClient.DeleteIfExistsAsync().ConfigureAwait(false);
         }
         catch (Exception ex)
@@ -406,8 +411,36 @@ public class AzureBlobStorageService : IFileService
         return BuildContainerName();
     }
 
+    private bool IsProductionEnvironment =>
+        string.Equals(_appSettings.Environment, "Production", StringComparison.OrdinalIgnoreCase);
+
+    // Outside production, only this environment's own container (dev or stage) may be written, moved or deleted. Restored production paths stay read-only.
     private bool IsProtectedContainer(string containerName) =>
-        IsLocalEnvironment && !string.Equals(containerName, "dev", StringComparison.OrdinalIgnoreCase);
+        !IsProductionEnvironment && !string.Equals(containerName, WritableContainerName(), StringComparison.OrdinalIgnoreCase);
+
+    // Public container: production keeps its paths; dev and staging write only under public/dev/ or public/stage/.
+    private string? PublicWritePrefix => IsProductionEnvironment ? null : WritableContainerName();
+
+    // A restored production logo (logoPath in another container) shows the production public logo without copying it.
+    // A logo saved here, or none (deleted here), uses this environment's own public logo, so a deleted logo never comes back from production.
+    private string? PublicLogoReadPrefix(string? logoPath)
+    {
+        if (IsProductionEnvironment)
+            return null;
+
+        var parsed = ParseStoragePath(logoPath);
+        if (parsed != null && !string.Equals(parsed.Value.containerName, WritableContainerName(), StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        return PublicWritePrefix;
+    }
+
+    private void EnsurePublicBlobWritable(string blobName)
+    {
+        var prefix = PublicWritePrefix;
+        if (prefix != null && !blobName.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"{_appSettings.Environment} storage cannot write public file '{blobName}'.");
+    }
 
     private string BuildContainerName()
     {

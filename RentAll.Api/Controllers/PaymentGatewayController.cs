@@ -174,7 +174,7 @@ public partial class PaymentGatewayController : BaseController
                 return error;
 
             var office = await _organizationRepository.GetOfficeByIdAsync(reservation!.OfficeId, reservation.OrganizationId);
-            var logoUrl = _fileService.GetPublicOfficeLogoUrl(reservation.OrganizationId, office?.Name);
+            var logoUrl = _fileService.GetPublicOfficeLogoUrl(reservation.OrganizationId, office?.Name, office?.LogoPath);
             var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(reservation.OrganizationId, reservation.OfficeId);
             // The link's payer (the Tenant Incidentals tenant when the link was sent to them), not always the reservation's contact.
             var payerName = RentAll.Domain.Managers.PaymentGatewayManager.PayerName(await ResolvePayerContactAsync(reservation), reservation);

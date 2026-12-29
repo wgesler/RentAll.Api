@@ -26,7 +26,7 @@ Each line has a description, an optional receipt split, an amount, hours, and a 
 
 **Example:** an owner work order has a $100 materials receipt, two hours of labor at $40 per hour, and a 10% property markup. The materials line is $110 ($100 + 10%), labor is $80, and the owner is charged $190.
 
-**Print** and **Email** produce the work order document.
+**Print**, **Email**, **Download**, and **Document** produce the work order document. The attached receipts follow it: photo receipts print two to a page, and each page of a PDF receipt prints on its own page.
 
 ![The Work Orders list](images/work-orders.png)
 

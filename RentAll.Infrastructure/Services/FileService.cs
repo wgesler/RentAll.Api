@@ -363,7 +363,7 @@ public class FileService : IFileService
         return relative.StartsWith('/') ? relative : "/" + relative;
     }
 
-    public string GetPublicOfficeLogoUrl(Guid organizationId, string? officeName)
+    public string GetPublicOfficeLogoUrl(Guid organizationId, string? officeName, string? logoPath)
         => StoragePathBuilder.PublicOfficeLogoUrl(_storageSettings.AzureBlobBaseUrl, organizationId, officeName);
 
     public async Task<string> SavePublicOfficeLogoAsync(Guid organizationId, string? officeName, Stream content, string contentType)
