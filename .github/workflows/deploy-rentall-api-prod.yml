@@ -1,4 +1,4 @@
-name: Deploy rentall-api (Docker)
+name: Deploy RentAll API - Production
 
 on:
   workflow_dispatch:
