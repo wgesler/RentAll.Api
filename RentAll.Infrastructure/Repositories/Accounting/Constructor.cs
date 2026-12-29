@@ -17,7 +17,7 @@ public partial class AccountingRepository : IAccountingRepository
 
     public AccountingRepository(IOptions<AppSettings> appSettings, ILogger<AccountingRepository> logger)
     {
-        _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+        _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
         _logger = logger;
     }
 

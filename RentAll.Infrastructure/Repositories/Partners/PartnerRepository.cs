@@ -18,7 +18,7 @@ public class PartnerRepository : IPartnerRepository
 
     public PartnerRepository(IOptions<AppSettings> appSettings)
     {
-        _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+        _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
     }
 
     public async Task<IEnumerable<PropertyList>> GetAllPropertiesAsync(Guid userId)

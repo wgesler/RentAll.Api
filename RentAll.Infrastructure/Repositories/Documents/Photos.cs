@@ -14,7 +14,7 @@ public partial class PhotoRepository : IPhotoRepository
 
     public PhotoRepository(IOptions<AppSettings> appSettings)
     {
-        _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+        _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
     }
 
     private Photo ConvertEntityToModel(PhotoEntity e)

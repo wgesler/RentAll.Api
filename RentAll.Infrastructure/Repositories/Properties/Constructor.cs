@@ -17,7 +17,7 @@ namespace RentAll.Infrastructure.Repositories.Properties
 
         public PropertyRepository(IOptions<AppSettings> appSettings)
         {
-            _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+            _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
         }
 
         private Property ConvertEntityToModel(PropertyEntity e)

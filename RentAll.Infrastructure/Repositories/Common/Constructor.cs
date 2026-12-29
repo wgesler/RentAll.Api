@@ -11,7 +11,7 @@ namespace RentAll.Infrastructure.Repositories.Common
 
         public CommonRepository(IOptions<AppSettings> appSettings)
         {
-            _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+            _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
         }
 
         private State ConvertEntityToModel(StateEntity e)

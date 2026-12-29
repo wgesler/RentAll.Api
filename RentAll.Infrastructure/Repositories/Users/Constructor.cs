@@ -13,7 +13,7 @@ namespace RentAll.Infrastructure.Repositories.Users
 
         public UserRepository(IOptions<AppSettings> appSettings)
         {
-            _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+            _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
         }
 
         private User ConvertEntityToModel(UserEntity e)

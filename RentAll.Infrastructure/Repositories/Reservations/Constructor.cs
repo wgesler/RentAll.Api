@@ -16,7 +16,7 @@ namespace RentAll.Infrastructure.Repositories.Reservations
 
         public ReservationRepository(IOptions<AppSettings> appSettings)
         {
-            _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+            _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
         }
 
         private static string SerializeReservationContactIds(IReadOnlyList<Guid> contactIds)

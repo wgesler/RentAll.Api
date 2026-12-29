@@ -14,7 +14,7 @@ public class HealthRepository : IHealthRepository
 
     public HealthRepository(IOptions<AppSettings> appSettings)
     {
-        _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+        _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
     }
 
     public Task<DocumentHealthResult> RunReceiptHealthCheckAsync(Guid organizationId, string officeIds)

@@ -16,9 +16,7 @@ namespace RentAll.Infrastructure.Repositories.Emails
 
         public EmailRepository(IOptions<AppSettings> appSettings)
         {
-            _dbConnectionString = appSettings.Value.DbConnections
-                .Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!
-                .ConnectionString;
+            _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
         }
 
         private Email ConvertEntityToModel(EmailEntity e)

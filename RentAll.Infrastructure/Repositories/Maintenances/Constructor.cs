@@ -15,7 +15,7 @@ public partial class MaintenanceRepository : IMaintenanceRepository
 
     public MaintenanceRepository(IOptions<AppSettings> appSettings)
     {
-        _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+        _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
     }
 
     private static Maintenance ConvertEntityToModel(MaintenanceEntity e)

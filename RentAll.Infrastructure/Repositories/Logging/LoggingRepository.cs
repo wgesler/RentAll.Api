@@ -15,7 +15,7 @@ public class LoggingRepository : ILoggingRepository
 
     public LoggingRepository(IOptions<AppSettings> appSettings)
     {
-        _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+        _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
     }
 
     #region Accounting Error Log

@@ -13,7 +13,7 @@ public partial class LeadRepository : ILeadRepository
 
     public LeadRepository(IOptions<AppSettings> appSettings)
     {
-        _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+        _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
     }
 
     private static DateOnly? ToDateOnly(DateTime? value) =>

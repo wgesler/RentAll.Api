@@ -18,7 +18,7 @@ public partial class JournalEntryRepository : IJournalEntryRepository
 
     public JournalEntryRepository(IOptions<AppSettings> appSettings, ILogger<JournalEntryRepository> logger)
     {
-        _dbConnectionString = appSettings.Value.DbConnections.Find(o => o.DbName.Equals("rentall", StringComparison.CurrentCultureIgnoreCase))!.ConnectionString;
+        _dbConnectionString = appSettings.Value.GetRentAllConnectionString();
         _logger = logger;
     }
 

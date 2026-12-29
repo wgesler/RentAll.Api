@@ -53,6 +53,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Get some app settings and bind to IOptions<AppSettings>
 var appSettingsSection = builder.Configuration.GetSection("AppSettings");
 builder.Services.Configure<AppSettings>(appSettingsSection);
+// Stop at startup (with a message naming the setting) if the RentAll database connection is missing, instead of failing on the first request.
+(appSettingsSection.Get<AppSettings>() ?? new AppSettings()).GetRentAllConnectionString();
 // Resolve AppSettings from configured options so injected AppSettings has Environment, etc.
 builder.Services.AddScoped(sp => sp.GetRequiredService<IOptions<AppSettings>>().Value);
 
