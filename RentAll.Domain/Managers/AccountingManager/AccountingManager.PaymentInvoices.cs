@@ -714,10 +714,7 @@ public partial class AccountingManager
     #endregion
 
     #region PreBilling
-    public async Task<IReadOnlyList<Invoice>> GetPreBillingInvoicesAsync(Guid organizationId, string officeIds, DateOnly billingMonth)
-        => await GetUnbilledInvoicePreviewsAsync(organizationId, officeIds, billingMonth);
-
-    private async Task<IReadOnlyList<Invoice>> GetUnbilledInvoicePreviewsAsync(Guid organizationId, string officeIds, DateOnly billingMonth)
+    public async Task<IReadOnlyList<Invoice>> GetPreBillingInvoicesAsync(Guid organizationId, string officeIds, DateOnly billingMonth, Guid currentUser)
     {
         if (string.IsNullOrWhiteSpace(officeIds))
             return Array.Empty<Invoice>();
@@ -725,122 +722,42 @@ public partial class AccountingManager
         if (billingMonth == default || billingMonth.Day != 1)
             throw new ArgumentException("BillingMonth must be the first day of the month.", nameof(billingMonth));
 
-        var monthStart = billingMonth;
-        var monthEnd = LastDayOfMonth(billingMonth);
-
-        // Get active reservations for the selected offices that overlap the billing month.
-        var activeReservations = (await _reservationRepository.GetActiveReservationsByOfficeIdsAsync(organizationId, officeIds))
-            .Where(reservation => ReservationOverlapsBillingMonth(
-                ReservationBillingDates.ResolveBillingArrivalDate(reservation),
-                ReservationBillingDates.ResolveBillingDepartureDate(reservation),
-                monthStart,
-                monthEnd))
-            .OrderBy(reservation => reservation.OfficeName)
-            .ThenBy(reservation => reservation.ReservationCode)
-            .ToList();
-
-        if (activeReservations.Count == 0)
-            return Array.Empty<Invoice>();
-
-        // Get active invoices for the selected offices and billing month (headers only; no ledger lines).
-        var billedReservationIds = (await _accountingRepository.GetActiveInvoicesByAccountingMonthAsync(new ActiveInvoiceByAccountingMonthCriteria
-        {
-            OrganizationId = organizationId,
-            OfficeIds = officeIds,
-            AccountingPeriod = billingMonth
-        }))
-            .Where(invoice => invoice.ReservationId.HasValue && invoice.ReservationId.Value != Guid.Empty)
-            .Select(invoice => invoice.ReservationId!.Value)
-            .ToHashSet();
-
-        // Drop stays that already have an invoice for this accounting period.
-        var unbilledReservations = activeReservations
-            .Where(reservation => !billedReservationIds.Contains(reservation.ReservationId))
-            .ToList();
-
-        if (unbilledReservations.Count == 0)
-            return Array.Empty<Invoice>();
-
-        // Build preview invoices for the remaining stays.
-        var previewInvoices = new List<Invoice>();
-        var accountingStartsByOffice = new Dictionary<int, DateOnly>();
-
-        foreach (var reservation in unbilledReservations)
-        {
-            if (!accountingStartsByOffice.TryGetValue(reservation.OfficeId, out var accountingStart))
-            {
-                var resolvedStart = await TryGetAccountingStartDateAsync(organizationId, reservation.OfficeId);
-                if (!resolvedStart.HasValue)
-                    continue;
-
-                accountingStart = resolvedStart.Value;
-                accountingStartsByOffice[reservation.OfficeId] = accountingStart;
-            }
-
-            if (billingMonth < accountingStart)
-                continue;
-
-            var (periodStart, periodEnd) = ResolveBillingPeriodForMonth(reservation, billingMonth);
-            if (!HasBillablePreviewPeriod(reservation, periodStart, periodEnd))
-                continue;
-
-            var ledgerLines = await CreateLedgerLinesForReservationIdAsync(
-                reservation,
-                invoiceDate: monthStart,
-                startDate: periodStart,
-                endDate: periodEnd);
-
-            if (ledgerLines.Count == 0)
-                continue;
-
-            await CreateDefaultCostCodeAsync(reservation.OrganizationId, reservation.OfficeId);
-            var costCodeById = await LoadCostCodeByOfficeIdAsync(reservation.OrganizationId, reservation.OfficeId);
-            ApplyMissingDefaultCostCodesFromOfficeCostCodes(costCodeById);
-
-            var totalAmount = ledgerLines.Sum(line => line.Amount);
-            var responsibleParty = await ResolvePreBillingResponsiblePartyAsync(organizationId, reservation);
-
-            var nextSequence = ResolveNextInvoiceSequence(reservation, Array.Empty<Invoice>());
-            var mainPreview = BuildPreBillingInvoicePreview(
-                organizationId,
-                reservation,
-                billingMonth,
-                periodStart,
-                periodEnd,
-                ledgerLines,
-                totalAmount,
-                nextSequence,
-                responsibleParty: responsibleParty);
-            previewInvoices.Add(mainPreview);
-            nextSequence++;
-            TryAppendReferralSeparateInvoicePreview(
-                reservation,
-                mainPreview,
-                previewInvoices,
-                ref nextSequence,
-                costCodeById);
-        }
-
-        return previewInvoices;
+        return await GetOpenBilledInvoicePreviewsAsync(organizationId, officeIds, currentUser, billingMonth, billingMonth, true);
     }
     #endregion
 
     #region MissingInvoice
-    public async Task<IReadOnlyList<Invoice>> GetMissingInvoicesAsync(Guid organizationId, string officeIds, Guid currentUser)
+    public async Task<IReadOnlyList<Invoice>> GetMissingInvoicesAsync(Guid organizationId, string officeIds, Guid currentUser, DateOnly? startDate = null, DateOnly? endDate = null)
     {
         if (string.IsNullOrWhiteSpace(officeIds))
             return Array.Empty<Invoice>();
 
+        var currentMonth = FirstDayOfMonth(DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime));
+        var firstReportMonth = startDate.HasValue ? FirstDayOfMonth(startDate.Value) : (DateOnly?)null;
+        var lastReportMonth = endDate.HasValue ? FirstDayOfMonth(endDate.Value) : currentMonth;
+        return await GetOpenBilledInvoicePreviewsAsync(organizationId, officeIds, currentUser, firstReportMonth, lastReportMonth, false);
+    }
+
+    /// <summary>
+    /// Pre-Billing and Missing Invoice share this: rebuild the billed grid, then preview the company's invoice (Standard)
+    /// for each month in range whose days billed fall short of days stayed, and the tenant's invoice (Tenant Incidentals)
+    /// for each month in range that has none. Ignored months are left out. Pre-Billing rebuilds only the reservations in
+    /// its month; Missing Invoice rebuilds every active reservation.
+    /// </summary>
+    private async Task<IReadOnlyList<Invoice>> GetOpenBilledInvoicePreviewsAsync(Guid organizationId, string officeIds, Guid currentUser, DateOnly? firstReportMonth, DateOnly lastReportMonth, bool rebuildReportMonthsOnly)
+    {
         var context = await LoadBilledMatchupOfficeContextAsync(organizationId, officeIds);
-        await RebuildBilledRowsAsync(organizationId, context, context.ActiveReservations, currentUser);
+        var reportReservations = (rebuildReportMonthsOnly && firstReportMonth.HasValue
+            ? context.ActiveReservations.Where(reservation => ReservationOverlapsBillingMonth(ReservationBillingDates.ResolveBillingArrivalDate(reservation), ReservationBillingDates.ResolveBillingDepartureDate(reservation), firstReportMonth.Value, LastDayOfMonth(lastReportMonth)))
+            : context.ActiveReservations)
+            .ToList();
+        await RebuildBilledRowsAsync(organizationId, context, reportReservations, currentUser);
         await _accountingRepository.DeleteBilledByOrganizationAndOfficeIdsExceptReservationsAsync(
             organizationId,
             officeIds,
             context.ActiveReservations.Select(reservation => reservation.ReservationId).ToList());
 
-        var currentMonth = FirstDayOfMonth(DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime));
-
-        var activeReservations = context.ActiveReservations
+        var activeReservations = reportReservations
             .OrderBy(reservation => reservation.OfficeName)
             .ThenBy(reservation => reservation.ReservationCode)
             .ToList();
@@ -853,9 +770,10 @@ public partial class AccountingManager
             .ToHashSet();
 
         var billedReportRows = (await _accountingRepository.GetBilledByOrganizationAndOfficeIdsAsync(organizationId, officeIds))
-            .Where(row => row.MonthStart <= currentMonth)
+            .Where(row => row.MonthStart <= lastReportMonth)
+            .Where(row => !firstReportMonth.HasValue || row.MonthStart >= firstReportMonth.Value)
             .Where(row => activeReservationIds.Contains(row.ReservationId))
-            .Where(row => row.DaysStayed > row.DaysBilled && !row.Ignore)
+            .Where(row => !row.Ignore)
             .OrderBy(row => row.ReservationCode)
             .ThenBy(row => row.MonthStart)
             .ToList();
@@ -885,15 +803,21 @@ public partial class AccountingManager
                 await AppendInvoicePreviewsForOpenBilledRowsAsync(
                     organizationId,
                     reservation,
-                    billedRowsByReservation.OrderBy(row => row.MonthStart).ToList(),
+                    billedRowsByReservation.Where(row => row.DaysStayed > row.DaysBilled).OrderBy(row => row.MonthStart).ToList(),
                     reservationInvoices,
                     invoiceStart,
                     previewInvoices);
+
+                var tenantIncidentals = reservation.ReservationType == ReservationType.Corporate
+                    ? await _reservationRepository.GetTenantIncidentalsByReservationIdAsync(reservation.ReservationId, organizationId)
+                    : null;
+                if (tenantIncidentals != null)
+                    await AppendTenantInvoicePreviewsAsync(organizationId, reservation, tenantIncidentals, billedRowsByReservation.OrderBy(row => row.MonthStart).ToList(), reservationInvoices, previewInvoices);
             }
             catch (Exception ex)
             {
                 LogApplicationDiagnostic(
-                    "GetMissingInvoicesPreviewReservation",
+                    "GetOpenBilledInvoicePreviewsReservation",
                     $"ReservationCode={reservation.ReservationCode}",
                     ex,
                     organizationId,
@@ -1010,7 +934,7 @@ public partial class AccountingManager
         List<Invoice> previewInvoices)
     {
         var tenantMonthsBilled = reservationInvoices
-            .Where(invoice => TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation))
+            .Where(invoice => TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice))
             .Select(invoice => FirstDayOfMonth(invoice.AccountingPeriod))
             .ToHashSet();
 
@@ -1042,6 +966,7 @@ public partial class AccountingManager
                 ledgerLines.Sum(line => line.Amount),
                 nextSequence++,
                 tenantName);
+            preview.InvoiceKindId = (int)InvoiceKind.TenantIncidentals;
             preview.ContactId = tenantIncidentals.TenantContactId;
             preview.ContactName = tenantName;
             preview.ResponsibleParty = tenantName;
@@ -1113,7 +1038,7 @@ public partial class AccountingManager
         int rentalCostCodeId)
     {
         // The tenant's invoices (Tenant Incidentals) do not cover the company's nights.
-        reservationInvoices = reservationInvoices.Where(invoice => !TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation)).ToList();
+        reservationInvoices = reservationInvoices.Where(TenantIncidentalsInvoiceRule.IsStandardInvoice).ToList();
         var billingMonth = billedRow.MonthStart;
         var periodStart = billedRow.PeriodStart;
         var periodEnd = billedRow.PeriodEnd;
@@ -1391,7 +1316,7 @@ public partial class AccountingManager
         foreach (var invoice in invoices)
         {
             // The tenant's invoice (Tenant Incidentals) bills the same nights at the tenant's rent: not company billed days.
-            if (TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation))
+            if (!TenantIncidentalsInvoiceRule.IsStandardInvoice(invoice))
                 continue;
             var referenceYear = invoice.AccountingPeriod != default ? invoice.AccountingPeriod.Year : invoice.InvoiceDate.Year;
             total += CountRentalDays(invoice.LedgerLines, reservation, billingMonth, referenceYear);
@@ -1527,14 +1452,6 @@ public partial class AccountingManager
         return true;
     }
 
-    private async Task<DateOnly?> TryGetAccountingStartDateAsync(Guid organizationId, int officeId)
-    {
-        var accountingOffice = await _organizationRepository.GetAccountingOfficeByIdAsync(organizationId, officeId);
-        return accountingOffice == null
-            ? null
-            : AccountingOfficePeriodBoundary.GetStartMonth(accountingOffice);
-    }
-
     private static int ResolveNextInvoiceSequence(Reservation reservation, IReadOnlyList<Invoice> existingReservationInvoices)
     {
         var maxSequence = reservation.CurrentInvoiceNo;
@@ -1639,7 +1556,7 @@ public partial class AccountingManager
         if (NormalizeOptionalGuid(invoice.ReservationId) is { } reservationId)
         {
             var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, invoice.OrganizationId);
-            if (reservation != null && TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation))
+            if (reservation != null && TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice) && invoice.ContactId.HasValue)
             {
                 // The tenant's invoice (Tenant Incidentals) is addressed to the tenant, not the company.
                 var tenant = await _contactRepository.GetContactByIdsAsync(invoice.ContactId!.Value, invoice.OrganizationId);
@@ -1762,7 +1679,7 @@ public partial class AccountingManager
         if (reservation == null)
             return;
         // The tenant's invoice (Tenant Incidentals) never carries the company's markup or referral.
-        if (TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation))
+        if (TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice))
             return;
 
         var costCodeById = await LoadCostCodeByOfficeIdAsync(invoice.OrganizationId, invoice.OfficeId);
@@ -2100,7 +2017,7 @@ public partial class AccountingManager
 
         var reservation = await _reservationRepository.GetReservationByIdAsync(reservationId, mainInvoice.OrganizationId);
         // The tenant's invoice (Tenant Incidentals) has no referral: the company's invoice carries it.
-        if (reservation != null && TenantIncidentalsInvoiceRule.IsTenantInvoice(mainInvoice, reservation))
+        if (reservation != null && TenantIncidentalsInvoiceRule.IsTenantInvoice(mainInvoice))
             return;
         if (reservation == null
             || !ReservationHasReferralFee(reservation)
@@ -2230,6 +2147,7 @@ public partial class AccountingManager
             InvoicePeriod = mainInvoice.InvoicePeriod,
             TotalAmount = referralLines.Sum(line => line.Amount),
             PaidAmount = 0,
+            InvoiceKindId = (int)InvoiceKind.Referral,
             IsActive = true,
             CreatedBy = currentUser,
             ModifiedBy = currentUser,
@@ -2273,6 +2191,7 @@ public partial class AccountingManager
             nextSequence,
             mainPreview.ResponsibleParty);
         referralPreview.InvoicePeriod = mainPreview.InvoicePeriod;
+        referralPreview.InvoiceKindId = (int)InvoiceKind.Referral;
         previewInvoices.Add(referralPreview);
         nextSequence++;
     }
@@ -2397,7 +2316,7 @@ public partial class AccountingManager
         }
 
         var tenantCheckReservation = await _reservationRepository.GetReservationByIdAsync(reservationId, mainInvoice.OrganizationId);
-        if (tenantCheckReservation != null && TenantIncidentalsInvoiceRule.IsTenantInvoice(mainInvoice, tenantCheckReservation))
+        if (tenantCheckReservation != null && TenantIncidentalsInvoiceRule.IsTenantInvoice(mainInvoice))
         {
             LogReferralBillSyncSkipped(mainInvoice, "TenantIncidentalsInvoice");
             return (false, false);

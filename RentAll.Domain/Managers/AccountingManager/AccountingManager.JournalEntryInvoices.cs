@@ -1182,6 +1182,7 @@ public partial class AccountingManager
             TotalAmount = source.TotalAmount,
             PaidAmount = source.PaidAmount,
             Notes = source.Notes,
+            InvoiceKindId = source.InvoiceKindId,
             IsActive = source.IsActive,
             LedgerLines = source.LedgerLines,
             CreatedOn = source.CreatedOn,

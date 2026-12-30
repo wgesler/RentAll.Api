@@ -187,5 +187,5 @@ public partial class AccountingManager
     public static bool IsInvoiceForPayer(Invoice invoice, Reservation reservation, Guid? payerContactId)
         => payerContactId is { } payerId && payerId != Guid.Empty
             ? invoice.ContactId == payerId
-            : !TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation);
+            : !TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice);
 }

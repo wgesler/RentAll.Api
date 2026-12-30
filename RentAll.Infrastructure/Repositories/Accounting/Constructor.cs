@@ -151,6 +151,7 @@ public partial class AccountingRepository : IAccountingRepository
             ExchangeRateDate = e.ExchangeRateDate,
             ExchangeRateRetrievedOn = e.ExchangeRateRetrievedOn,
             Notes = e.Notes,
+            InvoiceKindId = e.InvoiceKindId,
             IsActive = e.IsActive,
             LedgerLines = lines,
             CreatedOn = e.CreatedOn,

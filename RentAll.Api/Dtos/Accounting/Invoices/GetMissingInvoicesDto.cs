@@ -3,6 +3,8 @@ namespace RentAll.Api.Dtos.Accounting.Invoices;
 public class GetMissingInvoicesDto
 {
     public int[] OfficeIds { get; set; } = [];
+    public DateOnly? StartDate { get; set; }
+    public DateOnly? EndDate { get; set; }
 
     public string ResolvedOfficeIds => string.Join(",", OfficeIds);
 
@@ -13,6 +15,9 @@ public class GetMissingInvoicesDto
 
         if (OfficeIds.Any(id => id <= 0))
             return (false, "Please select valid offices.");
+
+        if (StartDate.HasValue && EndDate.HasValue && EndDate.Value < StartDate.Value)
+            return (false, "End date must be on or after start date.");
 
         return (true, null);
     }

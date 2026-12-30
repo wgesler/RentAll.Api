@@ -526,6 +526,7 @@ public partial class AccountingManager
             TotalAmount = creditLine.Amount,
             PaidAmount = 0,
             Notes = BuildSecurityDepositRefundMemo(reservation.ReservationCode),
+            InvoiceKindId = (int)InvoiceKind.Manual,
             IsActive = true,
             CreatedBy = currentUser
         };

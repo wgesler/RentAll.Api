@@ -28,6 +28,7 @@ public class InvoiceEntity
     public DateOnly? ExchangeRateDate { get; set; }
     public DateTimeOffset? ExchangeRateRetrievedOn { get; set; }
     public string? Notes { get; set; }
+    public int InvoiceKindId { get; set; }
     public bool IsActive { get; set; }
     public string? LedgerLines { get; set; }
     public DateTimeOffset CreatedOn { get; set; }

@@ -18,7 +18,7 @@ namespace RentAll.Api.Controllers
 
             try
             {
-                var invoices = await _accountingManager.GetPreBillingInvoicesAsync(CurrentOrganizationId, dto.ResolvedOfficeIds, dto.BillingMonth);
+                var invoices = await _accountingManager.GetPreBillingInvoicesAsync(CurrentOrganizationId, dto.ResolvedOfficeIds, dto.BillingMonth, CurrentUser);
                 var response = invoices.Select(invoice => new InvoiceResponseDto(invoice)).ToList();
                 return Ok(response);
             }
@@ -41,7 +41,7 @@ namespace RentAll.Api.Controllers
 
             try
             {
-                var invoices = await _accountingManager.GetMissingInvoicesAsync(CurrentOrganizationId, dto.ResolvedOfficeIds, CurrentUser);
+                var invoices = await _accountingManager.GetMissingInvoicesAsync(CurrentOrganizationId, dto.ResolvedOfficeIds, CurrentUser, dto.StartDate, dto.EndDate);
                 var response = invoices.Select(invoice => new InvoiceResponseDto(invoice)).ToList();
                 return Ok(response);
             }

@@ -23,6 +23,7 @@ public class UpdateInvoiceDto
     public decimal TotalAmount { get; set; }
     public decimal PaidAmount { get; set; }
     public string? Notes { get; set; }
+    public int InvoiceKindId { get; set; }
     public bool IsActive { get; set; }
     public List<UpdateLedgerLineDto> LedgerLines { get; set; } = new List<UpdateLedgerLineDto>();
     public bool RefreshExchangeRate { get; set; }
@@ -51,6 +52,9 @@ public class UpdateInvoiceDto
 
         if (AccountingPeriod == default)
             return (false, "Accounting period is required.");
+
+        if (!Enum.IsDefined(typeof(InvoiceKind), InvoiceKindId))
+            return (false, "Please select a valid invoice kind.");
 
         if (LedgerLines != null)
         {
@@ -88,6 +92,7 @@ public class UpdateInvoiceDto
             TotalAmount = TotalAmount,
             PaidAmount = PaidAmount,
             Notes = Notes,
+            InvoiceKindId = InvoiceKindId,
             IsActive = IsActive,
             LedgerLines = LedgerLines?.Select(l => l.ToModel(currentUser)).ToList() ?? new List<LedgerLine>(),
             ModifiedBy = currentUser

@@ -104,23 +104,19 @@ public class AccountingManagerReservationInvoicePreviewTests
                         AccountingManagerJournalEntryTestSupport.OrganizationId,
                         AccountingManagerJournalEntryTestSupport.OfficeId.ToString()))
                     .ReturnsAsync([reservation]);
-            },
-            configureAccountingRepository: repo =>
-            {
-                repo
-                    .Setup(r => r.GetActiveInvoicesByAccountingMonthAsync(It.IsAny<ActiveInvoiceByAccountingMonthCriteria>()))
-                    .ReturnsAsync([]);
             });
 
         var augustOnly = await manager.GetPreBillingInvoicesAsync(
             AccountingManagerJournalEntryTestSupport.OrganizationId,
             AccountingManagerJournalEntryTestSupport.OfficeId.ToString(),
-            new DateOnly(2026, 8, 1));
+            new DateOnly(2026, 8, 1),
+            AccountingManagerJournalEntryTestSupport.CurrentUser);
 
         var julyOnly = await manager.GetPreBillingInvoicesAsync(
             AccountingManagerJournalEntryTestSupport.OrganizationId,
             AccountingManagerJournalEntryTestSupport.OfficeId.ToString(),
-            new DateOnly(2026, 7, 1));
+            new DateOnly(2026, 7, 1),
+            AccountingManagerJournalEntryTestSupport.CurrentUser);
 
         Assert.Single(augustOnly);
         Assert.Equal(new DateOnly(2026, 8, 1), augustOnly[0].AccountingPeriod);
@@ -129,12 +125,10 @@ public class AccountingManagerReservationInvoicePreviewTests
     }
 
     [Fact]
-    public async Task GetPreBillingInvoicesAsync_SkipsReservationsWithFullyPaidInvoiceForMonth()
+    public async Task GetPreBillingInvoicesAsync_SkipsMonthWhoseNightsAreBilled()
     {
         var reservation = CreatePreviewReservation();
-        var existingAugustInvoice = CreateExistingInvoice(reservation, "R-PREVIEW-002", new DateOnly(2026, 8, 1));
-        existingAugustInvoice.TotalAmount = 3000m;
-        existingAugustInvoice.PaidAmount = 3000m;
+        var existingAugustInvoice = CreateExistingInvoiceWithBillableCoverage(reservation, "R-PREVIEW-002", new DateOnly(2026, 8, 1), new DateOnly(2026, 8, 1), new DateOnly(2026, 8, 31));
 
         var manager = CreatePreviewManager(
             reservation,
@@ -149,16 +143,44 @@ public class AccountingManagerReservationInvoicePreviewTests
             configureAccountingRepository: repo =>
             {
                 repo
-                    .Setup(r => r.GetActiveInvoicesByAccountingMonthAsync(It.IsAny<ActiveInvoiceByAccountingMonthCriteria>()))
+                    .Setup(r => r.GetInvoicesAsync(It.IsAny<InvoiceGetCriteria>()))
                     .ReturnsAsync([existingAugustInvoice]);
             });
 
         var augustPreviews = await manager.GetPreBillingInvoicesAsync(
             AccountingManagerJournalEntryTestSupport.OrganizationId,
             AccountingManagerJournalEntryTestSupport.OfficeId.ToString(),
-            new DateOnly(2026, 8, 1));
+            new DateOnly(2026, 8, 1),
+            AccountingManagerJournalEntryTestSupport.CurrentUser);
 
         Assert.Empty(augustPreviews);
+    }
+
+    [Fact]
+    public async Task GetPreBillingInvoicesAsync_TenantIncidentalsInvoiceDoesNotCoverCompanyNights()
+    {
+        var reservation = CreatePreviewReservation();
+        var tenantAugustInvoice = CreateExistingInvoiceWithBillableCoverage(reservation, "R-PREVIEW-002", new DateOnly(2026, 8, 1), new DateOnly(2026, 8, 1), new DateOnly(2026, 8, 31));
+        tenantAugustInvoice.InvoiceKindId = (int)InvoiceKind.TenantIncidentals;
+
+        var manager = CreatePreviewManager(
+            reservation,
+            configureAccountingRepository: repo =>
+            {
+                repo
+                    .Setup(r => r.GetInvoicesAsync(It.IsAny<InvoiceGetCriteria>()))
+                    .ReturnsAsync([tenantAugustInvoice]);
+            });
+
+        var augustPreviews = await manager.GetPreBillingInvoicesAsync(
+            AccountingManagerJournalEntryTestSupport.OrganizationId,
+            AccountingManagerJournalEntryTestSupport.OfficeId.ToString(),
+            new DateOnly(2026, 8, 1),
+            AccountingManagerJournalEntryTestSupport.CurrentUser);
+
+        var preview = Assert.Single(augustPreviews);
+        Assert.Equal(new DateOnly(2026, 8, 1), preview.AccountingPeriod);
+        Assert.Equal((int)InvoiceKind.Standard, preview.InvoiceKindId);
     }
 
     [Fact]

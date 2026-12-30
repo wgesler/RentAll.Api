@@ -8,6 +8,7 @@ The list identifies each invoice's reservation, property, recipient, period, dat
 
 - **Invoice Date:** when the invoice is issued. **Due Date:** when payment is expected.
 - **Accounting Period:** the reporting period of the invoice.
+- **Kind:** what the invoice bills. **Standard** bills the reservation's nights; **Tenant Incidentals** is the tenant's own invoice on a Corporate reservation; **Manual** is for other items and corrections; **Referral** and **Work Order** are set when those invoices are created. New invoices default to Standard. Only Standard invoices count as billing the company's nights, and only Tenant Incidentals invoices count as billing the tenant, on the Pre-Billing and Missing Invoice reports. A Tenant Incidentals invoice is printed, emailed and charged to its own contact, the tenant.
 - **Start Date** and **End Date:** the billing period its charges cover.
 - **Lines:** date, cost center, type, description, quantity, term, rate, amount, and tenant charge.
 

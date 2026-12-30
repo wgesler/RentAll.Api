@@ -31,6 +31,7 @@ public class InvoiceResponseDto
     public DateOnly? ExchangeRateDate { get; set; }
     public DateTimeOffset? ExchangeRateRetrievedOn { get; set; }
     public string? Notes { get; set; }
+    public int InvoiceKindId { get; set; }
     public bool IsActive { get; set; }
     public List<LedgerLineResponseDto> LedgerLines { get; set; } = new List<LedgerLineResponseDto>();
     public int? BilledId { get; set; }
@@ -80,6 +81,7 @@ public class InvoiceResponseDto
         ExchangeRateDate = invoice.ExchangeRateDate;
         ExchangeRateRetrievedOn = invoice.ExchangeRateRetrievedOn;
         Notes = invoice.Notes;
+        InvoiceKindId = invoice.InvoiceKindId;
         LedgerLines = (invoice.LedgerLines ?? []).Select(l => new LedgerLineResponseDto(l)).ToList();
         BilledId = invoice.BilledId;
         BilledIgnore = invoice.BilledIgnore;

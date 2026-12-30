@@ -16,7 +16,7 @@ public partial class AccountingManager
         var billingStayStartDate = ReservationBillingDates.ResolveBillingArrivalDate(reservation);
         var billingStayEndDate = ReservationBillingDates.ResolveBillingDepartureDate(reservation);
         // The tenant's invoices (Tenant Incidentals) bill the same nights at the tenant's rent: the grid counts the company's.
-        var invoices = (reservationInvoices ?? []).Where(invoice => !TenantIncidentalsInvoiceRule.IsTenantInvoice(invoice, reservation)).ToList();
+        var invoices = (reservationInvoices ?? []).Where(TenantIncidentalsInvoiceRule.IsStandardInvoice).ToList();
         var invoiceStart = accountingOffice != null
             ? AccountingOfficePeriodBoundary.GetInvoiceStart(accountingOffice)
             : BilledMatchupInvoiceStart.InvoiceStart;

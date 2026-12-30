@@ -29,6 +29,7 @@ public class Invoice
     public DateOnly? ExchangeRateDate { get; set; }
     public DateTimeOffset? ExchangeRateRetrievedOn { get; set; }
     public string? Notes { get; set; }
+    public int InvoiceKindId { get; set; }
     public bool IsActive { get; set; }
     public List<LedgerLine> LedgerLines { get; set; } = new List<LedgerLine>();
     public int? BilledId { get; set; }

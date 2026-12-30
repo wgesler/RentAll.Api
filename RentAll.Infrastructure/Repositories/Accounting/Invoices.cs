@@ -85,6 +85,7 @@ public partial class AccountingRepository
                 ExchangeRateDate = invoice.ExchangeRateDate,
                 ExchangeRateRetrievedOn = invoice.ExchangeRateRetrievedOn,
                 Notes = invoice.Notes,
+                InvoiceKindId = invoice.InvoiceKindId,
                 IsActive = invoice.IsActive,
                 CreatedBy = invoice.CreatedBy
             }, transaction: transaction);
@@ -279,6 +280,7 @@ public partial class AccountingRepository
             ExchangeRateDate = invoice.ExchangeRateDate,
             ExchangeRateRetrievedOn = invoice.ExchangeRateRetrievedOn,
             Notes = invoice.Notes,
+            InvoiceKindId = invoice.InvoiceKindId,
             IsActive = invoice.IsActive,
             ModifiedBy = invoice.ModifiedBy
         }, transaction: transaction);

@@ -4,21 +4,17 @@ using RentAll.Domain.Models;
 namespace RentAll.Domain.Helpers;
 
 /// <summary>
-/// On a Corporate reservation the company's invoices carry the company contact (Reservation.CompanyId).
-/// An invoice on that reservation carrying any other contact is the tenant's (Tenant Incidentals) invoice.
+/// The invoice kind says whose invoice it is: Tenant Incidentals invoices are the tenant's; Standard invoices are the
+/// company's (or the guest's) and are the only ones that cover the reservation's nights for the company.
 /// </summary>
 public static class TenantIncidentalsInvoiceRule
 {
-    public static bool IsTenantInvoice(Invoice invoice, Reservation reservation)
-    {
-        if (reservation.ReservationType != ReservationType.Corporate)
-            return false;
-        if (invoice.ContactId is not { } contactId || contactId == Guid.Empty)
-            return false;
-        if (reservation.CompanyId is not { } companyId || companyId == Guid.Empty)
-            return false;
-        return contactId != companyId;
-    }
+    public static bool IsTenantInvoice(Invoice invoice)
+        => invoice.InvoiceKindId == (int)InvoiceKind.TenantIncidentals;
+
+    /// <summary>True for the invoice that bills the reservation's nights (Standard); Manual, Referral and Work Order invoices never do.</summary>
+    public static bool IsStandardInvoice(Invoice invoice)
+        => invoice.InvoiceKindId == (int)InvoiceKind.Standard;
 
     /// <summary>True when the reservation marks anything Tenant Pays (pets, maid service or an extra fee line).</summary>
     public static bool HasTenantPaidItems(Reservation reservation)
