@@ -11,6 +11,9 @@ namespace RentAll.Infrastructure.Services;
 public class CalendarService : ICalendarService
 {
     private readonly byte[] _calendarSecretBytes;
+    // Optional (CalendarSettings:PreviousSecretKey). Only checks calendar links made before the December 2026 key change;
+    // it never makes a link and is never used for sign-in. Remove the setting to stop accepting those links.
+    private readonly byte[]? _previousCalendarSecretBytes;
     private readonly HttpClient _httpClient;
 
     public CalendarService(IConfiguration configuration, IHttpClientFactory httpClientFactory)
@@ -20,15 +23,16 @@ public class CalendarService : ICalendarService
             throw new InvalidOperationException("JwtSettings:SecretKey is required for calendar token signing.");
 
         _calendarSecretBytes = Encoding.UTF8.GetBytes(secret);
+
+        var previousSecret = configuration["CalendarSettings:PreviousSecretKey"];
+        _previousCalendarSecretBytes = string.IsNullOrWhiteSpace(previousSecret) ? null : Encoding.UTF8.GetBytes(previousSecret);
+
         _httpClient = httpClientFactory.CreateClient();
     }
 
     public string GeneratePropertyCalendarToken(Guid propertyId, Guid organizationId)
     {
-        var payload = GetTokenPayload(propertyId, organizationId);
-        using var hmac = new HMACSHA256(_calendarSecretBytes);
-        var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
-        return Convert.ToHexString(hash);
+        return ComputePropertyCalendarToken(propertyId, organizationId, _calendarSecretBytes);
     }
 
     public bool IsValidPropertyCalendarToken(Guid propertyId, Guid organizationId, string token)
@@ -36,12 +40,10 @@ public class CalendarService : ICalendarService
         if (string.IsNullOrWhiteSpace(token))
             return false;
 
-        var expected = GeneratePropertyCalendarToken(propertyId, organizationId);
-        var expectedBytes = Encoding.UTF8.GetBytes(expected);
-        var providedBytes = Encoding.UTF8.GetBytes(token.Trim());
+        if (TokenMatches(propertyId, organizationId, token, _calendarSecretBytes))
+            return true;
 
-        return expectedBytes.Length == providedBytes.Length &&
-            CryptographicOperations.FixedTimeEquals(expectedBytes, providedBytes);
+        return _previousCalendarSecretBytes != null && TokenMatches(propertyId, organizationId, token, _previousCalendarSecretBytes);
     }
 
     public string BuildPropertyCalendar(Guid propertyId, IEnumerable<ReservationList> reservations, DateTimeOffset generatedOnUtc)
@@ -93,6 +95,23 @@ public class CalendarService : ICalendarService
 
         var icalText = await response.Content.ReadAsStringAsync(cancellationToken);
         return ParseImportedCalendarEvents(icalText);
+    }
+
+    private static string ComputePropertyCalendarToken(Guid propertyId, Guid organizationId, byte[] secretBytes)
+    {
+        var payload = GetTokenPayload(propertyId, organizationId);
+        using var hmac = new HMACSHA256(secretBytes);
+        var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
+        return Convert.ToHexString(hash);
+    }
+
+    private static bool TokenMatches(Guid propertyId, Guid organizationId, string token, byte[] secretBytes)
+    {
+        var expectedBytes = Encoding.UTF8.GetBytes(ComputePropertyCalendarToken(propertyId, organizationId, secretBytes));
+        var providedBytes = Encoding.UTF8.GetBytes(token.Trim());
+
+        return expectedBytes.Length == providedBytes.Length &&
+            CryptographicOperations.FixedTimeEquals(expectedBytes, providedBytes);
     }
 
     private static string GetTokenPayload(Guid propertyId, Guid organizationId)
